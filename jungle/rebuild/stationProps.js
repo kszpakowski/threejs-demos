@@ -1,4 +1,5 @@
-import {ridge,frontPitch,dishBase} from './stationLayout.js'
+import {applyTexture} from '../procedural.js'
+import {ridge,frontPitch,dishBase,yaw} from './stationLayout.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -141,8 +142,8 @@ export function stationProps(group,actions,rattle){
     const points=[]
     for(let i=0;i<=40;i++){
       const t=i*Math.PI/20
-      points.push([1.22+(.185+rand()*.009+j*.007)*Math.sin(t)+.027*Math.sin(j+2*t),
-        2.398-(.319+j*j*.00225)*(1-Math.cos(t))+.018*Math.sin(j),
+      points.push([1.22+(.181+rand()*.014+j*.005)*Math.sin(t)+.027*Math.sin(j+2*t),
+        2.398-(.319+j*.021)*(1-Math.cos(t))+.018*Math.sin(j),
         .096+j*.008+.018*Math.sin(2*t+j)])
     }
     wire(points,.009,j%3?0x231f19:0x39332c)
@@ -150,7 +151,7 @@ export function stationProps(group,actions,rattle){
   wire([[1.25,2.37,.14],[1.49,1.95,.16],[1.48,.84,.13],[1.57,.733,.18],[2.23,.733,.12]],.009)
 
   // Riveted steamer trunk with lid break, rolled seams and drop handles.
-  const cx=-2.03
+  const cx=-1.72
   box(cx,1.03,.473,1.35,.61,.72,0xffffff,.018,4)
   box(cx,1.34,.473,1.334,.012,.7,black)
   box(cx,1.415,.473,1.35,.139,.72,0xffffff,.016,4)
@@ -203,7 +204,10 @@ export function stationProps(group,actions,rattle){
     box(-2.95,y+.019,z,1.01,.073,.102,iron)
     for(const x of [-3.35,-2.55])rod([x,y+.03,z],[...dish(0,-.1,0)],.026,iron)
   }
-  wire([[...base],[-3.29,4.03,.96],[-3.36,3.54,1.46],[-3.36,3.49,1.71],[-3.36,3.17,1.6],[-3.34,2,1.49],[-3.3,.74,1.53],[-3.2,-.08,1.75]])
+  wire([[...base],[-3.29,4.03,.96],[-3.36,3.54,1.46],[-3.36,3.49,1.71],[-3.4,3.24,1.423],
+    [-3.4,2.95,1.423],[-3.4,1.1,1.423],[-3.4,.84,1.423],[-3.4,.77,1.51],[-3.4,-.08,1.59]])
+
+  for(const y of [1.1,2.95])box(-3.4,y,1.423,.06,.021,.043,iron)
 
   // Open lattice with telescoping bays and a bolted footplate.
   box(5,.295,.65,1.06,.72,1.06,0xffffff,.031,4)
@@ -238,19 +242,23 @@ export function stationProps(group,actions,rattle){
   box(4.843,1.63,1.231,.026,.097,.022,iron)
   box(5,1.93,1.09,.523,.022,.286,steel)
   for(let i=-1;i<=1;i++){
-    const x=5+i*.078
+    const x=5+i*.068
     rod([x,1.265,1.121],[x,1.35,1.121],.033,iron)
-    wire([[x,1.28,1.121],[x,.95,1.18],[x-.12,.787+i*.046,1.22],[4.49,.73+i*.046,1.214],[4.37,.59,1.23+i*.047],[4.28,-.16,1.22+i*.047]],.022)
+    wire(conduit(i),.022,black,2,64)
   }
-  // Retaining strap on the three outgoing conduits.
-  wire([[4.49,.65,1.17],[4.49,.66,1.236],[4.49,.8,1.236],[4.49,.81,1.17]],.012,white,0,12)
+  // Saddle bolted to the top of the plinth around the three conduits.
+  for(const z of [1.074,1.158]){
+    box(4.62,.76,z,.043,.21,.019,steel)
+    box(4.62,.665,z,.086,.02,.042,iron)
+  }
+  box(4.62,.87,1.116,.043,.02,.103,steel)
   wire([[4.29,-.15,1.22],[3.86,-.18,-2.37],[3.584,.32,-2.5],[3.584,3.6,-2.5],[3.574,3.774,-2.5],[3.47,3.8,-2.5]],.031,steel,0,85)
   for(let i=0;i<9;i++)box(3.55,.83+i*.353,-2.5,.108,.022,.091,iron)
 
   // Folded, windblown leaves, with the low ends resting on the planks.
   for(let i=0;i<221;i++){
     const lid=i<24
-    const x=lid?cx+rand()*1.14:rand()*6.6-3.3,z=lid?.223+rand()*.5:.102+rand()*1.3
+    const x=lid?cx+(rand()-.5)*1.14:rand()*6.6-3.3,z=lid?.223+rand()*.5:.102+rand()*1.3
     if(!lid&&Math.abs(x-cx)<.74&&z<.92)continue
     const y=lid?1.485:.72
     const size=.034+rand()**2*.154
@@ -263,8 +271,26 @@ export function stationProps(group,actions,rattle){
     g.computeVertexNormals()
     add(g.rotateX(-Math.PI/2).rotateY(rand()*6.28).translate(x,y,z),[0x542e13,0x845322,0xa37e28,0x483824,0xdd9b17][Math.floor(rand()*5)])
   }
-  const surfaces=[weathering('fixtures'),weathering('door'),{roughness:.65},{metalness:.28,roughness:.32},weathering('atlas')]
+  const surfaces=[weathering('fixtures'),weathering('door'),{roughness:.65},{metalness:.72,roughness:.22},weathering('atlas')]
   const materials=surfaces.map(surface=>new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,...surface}))
+  // No environment map is bound here. Approximate the bright opening between
+  // the deck and eaves in the reflected direction, fixed to the veranda.
+  applyTexture(materials[3],'station-hardware','')
+  const compileHardware=materials[3].onBeforeCompile
+  materials[3].onBeforeCompile=shader=>{
+    compileHardware(shader)
+    shader.uniforms.porchFront={value:new T.Vector3(Math.sin(yaw),0,Math.cos(yaw))}
+    shader.fragmentShader='uniform vec3 porchFront;\n'+shader.fragmentShader.replace(
+      '#include <lights_fragment_end>',`
+        #include <lights_fragment_end>
+        vec3 ray=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix);
+        float front=dot(ray,porchFront);
+        float porchOpening=smoothstep(.04,.31,front)*smoothstep(-.36,-.09,ray.y)
+          *(1.-smoothstep(.42,.79,ray.y));
+        reflectedLight.indirectSpecular+=material.specularColor*porchOpening*
+          (vec3(.21,.26,.16)+vec3(1.7)*smoothstep(.22,.41,ray.y));
+      `)
+  }
   function mount(partsBySurface,pivot){
     const joint=new T.Group()
     joint.position.copy(pivot)
@@ -301,4 +327,21 @@ export function stationProps(group,actions,rattle){
     mesh.castShadow=mesh.receiveShadow=true
     group.add(mesh)
   })
+}
+
+// Concentric bends preserve the order of the three 44 mm conduits.
+// The outer line in the first bend becomes the inside line at the lip.
+export function conduit(i){
+  const d=i*.068
+  const points=[[5+d,1.28,1.121]]
+  for(let j=0;j<=8;j++){
+    const a=j*Math.PI/16,r=.25+d
+    points.push([4.75+r*Math.cos(a),1.03-r*Math.sin(a),1.121])
+  }
+  for(let j=0;j<=8;j++){
+    const a=j*Math.PI/16,r=.22-d
+    points.push([4.54-r*Math.sin(a),.56+r*Math.cos(a),1.121])
+  }
+  points.push([4.32+d,-.16,1.121])
+  return points
 }

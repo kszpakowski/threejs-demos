@@ -1,9 +1,9 @@
 import {strict as assert} from 'node:assert'
-import {Group,Vector3,Raycaster,PerspectiveCamera} from 'three'
+import {CatmullRomCurve3,Group,Vector3,Raycaster,PerspectiveCamera} from 'three'
 import {banks} from './banks.js'
 import {stationGround,trailZ,elevation} from './stationGround.js'
 import {stationHouse} from './stationHouse.js'
-import {stationProps} from './stationProps.js'
+import {stationProps,conduit} from './stationProps.js'
 import {stationShots,site,world,supports} from './stationLayout.js'
 import {flight} from './travel.js'
 import {shots} from './cameras.js'
@@ -84,9 +84,9 @@ for(const [name,eye,target,fov,id] of stationShots){
   const landmarks=[
     ['knob',.668,1.79,.18],
     ['cable',1.22,2.38,.21],
-    ['trunk handle',-2.03,1.16,.87]
+    ['trunk handle',-1.72,1.16,.87]
   ]
-  if(id==='station-c')landmarks.push(['trunk side',-1.33,1.14,.47])
+  if(id==='station-c')landmarks.push(['trunk side',-1.02,1.14,.47])
   for(const [label,x,y,z] of landmarks){
     const point=world(x,y,z),screen=point.clone().project(camera)
     assert(Math.max(Math.abs(screen.x),Math.abs(screen.y),Math.abs(screen.z))<1,
@@ -99,3 +99,42 @@ for(const [name,eye,target,fov,id] of stationShots){
   }
 }
 console.log('Verified station sightlines in the square reference frames.')
+
+// Sample the tube centre lines at finer spacing than their rendered rings.
+const runs=[-1,0,1].map(i=>new CatmullRomCurve3(conduit(i).map(p=>new Vector3(...p))).getSpacedPoints(256))
+let clearance=Infinity
+for(let i=1;i<runs.length;i++)for(const a of runs[i-1])for(const b of runs[i])
+  clearance=Math.min(clearance,a.distanceTo(b)-.044)
+assert(clearance>.015,'Mast conduits overlap or pinch')
+console.log('Minimum sampled conduit gap (mm)',(clearance*1000).toFixed(1))
+
+// Side-wall blades must turn about their own axle when the door slams.
+const {position,normal}=shell.geometry.attributes
+const rest=position.clone(),normals=normal.clone()
+const v=new Vector3(),u=new Vector3()
+for(const strength of [-1,1]){
+  shell.userData.rattle(strength)
+  const moving=new Set()
+  for(let i=0;i<position.count;i++){
+    v.fromBufferAttribute(rest,i)
+    const offset=u.fromBufferAttribute(position,i).distanceTo(v)
+    assert(offset<.022,'Louvre left its frame')
+    if(offset>.002)moving.add(v.z>-1?'front':v.x<0?'left':'right')
+  }
+  assert.equal(moving.size,3)
+}
+shell.userData.rattle(0)
+assert.deepEqual(position.array,rest.array)
+assert.deepEqual(normal.array,normals.array)
+console.log('Verified louvre travel and exact reset on all three walls.')
+
+// Check actual merged leaf vertices from the side, including the curled tips.
+const fixtures=group.getObjectByName('Station fixtures').geometry.attributes.position
+let lidSamples=0
+for(let i=0;i<fixtures.count;i++){
+  v.fromBufferAttribute(fixtures,i)
+  if(v.y<=1.501||v.y>1.53||v.x< -3||v.x>-.4||v.z<.1||v.z>.9)continue
+  assert(Math.abs(v.x+1.72)<=.675 && Math.abs(v.z-.473)<=.36,'Leaf outside trunk lid')
+  lidSamples++
+}
+assert(lidSamples>0,'Missing trunk leaves')

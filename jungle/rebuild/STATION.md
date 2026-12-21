@@ -47,3 +47,21 @@ The 640 px square review used a paused SwiftShader render and the bridge view 05
 - C looks along the porch from just outside its edge. The first pass clipped the coil behind a near post. The revised pose shows both trunk faces, the knob and the cable. The trunk still occupies less of the frame than in 04C.
 
 The shading under the roof and floor approximates lost skylight. The plinth and trunk share a procedural atlas. Run `node jungle/rebuild/checkStation.mjs` to check square-frame landmarks and shell occlusion as well as terrain and travel. Review the images separately for foliage and partial occlusion. View 05 retained its composition with a mean absolute RGB channel difference of 0.36/255 across the two runs. Other scene edits were concurrent, so this measurement does not isolate the station.
+
+## 04A–C regional review from e566078
+
+Three independent reviewers covered all three 1254 px references in full-height strips. Left owned pixels 0–479, centre 390–869 and right 774–1253, with both overlaps included in the centre review. They also inspected the porch in reverse, the facade from the steps, the roof from above and the conduit bends from beside the plinth. The original reviewers returned for targeted checks.
+
+| Finding | Change and check |
+| --- | --- |
+| B1 · Conduits crossing below the box | Concentric turns and a saddle on the plinth. The sampled gap between the 44 mm tubes is 23.9 mm at minimum. |
+| A1 · Side louvres leaving their frames | Rotate the blade and lip around the axle transformed with each wall. At 0.8 input the old peak displacement was 546 mm. Both full input extremes now stay below 22 mm. Reset restores positions and normals exactly. |
+| A2 · Approach and siding | Removed a visually overlapping post, oriented the timber and cord patterns, folded the litter and added leaves along the trail. Roof and louvre weathering use separate coordinates. |
+| B2 · Door and chest visibility | Repositioned supports and shifted the trunk 310 mm toward the door. Checked the knob, coil and handle against the actual shell. Secured the dish lead to the corner post. |
+| C1 · Veranda | Broke up the straight grain, increased paint wear, tightened the hanging loops and approximated the porch opening in the hardware reflection. The reverse view exposed leaves beside the trunk. Centred the distribution over the lid and checked the curled tips. |
+
+Local capture labels were `station-original-04`, `station-final-04` (first pass) and `station-check-04` (second pass). Reproduce the paused views with `JUNGLE_METAL=1 WIDTH=640 PROXY=1 node jungle/rebuild/stationSurvey.mjs new-label station-c station-b station-a 5` on port 5187. View 05 changed by 0.22/255 mean absolute RGB per channel. All camera poses stayed fixed.
+
+For motion, the 432 × 320 Chrome Metal run used water, AO and mist off, low scale and the navigation buttons from 05 to A, C, A and Pool. Frames at 540, 850, 1130, 1470 and 2000 ms cover each leg. Sampling the camera every 10 ms across the station and bridge transfers gave at least 1.57 m above the elevation function for world X ≥ 23. This measures the eye above terrain and excludes foliage. The shell and equipment have a separate ray test in `checkStation.mjs`.
+
+The left bank remains flatter than the concept. Part of the right window and coil still falls behind porch posts in B. The trunk covers about a quarter of C compared with a third in the reference. The deck has a weaker sheen and the dish is smoother. Changing the calibrated cameras to hide these differences was excluded.

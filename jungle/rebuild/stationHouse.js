@@ -96,7 +96,9 @@ export function stationHouse(group){
         const cy=y+(h-.053)*((j+.5)/rows-.5)
         const angle=.29+.42*(1-j/rows)**2
         const d=(h-.06)/rows*1.12
-        blades.push({start:parts.length,cy})
+        const pivot=new T.Vector3(cx,cy,.001).applyMatrix4(wall)
+        const axis=new T.Vector3(1,0,0).transformDirection(wall)
+        blades.push({start:parts.length,pivot,axis})
         box(0x413e35,slats,cx,cy,.001,w/panes-.037,.012,d,angle)
         box(iron,boards,cx,cy-d*.5*Math.sin(angle),.001+d*.5*Math.cos(angle),w/panes-.036,.018,.012,angle)
       }
@@ -201,22 +203,23 @@ export function stationHouse(group){
   const offsets=[0]
   for(const part of parts)offsets.push(offsets.at(-1)+part.attributes.position.count)
   const {position,normal}=mesh.geometry.attributes
-  const rest=blades.map(({start,cy})=>{
+  const rest=blades.map(({start,pivot,axis})=>{
     const first=offsets[start],last=offsets[start+2]
-    return {first,cy,xyz:position.array.slice(first*3,last*3),n:normal.array.slice(first*3,last*3)}
+    return {first,pivot,axis,xyz:position.array.slice(first*3,last*3),n:normal.array.slice(first*3,last*3)}
   })
   let previous=0
   mesh.userData.rattle=value=>{
     if(value===previous)return
     previous=value
-    for(const {first,cy,xyz,n} of rest){
-      const angle=value*.21*Math.sin(cy*12),c=Math.cos(angle),s=Math.sin(angle)
+    const rotation=new T.Quaternion(),v=new T.Vector3()
+    for(const {first,pivot,axis,xyz,n} of rest){
+      rotation.setFromAxisAngle(axis,value*.21*Math.sin(pivot.y*12))
       for(let j=0;j<xyz.length;j+=3){
-        const y=xyz[j+1]-cy,z=xyz[j+2]-.001,i=first+j/3
-        position.setY(i,cy+c*y-s*z)
-        position.setZ(i,.001+s*y+c*z)
-        normal.setY(i,c*n[j+1]-s*n[j+2])
-        normal.setZ(i,s*n[j+1]+c*n[j+2])
+        const i=first+j/3
+        v.fromArray(xyz,j).sub(pivot).applyQuaternion(rotation).add(pivot)
+        position.setXYZ(i,v.x,v.y,v.z)
+        v.fromArray(n,j).applyQuaternion(rotation)
+        normal.setXYZ(i,v.x,v.y,v.z)
       }
     }
     position.needsUpdate=normal.needsUpdate=true
@@ -243,7 +246,7 @@ function finish(random){
       if(family>1.5 && family<2.5){
         float rain=smoothstep(.92,1.42,houseP.z);
         float wet=smoothstep(.42,.71,.56*cloud+.44*scale+.19*rain);
-        roughnessFactor=mix(.8,.24,wet);
+        roughnessFactor=mix(.78,.16,wet);
         diffuseColor.rgb*=1.-.41*wet;
       }
     `).replace('#include <aomap_fragment>',`
@@ -269,16 +272,19 @@ function finish(random){
       vec2 uvWood=houseSurface.yz;
       float family=houseSurface.x;
       vec2 q=vec2(houseP.x+houseP.z,houseP.y+houseP.z*.65);
-      if(family>1.5 && family<2.5)q=uvWood;
+      if(family>1.5)q=uvWood;
+      if(family>2.5 && family<3.5)q=houseP.xz;
       float damp=1.-smoothstep(.72,1.58,houseP.y);
       float cloud=grain(q*3.1);
       float scale=grain(q*17.);
       float pores=grain(q*293.);
       float weathering=.33*cloud+.29*scale+.23*grain(q*54.)+.15*pores;
-      float fiber=grain(uvWood*vec2(23.,214.)+cloud*1.1);
+      float warp=grain(uvWood*vec2(3.,11.));
+      vec2 grainUV=uvWood+vec2(0.,.019*warp+.008*cloud);
+      float fiber=grain(grainUV*vec2(32.,163.));
       vec3 coat=diffuseColor.rgb;
       if(family>.5 && family<1.5){
-        float wear=weathering+.086*damp+.13*(fiber-.5)+.19*(pores-.5);
+        float wear=weathering+.12*damp+.06*(scale-.38)+.13*(fiber-.5)+.19*(pores-.5);
         float peel=smoothstep(.68,.74,wear);
         coat=mix(coat,vec3(.19,.142,.094),peel);
         coat*=1.-.32*damp;
@@ -299,12 +305,13 @@ function finish(random){
         coat*=.35+1.23*pores;
       }else if(family>1.5){
         // Dark waterlogged wood exposed in streaks between worn golden ridges.
-        float ring=grain(uvWood*vec2(5.,91.)+cloud*.64);
-        float scrape=smoothstep(.57,.72,.48*ring+.32*fiber+.2*scale);
+        float ring=grain(grainUV*vec2(9.,68.));
+        float scrape=smoothstep(.56,.76,.32*ring+.24*fiber+.24*scale+.2*cloud);
         coat*=vec3(.55,.58,.61)*(.41+.93*fiber);
-        coat=mix(coat,vec3(.402,.255,.141),scrape);
+        coat=mix(coat,vec3(.298,.185,.102),scrape);
         coat=mix(coat,vec3(.107,.112,.029),smoothstep(.59,.71,weathering+.13*(pores-.5)));
-        coat*=.54+.88*pores;
+        coat*=.65+.72*pores;
+        if(houseP.z>1.48 && houseP.y<.721)coat*=1.34;
         if(houseP.y>.717 && houseP.y<.721 && houseP.z>0. && houseP.z<1.48){
           float edge=abs(fract(houseP.z*(9./1.48))-.5);
           coat*=1.-.68*smoothstep(.42,.47,edge);

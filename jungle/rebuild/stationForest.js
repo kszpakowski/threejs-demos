@@ -19,7 +19,14 @@ export function stationForest(group,redraw){
   const sprays=crownSprays(group,batch,redraw)
   const twig=batch(group,new T.CylinderGeometry(1,1.08,1,11,3),'post')
   const stone=batch(group,new T.DodecahedronGeometry(1,0),'rock')
-  const litter=batch(group,new T.OctahedronGeometry(1),null)
+  const leaf=new T.PlaneGeometry(2,2,6,2)
+  const vertices=leaf.attributes.position
+  for(let i=0;i<vertices.count;i++){
+    const u=vertices.getX(i),v=vertices.getY(i)
+    vertices.setXYZ(i,v*(1-.98*u*u),.6*u*u+.48*Math.abs(v),u)
+  }
+  leaf.computeVertexNormals()
+  const litter=batch(group,leaf,null,true)
   const green=()=>new T.Color().setHSL(0.19+0.094*rnd(),0.39+0.26*rnd(),0.063+0.153*rnd())
   const trees=[]
   for(let i=0;i<1220;i++){
@@ -99,6 +106,14 @@ export function stationForest(group,redraw){
         x,elevation(x,z)-.013,z,s*.58,s,s,-.22-.68*rnd(),j*2.4+i,0)
     }
   }
+  // Fallen leaves collect along the edge of the worn trail.
+  for(let i=0;i<510;i++){
+    const x=23.5+5.9*rnd(),side=i%2?1:-1
+    const z=trailZ(x)+side*(.14+1.93*Math.sqrt(rnd()))
+    const size=.032+.08*rnd()
+    litter([0x856121,0x563119,0x776b25,0x432619][i%4],x,elevation(x,z)+.006,z,
+      .43*size,.014,size,.12*rnd(),6.28*rnd(),.18*rnd())
+  }
   const posts=[],risers=[]
   for(let i=0;i<4;i++){
     const x=24.18+i*0.53,z=trailZ(x)
@@ -108,14 +123,14 @@ export function stationForest(group,redraw){
       points.push(new T.Vector3(px,elevation(px,pz)+.007-0.084*(j/5)**6,pz))
     }
     risers.push(new T.TubeGeometry(new T.CatmullRomCurve3(points),16,.083,10))
-    if(i!==1){
+    if(i===0||i===3){
       const px=x-.87,pz=z+.76,py=elevation(px,pz)
       twig(0x736044,px,py+.49,pz,.099,1.23,.099)
       posts.push(new T.Vector3(px,py+.93,pz))
     }
   }
   const timber=new T.MeshStandardMaterial({color:0x71503a})
-  textureSurface(timber,'post')
+  textureSurface(timber,'trailRiser')
   group.add(new T.Mesh(mergeGeometries(risers),timber))
   const lines=[]
   for(const post of posts){
@@ -127,11 +142,11 @@ export function stationForest(group,redraw){
   }
   for(let i=1;i<posts.length;i++){
     const a=posts[i-1],b=posts[i],mid=a.clone().lerp(b,0.5)
-    mid.y-=0.075
+    mid.y-=0.13
     lines.push(new T.TubeGeometry(new T.CatmullRomCurve3([a,mid,b]),18,0.024,8))
   }
   const cord=new T.MeshStandardMaterial({color:0x9c8359})
-  textureSurface(cord,'tie')
+  textureSurface(cord,'trailCord')
   group.add(new T.Mesh(mergeGeometries(lines),cord))
   wood.finish()
   limbs.finish()

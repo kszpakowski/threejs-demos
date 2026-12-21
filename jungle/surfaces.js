@@ -115,6 +115,10 @@ const surfaces = {
   post: 'float exposed = smoothstep(0.97,1.08,abs(localPoint.y)); vec3 wood = localPoint.xzy;' + timber,
   cable: 'vec2 cord = meshUV.yx;' + rope,
   rail: 'vec2 cord = vec2(meshUV.y, meshUV.x * 140.0);' + rope,
+  trailRiser: `float exposed=0.;
+    float angle=6.283185*meshUV.y;
+    vec3 wood=vec3(cos(angle),sin(angle),meshUV.x*4.+worldPoint.x);` + timber,
+  trailCord: 'vec2 cord = vec2(meshUV.y, meshUV.x * 36.0);' + rope,
   tie: 'vec2 cord = vec2(meshUV.x, meshUV.y * 16.0);' + rope,
 
   canopy: /* glsl */ `

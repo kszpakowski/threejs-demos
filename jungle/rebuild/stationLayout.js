@@ -6,7 +6,7 @@ export const dishBase=[-2.95,4.35,.76]
 export const ridge=4.97
 export const frontPitch=(ridge-3.45)/3.98
 export const rearPitch=(ridge-3.48)/2.92
-export const supports=[-3.4,-0.92,1.84,3.4]
+export const supports=[-3.4,-1.29,1.935,3.4]
 export const origin=new T.Vector3(32,11.65,14.8)
 export const yaw=-1.88
 export const world=(x,y,z)=>new T.Vector3(x,y,z).applyAxisAngle(new T.Vector3(0,1,0),yaw).add(origin)
