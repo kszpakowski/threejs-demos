@@ -12,7 +12,7 @@ export const anchors={
 
 // Local ellipsoid centers and radii, shared by the root feet and rock surfaces.
 export const rootStones=[
-  [-.32,.095,-.66,.69,.56,.58],
-  [.43,.04,.78,.62,.44,.55],
-  [-.88,.01,.32,.43,.32,.4]
+  [-.39,.09,-.75,.71,.56,.59],
+  [.48,.04,.92,.62,.44,.55],
+  [-1.16,.035,.56,.42,.3,.38]
 ]

@@ -104,9 +104,9 @@ function vines(group,actions,rand){
       path.push(v(.51*x+dx+.2,.44+rand()*2.9,.51*z+dz*.68))
     }else{
       path.push(v(.16+dx*.53,1.25+rand()*.52,dz*.59),
-        v(base.x*.78+dx*.42,base.y+.05,base.z*.8+dz*.48),
-        v(base.x+dx*.97,base.y*.57,base.z+dz*.93),
-        v(base.x+dx*1.21,-.19,base.z+dz*1.21))
+        v(base.x*.82+dx*.36,base.y+.02,base.z*.85+dz*.38),
+        v(base.x+dx*.78,base.y*.55,base.z+dz*.77),
+        v(base.x+dx*.94,-.19,base.z+dz*.94))
     }
     root(path,loose?.009+rand()*.012:.017+.057*rand()**2,loose)
   }

@@ -17,19 +17,20 @@ function boulder([cx,cy,cz,rx,ry,rz],index){
     const x=position.getX(i),y=position.getY(i),z=position.getZ(i)
     const noise=(s,stretch=1)=>field.noise(x*s+17*index,y*s*stretch+4,z*s+5)
     const bulge=noise(1.63)
-    const layer=noise(3.2,2.1)
+    const layer=noise(3.2,1.18)
     const chip=noise(9,1.3)
     const pore=noise(27)
     const vein=Math.abs(noise(3.3)+.19*chip)
     const fissure=(1-smoothstep(vein,.01,.095))*smoothstep(layer,-.23,.33)
-    const r=1+.22*bulge+.062*layer+.033*chip+.014*pore-.041*fissure
+    const pitted=smoothstep(noise(2.4),-.32,.4)
+    const r=1+.185*bulge+.046*layer+.026*chip+.013*pore*pitted-.036*fissure
     const px=x*r*rx,py=y*r*ry,pz=z*r*rz
     const level=cy+py+.055*x-.036*z
     position.setXYZ(i,cx+px,level,cz+pz)
     const damp=1-smoothstep(level+.085*chip,.025,.25)
     const moss=damp*smoothstep(noise(5)+pore*.36,-.67,.22)
     const value=(1+.34*layer+.26*chip+.25*pore)*(1-.59*fissure)*(1-.32*damp)
-    color.push(value*(1-.53*moss),value*(.96-.33*moss),value*(.86-.75*moss))
+    color.push(value*(1-.53*moss),value*(.96-.21*moss),value*(.86-.75*moss))
     uv.setXY(i,uv.getX(i)*2,uv.getY(i))
   }
   geo.setAttribute('color',new T.Float32BufferAttribute(color,3))
@@ -47,7 +48,7 @@ function boulder([cx,cy,cz,rx,ry,rz],index){
 
 export function rootBoulders(limestone){
   const material=new T.MeshStandardMaterial({
-    map:limestone,bumpMap:limestone,bumpScale:.105,vertexColors:true,roughness:.71
+    map:limestone,bumpMap:limestone,bumpScale:.058,vertexColors:true,roughness:.71
   })
   const rocks=new T.Mesh(mergeGeometries(rootStones.map(boulder)),material)
   rocks.name='Weathered root stones'
