@@ -64,10 +64,12 @@ function vault(group,edge,rock){
     // Round the portal and break the wall into recessed beds and projecting ledges.
     const portal=Math.max(0,1-Math.abs(i-128)/14)
     y+=portal*Math.max(0,1-Math.abs(j-34)/12)*(.86*portal-.42)
-    r+=.34*sin(4*y+2*n+sin(7*a))*(1-b)
+    const ledge=sin(4*y+2*n+sin(7*a)+1.2*sin(3*a))
+    r+=.35*ledge*(1-b)
+    y+=b*(.14*noise.noise(x*6,y*6,z*6)+.24*sin(9*a)*cos(3*r))
     r+=n*.87+(.5*cos(5*a)+.25*sin(11*a))*(1-b)
     y+=n*(.25+b*.8)+.4*sin(4*a)*b
-    return [r*sin(a),y,r*cos(a),i/w*10,j/27,.55+n*.63+.15*sin(y*4+sin(7*a))]
+    return [r*sin(a),y,r*cos(a),i/w*10,j/27,.71+n*.64+.17*ledge]
   },(i,j)=>i>=116&&i<140&&j<34)
   group.add(new T.Mesh(shell,rock))
   const rim=[]
@@ -122,13 +124,23 @@ export function cenote(actions,edge,limestone){
     const c=Math.max(.15,tint.getX(i))*T.MathUtils.lerp(.48,1,T.MathUtils.smoothstep(y,0,.7))
     tint.setXYZ(i,c*(1-.55*moss),c*(1-.21*moss),c*(1-.73*moss))
   }
-  const curtain=grid(168,96,(i,j)=>{
-    const a=tau*i/168,t=j/96,y=9*t-1.42
-    const flute=.13*sin(a*22+.3*y)+.06*sin(a*49+.3*y)+.035*sin(a*71+y)
-    const r=.84+flute+.23*sin(5*a)+1.32*(1-t)**6+1.6*t**5+.12*sin(2*y+a)
-    return [-5.92+sin(a)*r,y,cos(a)*r-.15,i/80,j/85,.77+flute*1.8]
+  // Flowstone thickens where water fans onto the floor and at the ceiling.
+  const curtain=grid(380,164,(i,j)=>{
+    const a=tau*i/380,t=j/164,y=9*t-1.42
+    const foot=Math.exp(-Math.max(0,y)*.97)
+    const phase=a+.045*sin(2*y+4*a)+.014*sin(4*y+7*a)
+    const runnel=(1-Math.abs(sin(phase*17+.35*sin(11*a)+.12*y)))**2
+    const crinkle=noise.noise(11*sin(a),y*.71,11*cos(a))
+    const grain=noise.noise(36*sin(a),y*6,36*cos(a))
+    const flute=.14*sin(phase*15)+.09*sin(phase*31)-.105*runnel+.1*crinkle
+    const r=1.05+flute+.23*sin(5*a)+.78*foot+1.84*t**4+.046*grain
+    const shade=.96+flute*1.35+.46*crinkle+.24*grain-.47*runnel
+    return [-6.15+sin(a)*r,y,cos(a)*r-.34,i/140,j/75,
+      Math.max(.13,shade)*(.56+.44*T.MathUtils.smoothstep(y,0,.32))]
   })
-  group.add(new T.Mesh(curtain,mineral(0xffa05a,layers.bark,.29)))
+  const calcite=mineral(0xffa45d,limestone,.37)
+  calcite.bumpScale=.29
+  group.add(new T.Mesh(curtain,calcite))
   const beach=(x,z)=>.30*(x-4.3)-.033*(z+2.55)**2+.09*noise.noise(x*2,0,z*2)
     -.28*Math.max(0,4-x)**2
   group.add(new T.Mesh(grid(122,169,(i,j)=>{
@@ -165,15 +177,25 @@ export function cenote(actions,edge,limestone){
   scatter(stone,3,i=>[
     [-.48,.09,.04,.68,.61,.66],[.67,.04,.44,.62,.44,.57],[.27,0,-.56,.63,.54,.6]
   ][i].concat(0xfff4d6)).material.map=limestone
-  const fang=new T.ConeGeometry(1,1,7,5).rotateX(PI)
-  const p=fang.attributes.position
-  for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+.5)
-  scatter(fang,910,()=>{
-    const k=(65+Math.floor(rand()*45))*257+Math.floor(rand()*256)
-    const p=v().fromBufferAttribute(wall,k)
-    const s=.055+.32*rand()**3
-    return [p.x,p.y-s*(1+rand()*4),p.z,s,s*6+.45,s,0xd7ccb3,.07*sin(k)]
-  }).material.map=limestone
+  // Cluster fluted pendants around seepage points on the displaced roof.
+  const clusters=Array.from({length:138},()=>[
+    63+Math.floor(rand()*45),Math.floor(rand()*256),.07+.32*rand()**2
+  ])
+  for(let type=0;type<3;type++){
+    const fang=grid(14,11,(i,j)=>{
+      const a=i*tau/14,t=j/11
+      const r=(.025+.65*t**.68+.88*t**4)*(1+.2*sin(5*a+type)+.14*cos(3*a+t*3))
+      return [r*sin(a)+.21*sin(t*4+type),t,r*cos(a),i/25,t,1.35-.8*t]
+    })
+    const batch=scatter(fang,370,i=>{
+      const [row,col,scale]=clusters[i%clusters.length]
+      const k=(row+Math.floor(6*rand()-3))*257+(col+Math.floor(7*rand())+253)%256
+      const p=v().fromBufferAttribute(wall,k)
+      const s=scale*(.29+rand()*.77),length=s*(1+rand()**3*4)
+      return [p.x,p.y-length,p.z,s,length+.22,s*(.7+rand()),0xe4d7b6,.06*sin(k)]
+    })
+    batch.material=rock
+  }
   scatter(new T.IcosahedronGeometry(1,0),560,()=>{
     const a=rand()*tau,r=1.48+1.9*rand()
     return [sin(a)*r,8.1+rand()*1.7,cos(a)*r,.18,.07,.37,0x426a27,rand()]
