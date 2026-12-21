@@ -2,7 +2,7 @@
 
 ## Select the least speculative source
 
-Use a real additional view when available. Start with a close-up of an existing frame when only surface detail is missing. For an unseen connection, name the hidden surface and specify how the camera must move to uncover it. A moving-camera GIF is one way to request linked viewpoints when independent generations drift. It does not guarantee consistent 3D geometry.
+For a real place, search for actual photographs. Never fill gaps in site coverage with generated camera moves. Restrict generation to [unresolved detail studies](../SKILL.md#references-before-detail-modeling). Use the camera prompts below for invented settings. Start with a close-up of an existing frame when only surface detail is missing. For an unseen connection, name the hidden surface and specify how the camera must move to uncover it. A moving-camera GIF is one way to request linked viewpoints when independent generations drift. It does not guarantee consistent 3D geometry.
 
 **Prompt for a missing angle**
 

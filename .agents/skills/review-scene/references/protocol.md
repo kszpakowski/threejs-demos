@@ -52,7 +52,7 @@ Use the independent brief for a first assessment or a fresh review after changes
 
 1. Merge duplicate symptoms by location. Reproduce the problem before adopting a diagnosis. If reviewers disagree, obtain the cheapest deciding view or toggle. Prefer explicit user choices and measured connections over inferred visual detail.
 2. Keep a short record per item with ID, priority, evidence, owner, hypothesis, change, acceptance test, control and status. Address blocked access and broken geometry before surface polish. For an audit-only task return the ranked findings and stop.
-3. Before each modeling pass the main agent [generates and verifies missing references](../../prepare-references/SKILL.md#references-before-detail-modeling), uses them for the fixes, saves matched comparisons and preserves the baseline. Include all added views in regional coverage and the single specialist review. Reviewers never apply changes.
+3. Before each modeling pass the main agent [sources and verifies missing references according to location type](../../prepare-references/SKILL.md#references-before-detail-modeling), uses them for the fixes, saves matched comparisons and preserves the baseline. Include all added views in regional coverage and the single specialist review. Reviewers never apply changes.
 4. Choose a fresh independent review or ask the original reporters to verify their own findings. For a fresh review use the independent brief above. Compare prior findings only after reports arrive.
 
 **Targeted recheck brief for a returning reporter**

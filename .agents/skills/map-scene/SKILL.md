@@ -5,9 +5,9 @@ description: Survey an existing scene before changing its extent or integrating 
 
 # Map a 3D Scene
 
-For a first scene or new location, keep the initial map textual. Continue with [web photo research](../prepare-references/SKILL.md#references-before-generation) even when supplied media cover the site. Verify [three separate generations](../prepare-references/SKILL.md#before-handing-off-to-blockout) before creating geometry or camera rigs.
+For a first scene or new location, keep the initial map textual and [classify the location](../prepare-references/SKILL.md#decide-what-is-real). Continue with [web photo research](../prepare-references/SKILL.md#references-before-generation) even when supplied media cover the site. Verify [three documented viewpoints](../prepare-references/SKILL.md#before-handing-off-to-blockout) before creating geometry or camera rigs.
 
-For a new location, survey only the existing scene and describe the proposed route and dimensions in words. Hand these constraints to [prepare-references](../prepare-references/SKILL.md#concepts-before-blockout) for concept generation before creating any new proxy, mesh or camera rig.
+For a new location, survey only the existing scene and describe the proposed route and dimensions in words. Hand these constraints to [prepare-references](../prepare-references/SKILL.md#concepts-before-blockout) for reference selection before creating any new proxy, mesh or camera rig.
 
 Map the live scene root, old caps, actual boundary vertices, water height and free cross-section along both directions. Record a feasible path and the first shared sightline before choosing destination cameras. Follow [connected locations](../expand-scene/SKILL.md#connected-locations).
 

@@ -25,7 +25,7 @@ Include the [reviewer instructions](references/protocol.md#read-only-reviewers) 
 
 ## Reference coverage in every review
 
-Report missing angles and insufficient detail in writing, including on rechecks. Identify the source image, unresolved feature and perspective needed to reveal it. Distinguish missing evidence from a confirmed model defect. Only the main agent [generates missing views before modeling](../prepare-references/SKILL.md#references-before-detail-modeling). On recheck compare each new reference with its anchor and corresponding render, then report whether the original gap is resolved.
+Report missing angles and insufficient detail in writing, including on rechecks. Identify the source image, unresolved feature and perspective needed to reveal it. Distinguish missing evidence from a confirmed model defect. Only the main agent [selects replacement references before modeling](../prepare-references/SKILL.md#references-before-detail-modeling). On recheck compare each new reference with its anchor and corresponding render, then report whether the original gap is resolved.
 
 ## Compare actual images
 

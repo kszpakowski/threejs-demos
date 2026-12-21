@@ -1,50 +1,48 @@
 ---
 name: prepare-references
-description: Research web photographs and generate three separate reference views before blocking out any new 3D scene or location, even with user images or video. Also prepare detail views, extract frames and review upscales.
+description: Decide whether a scene reconstructs a real place or invents one. Research photographs, select real views or generate fictional concepts, resolve detail gaps, extract frames and review upscales.
 ---
 
 # Prepare 3D References
 
 Start at the stage matching the request. When given an existing sequence, preserve it and inspect it first. When asked for stills only, deliver stills. Do not start a new animation or edit the 3D scene as a side effect.
 
+## Decide what is real
+
+Before researching a new location or resuming work, record the choice and its basis in the scene brief. A named site, address or request to reproduce an actual photographed space calls for reconstruction, even with stylized rendering. An invented setting inspired by a place calls for design. For mixed projects use the real workflow for the site and isolate invented additions in separate studies. If the distinction is unclear, inspect the brief and sources first. Ask only if the answer changes the work and remains unresolved.
+
 ## References before generation
 
-Before writing a generation prompt or requesting any scene artwork, collect visual references for the brief. This includes concept A, additional views, details and generated texture sources.
-
-1. Inspect supplied images and footage. For every new scene or location, **also search the web for additional photographs**, even if the supplied material appears complete. For a real site search by local name and check viewpoint, date and landmark placement. For invented subjects search for real analogues. Open the photographs themselves. Replace inaccessible results. Captions, search snippets and extracted frames cannot fulfill this web research step.
-2. Before drafting the first prompt, save a source log in the project. Include the inspected web photo URLs, any supplied file paths, the visible feature to carry into the description and its intended view. Distinguish observed features, design assumptions and files actually passed to the generator. For example, use a period radio desk for equipment spacing and a separate shutter photograph for the direction of light.
-3. Build the prompt from these observations and the measured scene constraints. If key motifs lack visual evidence, resolve the gap before prompting. Reuse a verified set across views and revisions, researching only newly exposed subjects. For restoration use the original frames as evidence.
+For both workflows inspect supplied media and search the web for additional photographs before any image prompt or blockout. Open the photographs themselves. Replace inaccessible results. Save URLs, file paths or timestamps, visible features, intended views and uncertainties. Separate observations from assumptions and record which images actually enter a generator. Reuse verified evidence on later passes. For extraction or restoration alone preserve the originals and stay within the request.
 
 ## Concepts before blockout
 
-Complete [references before generation](#references-before-generation) first. Use photorealistic images by default. Stylize only when requested. A supplied video or complete photo set remains source material when the task is to build a new scene. Extraction and restoration alone are separate tasks.
+Survey existing boundaries where applicable. Keep the initial layout textual until the relevant checks pass. Use the same rules on resume. A, B and C name distinct viewpoints in both workflows.
 
-For every new location, generate the concept images **before** creating any proxy, building the destination, or setting its production cameras. Survey the existing world first for dimensions, access and light. For a resumed location, reuse its verified pre-blockout concepts. If they are missing, pause construction and create an independent set now.
+### Real places
 
-1. Use an image generator for one standalone wide establishing image A from the brief, real-world cues and any supplied inspiration. In Jungle use a square, photorealistic field photograph with natural light, irregular silhouettes, plausible scale and weathered surfaces. Use the existing boundary only to establish continuity. Never condition these concepts on a render of the new location, a primitive mockup, a low-poly image or a blocky composition.
-2. Save and open A. Check style, layout and shared landmarks against the photographs. Resolve contradictions before continuing. Make two further, separate image-generation calls, one for B and one for C. Pass the approved A image itself as a reference input to **each** call. Move the camera to two distinct positions that reveal new spatial information. Preserve identity, scale and light. If A changes, regenerate both dependent views.
-3. Save and open all three images. Check scale, access, sightlines and shared landmarks across views. Regenerate inconsistent views before modeling. Record paths, prompts, parent images, camera intentions and inferred details. Keep these originals separate from later captures and use them for modeling, comparison overlays and independent review.
-4. Reject a triptych, board, crops from a board, duplicate files, video frames, manual sketches and scene renders as substitutes. A gallery may summarize the three verified originals afterward.
+1. Search for photographs of the actual site using local names, nearby landmarks, streets, directions and the target period. Check identity, date where available, viewpoint and shared landmarks. Resolve conflicts between dates before combining evidence.
+2. Select an establishing photograph A and two different positions B and C from inspected web or supplied photographs. Authentic video frames with timestamps may supplement coverage. Prefer originals over restored versions. Preserve source links when local copies are unavailable.
+3. If an angle is missing, search again from that direction or choose another documented viewpoint. If still insufficient, report the missing coverage and pause the affected blockout. Never synthesize a missing overview, street layout or camera reference. A complete photographic set needs no generator. Use [match-cameras](../match-cameras/SKILL.md) to fit the documented views.
+
+### Invented places
+
+1. Research real analogues. Generate one detailed establishing image A from the observations and brief. Default to photorealism unless another style is requested. Save, open and verify A before continuing.
+2. Make two separate image-generation calls for B and C, passing the approved A image itself to each. Choose different camera positions revealing new spatial information. Preserve landmarks, scale and light. Regenerate inconsistent views and renew both if A changes.
+3. Record prompts, input files and individual output paths. Never substitute video frames, rough proxies or destination renders. If generation is unavailable, report the missing views and pause the fictional blockout.
 
 ## Before handing off to blockout
 
-Save the evidence with the location and report the source links, three original paths and comparison outcome to the user before starting geometry. Check these items again on resume.
-
-- Inspected web photographs with visible observations used in the prompts, separate from supplied media.
-- Three individual generation records with prompt, input images and one output path each. Verify that B and C both used the accepted A.
-- A comparison of the opened originals identifying shared landmarks, what each new viewpoint reveals and any discrepancies. Check real geography against the photographs. Generated details remain hypotheses.
-
-If any check fails, return to the earliest missing step. If search, image access or generation is unavailable, state what is missing and stop before any temporary proxy or camera setup. A request limited to planning or concept art ends within that scope.
+Open each original separately. Verify the source log, including inspected web photographs. For real views check provenance and viewpoint. For invented views check three separate generation records and the shared A input. Reject duplicates, boards and board crops. Compare landmarks, sightlines and scale. Resolve material conflicts before modeling. Report the decision, sources, paths or links for A, B and C, and comparison result to the user before geometry or camera setup. Repeat on resume using verified prior records.
 
 ## References before detail modeling
 
-**Before modeling or revising a detail in every iteration, the main agent must generate any missing reference views.** Apply this after initial review, on resumed work and before each corrective pass. For planning or review alone, report gaps without generating assets.
+Before each pass, including fixes and resumed work, map each intended detail to a verified view at sufficient scale. Record the missing feature and angle. For review alone report gaps without generating assets.
 
-1. Combine reviewer findings with your own inspection. For each intended change record the detail, what must be visible, the required perspective and the supporting image ID or missing view. Reuse an inspected reference only if it resolves the detail at the intended scale. A crop can show existing pixels. It cannot reveal hidden geometry.
-2. For each gap follow [references before generation](#references-before-generation), then generate the required still or close-up using the original approved wide concept (A in Jungle) as the common anchor. Move the viewpoint to expose hidden faces or joints. For example, a distant side view and an interior cockpit view leave the exterior nose unresolved. Generate an exterior three-quarter close-up showing the nose, windshield and their junction before shaping them. Never use a scene render or blockout as the design source.
-3. Save and open each image. Check that the missing feature is legible and that identity, proportions, attachments, materials and light agree with the anchor. Reject and regenerate inconsistent or uninformative views. Record the image ID, path, parent, prompt, viewpoint, inferred features and affected details separately from diagnostic captures.
-4. Start that detail only when the required views pass. A prompt, screenshot, inspection orbit or enlarged blurry crop cannot clear a gap. If a new gap appears during work, pause that detail and repeat this check. If generation is unavailable or no consistent image can be obtained, report the blocked detail and continue independent work with sufficient evidence.
-5. Use the verified views while modeling. Include each new reference, its anchor, relevant crops and matched renders from the new perspective in the next review. Record the result per detail.
+- **Real feature:** inspect existing photographs and authentic footage first. Then search specifically for photographs of that feature, including alternate names and angles. If found, use the photograph directly. Only after documenting an unsuccessful targeted search may the main agent generate a close-up confined to the unresolved detail, anchored to the closest verified photograph. Mark it as a synthetic hypothesis in the log and review. Never use it to establish geography, measurements, inscriptions or identity. When exact fidelity is essential, leave the feature unresolved until documented.
+- **Invented feature:** after [research](#references-before-generation), generate missing close-ups from the original approved concept. For fictional additions to a real setting preserve the documented site and isolate the addition. Never condition design references on a scene render.
+
+Save or link each view, open it and verify visibility, proportions and connections against its anchor. Record provenance, prompt and inputs where applicable. Pause only unresolved details and continue independent work. Include new references, their status, anchors and matched renders in the next review.
 
 ## Establish evidence
 
@@ -54,7 +52,7 @@ If any check fails, return to the earliest missing step. If search, image access
 
 ## Choose a branch
 
-- For an unseen underside, back face or connection, generate a targeted oblique still using the anchor. For several linked poses consider a short camera move. Read [missing shots, ChatGPT GIFs and restoration](references/camera-sequence.md) for prompts, capability limits and rejection tests.
+- For an invented underside, back face or connection, generate a targeted oblique still using the anchor. For several linked poses consider a short camera move. Read [missing shots, ChatGPT GIFs and restoration](references/camera-sequence.md) for prompts, capability limits and rejection tests.
 - For a supplied GIF or video, read the same guide and run [extract_frames.py](scripts/extract_frames.py) with a fresh output directory when appropriate. Keep original timing and duplicates. Label cuts and compare adjacent frames before selecting views. Upscale selected originals independently.
 - For already complete images, identify a full view and a matched detail for each subject. Map crop bounds back to the original before fitting a camera.
 

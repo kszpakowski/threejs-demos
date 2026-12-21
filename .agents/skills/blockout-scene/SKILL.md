@@ -10,7 +10,7 @@ The first working viewer must include [clickable camera markers and browser test
 Before any proxy, mesh or camera rig for a new scene or location, verify the [reference handoff](../prepare-references/SKILL.md#before-handing-off-to-blockout) yourself, including on resume.
 
 1. Check the inspected web photo URLs and their observations. User photos and footage alone fail this check.
-2. Open A, B and C individually. Verify three separate generations and A as an image input to both B and C. Reject a board, its crops, extracted frames or render-derived targets even if three files exist.
+2. Open A, B and C individually. For [real places](../prepare-references/SKILL.md#real-places) verify actual photos or authentic video frames and reject synthetic views. For [invented places](../prepare-references/SKILL.md#invented-places) verify separate generations with A as input to B and C. Reject a board, its crops and render-derived targets in both cases.
 3. Compare landmarks and viewpoint changes with the recorded result. If evidence is missing or inconsistent, stop and return to [prepare-references](../prepare-references/SKILL.md#references-before-generation) before writing any blockout code. Keep proxy captures separate from originals.
 
 Open the existing boundary and attach the proxy to the same scene. Test through the real controls both ways. Inspect the seam from the side and measure eye and near-plane clearance before detailing. Resolve blocked passages in geometry or routing. Follow [connected locations](../expand-scene/SKILL.md#connected-locations).

@@ -7,7 +7,7 @@ description: Populate a scene with props, vegetation, surface debris, wear or pr
 
 For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
 
-Before authoring details in each iteration, check [detail reference coverage](../prepare-references/SKILL.md#references-before-detail-modeling). Wait for the main agent to generate and verify any missing views before changing the affected detail.
+Before authoring details in each iteration, check [detail reference coverage](../prepare-references/SKILL.md#references-before-detail-modeling). Wait for the main agent to source and verify any missing views before changing the affected detail.
 
 Read use patterns before filling space. Identify the focal silhouette, negative space, traffic, access, maintenance, environmental exposure and what should remain undisturbed. Distinguish required details from optional storytelling and recorded exclusions.
 

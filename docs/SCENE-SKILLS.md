@@ -1,6 +1,6 @@
 # Reusable skills for building and expanding 3D worlds
 
-The project includes 18 skills. For every first scene or new location, [inspect additional web photographs](../.agents/skills/prepare-references/SKILL.md#references-before-generation) even with supplied photos or video. Before any blockout, verify the [source log and three separate generations](../.agents/skills/prepare-references/SKILL.md#before-handing-off-to-blockout). A contact sheet cannot replace the originals.
+The project includes 18 skills. For every first scene or new location, [inspect additional web photographs](../.agents/skills/prepare-references/SKILL.md#references-before-generation) even with supplied photos or video. Before any blockout, verify the [source log and three distinct viewpoints](../.agents/skills/prepare-references/SKILL.md#before-handing-off-to-blockout). A contact sheet cannot replace the originals.
 
 ## First working viewer
 
@@ -37,7 +37,7 @@ Start with a small workflow that can extend one area, preserve what already work
 
 ## Wave 1 — Build the first extension
 
-For every new location, [generate the concept set](../.agents/skills/prepare-references/SKILL.md#concepts-before-blockout) before blockout. The catalogue numbers identify skills. The workflow below shows how to combine them.
+For every new location, [select real photographs or generate fictional concepts](../.agents/skills/prepare-references/SKILL.md#concepts-before-blockout) before blockout. The catalogue numbers identify skills. The workflow below shows how to combine them.
 
 | Skill | When to use it | Deliverable and completion check |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ Every new accessible location requires working navigation. For Jungle follow the
 1. Read the scene map or create the missing portion. Identify the existing edge and what the user should be able to see or reach beyond it.
 2. Capture the old side, the future connection and one unrelated control. Preserve the existing cameras. Add inspection poses for surfaces they cannot see.
 3. List the shared constraints at the join. Include position, direction, width, elevation, collision, visible material scale and lighting where relevant. Identify who owns each shared surface.
-4. [Collect and inspect visual references](../.agents/skills/prepare-references/SKILL.md#references-before-generation) and record which observations inform the prompt. Generate and inspect three detailed concepts before creating any proxy. Use A to anchor B and C. Reject blocky images and render-derived targets.
+4. [Classify the location](../.agents/skills/prepare-references/SKILL.md#decide-what-is-real). Use actual photographs for real sites. Search for missing details before synthesizing a labeled close-up. For invented locations generate A, then B and C separately using A.
 5. Block out the destination and a plausible continuation. Cross the join in both directions. Check oblique views, occlusion and the skyline before increasing detail.
 6. Replace the most visible proxies first. Reuse existing assets and material families when suitable. Keep local random placement stable outside the edited area.
 7. Enter through the live controls, select a local view, test object actions and return. Verify the integrated result under the original conditions and in motion. Compare cost against the baseline. Record the next open boundary and any remaining uncertainty.
@@ -65,7 +65,7 @@ A requested extension should have a useful endpoint. A distant landmark may only
 
 | Skill | When to use it | Deliverable and completion check |
 | --- | --- | --- |
-| 6. [`prepare-references`](../.agents/skills/prepare-references/SKILL.md) | Work from a concept, photograph, sequence or incomplete set of views. | Preserve source files, select key views, index crops and label inferred surfaces. Generate the initial concept set for every new location. Seek additional evidence for named unknowns. Reject views that contradict established landmarks. |
+| 6. [`prepare-references`](../.agents/skills/prepare-references/SKILL.md) | Work from a concept, photograph, sequence or incomplete set of views. | Preserve source files, select key views, index crops and label inferred surfaces. Select documented real views or generate fictional concepts. Seek additional evidence for named unknowns. Reject views that contradict established landmarks. |
 | 7. [`match-cameras`](../.agents/skills/match-cameras/SKILL.md) | Reconstruct a view or diagnose a framing discrepancy. | Fit position, orientation, field of view and framing to shared landmarks. Save uncertainty and check parallax in neighboring views. Lock the accepted cameras during asset work. |
 | 8. [`build-asset`](../.agents/skills/build-asset/SKILL.md) | Replace a proxy with a procedural, imported or hand-modeled asset. | Specify scale, pivot, silhouette, support points, detail distance and collision needs. Validate a neutral model from front, side and the closest allowed view. |
 | 9. [`fit-asset-contacts`](../.agents/skills/fit-asset-contacts/SKILL.md) | Repair gaps, penetrations, floating details or moving joints. | Identify the supporting geometry. Fit anchors, cutouts, clearances or constraints in its local frame. Verify contact at rest, at extremes of motion and from a hidden side. |

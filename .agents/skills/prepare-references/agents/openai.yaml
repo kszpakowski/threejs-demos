@@ -1,4 +1,4 @@
 interface:
   display_name: "Prepare 3D References"
-  short_description: "Research web photos and generate three separate scene views"
-  default_prompt: "Use $prepare-references to inspect web photos alongside my materials and generate A, then B and C separately using A as image input."
+  short_description: "Select real photographs or design fictional scene views"
+  default_prompt: "Use $prepare-references to classify the location, research photos and prepare three views appropriate to its origin."

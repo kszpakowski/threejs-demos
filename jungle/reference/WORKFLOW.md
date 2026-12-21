@@ -12,7 +12,7 @@ Keep one directory per scene. Under reference/ keep immutable inputs, prompts, v
 
 ## New locations
 
-First [collect and inspect visual references](../../.agents/skills/prepare-references/SKILL.md#references-before-generation). Record the sources and features used to write the prompt. Then [generate and check concepts before blockout](../../.agents/skills/prepare-references/SKILL.md#concepts-before-blockout), using the wide concept to anchor two more views. The low-poly experiment below documents the original Jungle study only.
+For real sites use [photographic evidence](../../.agents/skills/prepare-references/SKILL.md#real-places). The following generation workflow applies to invented locations. First [collect and inspect visual references](../../.agents/skills/prepare-references/SKILL.md#references-before-generation). Record the sources and features used to write the prompt. Then [generate and check concepts before blockout](../../.agents/skills/prepare-references/SKILL.md#concepts-before-blockout), using the wide concept to anchor two more views. The low-poly experiment below documents the original Jungle study only.
 
 ## 1. Establish composition
 
