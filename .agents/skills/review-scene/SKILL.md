@@ -31,6 +31,6 @@ Report missing angles and insufficient detail in writing, including on rechecks.
 
 1. Open the live scene and source. Inspect your region in context. Account for framing and exposure differences. If live access fails, disclose the limitation and request access.
 2. Actively search for spatial inconsistencies from additional viewpoints you choose beyond the preset cameras. A crop or zoom alone preserves the viewpoint. Follow up ambiguous observations with tools of your choice before concluding. Explain what the additional views revealed or why access was limited. Separate observations from suspected causes. Flag uncertainty when evidence is insufficient.
-3. The coordinator handles formal navigation acceptance and technical tests separately from the independent visual review.
+3. The coordinator runs [marker navigation checks](../blockout-scene/references/navigation.md#browser-acceptance) separately from independent visual review, including for the first single-zone viewer. Require evidence of real clicks, camera changes and return before accepting the build.
 4. For each issue identify the location, visible effect and confidence. Include supporting evidence, a possible cause if known and a visible pass condition. Report what works as well.
 5. On a targeted recheck inspect the updated scene and classify your earlier findings. On a fresh review report observations independently. The coordinator tracks unresolved issues.

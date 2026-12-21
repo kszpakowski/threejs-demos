@@ -7,6 +7,10 @@
 - [Plan lokalizacji](jungle/reference/study/extensions/IMPLEMENTATION.md) określa zakres i status regionów. Numery lokalizacji są niezależne od numerów kamer. Sprawdź też zapisy wdrożeń [stacji](jungle/rebuild/STATION.md) i [tarasów](jungle/rebuild/TERRACES.md).
 - [Proces budowy i kontroli](jungle/rebuild/PROCESS.md) opisuje kolejne etapy. Szczegóły znajdziesz w [przygotowaniu referencji](jungle/reference/WORKFLOW.md), [technikach modelowania](jungle/rebuild/TECHNIQUES.md), [przeglądach wizualnych](jungle/rebuild/ART-REVIEW.md), [pomiarach kamer](jungle/rebuild/CAMERA-PERFORMANCE.md) i [backlogu](jungle/rebuild/BACKLOG.md).
 
+**Klikalne znaczniki są wymagane już w pierwszej działającej makiecie**, także dla jednej lokalizacji i nieruchomych obiektów. Zastosuj [zasady nawigacji i test w przeglądarce](.agents/skills/blockout-scene/references/navigation.md). Udostępnij ujęcia A, B i C. Po zwykłym otwarciu A pokaż na scenie znaczniki B i C. Po każdej zmianie pokaż pozostałe cele, w tym powrót. Sam obrót, skróty lub adresy ujęć nie wystarczą. Odstąp od tego przy wyraźnym życzeniu innego sterowania, pojedynczego kadru lub zadaniu bez wdrożenia interaktywnej sceny.
+
+Przed detalami i po integracji kliknij znaczniki w obu kierunkach A → B → C → A oraz A → C → B → A. Sprawdź zmianę kadru i zestaw dostępnych celów po każdym kliknięciu. Zapisz wynik testu i zrzuty z widocznymi znacznikami. Brak działającego powrotu lub niedostępne ujęcie oznacza nieukończoną makietę.
+
 ## Nowa lokalizacja
 
 **Przed makietą każdej nowej sceny i lokalizacji** otwórz [prepare-references](.agents/skills/prepare-references/SKILL.md#references-before-generation). Nawet przy komplecie zdjęć lub filmie użytkownika wyszukaj w internecie dodatkowe fotografie miejsca lub jego realnych odpowiedników. Obejrzyj zdjęcia i zapisz adresy źródeł oraz widoczne cechy przed napisaniem pierwszego promptu.

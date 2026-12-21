@@ -17,7 +17,7 @@ Trace the actual entry point to the running scene, including scene variants, gen
 
 - Record axis conventions, world origin, unit assumptions and at least one verifiable dimension. Transform local anchors into the same space before measuring.
 - Trace a route in both directions. Distinguish an open edge, a hidden continuation, a background silhouette and a collision boundary. Inspect oblique views and the space behind occluders.
-- For a new location, map the navigation zone, its main entry, local destinations, return route and any object actions with their world anchors. Identify where the viewer registers these and which existing links must keep working.
+- For the first scene and each extension, plan [public camera markers](../blockout-scene/references/navigation.md) in words. Identify A, B and C, destination labels, world landmarks for anchors and the return from each view. Include zone entries, object actions and existing links. Finalize poses only after checking concepts.
 - For each candidate join record owner, point, heading, usable width, height, slope, neighboring surfaces, route purpose, visibility and protected views. Include shared dependencies such as baked lighting, visibility cells, random sequences and streaming regions.
 - Return a compact map or table identifying measured, inferred and unknown values. Give a control view and the next diagnostic for any critical unknown. Leave construction to a separate change.
 

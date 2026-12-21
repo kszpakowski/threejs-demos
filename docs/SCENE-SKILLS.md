@@ -2,6 +2,10 @@
 
 The project includes 18 skills. For every first scene or new location, [inspect additional web photographs](../.agents/skills/prepare-references/SKILL.md#references-before-generation) even with supplied photos or video. Before any blockout, verify the [source log and three separate generations](../.agents/skills/prepare-references/SKILL.md#before-handing-off-to-blockout). A contact sheet cannot replace the originals.
 
+## First working viewer
+
+Implement [clickable camera markers](../.agents/skills/blockout-scene/references/navigation.md) during blockout, even in one zone. Verify A → B → C → A and the reverse through visible buttons before detailing and after integration.
+
 ## Connected locations
 
 Apply [expand-scene](../.agents/skills/expand-scene/SKILL.md#connected-locations) to every accessible extension. Map the opening and reverse route with `map-scene`. Test the shared scene and camera clearance in `blockout-scene` before detail work. Use `capture-scene` for intermediate frames in each direction and `iterate-scene` for independent rechecks with `review-scene`. Repeat the [navigation checks](../jungle/rebuild/NAVIGATION.md#odbiór) after integration or changes near the boundary.
