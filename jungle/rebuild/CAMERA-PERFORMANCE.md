@@ -63,3 +63,17 @@ The first pool view still submits about 4.04 million triangles in 138 screen dra
 ### Further growth
 
 Prioritize projected-size LOD for dense leaves and branches if vertex cost still dominates on device. Use separate enter and exit thresholds and retain canopy silhouettes in the shadow pass. A single distance cutoff can remove visible hillside trees, particularly in detail crops and elevated views. Reserve hard cutoffs for small ground litter after checking projected size. For regions beyond the current route, measure memory on a return trip before adding asynchronous loading and eviction. Cells currently stay resident and share vertex buffers. Eviction would also need ownership of shared textures, a fallback for direct camera links, and a way to preserve the light bake across region boundaries.
+
+## Graphics menu
+
+Open the sliders in the top right. Changes apply immediately. Reset in Graphics restores the device default. The camera reset leaves graphics preferences alone.
+
+| Preset | Pixel ratio cap / pixel budget | River / terrace mirrors | Shadow refresh | Ambient occlusion and volumetric mist |
+| --- | --- | --- | --- | --- |
+| Performance | 1.0 / 550k | Off | 3 Hz | Off |
+| Balanced (touch default) | 1.15 / 850k | 448² / 256² | 3 Hz | On |
+| Quality (desktop default) | 1.5 / 1650k | 768² / 384² | 6 Hz | On |
+
+Advanced lets you change these settings and switch indirect light and leaf scattering independently. Shadow refresh also sets the stationary reflection refresh rate to twice the shadow rate. Camera changes still refresh visible mirrors. Full resolution on pause raises render and enabled reflection resolutions to High while paused. Balanced enables it by default. It leaves disabled effects off.
+
+The viewer saves menu choices in local storage when available. Diagnostic keyboard toggles are temporary. For repeatable captures, `?still` and `?full` bypass saved preferences and leave them untouched. The latter starts at Quality.

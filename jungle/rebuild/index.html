@@ -28,6 +28,25 @@
     </button>
   </header>
   <aside class="glass" popover id="settings">
+    <section id="graphics" aria-label="Graphics">
+      <div class="graphics-title">Graphics <span id="custom" hidden>Custom</span><button id="defaults">Reset</button></div>
+      <div class="presets" role="group" aria-label="Graphics presets">
+        <button data-preset="performance">Performance</button>
+        <button data-preset="balanced">Balanced</button>
+        <button data-preset="quality">Quality</button>
+      </div>
+      <details>
+        <summary>Advanced <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <label>Render resolution<select name="scale"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+        <label>Water reflections<select name="water"><option value="off">Off</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+        <label>Shadow refresh rate<select name="hz"><option value="6">3 Hz</option><option value="12">6 Hz</option></select></label>
+        <label>Full resolution on pause<input type="checkbox" name="boost"></label>
+        <label>Ambient occlusion<input type="checkbox" name="ao"></label>
+        <label>Volumetric mist<input type="checkbox" name="mist"></label>
+        <label>Indirect light<input type="checkbox" name="bounce"></label>
+        <label>Light scattering<input type="checkbox" name="scatter"></label>
+      </details>
+    </section>
     <button id="mode" aria-pressed="false">Blockout <kbd>B</kbd></button>
     <a href="./reviews/">Compare</a>
     <a href="../reference/study/details/">Details</a>
