@@ -1,5 +1,9 @@
 # Three.js studies
 
+**[Launch Jungle on GitHub Pages](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/)** · [Still view](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/?still#view-1) · [Original study](https://kszpakowski.github.io/threejs-demos/)
+
+Use a WebGL 2 browser with hardware acceleration. The [Pages workflow](.github/workflows/pages.yml) publishes only the Vite `dist` directory after a push to `main`. To reproduce the Pages build, run `npm ci --ignore-scripts`, then `npm run build -- --base ./` and `npm run preview`.
+
 [Reusable 3D scene skills](docs/SCENE-SKILLS.md)
 
 ## Jungle reconstruction
