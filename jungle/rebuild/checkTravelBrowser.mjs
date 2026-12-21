@@ -68,6 +68,14 @@ try{
   const dragged=await read()
   await page.clock.fastForward(2200)
   assert(dragged!==cave&&dragged===await read())
+  for(const key of ['cenote-a','cenote-b','cenote-c','1']){
+    await page.locator('[data-shot="'+key+'"]').evaluate(b=>b.click())
+    await page.clock.fastForward(2200)
+    const settled=await read()
+    await page.keyboard.press('r')
+    assert(settled===await read(),key+' flight endpoint')
+    assert.equal(await page.locator('nav [data-destination]:visible').count(),3)
+  }
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.keyboard.press('1')
   const reduced=await read()

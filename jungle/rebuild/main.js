@@ -1,3 +1,4 @@
+import {cenote} from './cenote.js'
 import {actions} from './actions.js'
 import {graphicsSettings} from './graphics.js'
 import {terraceMirrors} from './terraceMirrors.js'
@@ -83,6 +84,8 @@ function advance(now){
 }
 const play=document.querySelector('#play')
 const interactions=actions()
+let chamber
+let inside=false
 let bridgeOffset=0,elapsed=0,schedule=refreshSchedule(Number(settings.hz))
 function render(now,dt,refreshView,playing){
   if(sizeDirty){
@@ -91,6 +94,16 @@ function render(now,dt,refreshView,playing){
   }
   if(travel)advance(now)
   if(refreshView)points.update(current)
+  if(inside){
+    if(playing){
+      elapsed+=dt
+      interactions.update(elapsed)
+    }
+    chamber.update(elapsed,detail.visible,reflection.enabled.value)
+    renderer.render(chamber.scene,camera)
+    if(playing)meter.frame(now)
+    return
+  }
   if(!detail.visible){
     renderer.render(scene,camera)
     return
@@ -200,7 +213,14 @@ function select(i,crop,animate=true){
   if(location.hash!=='#'+hash)history.replaceState(null,'','#'+hash)
   current=i
   const [name,eye,target,fov]=shots[i]
-  if(animate&&!parameters.has('still')&&!reducedMotion.matches){
+  const enter=!!extension?.startsWith('cenote-')
+  const crossing=inside!==enter
+  inside=enter
+  const moving=animate&&!parameters.has('still')&&!reducedMotion.matches
+  if(crossing&&moving){
+    canvas.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-in-out'})
+  }
+  if(!crossing&&moving){
     travel={start:performance.now(),sample:flight(camera,orbit.target,viewCrop,shots[i],study)}
     draw()
   }else{
@@ -264,6 +284,8 @@ export async function start(phase){
   sun.shadow.normalBias=0.018
   sun.shadow.bias=-0.0003
   effects=lightModels(scene,detail,camera,sun,renderer,draw)
+  chamber=cenote(interactions,detail.getObjectByName("Folded limestone vault").geometry,effects.karst.karstColor.value)
+  interactions.reset()
   await waitForMaterials(phase)
   await phase(94,'Compiling shaders and drawing the first frame')
   // Hold the environment at time zero for matched bridge load captures.

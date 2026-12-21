@@ -1,0 +1,250 @@
+import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
+import {layers} from './surfaceMaps.js'
+import {waterAndWildlife} from './cenoteLife.js'
+import * as T from 'three'
+import {origin} from './cenoteLayout.js'
+
+export function proxy(){
+  const group=new T.Group()
+  group.position.set(...origin)
+  const sun=new T.PointLight(0xfff5dc,100)
+  sun.position.set(0,6,0)
+  group.add(sun)
+  function shape(geo,color,x,y,z){
+    const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
+    group.add(m)
+    m.position.set(x,y,z)
+    return m
+  }
+  shape(new T.CylinderGeometry(8,9,10,32,1,true),0x72695e,0,3,0)
+  const roof=shape(new T.RingGeometry(1.7,9,40),0x635b51,0,8,0)
+  roof.rotation.x=Math.PI/2
+  shape(new T.CylinderGeometry(.3,.15,9),0x875531,.3,4,0)
+  shape(new T.CylinderGeometry(1,1.45,8),0xa66236,-5,4,0)
+  shape(new T.CircleGeometry(12,48),0x196658,0,0,0).rotation.x=-Math.PI/2
+  shape(new T.SphereGeometry(1),0xab9987,7,-.5,-4).scale.set(3,1.2,4)
+  return group
+}
+
+const noise=new ImprovedNoise()
+const {sin,cos,PI}=Math
+const tau=2*PI
+const v=(...p)=>new T.Vector3(...p)
+
+function grid(w,h,point,skip=()=>false){
+  const pos=[],uv=[],indices=[],colors=[]
+  for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){
+    const [x,y,z,u,s,c=1]=point(i,j)
+    pos.push(x,y,z)
+    uv.push(u,s)
+    colors.push(c,c,c)
+    if(i===w||j===h||skip(i,j))continue
+    const a=j*(w+1)+i,b=a+w+1
+    indices.push(a,b,a+1,b,b+1,a+1)
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  geo.setIndex(indices)
+  geo.computeVertexNormals()
+  return geo
+}
+
+function vault(group,edge,rock){
+  // The missing sector faces the submerged end of the old vault.
+  const w=256,h=112
+  const shell=grid(w,h,(i,j)=>{
+    const a=.31+(i-128)*tau/w
+    const b=Math.max(0,(j-60)/52)
+    let r=8.5-6.85*b**1.25
+    let y=-2+j*.117-Math.max(0,j-60)*.055
+    const x=r*sin(a),z=r*cos(a)
+    const n=noise.noise(x*.45,y*.63,z*.45)+.45*noise.noise(x*1.35,y*2,z*1.35)+.17*noise.noise(x*4,y*4,z*4)
+    // Round the portal and break the wall into recessed beds and projecting ledges.
+    const portal=Math.max(0,1-Math.abs(i-128)/14)
+    y+=portal*Math.max(0,1-Math.abs(j-34)/12)*(.86*portal-.42)
+    const ledge=sin(4*y+2*n+sin(7*a)+1.2*sin(3*a))
+    r+=.35*ledge*(1-b)
+    y+=b*(.14*noise.noise(x*6,y*6,z*6)+.24*sin(9*a)*cos(3*r))
+    r+=n*.87+(.5*cos(5*a)+.25*sin(11*a))*(1-b)
+    y+=n*(.25+b*.8)+.4*sin(4*a)*b
+    return [r*sin(a),y,r*cos(a),i/w*10,j/27,.71+n*.64+.17*ledge]
+  },(i,j)=>i>=116&&i<140&&j<34)
+  group.add(new T.Mesh(shell,rock))
+  const rim=[]
+  for(let j=0;j<34;j++)rim.push([116,j])
+  for(let i=116;i<=140;i++)rim.push([i,34])
+  for(let j=33;j>=0;j--)rim.push([140,j])
+  const lip=rim.map(([i,j])=>v().fromBufferAttribute(shell.attributes.position,j*(w+1)+i))
+  const last=edge.attributes.position
+  const offset=v(...origin)
+  // Preserve all 241 displaced vertices at the join and all 93 jamb vertices.
+  const tunnel=grid(240,36,(i,j)=>{
+    const t=j/36,segment=Math.min(91,Math.floor(i*92/240))
+    const left=Math.ceil(segment*240/92),right=Math.ceil((segment+1)*240/92)
+    const k=segment+(i-left)/(right-left),l=Math.floor(k)
+    const start=lip[l].clone().lerp(lip[Math.min(92,l+1)],k-l)
+    const p=v().fromBufferAttribute(last,last.count-241+i).sub(offset)
+    start.lerp(p,t)
+    start.y+=sin(t*PI)*(.6+.25*noise.noise(i*.09,t*6,1))
+    return [...start.toArray(),i/96,j/26,.55*(1-t)**3+.009]
+  })
+  group.add(new T.Mesh(tunnel,rock))
+  return shell.attributes
+}
+
+export function cenote(actions,edge,limestone){
+  const scene=new T.Scene(),group=new T.Group(),simple=proxy()
+  scene.add(simple,group)
+  group.position.set(...origin)
+  scene.background=new T.Color(0x102425)
+  const opening=new T.Mesh(new T.CircleGeometry(7,48),new T.MeshBasicMaterial({color:0xfffee5,side:T.DoubleSide}))
+  opening.rotation.x=PI/2
+  opening.position.y=10.4
+  scene.add(opening)
+  opening.position.add(group.position)
+  scene.fog=new T.FogExp2(0x415248,.022)
+  const sky=new T.PointLight(0xfff8ee,41,19,1.8)
+  sky.position.set(.3,6.65,-.3)
+  const bounce=new T.PointLight(0xe0fbee,14,13,1.65)
+  bounce.position.set(-1,1.7,1)
+  const fill=new T.PointLight(0xffdfae,9,5,1.65)
+  fill.position.set(-5.41,1.61,3.55)
+  const skylight=new T.SpotLight(0xfffce5,182,12,.44,.74,1.68)
+  skylight.position.set(-.3,7.63,1.14)
+  skylight.target.position.set(.18,0,.03)
+  const shoreLight=new T.PointLight(0xfff9e9,21,6,1.7)
+  shoreLight.position.set(4.79,3,-2)
+  group.add(sky,bounce,fill,skylight,skylight.target,shoreLight)
+  scene.add(new T.HemisphereLight(0xffeed9,0x899f99,.52))
+  let seed=712
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647
+  function mineral(color,map=layers.gravel,roughness=.77){
+    return new T.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:.14,roughness,vertexColors:true,side:T.DoubleSide})
+  }
+  const rock=mineral(0xeee5ce,limestone)
+  const {position:wall,color:tint}=vault(group,edge,rock)
+  for(let i=0;i<wall.count;i++){
+    const x=wall.getX(i),y=wall.getY(i),z=wall.getZ(i)
+    const moss=T.MathUtils.smoothstep(noise.noise(x*.65,y*1.6,z*.65)+.16*sin(y*3),.06,.58)
+    const c=Math.max(.15,tint.getX(i))*T.MathUtils.lerp(.48,1,T.MathUtils.smoothstep(y,0,.7))
+    tint.setXYZ(i,c*(1-.55*moss),c*(1-.21*moss),c*(1-.73*moss))
+  }
+  // Flowstone thickens where water fans onto the floor and at the ceiling.
+  const curtain=grid(380,164,(i,j)=>{
+    const a=tau*i/380,t=j/164,y=9*t-1.42
+    const foot=Math.exp(-Math.max(0,y)*.97)
+    const phase=a+.045*sin(2*y+4*a)+.014*sin(4*y+7*a)
+    const runnel=(1-Math.abs(sin(phase*17+.35*sin(11*a)+.12*y)))**2
+    const crinkle=noise.noise(11*sin(a),y*.71,11*cos(a))
+    const grain=noise.noise(36*sin(a),y*6,36*cos(a))
+    const flute=.14*sin(phase*15)+.09*sin(phase*31)-.105*runnel+.1*crinkle
+    const r=1.05+flute+.23*sin(5*a)+.78*foot+1.84*t**4+.046*grain
+    const shade=.96+flute*1.35+.46*crinkle+.24*grain-.47*runnel
+    return [-6.15+sin(a)*r,y,cos(a)*r-.34,i/140,j/75,
+      Math.max(.13,shade)*(.56+.44*T.MathUtils.smoothstep(y,0,.32))]
+  })
+  const calcite=mineral(0xffa45d,limestone,.44)
+  calcite.bumpScale=.29
+  group.add(new T.Mesh(curtain,calcite))
+  const beach=(x,z)=>.37*(x-4.12)-.021*(z+2.55)**2+.09*noise.noise(x*2,0,z*2)
+    -.28*Math.max(0,4-x)**2
+  group.add(new T.Mesh(grid(122,169,(i,j)=>{
+    const x=-1+i*.085,z=-9+j*.085
+    return [x,beach(x,z),z,x/2,z/2,T.MathUtils.smoothstep(beach(x,z),-1.24,.15)]
+  }),mineral(0xfff9ef)))
+  function scatter(geo,count,pose){
+    const material=new T.MeshStandardMaterial({map:layers.gravel,roughness:.72})
+    const m=new T.InstancedMesh(geo,material,count),o=new T.Object3D()
+    for(let i=0;i<count;i++){
+      const [x,y,z,w,h,d,c,tilt=0]=pose(i)
+      o.position.set(x,y,z)
+      o.scale.set(w,h,d)
+      o.rotation.set(tilt,rand()*tau,0)
+      o.updateMatrix()
+      m.setMatrixAt(i,o.matrix)
+      m.setColorAt(i,new T.Color(c).multiplyScalar(.55+.86*rand()))
+    }
+    group.add(m)
+    return m
+  }
+  scatter(new T.IcosahedronGeometry(1,0),2100,()=>{
+    const x=3.96+rand()*3.56,z=-6.8+rand()*9.7,r=.015+.095*rand()**3
+    return [x,beach(x,z)+.01,z,r,r*.65,r*1.4,0xffe6c6]
+  })
+  const stone=new T.IcosahedronGeometry(1,3)
+  const positions=stone.attributes.position
+  for(let i=0;i<positions.count;i++){
+    const p=v().fromBufferAttribute(positions,i)
+    p.multiplyScalar(1+.26*noise.noise(p.x*3,p.y*3,p.z*3))
+    positions.setXYZ(i,p.x,p.y,p.z)
+  }
+  stone.computeVertexNormals()
+  scatter(stone,3,i=>[
+    [-.48,.09,.04,.68,.61,.66],[.67,.04,.44,.62,.44,.57],[.27,0,-.56,.63,.54,.6]
+  ][i].concat(0xfff4d6)).material.map=limestone
+  // Cluster fluted pendants around seepage points on the displaced roof.
+  const clusters=Array.from({length:138},()=>[
+    63+Math.floor(rand()*45),Math.floor(rand()*256),.07+.32*rand()**2
+  ])
+  for(let type=0;type<3;type++){
+    const fang=grid(14,11,(i,j)=>{
+      const a=i*tau/14,t=j/11
+      const r=(.025+.65*t**.68+.88*t**4)*(1+.2*sin(5*a+type)+.14*cos(3*a+t*3))
+      return [r*sin(a)+.21*sin(t*4+type),t,r*cos(a),i/25,t,1.35-.8*t]
+    })
+    const batch=scatter(fang,370,i=>{
+      const [row,col,scale]=clusters[i%clusters.length]
+      const k=(row+Math.floor(6*rand()-3))*257+(col+Math.floor(7*rand())+253)%256
+      const p=v().fromBufferAttribute(wall,k)
+      const s=scale*(.29+rand()*.77),length=s*(1+rand()**3*4)
+      return [p.x,p.y-length,p.z,s,length+.22,s*(.7+rand()),0xe4d7b6,.06*sin(k)]
+    })
+    batch.material=rock
+  }
+  // Fold each leaf along its midrib and let the tip droop.
+  const leaf=grid(6,2,(i,j)=>{
+    const t=i/6,w=sin(t*PI)**.8
+    return [t*2,.24*w-.36*t*t-.16*w*Math.abs(j-1),.43*(j-1)*w,t,j/2,.67+.46*t]
+  })
+  const crowns=[]
+  const branch=new T.MeshStandardMaterial({map:layers.bark,color:0x867159})
+  for(let i=0;i<19;i++){
+    const a=i*2.4,r=.31+1.05*rand(),y=8.5+rand()*1.34
+    const limb=new T.CatmullRomCurve3([v(2.42*sin(a),7.68,2.42*cos(a)),
+      v(1.63*sin(a+.22),8.35,1.63*cos(a+.22)),v(r*sin(a),y,r*cos(a))])
+    group.add(new T.Mesh(new T.TubeGeometry(limb,12,.028+.058*rand(),6),branch))
+    for(let j=4;j<=10;j++)crowns.push(limb.getPointAt(j/10))
+  }
+  const leaves=scatter(leaf,1280,i=>{
+    const p=crowns[i%crowns.length],s=.055+.19*rand()**2
+    return [p.x,p.y,p.z,s,s,s,0x709b31,rand()*2-1]
+  })
+  leaves.material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:0x26390c})
+  const rosettes=Array.from({length:56},()=>{
+    const k=(21+Math.floor(rand()*16))*257+(Math.floor(rand()*154)+185)%256
+    return v().fromBufferAttribute(wall,k)
+  })
+  const foliage=scatter(leaf,1120,i=>{
+    const p=rosettes[i%rosettes.length],s=.064+rand()*.26
+    return [p.x*.99,p.y,p.z*.99,s,s,s,0x708036,.84*rand()]
+  })
+  foliage.material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+  // Small ledges along the foot of the wall, clear of the tunnel and beach.
+  scatter(stone,140,()=>{
+    const a=1.98+rand()*3.84,r=7.95+rand()*.45,s=.16+.72*rand()**3
+    return [sin(a)*r,rand()*.64-.21,cos(a)*r,s,s*.66,s*1.3,0x848765]
+  }).material.map=limestone
+  const litter=scatter(leaf,115,()=>{
+    const a=rand()*tau,r=2+5.25*rand(),s=.013+.044*rand()
+    return [sin(a)*r,.006,cos(a)*r,s,.009,s*.76,rand()<.4?0xdb8a28:0xbbaf45]
+  })
+  litter.material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+  const animate=waterAndWildlife(group,actions,rand)
+  return {scene,update(time,detailed,mirror){
+    group.visible=detailed
+    simple.visible=!detailed
+    if(detailed)animate(time,mirror)
+  }}
+}

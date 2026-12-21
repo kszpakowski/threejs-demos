@@ -8,6 +8,8 @@ Use a WebGL 2 browser with hardware acceleration. The [Pages workflow](.github/w
 
 ## Jungle reconstruction
 
+The [cenote](jungle/rebuild/CENOTE.md) is behind the flooded passage. Select the gold pin at the cave mouth to enter `#cenote-a`. Visit the hanging roots at `#cenote-b` and the beach at `#cenote-c`. Shake the roots, throw a pebble, scatter the fish or disturb the bats with the green rings. Choose **Go to Pool** to return.
+
 The [upper terraces](jungle/rebuild/TERRACES.md) feed the waterfall. Select the terraces entry dot for the [outlet](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-a), then choose a local dot for the [travertine lip](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-b) or for the [upper pool](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-c). Space compares each view with its concept. **P** toggles reflections and **R** resets the view and animation.
 
 The [abandoned research station](jungle/rebuild/STATION.md) is beyond the eastern bridge steps. Enter at the approach to reveal the mast and veranda dots. The URLs end in `#station-a`, `#station-b` and `#station-c`. Space shows the corresponding concept. Press **B** for the blockout and **5** to return to the bridge. The original numbered shortcuts are unchanged.

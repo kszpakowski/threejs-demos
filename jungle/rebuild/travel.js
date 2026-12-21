@@ -50,6 +50,14 @@ export function flight(camera,target,source,shot,destination){
 function trailRoute(start,finish){
   // The outer shoulders rise above the low inspection lens. Return through
   // the outlet before crossing the gorge or joining the eastern trail.
+  if(start.z< -17 && finish.z< -17 && start.x<0 && finish.x<0){
+    // Round the foot of the calcite column before following the open water.
+    if(Math.min(start.x,finish.x)< -16 && Math.max(start.x,finish.x)> -7){
+      return new CatmullRomCurve3([start,new Vector3(-14.65,1.3,-24.65),
+        new Vector3(-11,1.45,-24.9),finish].sort((a,b)=>(a.x-b.x)*Math.sign(finish.x-start.x)))
+    }
+    return
+  }
   if((start.z< -8)!==(finish.z< -8)){
     const back=finish.z< -8
     const [upper,lower]=back?[finish,start]:[start,finish]

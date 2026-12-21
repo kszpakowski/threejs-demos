@@ -1,6 +1,6 @@
 # Jungle · Trzy rozszerzenia wąwozu
 
-**Project status** — [Location 01](../../../rebuild/index.html#terraces-a) and [location 04](../../../rebuild/index.html#station-a) are implemented. See the [terrace trial](../../../rebuild/TERRACES.md) and [station trial](../../../rebuild/STATION.md) for evidence and remaining differences. Location 02 remains a concept. Location 03 is deferred. Location IDs and numbered cameras are independent.
+**Project status** — [Location 01](../../../rebuild/index.html#terraces-a) and [location 04](../../../rebuild/index.html#station-a) are implemented. See the [terrace trial](../../../rebuild/TERRACES.md) and [station trial](../../../rebuild/STATION.md) for evidence and remaining differences. [Location 02](../../../rebuild/CENOTE.md) is implemented with three views and four actions. Location 03 is deferred. Location IDs and numbered cameras are independent.
 
 [Galeria](index.html) · [Prompty i obrazy wejściowe](prompts.json) · [Opis projektu](../../../../README.md) · [Proces tworzenia referencji](../../WORKFLOW.md)
 

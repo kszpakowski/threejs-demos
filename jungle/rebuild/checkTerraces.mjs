@@ -1,6 +1,7 @@
 import {strict as assert} from 'node:assert'
 import {Group,Vector3,Raycaster,PerspectiveCamera} from 'three'
 import {channel,mainChannel} from './cascade.js'
+import {cenoteShots} from './cenoteLayout.js'
 import {shots,shotCode,conceptPath} from './cameras.js'
 import {terraceShots,spills,chuteDrift} from './terraceLayout.js'
 import {basin,curtain} from './terraceWater.js'
@@ -58,6 +59,8 @@ for(const [index,spill] of spills.slice(0,3).entries()){
   sheet.dispose()
 }
 for(const shot of terraceShots)for(const other of shots){
+  // Transfers to the submerged chamber are cuts. Only continuous flights cross this terrain.
+  if(cenoteShots.includes(other))continue
   for(const [a,b] of [[shot,other],[other,shot]]){
     const c=new PerspectiveCamera(a[3])
     c.position.set(...a[1])
