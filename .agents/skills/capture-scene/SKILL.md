@@ -21,10 +21,10 @@ Resolve the active build, target renderer, viewport, drawing buffer scale, aspec
 
 When adding camera IDs, check direct URLs, controls, overlay sources, proxy mode, automated capture and built asset paths together. Derive expected projection counts from the camera and crop registries while separately asserting the original IDs still exist. Save the pose and reference ID with each revision. Mark superseded frames when reframing a shot.
 
-When a review needs missing channel previews, send the evidence request to the coordinator. Keep the capture baseline unchanged. The coordinator can use [author-material](../author-material/SKILL.md) to evaluate reuse, procedural baking or generated texture sources. Reviewers only recommend changes under the [read-only review protocol](../review-scene/references/protocol.md).
+Reviewers actively explore beyond the preset cameras from additional positions of their choice and investigate ambiguous observations. Identify these exploratory views separately from matched captures and describe what they revealed. Reviewers may capture frames, make crops and inspect available channels in isolated temporary workspaces. Keep the shared baseline unchanged. The coordinator handles asset creation and corrections under the [review protocol](../review-scene/references/protocol.md).
 
 ## Independent check
 
-Assign capture integrity separately from art review. Ask the verifier to check IDs, reference pairing, revisions and a toggle round trip. Give the visual reviewer only verified pairs and one control. If rendering is unavailable, identify archived evidence explicitly.
+Verify capture integrity separately from independent art review. Check IDs, reference pairing, revisions and a toggle round trip. Give visual reviewers the live URL, reference and assigned region. Provide verified captures as supplementary evidence. Label archived evidence if rendering is unavailable.
 
 For delegated work follow the [review protocol](../review-scene/references/protocol.md). If working alone, apply the same check and label it a self-review.

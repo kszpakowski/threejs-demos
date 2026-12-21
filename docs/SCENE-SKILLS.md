@@ -11,7 +11,7 @@ Apply [expand-scene](../.agents/skills/expand-scene/SKILL.md#connected-locations
 - `Use $expand-scene to extend the corridor into a courtyard. Keep the existing entrance and check the return view.`
 - `Use $prepare-references to identify missing angles, draft a ChatGPT camera GIF prompt and extract the supplied GIF. Select useful views and restore each selected frame separately.`
 - `Use $capture-scene to capture the approach, a close-up of the threshold and a control view at the same time and seed.`
-- `Use $review-scene with independent subagents to compare the reference and render. Assign separate checks for silhouette, surface detail and contact. After fixes, repeat the same crops and verify an adjacent view.`
+- `Use $review-scene with fresh independent subagents. Divide the reference into overlapping regions and give each reviewer the live viewer, full reference and a distinct crop. After fixes, request targeted verification from the original reporters or start a fresh review.`
 
 The [camera sequence guide](../.agents/skills/prepare-references/references/camera-sequence.md) includes prompts for missing views, motion and restoration. The [frame extractor](../.agents/skills/prepare-references/scripts/extract_frames.py) uses Python 3, FFmpeg and ffprobe. It preserves source timing and produces PNGs and a manifest. Generation and upscaling use separate tools. Keep the original frames for camera matching.
 
@@ -84,7 +84,7 @@ Collect a performance baseline before choosing a streaming strategy. The streami
 | Skill | When to use it | Deliverable and completion check |
 | --- | --- | --- |
 | 17. [`iterate-scene`](../.agents/skills/iterate-scene/SKILL.md) | Coordinate each subsequent visual iteration, including work on existing scenes. | Main agent assigns independent reviewers before changes and collects rechecks after every pass. |
-| 18. [`inspect-closeup`](../.agents/skills/inspect-closeup/SKILL.md) | Evaluate contact and material detail in supplied crops. | Read-only text findings tied to a reference, a visible criterion and the revision reviewed. |
+| 18. [`inspect-closeup`](../.agents/skills/inspect-closeup/SKILL.md) | Explore the live scene against a reference region. | Reviewers choose their own views and diagnostics, report textual findings and leave the project unchanged. |
 
 ## Shared handoff
 

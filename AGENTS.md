@@ -21,7 +21,11 @@ Każda wdrażana lokalizacja wymaga działającej [nawigacji strefowej i obsług
 
 ## Kolejne iteracje wizualne
 
-Po planowaniu i pierwszej działającej wersji prowadź poprawki według [iterate-scene](.agents/skills/iterate-scene/SKILL.md). Przy istniejącej scenie zacznij od aktualnego stanu. Zleć niezależnym subagentom recenzję przed zmianami i ponowną ocenę po każdej iteracji, włącznie z ostatnią. Do zbliżeń użyj [inspect-closeup](.agents/skills/inspect-closeup/SKILL.md). Recenzenci wyłącznie czytają dostarczone materiały i zwracają uwagi tekstowe. Główny agent przygotowuje kadry, generuje materiały, wdraża poprawki i weryfikuje całość. Jeśli delegacja jest niedostępna, wyraźnie oznacz samokontrolę.
+Po pierwszej działającej wersji prowadź poprawki według [iterate-scene](.agents/skills/iterate-scene/SKILL.md). Przy istniejącej scenie zacznij od aktualnego stanu.
+
+1. Przed poprawkami uruchom nowych, niezależnych recenzentów z czystym kontekstem (`fork_turns="none"`). Podziel każdą referencję na mniejsze obszary z niewielką zakładką. Każdy recenzent dostaje cały obraz, własny wycinek i dostęp do działającej wersji sceny. Pokryj wszystkie obszary, także granice między nimi. Nie sugeruj usterek, elementów do oceny ani metod badania.
+2. Recenzenci samodzielnie oglądają scenę i wybierają narzędzia. Aktywnie szukają niespójności przestrzennych z samodzielnie wybranych pozycji poza standardowymi kamerami. Przed zakończeniem recenzji pogłębiają niejednoznaczne obserwacje. W raporcie opisują dodatkowe widoki, wnioski i ograniczenia. Mogą robić własne ujęcia i [zbliżenia](.agents/skills/inspect-closeup/SKILL.md), korzystać z pomiarów i widoków diagnostycznych. Zapisują materiały robocze wyłącznie w osobnych katalogach tymczasowych. Zwracają tekstowe uwagi. **Recenzentom nie wolno wprowadzać poprawek, również próbnych, edytować projektu ani generować zasobów do sceny.** Poprawki wdraża główny agent.
+3. Po każdej iteracji, również ostatniej, wybierz weryfikację konkretnych poprawek przez ich pierwotnych recenzentów albo nową niezależną ocenę z czystym kontekstem. Nowym osobom nie przekazuj wcześniejszych uwag, listy zmian ani wskazówek, czego szukać. Główny agent porównuje wyniki i sprawdza pokrycie. Jeśli delegacja jest niedostępna, wyraźnie oznacz samokontrolę.
 
 ## Weryfikacja
 

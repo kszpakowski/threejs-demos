@@ -1,16 +1,28 @@
 # Focused assignments and visual review
 
-Use subagents when requested or authorized for the current task and available. Respect the user's preferred number, scope and review depth. For a small correction a single focused reviewer may suffice. When working solo, separate implementation and inspection, apply the same evidence checks and identify the review as your own.
+Use independent reviewers for the visual iteration loop. Respect the requested scope and reviewer count. Label self-review explicitly if delegation is unavailable.
 
 ## Read-only reviewers
 
 Copy this instruction into every review and recheck brief so isolated reviewers receive it too.
 
-> Inspect only supplied images, maps, code and measurements. Return text findings only. Do not generate content, run generators or captures, make crops, edit files or delegate. Request missing evidence from the coordinator. If a surface mismatch survives a geometry and lighting check, recommend the relevant capability of [author-material](../../author-material/SKILL.md) for procedural baking or coordinated PBR maps, or imagegen for an original tileable source. Identify the crop, channel, physical scale if known and a visible pass condition. The coordinator decides and performs generation.
+> Open the running scene in your own browser session. Compare it with the full reference and your region. Explore beyond the crop as needed. Actively look for spatial inconsistencies. Choose and inspect additional viewpoints beyond the preset cameras. Investigate ambiguous observations before reporting. Describe what the extra views revealed and any remaining uncertainty. Choose your own methods. You may capture frames, crop images, inspect geometry, measure distances or use diagnostic views and temporary observation probes. Keep all working files in your own temporary directory. Leave the project and shared viewer unchanged. Never implement or prototype fixes, edit project files, generate replacement assets or delegate. Return text findings with locations, evidence, uncertainty and any access limits. If live inspection fails, report what you could actually verify.
+
+## Independent review
+
+Start each independent review with new agents and no inherited conversation (`fork_turns="none"`). Freeze one working revision and verify that the viewer is accessible. Supply its URL, launch instructions if needed, full reference path, camera ID, assigned crop and relevant skill paths. Keep prior reports, proposed changes, suspected problems and other reviewers' findings out of the brief.
+
+Divide each reference into smaller regions. For example, split a landscape image into vertical thirds with a small overlap. Adjust the layout to the image and available reviewers. Record each region ID, normalized bounds from the top left and owner. Preserve the full image for context. Cover the entire frame and give each shared edge a primary owner. If a render has different framing, identify the corresponding area visually. Do not rank or prescribe objects, disciplines, tests or diagnostic tools for these reviews.
+
+**Independent brief**
+
+> Review [live URL and revision] against [full reference]. Your area is [region ID, crop path and bounds]. Explore freely and report what you observe, including any issues crossing the boundary. Identify the viewpoints you inspected and any parts you could not assess.
+
+Collect reports independently. Merge duplicates by location, check for uncovered regions and arrange a fresh review for any gaps. If a reviewer cannot reach the viewer, restore access or mark the review as limited to the available evidence.
 
 ## Decide who owns what
 
-The coordinator reads the brief, preserves user exclusions and owns shared transforms, routing, scene registration, common shaders, random seeds, final integration and acceptance. Give one builder each independent asset or bounded region when parallelism helps. Avoid parallel edits to the same functions, generated outputs or capture labels. Resolve shared interfaces first. If two changes depend on each other, schedule the dependency first.
+The coordinator owns shared transforms, routing, scene registration, shaders, seeds, integration and acceptance. Builder instructions below apply only to separately authorized construction work. Never use reviewers as builders. The main agent implements all review corrections.
 
 **Builder brief**
 
@@ -24,32 +36,17 @@ The coordinator owns the transform and common parameters. Recheck attachment poi
 
 ## Separate observation from diagnosis
 
-For an independent first pass use a new reviewer with an empty conversation context when supported. Supply enough standalone context to work. Include the goal, style, physical constraints, user exclusions, evidence paths with revision and pose, and the control view. Withhold preferred fixes and prior verdicts. Ask for actual image inspection. A reviewer who cannot open the render must say so. A source inspection cannot establish visible quality.
-
-**Reference comparison brief**
-
-> Read only. Open [reference], [current render], [same crop on each] and [neighbor or reverse]. Assess [one subject and one lens]. Report the largest reproducible discrepancies, citing image ID and approximate location. For each give observed evidence, likely cause, confidence, a single discriminating test, a correction and a visible pass condition. Identify a successful area to protect. Separate optional embellishment from reference-backed defects. Report no findings if the evidence supports none.
-
-For broader audits assign distinct goals. Pick only those relevant to the task.
-
-| Lens | Evidence the reviewer needs |
-| --- | --- |
-| Layout and attachment | Matched silhouettes, reverse views, wireframe, sections, rest and load poses |
-| Light and material | Neutral and final renders, matched exposure, grazing angles, surface maps |
-| Placement and storytelling | Full composition, neighboring clusters, use patterns and intentional empty space |
-| Motion and effects | Timed frames, same pose at multiple phases, depth and diagnostic layers |
-| Performance | Device, repeatable route, frame-time trace, pass toggles and baseline |
-| Interaction and test reliability | Input sequences, viewport, build identity, failed asset and recovery tests |
+Use the independent brief for a first assessment or a fresh review after changes. Only the original reporter may receive a targeted recheck brief. Keep the assigned reviewer free to choose tools and inspect additional areas.
 
 ## Close the loop
 
 1. Merge duplicate symptoms by location. Reproduce the problem before adopting a diagnosis. If reviewers disagree, obtain the cheapest deciding view or toggle. Prefer explicit user choices and measured connections over inferred visual detail.
 2. Keep a short record per item with ID, priority, evidence, owner, hypothesis, change, acceptance test, control and status. Address blocked access and broken geometry before surface polish. For an audit-only task return the ranked findings and stop.
-3. For implementation, change one plausible cause per comparison. Capture the integrated build with the same pose, crop, seed, time, exposure and renderer. Save a new revision. Check the original request, a nearby view and an unaffected control.
-4. Send the original reviewer fresh evidence for a targeted recheck. For a final blind audit use a different clean-context reviewer if authorized and useful.
+3. The coordinator implements the fixes, saves matched comparisons and preserves the baseline. Reviewers never apply changes.
+4. Choose a fresh independent review or ask the original reporters to verify their own findings. For a fresh review use the independent brief above. Compare prior findings only after reports arrive.
 
-**Recheck brief**
+**Targeted recheck brief for a returning reporter**
 
-> Open [original reference], [before], [after], [control] and [side view]. For each issue ID state resolved, improved, unchanged, regressed or unverified. Cite visible evidence. Identify any regression introduced outside the target crop. Keep suggestions outside scope separate.
+> Revisit [live revision] with [original reference] and [before and after views]. Reassess your findings [IDs]. State resolved, improved, unchanged, regressed or unverified with visible evidence. Report any new discrepancies.
 
 5. Mark items complete only when their checks pass. Repeat while a reproducible defect remains and a distinct test can improve it. If two attempts produce the same uncertainty, change diagnostic method. Stop at the agreed quality, a user limit, a genuine blocker or unresolved evidence. Preserve the best version and report the remaining issue instead of inventing progress.
