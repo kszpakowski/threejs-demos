@@ -39,7 +39,7 @@ export function lightModels(scene,models,camera,sun,renderer,redraw){
   const angle=setupSoftShadows(models,sun)
   angle(0.029)
   const ao=ambientOcclusion(scene,camera)
-  const mist=volumetricLighting(camera,sun,ao.depth,outlets[0],0.36)
+  const mist=volumetricLighting(camera,sun,ao.depth,outlets[0],0.36,0.009)
   renderer.shadowMap.autoUpdate=false
   renderer.shadowMap.needsUpdate=true
   return {

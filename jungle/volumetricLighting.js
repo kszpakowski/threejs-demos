@@ -22,6 +22,27 @@ const scatterShader = /* glsl */ `
   uniform vec3 toSun;
   uniform vec2 impactXZ;
   uniform float airDensity;
+  uniform float forestDensity;
+
+  // Low-frequency pockets under the canopy. Keep the river corridor and
+  // nearby surfaces clear, including the first few metres on the veranda.
+  float forestDepth(vec3 direction, float distanceToSurface) {
+    float run = max(0.0, distanceToSurface - 3.2);
+    if (run <= 0.0 || forestDensity <= 0.0) return 0.0;
+    float stride = run / 8.0;
+    float depth = 0.0;
+    for (int i = 0; i < 8; i++) {
+      vec3 p = cameraWorld[3].xyz + direction * (3.2 + (float(i)+0.5)*stride);
+      float edge = max(abs(p.x)-5.8, abs(p.z+1.0)-11.0);
+      float woods = smoothstep(0.0, 5.5, edge);
+      float floorY = 4.0 + 7.5*smoothstep(8.0, 30.0, p.x);
+      float layer = smoothstep(-2.0, 1.0, p.y-floorY)
+        * (1.0-smoothstep(3.0, 12.0, p.y-floorY));
+      float vapor = textureLod(humidity, p*vec3(0.019,0.042,0.019), 0.0).r;
+      depth += woods * layer * mix(0.48,1.42,smoothstep(0.2,0.8,vapor));
+    }
+    return depth * stride * forestDensity;
+  }
 
   float sunlight(vec3 p) {
     vec3 uvz = (sunMatrix * vec4(p, 1.0)).xyz;
@@ -68,7 +89,7 @@ const scatterShader = /* glsl */ `
       transmission *= extinction;
     }
     float phase = 0.92 + 1.4 * pow(max(dot(direction, toSun), 0.0), 4.0);
-    gl_FragColor = vec4(light * phase, 1.0 - transmission, min(45.0, -farPoint.z / farPoint.w), 1.0);
+    gl_FragColor = vec4(light * phase, 1.0 - transmission, min(45.0, -farPoint.z / farPoint.w), forestDepth(direction, distanceToSurface));
   }
 `
 
@@ -83,28 +104,30 @@ const compositeShader = /* glsl */ `
   void main() {
     float z = texture2D(sceneDepth, screenUV).r;
     float d = min(45.0, -perspectiveDepthToViewZ(z, clipRange.x, clipRange.y));
-    vec2 sum = vec2(0.0);
+    vec3 sum = vec3(0.0);
     float total = 0.0;
     // Reject samples across foreground silhouettes while smoothing the ray steps.
     for (int y = -1; y <= 1; y++) {
       for (int x = -1; x <= 1; x++) {
         vec2 delta = vec2(float(x), float(y));
-        vec3 tap = texture2D(scattering, screenUV + delta * texel).rgb;
+        vec4 tap = texture2D(scattering, screenUV + delta * texel);
         float w = exp(-0.65 * dot(delta, delta) - 1.8 * abs(tap.b - d));
         total += w;
-        sum += w * tap.rg;
+        sum += w * tap.rga;
       }
     }
-    vec2 air = sum / max(total, 0.00001);
+    vec3 air = sum / max(total, 0.00001);
     float warm = air.x * 1.6;
     float cool = air.y * 0.028;
-    vec3 color = (tint*warm + vec3(0.31,0.56,0.75)*cool) / max(warm+cool, 0.0001);
-    gl_FragColor = vec4(color, 1.0-exp(-warm-cool));
+    float depth = warm + cool + air.z;
+    vec3 color = (tint*warm + vec3(0.31,0.56,0.75)*cool + vec3(0.44,0.55,0.51)*air.z)
+      / max(depth, 0.0001);
+    gl_FragColor = vec4(color, 1.0-exp(-depth));
     #include <colorspace_fragment>
   }
 `
 
-export function volumetricLighting(camera, sun, depth, impact = new T.Vector2(6.1,-3.6), density = 1) {
+export function volumetricLighting(camera, sun, depth, impact = new T.Vector2(6.1,-3.6), density = 1, forestDensity = 0) {
   const target = new T.WebGLRenderTarget(1, 1, {
     type: T.HalfFloatType, depthBuffer: false,
     minFilter: T.NearestFilter, magFilter: T.NearestFilter,
@@ -115,6 +138,7 @@ export function volumetricLighting(camera, sun, depth, impact = new T.Vector2(6.
     humidity: noiseVolume,
     impactXZ: { value: impact },
     airDensity: { value: density },
+    forestDensity: { value: forestDensity },
     inverseProjection: { value: camera.projectionMatrixInverse },
     cameraWorld: { value: camera.matrixWorld },
     sunMatrix: { value: sun.shadow.matrix },
