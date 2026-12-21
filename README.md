@@ -20,6 +20,8 @@ Run `npm ci` and `npm run dev`, then open `/jungle/rebuild/` on the printed serv
 
 Camera pins, keyboard shortcuts and detail selections use eased motion. Select another pin to redirect the camera or drag to take control. The transition also works while the scene is paused. Reduced motion, initial links, reset and `?still` preserve instant framing. See the [art review and implementation log](jungle/rebuild/ART-REVIEW.md).
 
+Open **Scene options** in the top right to toggle **Rain** or set **Time of day** in half-hour steps. Each visit starts at dry noon. The chosen light and weather follow the camera between locations. **M** pauses the rain along with the water and wind. **R** rewinds the animation while keeping your weather and hour.
+
 Look for butterflies near the cave, falls and posts. In the Pool view a small school swims under the reflected foliage. Both animations follow the same playback and reset controls as the water.
 
 The suspended bridge responds to wind during playback. Press **F** or click the green ring on the bridge to send a moving load across it. Press **M** to pause and **R** to reset. Open `/jungle/rebuild/?still&load=4.3#landing` for the midpoint of the crossing with the environment frozen. The load has no visible character.

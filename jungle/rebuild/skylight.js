@@ -30,7 +30,7 @@ export function forestLight(material,sun){
   const compile=material.onBeforeCompile
   const key=material.customProgramCacheKey()
   const crossing=/^crossing(Wood|Hemp)(:|$)/.test(key)
-  const direction=new T.Vector3().subVectors(sun.position,sun.target.position).normalize()
+  const direction=sun.userData.direction??new T.Vector3().subVectors(sun.position,sun.target.position).normalize()
   material.customProgramCacheKey=()=>key+':forestSky'
   material.onBeforeCompile=function(shader,renderer){
     compile.call(this,shader,renderer)

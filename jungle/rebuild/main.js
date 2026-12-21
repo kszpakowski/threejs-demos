@@ -22,6 +22,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { crossing } from './span.js'
 import { banks } from './banks.js'
+import { weather } from './weather.js'
 import { lightModels } from './lighting.js'
 import { lighting } from '../bounceLight.js'
 import { stationGround } from './stationGround.js'
@@ -40,7 +41,8 @@ const scene=new T.Scene()
 scene.background=new T.Color(0xe4ebe5)
 scene.fog=new T.FogExp2(0x8aa9ae,0.0102)
 const sun=new T.DirectionalLight(0xffe6c6,3.47)
-scene.add(new T.HemisphereLight(0xc0e2ff,0x728683,1.53),sun)
+const sky=new T.HemisphereLight(0xc0e2ff,0x728683,1.53)
+scene.add(sky,sun)
 const camera=new T.PerspectiveCamera(48,1,0.055,135)
 const orbit=new OrbitControls(camera,canvas)
 const layout=blockout()
@@ -70,6 +72,7 @@ resize(autoplay)
 const frames=frameLoop(render)
 let ready=false
 const draw=()=>{if(ready)frames.invalidate()}
+const climate=weather(scene,sun,sky,renderer,draw)
 let sizeDirty=false
 window.addEventListener('resize',()=>{sizeDirty=true;draw()})
 // A tap starts an orbit gesture but only a camera change takes over the flight.
@@ -114,6 +117,7 @@ function render(now,dt,refreshView,playing){
   if(refreshView)points.update(current)
   if(!detail.visible){
     renderer.render(scene,camera)
+    climate.finish(camera,elapsed)
     return
   }
   // The ridge hides the clearing from the river. Keep the connecting ground
@@ -129,7 +133,7 @@ function render(now,dt,refreshView,playing){
   if(sun.target.position.x!==31*focus+7*upstream){
     sun.target.position.set(31*focus+7*upstream,12*focus+6*upstream,14*focus-16*upstream)
     sun.target.updateMatrixWorld()
-    sun.position.set(-9.8,17,6.6).add(sun.target.position)
+    sun.position.copy(climate.offset).add(sun.target.position)
     renderer.shadowMap.needsUpdate=true
   }
   if(playing){
@@ -159,6 +163,7 @@ function render(now,dt,refreshView,playing){
   const facingUpstream=updateTerraces(renderer,camera,reflection.enabled.value,refresh.reflection,refreshView,smallMirror)
   if(refresh.reflection&&!facingUpstream&&!underground)reflection.update(renderer,scene,camera,smallMirror)
   effects.draw(refresh.lighting)
+  climate.finish(camera,elapsed)
   if(playing)meter.frame(now)
 }
 function applyGraphics(){
@@ -297,7 +302,6 @@ export async function start(phase){
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFSoftShadowMap
   sun.castShadow=true
-  sun.position.set(-9.8,17,6.6)
   sun.shadow.mapSize.set(2048,2048)
   Object.assign(sun.shadow.camera,{left:-17,right:17,bottom:-17,top:17,near:0.1,far:48})
   sun.shadow.camera.updateProjectionMatrix()
@@ -388,7 +392,7 @@ layout.visible=false
 document.querySelector('#photo').onclick=()=>overlay(photo.hidden)
 document.querySelector('#reset').onclick=reset
 window.addEventListener('keydown',e=>{
-  if(!ready||e.target.closest?.('#graphics')||e.target===picker||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+  if(!ready||e.target.closest?.('#graphics,#weather')||e.target===picker||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
   if(e.code==='Space'){
     if(e.target.closest('button,a,input,select,textarea,[contenteditable]'))return
     e.preventDefault()

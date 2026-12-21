@@ -41,6 +41,26 @@ try {
     await page.setViewportSize({width:800,height:800})
   }
   const reference = page.locator('img')
+  const noon=await pixels()
+  await page.click('#more')
+  await page.check('#rain')
+  await afterPaint(page)
+  const rain=await pixels()
+  assert(rain!==noon,'Rain did not change the paused scene')
+  await page.locator('#hour').press('Home')
+  await afterPaint(page)
+  assert.equal(await page.locator('#clock').textContent(),'00:00')
+  const night=await pixels()
+  assert(night!==rain,'Time of day did not change lighting')
+  await afterPaint(page)
+  assert(night===await pixels(),'Paused rain moved')
+  await page.locator('#hour').fill('12')
+  await page.uncheck('#rain')
+  await afterPaint(page)
+  assert(noon===await pixels(),'Dry noon did not restore the original frame')
+  await page.keyboard.press('Escape')
+  // Escape returns focus to the options button, which consumes Space.
+  await page.locator('#more').blur()
   for (const [label, {frame}] of Object.entries(studies)) {
     await page.selectOption('#study',label)
     await assertShot(page,label)
@@ -86,7 +106,7 @@ try {
   await page.waitForLoadState('networkidle')
   assert.deepEqual(errors, [])
   writeFileSync(new URL('revision.json',folder),JSON.stringify({label,...revision},null,2)+'\n')
-  console.log('Checked eight details, eight cameras, blockouts, references and the detail viewer.')
+  console.log('Checked rain, time of day, eight details, eight cameras, blockouts, references and the detail viewer.')
 } finally {
   await browser.close()
 }

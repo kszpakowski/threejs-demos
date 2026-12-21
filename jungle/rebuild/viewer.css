@@ -74,8 +74,8 @@ nav button:is(:hover,:focus-visible){z-index:2}
 main[inert]{visibility:hidden}
 
 #settings{--top:calc(max(env(safe-area-inset-top),var(--pad)) + 48px);top:var(--top);width:min(346px,100vw - 2*var(--pad) - var(--safe-left) - var(--safe-right));max-height:calc(100dvh - var(--top) - max(10px,env(safe-area-inset-bottom)));overflow:auto;overscroll-behavior:contain;background:#0e1e18f2}
-#graphics{padding:0 8px 2px;border-bottom:1px solid #ffffff26;margin-bottom:5px}
-.graphics-title,#graphics summary,#graphics label{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+#weather,#graphics{padding:0 8px 2px;border-bottom:1px solid #ffffff26;margin-bottom:5px}
+.graphics-title,#graphics summary,#weather label,#graphics label{display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .graphics-title{font-size:16px;font-weight:650;gap:8px}
 #custom{font-size:11px;font-weight:500;color:var(--accent)}
 #defaults{width:auto;margin-left:auto;font-size:13px;font-weight:500;padding:0 6px;color:var(--accent)}
@@ -86,11 +86,14 @@ main[inert]{visibility:hidden}
 #graphics summary::-webkit-details-marker{display:none}
 #graphics summary svg{width:17px}
 #graphics details[open] svg{transform:rotate(180deg)}
-#graphics label{font-size:13px;padding:0 4px;color:#e1e9e4;cursor:pointer;border-radius:8px}
+#weather label,#graphics label{font-size:13px;padding:0 4px;color:#e1e9e4;cursor:pointer;border-radius:8px}
 #graphics select{appearance:auto;width:102px;height:34px;background:#ffffff13;border-radius:8px;padding:0 6px;font-size:13px}
-#graphics input{appearance:none;cursor:pointer;width:36px;height:22px;border-radius:20px;margin:0;background:#ffffff3d;padding:3px}
-#graphics input:before{content:'';display:block;width:16px;height:16px;border-radius:50%;background:white}
-#graphics input:checked{background:var(--accent)}
-#graphics input:checked:before{transform:translateX(14px);background:var(--ink)}
-#graphics :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+:is(#graphics,#weather) input[type=checkbox]{appearance:none;cursor:pointer;width:36px;height:22px;border-radius:20px;margin:0;background:#ffffff3d;padding:3px}
+:is(#graphics,#weather) input[type=checkbox]:before{content:'';display:block;width:16px;height:16px;border-radius:50%;background:white}
+:is(#graphics,#weather) input[type=checkbox]:checked{background:var(--accent)}
+:is(#graphics,#weather) input[type=checkbox]:checked:before{transform:translateX(14px);background:var(--ink)}
+:is(#graphics,#weather) :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 @media(max-width:355px){.presets button{font-size:12px;padding:0 4px}}
+
+#clock{font:600 14px ui-monospace,monospace;color:var(--accent)}
+#hour{display:block;width:calc(100% - 8px);height:30px;margin:-5px 4px 0;cursor:pointer;accent-color:var(--accent)}

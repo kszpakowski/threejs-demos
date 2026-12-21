@@ -1,3 +1,4 @@
+import {raining} from './weather.js'
 import {waterJoin} from './passage.js'
 import {fish,fishLayer,swim} from './shoal.js'
 import { layers } from './surfaceMaps.js'
@@ -37,6 +38,16 @@ export function pool(group) {
     wind+=vec3(0.047,0.036,0.19)*waterTime;
     vec2 capillary=vec2(texture(noiseVolume,wind,-0.65).r,texture(noiseVolume,wind*1.41+0.37,-0.7).r);
     riverRipple=(features.yz*0.27+(capillary-0.5)*vec2(0.23,0.39))*mix(1.0,0.18,inlet);
+    if(raining && inlet<.95){
+      // Stagger expanding rings within each half-metre patch of open water.
+      vec2 cell=worldPoint.xz*2.;
+      vec3 seed=fract(sin(dot(floor(cell),vec2(13.13,71.17)))*vec3(317.3,219.8,571.4));
+      float age=fract(waterTime*2.1+seed.x*11.);
+      vec2 radial=fract(cell)-.5-(seed.yz-.5)*.24;
+      float radius=length(radial);
+      float band=(radius-.36*age)*46.;
+      riverRipple+=radial/max(radius,.01)*.14*exp(-band*band)*(1.-age)*(1.-inlet);
+    }
     riverRipple+=impactWave(worldPoint.xz-impactPoint,features.x,12.0);
     riverRipple+=0.55*impactWave(worldPoint.xz-sideImpact,features.x,14.0);
     float bankDistance=toRock(worldPoint.xz);
@@ -99,6 +110,7 @@ export function pool(group) {
     totalEmissiveRadiance+=vec3(0.19)*foam;
     roughnessFactor+=0.12;
   `,flowShader+optics+bedLayers+waves+`
+    uniform bool raining;
     uniform vec4 swimmers[5];
     uniform vec4 shoal[${shallows.length}];
     vec2 impactWave(vec2 offset,float jitter,float frequency){
@@ -108,7 +120,7 @@ export function pool(group) {
       return offset/max(0.25,d)*envelope*(sin(phase-waterTime*9.1)-sin(phase));
     }
   `,{
-    ...uniforms,
+    ...uniforms,raining,
     swimmers:{value:fish},
     gravelScan:{value:layers.gravel},stoneField:{value:bedField()},
     shoal:{value:shallows.map(([x,z,w,d])=>new T.Vector4(x,z,w,d))},

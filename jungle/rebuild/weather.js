@@ -1,0 +1,71 @@
+import * as T from 'three'
+import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js'
+import {rainfall} from './rain.js'
+
+export const raining={value:false}
+
+export function weather(scene,sun,sky,renderer,draw){
+  const hour=document.querySelector('#hour')
+  const clock=document.querySelector('#clock')
+  const rain=document.querySelector('#rain')
+  const offset=new T.Vector3(-9.8,17,6.6)
+  const distance=offset.length()
+  sun.userData.direction=offset.clone().normalize()
+  const drops=rainfall()
+  // Include baked lighting, spray, reflections and the cave's luminous opening
+  // in the same exposure adjustment, without copying the color buffer.
+  const grade=new FullScreenQuad(new T.MeshBasicMaterial({
+    blending:T.MultiplyBlending,premultipliedAlpha:true,transparent:true,depthTest:false,depthWrite:false
+  }))
+  const mix=T.MathUtils.lerp
+  function update(){
+    const h=hour.valueAsNumber
+    const time=String(Math.floor(h)).padStart(2,'0')+(h%1?':30':':00')
+    clock.value=time
+    hour.setAttribute('aria-valuetext',time)
+    raining.value=rain.checked
+    const wet=rain.checked?1:0
+    const angle=(h-12)*Math.PI/12
+    const height=Math.cos(angle)
+    const day=T.MathUtils.smoothstep(height,-.32,.42)
+    const warm=(1-T.MathUtils.smoothstep(Math.abs(height),0,.54))*(1-.72*wet)
+    const shift=Math.sin(angle)
+    offset.set(-9.8+13*shift,7+10*Math.max(0,height),6.6+10*shift)
+    if(h!==12)offset.setLength(distance)
+    sun.userData.direction.copy(offset).normalize()
+    sun.position.copy(sun.target.position).add(offset)
+    sun.color.setHex(0x91baff).lerp(new T.Color(0xffe6c6),day)
+      .lerp(new T.Color(h<12?0xffac73:0xff8549),warm).lerp(new T.Color(0xb8d3ec),wet*.65)
+    sun.intensity=3.47*mix(.19,1,day)*(1-.68*wet)
+    sky.color.setHex(0x859fe6).lerp(new T.Color(0xc0e2ff),day)
+      .lerp(new T.Color(0xffc6ae),warm*.62)
+    sky.intensity=1.53*mix(.62,1,day)*(1+.12*wet)
+    scene.background.setHex(0x415b93).lerp(new T.Color(0xe4ebe5),day)
+      .lerp(new T.Color(0xffb180),warm).lerp(new T.Color(0x94afbd),wet*.6)
+    scene.fog.color.setHex(0x455b87).lerp(new T.Color(0x8aa9ae),day)
+      .lerp(new T.Color(0xdf956b),warm*.8)
+    scene.fog.density=.0102+.019*wet+.005*(1-day)
+    grade.material.color.setRGB(
+      mix(.34,1,day)*(1-.15*wet),
+      mix(.52,1,day)*(1-.11*warm)*(1-.07*wet),
+      mix(.81,1,day)*(1-.24*warm),T.SRGBColorSpace)
+    renderer.shadowMap.needsUpdate=true
+    draw()
+  }
+  hour.oninput=rain.onchange=update
+  update()
+  return {
+    offset,
+    finish(camera,seconds){
+      if(!raining.value&&hour.valueAsNumber===12)return
+      const clear=renderer.autoClear
+      renderer.autoClear=false
+      if(raining.value){
+        drops.material.uniforms.seconds.value=seconds
+        renderer.render(drops,camera)
+      }
+      grade.render(renderer)
+      renderer.autoClear=clear
+    }
+  }
+}
