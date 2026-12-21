@@ -5,6 +5,8 @@ description: Populate a scene with props, vegetation, surface debris, wear or pr
 
 # Dress a 3D Scene
 
+For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
+
 Read use patterns before filling space. Identify the focal silhouette, negative space, traffic, access, maintenance, environmental exposure and what should remain undisturbed. Distinguish required details from optional storytelling and recorded exclusions.
 
 1. Map density and exclusion zones from actual geometry, slope, reachable surfaces, visible approaches and clearance. Reserve space for moving objects and cameras.
@@ -13,6 +15,8 @@ Read use patterns before filling space. Identify the focal silhouette, negative 
 4. Probe contact on the final support. Check local shadows, accidental alignment, obvious repeats, occlusion and pop-in from a moving view. Compare the same shot with dressing disabled. Remove details that obscure the intended read.
 
 For critical views, test a bundle of sightlines from each lens to the edges and center of required features. A clear camera position can still face an intervening trunk or prop. Account for the full transformed size, wind range and existing scatter. Retain intentional framing. Prefer local placement changes that survive a reverse view over hiding individual objects for one pose.
+
+When repeated assets share implausibly uniform wear, foliage cutouts or deposits, check the source maps at the nearest view. The coordinator can use [author-material](../author-material/SKILL.md) to evaluate reuse, procedural baking or generated texture sources. Reviewers only recommend changes under the [read-only review protocol](../review-scene/references/protocol.md).
 
 ## Independent check
 

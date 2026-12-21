@@ -2,7 +2,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {layers} from './surfaceMaps.js'
-import {anchors,origin} from './cenoteLayout.js'
+import {anchors,origin,rootStones} from './cenoteLayout.js'
 const {sin,cos,PI}=Math
 const v=(...p)=>new T.Vector3(...p)
 function water(group){
@@ -75,7 +75,7 @@ function vines(group,actions,rand){
     const colors=[],hue=.59+rand()*.83
     for(let j=0;j<=64;j++){
       const t=j/64,p=curve.getPointAt(t)
-      const width=(1+.14*sin(t*34)+.56*(1-t)**5)*(loose?1-t**3:1+.64*t**9)
+      const width=(1+.14*sin(t*34)+.56*(1-t)**5)*(loose?1-t**3:1-.73*t**12)
       for(let i=0;i<=8;i++){
         const k=j*9+i
         const q=v().fromBufferAttribute(position,k).sub(p)
@@ -91,7 +91,7 @@ function vines(group,actions,rand){
   }
   // Several families share a supporting limb. Fine tips hang free, heavier
   // roots splay near the waterline and follow the shoulders of the boulders.
-  const ends=[[-.48,.61,.04],[.67,.43,.44],[.27,.53,-.56]]
+  const ends=rootStones.map(([x,y,z,,height])=>[x,y+height,z])
   for(let i=0;i<34;i++){
     const a=[.62,2.4,4.92,5.48,3.8][i%5]+rand()*.44
     const x=sin(a),z=cos(a),base=v(...ends[i%3])
@@ -104,9 +104,9 @@ function vines(group,actions,rand){
       path.push(v(.51*x+dx+.2,.44+rand()*2.9,.51*z+dz*.68))
     }else{
       path.push(v(.16+dx*.53,1.25+rand()*.52,dz*.59),
-        v(base.x*.78+dx*.42,base.y+.05,base.z*.8+dz*.48),
-        v(base.x+dx*.97,base.y*.57,base.z+dz*.93),
-        v(base.x+dx*1.14,.05,base.z+dz*1.14))
+        v(base.x*.82+dx*.36,base.y+.02,base.z*.85+dz*.38),
+        v(base.x+dx*.78,base.y*.55,base.z+dz*.77),
+        v(base.x+dx*.94,-.19,base.z+dz*.94))
     }
     root(path,loose?.009+rand()*.012:.017+.057*rand()**2,loose)
   }

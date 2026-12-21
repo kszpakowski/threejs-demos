@@ -9,3 +9,10 @@ export const anchors={
   roots:world(.3,2,0), pebble:world(4.95,.434,-2.8),
   shoal:world(-.8,0,1.65), bats:world(.6,7.85,-.6)
 }
+
+// Local ellipsoid centers and radii, shared by the root feet and rock surfaces.
+export const rootStones=[
+  [-.39,.09,-.75,.71,.56,.59],
+  [.48,.04,.92,.62,.44,.55],
+  [-1.16,.035,.56,.42,.3,.38]
+]

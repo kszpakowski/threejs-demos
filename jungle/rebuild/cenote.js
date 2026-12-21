@@ -2,6 +2,7 @@ import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
 import {layers} from './surfaceMaps.js'
 import {waterAndWildlife} from './cenoteLife.js'
 import * as T from 'three'
+import {rootBoulders} from './cenoteStone.js'
 import {origin} from './cenoteLayout.js'
 
 export function proxy(){
@@ -132,21 +133,46 @@ export function cenote(actions,edge,limestone){
     tint.setXYZ(i,c*(1-.55*moss),c*(1-.21*moss),c*(1-.73*moss))
   }
   // Flowstone thickens where water fans onto the floor and at the ceiling.
-  const curtain=grid(380,164,(i,j)=>{
-    const a=tau*i/380,t=j/164,y=9*t-1.42
+  const curtain=grid(768,192,(i,j)=>{
+    const a=tau*i/768,t=j/192,y=10.6*t-1.42
     const foot=Math.exp(-Math.max(0,y)*.97)
     const phase=a+.045*sin(2*y+4*a)+.014*sin(4*y+7*a)
     const runnel=(1-Math.abs(sin(phase*17+.35*sin(11*a)+.12*y)))**2
     const crinkle=noise.noise(11*sin(a),y*.71,11*cos(a))
     const grain=noise.noise(36*sin(a),y*6,36*cos(a))
     const flute=.14*sin(phase*15)+.09*sin(phase*31)-.105*runnel+.1*crinkle
-    const r=1.05+flute+.23*sin(5*a)+.78*foot+1.84*t**4+.046*grain
-    const shade=.96+flute*1.35+.46*crinkle+.24*grain-.47*runnel
-    return [-6.15+sin(a)*r,y,cos(a)*r-.34,i/140,j/75,
-      Math.max(.13,shade)*(.56+.44*T.MathUtils.smoothstep(y,0,.32))]
+    const crown=T.MathUtils.smoothstep(y+.31*sin(9*a),3.75,6.45)
+    const ribs=.054*sin(phase*54+crinkle)+.021*cos(phase*93+.37*y)
+    const r=1.03+(flute+ribs)*(1-.84*crown)+.19*sin(5*a)+.68*foot+
+      1.38*crown+.039*grain+.14*crown*crinkle
+    const shade=.84+1.98*ribs+flute*1.35+.46*crinkle+.24*grain-.47*runnel
+    return [-6.15+sin(a)*r,y,cos(a)*r-.34,12*i/768,5*t,
+      Math.max(.13,shade)*(.56+.44*T.MathUtils.smoothstep(y,0,.32))*(1-.5*crown)]
   })
-  const calcite=mineral(0xffa45d,limestone,.44)
-  calcite.bumpScale=.29
+  const calcite=new T.MeshPhysicalMaterial({
+    map:layers.calcite,normalMap:layers['calcite-normal'],
+    roughnessMap:layers['calcite-surface'],aoMap:layers['calcite-surface'],
+    clearcoat:.93,clearcoatRoughness:.135,clearcoatNormalMap:layers['calcite-normal'],
+    vertexColors:true,side:T.DoubleSide
+  })
+  // Use the wet mask for coverage. A finer sample breaks the reflected
+  // skylight up into small highlights on the water film between runnels.
+  calcite.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader
+      .replace('#include <clearcoat_normal_fragment_maps>',`
+        #include <clearcoat_normal_fragment_maps>
+        vec3 film=texture2D(clearcoatNormalMap,vClearcoatNormalMapUv*2.83).xyz*2.-1.;
+        clearcoatNormal=normalize(clearcoatNormal+tbn2*vec3(film.xy*.84,0.));
+      `)
+      .replace('#include <opaque_fragment>',`
+        float wet=texture2D(roughnessMap,vRoughnessMapUv).b;
+        vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),clearcoatNormal),viewMatrix);
+        float sky=pow(max(0.,dot(ray,normalize(vec3(.81,.99,-.12)))),19.);
+        float bounce=pow(max(0.,dot(ray,normalize(vec3(.84,-.36,.32)))),32.);
+        outgoingLight+=wet*wet*(vec3(.86,.95,1.)*sky+vec3(.42,.56,.52)*bounce);
+        #include <opaque_fragment>
+      `)
+  }
   group.add(new T.Mesh(curtain,calcite))
   const beach=(x,z)=>.37*(x-4.12)-.021*(z+2.55)**2+.09*noise.noise(x*2,0,z*2)
     -.28*Math.max(0,4-x)**2
@@ -181,9 +207,9 @@ export function cenote(actions,edge,limestone){
     positions.setXYZ(i,p.x,p.y,p.z)
   }
   stone.computeVertexNormals()
-  scatter(stone,3,i=>[
-    [-.48,.09,.04,.68,.61,.66],[.67,.04,.44,.62,.44,.57],[.27,0,-.56,.63,.54,.6]
-  ][i].concat(0xfff4d6)).material.map=limestone
+  group.add(rootBoulders(limestone))
+  // Retain the two former instance samples per rock for downstream families.
+  for(let i=0;i<6;i++)rand()
   // Cluster fluted pendants around seepage points on the displaced roof.
   const clusters=Array.from({length:138},()=>[
     63+Math.floor(rand()*45),Math.floor(rand()*256),.07+.32*rand()**2

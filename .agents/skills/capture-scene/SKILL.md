@@ -5,6 +5,8 @@ description: Produce comparable renders, inspection crops or a versioned gallery
 
 # Capture a 3D Scene
 
+For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
+
 ## Freeze the experiment
 
 Resolve the active build, target renderer, viewport, drawing buffer scale, aspect, seed, camera pose, controlled time, exposure and effect flags. Give each run a fresh revision. Keep calibrated shots separate from temporary inspection lenses. Retain the original and the previous accepted build.
@@ -16,6 +18,8 @@ Resolve the active build, target renderer, viewport, drawing buffer scale, aspec
 5. Write a manifest with the settings above, frame and source IDs, crop rectangles, file paths and exceptions. Verify every image decodes in the built gallery and links to the intended revision. A passing capture test still requires visual inspection.
 
 When adding camera IDs, check direct URLs, controls, overlay sources, proxy mode, automated capture and built asset paths together. Derive expected projection counts from the camera and crop registries while separately asserting the original IDs still exist. Save the pose and reference ID with each revision. Mark superseded frames when reframing a shot.
+
+When a review needs missing channel previews, send the evidence request to the coordinator. Keep the capture baseline unchanged. The coordinator can use [author-material](../author-material/SKILL.md) to evaluate reuse, procedural baking or generated texture sources. Reviewers only recommend changes under the [read-only review protocol](../review-scene/references/protocol.md).
 
 ## Independent check
 

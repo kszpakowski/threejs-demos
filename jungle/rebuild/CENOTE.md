@@ -50,3 +50,36 @@ Samokontrola w Chrome z Metal przy `?still`, czasie 0 i kwadratowym kadrze 800 �
 3. Światło przy kolumnie odsłoniło fakturę w B. Pod wodą widać kamienie, refleksy pod otworem i ciemniejsze obrzeża. W C można odczytać odbicie korzeni i linię brzegu. Kamienie przy korzeniach wciąż mają wyraźne płaskie ściany, a mokry kalcyt mniej drobnych refleksów niż w referencji.
 
 Kadr kontrolny Pool po ostatniej zmianie różnił się od początkowego średnio o 0,205 poziomu na kanał RGB w skali 0–255. Nie zaobserwowano zmiany kompozycji. W przeglądarce Codex sprawdzono ujęcie B w ruchu z widocznymi znacznikami.
+
+## Iteracje 4–6 i niezależna ocena zbliżeń
+
+Zachowano kamery A–C, czas 0, Chrome z Metal i rozdzielczość 800 × 800. Kadry w tabeli zmniejszono do 600 × 600. Wycinki B mają oryginalną rozdzielczość. Początek wycinka głazów to (300, 330), a kalcytu (0, 170) od lewego górnego rogu.
+
+| Wersja | A · wlot | B · korzenie | C · powrót |
+| --- | --- | --- | --- |
+| 4 · Bryły | ![A](reviews/cenote/4-a.jpg) | ![B](reviews/cenote/4-b.jpg) | ![C](reviews/cenote/4-c.jpg) |
+| 5 · Mapy | ![A](reviews/cenote/5-a.jpg) | ![B](reviews/cenote/5-b.jpg) | ![C](reviews/cenote/5-c.jpg) |
+| 6 · Fałdy i kontakt | ![A](reviews/cenote/6-a.jpg) | ![B](reviews/cenote/6-b.jpg) | ![C](reviews/cenote/6-c.jpg) |
+
+| Zbliżenie B | 4 | 5 | 6 |
+| --- | --- | --- | --- |
+| Głazy | ![4](reviews/cenote/rock4.png) | ![5](reviews/cenote/rock5.png) | ![6](reviews/cenote/rock6.png) |
+| Kalcyt | ![4](reviews/cenote/calc4.png) | ![5](reviews/cenote/calc5.png) | ![6](reviews/cenote/calc6.png) |
+
+Dwóch niezależnych recenzentów oceniło obrazy po iteracji 4, następnie powtórzyło kontrole po 5 i 6. Pierwszy oceniał głazy i styki korzeni, drugi nacieki i odbicia. Główny agent przygotował wszystkie obrazy, mapy i zmiany w kodzie. Do rozstrzygnięcia wątpliwości użyto neutralnego materiału, osobnego widoku z bocznym światłem i wyłączoną mapą wypukłości głazów oraz zbliżeń przy wodzie.
+
+- **4.** [Trzy osobne głazy](cenoteStone.js) mają łącznie 78 624 trójkąty. Zachowano lżejsze instancje na obrzeżach. W B bryły początkowo zlewały się, a zagłębienia były zbyt ciemne. Na kalcycie dominowały poziome warstwy.
+- **5.** Zmieniono położenie głazów i zwężono końce korzeni. Po wprowadzeniu dedykowanych map kalcyt odbijał światło wzdłuż krawędzi. Nadal brakowało wyraźnej linii wody przed najmniejszym kamieniem i drobniejszych fałd.
+- **6.** Recenzenci potwierdzili odrębne obrysy trzech głazów, zanurzenie końców korzeni i pionowy kierunek smug. Kontrolny widok Pool nie wykazał widocznej regresji. Na przednim głazie pozostają równoległe bruzdy. Na kalcycie pozostały wyrównane końcówki żeber u stropu i mniej drobnych refleksów na froncie niż w referencji B.
+
+### Mapy kalcytu
+
+Uruchomienie `node jungle/rebuild/bakeCalcite.mjs` z katalogu głównego wymaga FFmpeg. [Generator](bakeCalcite.mjs) oblicza trzy bezszwowe obrazy 1024 × 1024 ze wspólnego pola proceduralnego. Ponowne uruchomienie lokalnie dało identyczne pliki. Nie użyto generatora obrazów AI. Wymiary oraz parametry optyczne są przybliżone.
+
+| Plik | Przestrzeń i wykorzystanie |
+| --- | --- |
+| [calcite.png](assets/calcite.png) | Kolor sRGB bez kierunkowego oświetlenia |
+| [calcite-normal.png](assets/calcite-normal.png) | Liniowe normalne styczne +Y dla skały i warstwy wody |
+| [calcite-surface.png](assets/calcite-surface.png) | Dane liniowe. R odpowiada za lokalne zacienienie, G za szorstkość, B za maskę wilgoci w odbiciu |
+
+UV powtarzają się 12 razy na obwodzie i 5 razy na wysokości 10,6 m. Odbicie świetlika i światła od wody na kalcycie przybliżają dwa kierunki w shaderze. Kamienie korzystają nadal z istniejącej tekstury krasowej, własnej geometrii i barw wierzchołków.

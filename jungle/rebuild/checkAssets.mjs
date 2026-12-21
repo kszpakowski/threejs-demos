@@ -23,7 +23,7 @@ try{
     return assets
   }
   const assets=await capture()
-  for(const name of ['karst.png','moss.png','karst-detail.png'])assert.equal(assets[name],'ready')
+  for(const name of ['karst.png','moss.png','karst-detail.png','calcite.png','calcite-normal.png','calcite-surface.png'])assert.equal(assets[name],'ready')
   const steps=await page.evaluate(()=>window.steps)
   assert.equal(steps[0],0)
   assert.equal(steps.at(-1),100)

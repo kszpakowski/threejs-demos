@@ -5,6 +5,8 @@ description: Extend an existing 3D world, propose adjacent locations, plan consi
 
 # Expand a 3D World
 
+For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
+
 Resume at the current decision. Preserve proposal numbers, approved options, postponed ideas, explicit exclusions and inspirations. Keep location IDs separate from camera IDs. If asked only for ideas, references or planning, stop at that deliverable.
 
 ## Confirm the destination
@@ -20,6 +22,8 @@ Write a short scope line such as “Region [ID] via [entry], sources [files], pr
 - When research is part of the task, search local place names and regional languages for actual photographs, alternative angles, material details and scale cues. Record source links and useful features. Separate descriptions, inspected photos and files actually supplied to the generator. Translate inspirations into compatible spatial and material properties.
 - Follow [prepare-references](../prepare-references/SKILL.md) for missing views or a camera GIF. Sketch entrances, exits, elevation changes, stable landmarks and light. For generated views anchor each to the approved wide image. Check approach, side and return parallax. Preserve prompts, parent files, camera notes and the gallery. Treat inferred details as provisional.
 
+At a new boundary compare the inherited surfaces with close references and flag material families missing from the existing library. The coordinator can use [author-material](../author-material/SKILL.md) to evaluate reuse, procedural baking or generated texture sources. Reviewers only recommend changes under the [read-only review protocol](../review-scene/references/protocol.md).
+
 ## Build the selected extension
 
 1. Freeze old views and capture an unchanged control. Define shared dimensions, position, tangent, elevation, materials, access, visibility and performance constraints at the join. Assign one owner for shared boundaries, seeds, cameras and registration.
@@ -28,4 +32,4 @@ Write a short scope line such as “Region [ID] via [entry], sources [files], pr
 4. Split independent subjects by asset or region. Use the [assignment and review protocol](../review-scene/references/protocol.md). Give each builder a crop, scale, support points, file ownership, allowed changes and acceptance test. Keep shared systems with the integrator. Only invoke the relevant modeling, contact, material, dressing, lighting or animation procedures.
 5. Merge changes in dependency order. Check shared seams after each integration and the combined build after concurrent work. Capture both directions, the approach in motion, the nearest legal close-up and old views at their original settings. Measure cost when visibility or simulation load changes.
 6. Verify the integrated location through the public controls. Enter from an existing area, visit a local view, trigger any actions and return. Check zone visibility after each selection and on direct load. Add regression coverage and record the tested route. Treat an unreachable location or missing return as incomplete.
-7. Request a focused comparison from a clean-context reviewer when delegated. Fix the highest-impact defect first, send the same reviewer fresh evidence and verify an unrelated control. Record open issues, accepted deviations, files, tests and the next boundary. Avoid expanding into deferred regions.
+7. Complete the independent recheck in [iterate-scene](../iterate-scene/SKILL.md). Fix the highest-impact defect first, send the same reviewer fresh evidence and verify an unrelated control. Record open issues, accepted deviations, files, tests and the next boundary. Avoid expanding into deferred regions.

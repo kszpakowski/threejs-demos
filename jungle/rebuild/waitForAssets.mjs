@@ -1,4 +1,4 @@
-const required=['karst','karst-detail','moss','sprigs','trail','hemp','gravel','blade','wood','bark',
+const required=['calcite','calcite-normal','calcite-surface','karst','karst-detail','moss','sprigs','trail','hemp','gravel','blade','wood','bark',
   'wood-normal','wood-surface','bark-normal','bark-surface'].map(name=>name+'.png')
 
 export async function waitForAssets(page){

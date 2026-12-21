@@ -5,11 +5,17 @@ description: Inspect rendered images, close-ups or motion against a visual targe
 
 # Review a 3D Scene
 
+For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
+
 ## Set the scope
 
 Identify the requested lens. A fidelity review compares exact landmarks. A realism audit examines plausibility and detail with framing held as context. A technical review needs tests or profiling. Respect explicit exclusions. For a review-only request report findings without changing the scene.
 
 Read the [review protocol and assignment templates](references/protocol.md) when coordinating independent agents, running a second pass or handling several subjects. If acting as a reviewer, return your own assessment directly. Do not recruit another layer of reviewers.
+
+## Read-only review assignments
+
+Include the [reviewer instructions](references/protocol.md#read-only-reviewers) in every initial and follow-up assignment, including those with no inherited context. Reviewers may recommend [author-material](../author-material/SKILL.md) or imagegen for missing surface detail. They inspect supplied evidence only and return findings in text. They never generate assets, renders, crops, maps or code, edit files or delegate. Ask the coordinator for missing evidence.
 
 ## Compare actual images
 
