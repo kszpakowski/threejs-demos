@@ -36,7 +36,7 @@ export function gorge(group) {
     }
   }
   rock(0x545848,0.72,2.31,-5.75,1.68,3.46,2.24)
-  rock(0x414739,7.3,3.14,-11.2,5.62,4.32,1.6)
+  rock(0x414739,7.3,2.1,-11.2,5.62,2.48,1.6)
   // The cascade shelf needs a solid return down to the pool. Overlap the
   // rock behind the lip so oblique rays cannot reach the forest floor.
   rock(0x51534a,0.84,2.38,-9.44,2.68,3.54,2.24,0.09,-0.13,0.06)

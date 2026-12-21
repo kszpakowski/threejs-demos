@@ -1,9 +1,6 @@
 # Jungle · Trzy rozszerzenia wąwozu
 
-**Project status** — Location 04 is implemented in [Jungle Rebuild](../../../rebuild/index.html#station-a). See the [field trial](../../../rebuild/STATION.md) for evidence and remaining differences. Locations 01 and 02 remain concepts. Location 03 is deferred. Location IDs and camera numbers are independent.
-
-> Przykładowe zlecenie na kolejną sesję  
-> Zaimplementuj lokację 01 według jungle/reference/study/extensions/IMPLEMENTATION.md w istniejącej scenie Jungle Rebuild. Obejrzyj A–C, dodaj trzy widoki, porównaj je z referencjami i sprawdź osiem dotychczasowych kadrów. Pozostałe rozszerzenia zostaw na później.
+**Project status** — [Location 01](../../../rebuild/index.html#terraces-a) and [location 04](../../../rebuild/index.html#station-a) are implemented. See the [terrace trial](../../../rebuild/TERRACES.md) and [station trial](../../../rebuild/STATION.md) for evidence and remaining differences. Location 02 remains a concept. Location 03 is deferred. Location IDs and numbered cameras are independent.
 
 [Galeria](index.html) · [Prompty i obrazy wejściowe](prompts.json) · [Opis projektu](../../../../README.md) · [Proces tworzenia referencji](../../WORKFLOW.md)
 

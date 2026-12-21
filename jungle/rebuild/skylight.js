@@ -51,6 +51,8 @@ export function forestLight(material,sun){
       float leaves=texture(noiseVolume,vec3(uvGap*0.29,0.73)).r;
       float aperture=exp(-pow(abs(uvGap.x+5.9-0.42*(uvGap.y-4.0))/1.28,2.0));
       float opening=smoothstep(0.47,0.61,0.53*cluster+0.47*leaves+0.21*aperture);
+      float watershed=smoothstep(8.7,13.,-forestSite.z)*smoothstep(1.,4.,forestSite.x);
+      reflectedLight.indirectDiffuse*=1.+watershed*1.34;
       float dapple=mix(0.14,1.19,opening);
       float direct=mix(dapple,0.82,crown)*(1.-0.34*shade);
       ${crossing?`

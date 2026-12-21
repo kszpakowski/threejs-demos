@@ -32,6 +32,7 @@ function planting(scene,geometry,kind,doubleSided=false){
     // Keep near-bank crowns below the lowest ray from the two pool views.
     if(z>10 && z<19 && Math.abs(x)<5.5 && sphere.center.y+sphere.radius>5.8-0.60*(18.7-z))return
     if(x>22 && Math.abs(z-trailZ(x))<13)return
+    if(z< -8.7 && Math.abs(x-7)<3.95 && sphere.center.y-sphere.radius<10.5)return
     const lowBank=z>10 && sphere.center.y+sphere.radius<3.6
     if(!lowBank&&clearances.some(area=>area.intersectsSphere(sphere)))return
     add(tint,x,y,z,sx,sy,sz,rx,ry,rz)
@@ -85,6 +86,7 @@ export function forest(scene,redraw,cliff,trails) {
         x=eye[0]+Math.sign(x)*(2.2+r)+offset
       }
     }
+    if(z< -9.5 && z> -22 && Math.abs(x-7)<4.4)x=7+(x<7?-1:1)*(4.7+0.29*Math.abs(x-7))
     // Roots at the rear of the falls belong on the cap rock. Preserve
     // the crown elevation where possible when raising the trunk base.
     if(z< -6 && z> -14 && x> -3 && x<8.5){
@@ -282,14 +284,14 @@ export function forest(scene,redraw,cliff,trails) {
     }
   }
   // The secondary crown sits behind the waterfall in the clearing.
-  trunks(0x675945,7.95,6.81,-11.2,0.13,8.8,0.14)
+  trunks(0x675945,10.52,10.22,-11.2,0.13,8.8,0.14)
   for(let j=0;j<20;j++){
     const size=1.9+rnd()*1.47
-    palm(color(1.16),7.95,11.21,-11.2,size,size,size,-0.86+j*0.088,2.4*j,0.3*rnd())
+    palm(color(1.16),10.52,14.62,-11.2,size,size,size,-0.86+j*0.088,2.4*j,0.3*rnd())
   }
   // Root the lower tier in the sheltered upper ledge, below the sky gap.
   for(let i=0;i<38;i++){
-    const x=0.7+6.6*rnd(),z=-9.44-1.6*rnd()
+    const x=0.7+2.86*rnd(),z=-9.44-1.6*rnd()
     const base=6.01+0.44*Math.cos(x*1.53)
     for(let k=0;k<6;k++){
       const l=1.03+1.83*rnd()
@@ -309,7 +311,7 @@ export function forest(scene,redraw,cliff,trails) {
       i*2.4,0.83+0.25*Math.sin(i),1.2+0.53*rnd(),0.096)
   }
   for(let i=0;i<36;i++){
-    const x=1.48+4*rnd()
+    const x=1.48+2.75*rnd()
     const l=0.92+1.4*rnd()
     shoots(color(1.16),x,5.48+rnd()*0.76,-8.65+rnd()*0.67,l,l,l,0.42+rnd(),2.4*i,rnd()-0.5)
   }

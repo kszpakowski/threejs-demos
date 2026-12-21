@@ -8,6 +8,8 @@ Use a WebGL 2 browser with hardware acceleration. The [Pages workflow](.github/w
 
 ## Jungle reconstruction
 
+The [upper terraces](jungle/rebuild/TERRACES.md) feed the waterfall. Select **TA** for the [outlet](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-a), **TB** for the [travertine lip](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-b) or **TC** for the [upper pool](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-c). Space compares each view with its concept. **P** toggles reflections and **R** resets the view and animation.
+
 The [abandoned research station](jungle/rebuild/STATION.md) is beyond the eastern bridge steps. Select the **A**, **B** or **C** camera point for the approach, mast or veranda. The URLs end in `#station-a`, `#station-b` and `#station-c`. Space shows the corresponding concept. Press **B** for the blockout and **5** to return to the bridge. The original numbered shortcuts are unchanged.
 
 The [implementation brief](jungle/reference/study/extensions/IMPLEMENTATION.md) maps the upper pools, cenote and radio station to the existing terrain. See the [nine reference views](jungle/reference/study/extensions/index.html) and the project skill [expand-scene](.agents/skills/expand-scene/SKILL.md) for future extensions.

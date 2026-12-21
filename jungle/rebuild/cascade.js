@@ -30,7 +30,7 @@ export const outlets=[mainChannel,sideChannel].map(path=>{
   return new T.Vector2(x,z)
 })
 
-function channel(rows,index,bed){
+export function channel(rows,index,bed){
   const curve=new T.CatmullRomCurve3(rows.map(([x,y,z])=>new T.Vector3(x,y,z)))
   const w=new T.CatmullRomCurve3(rows.map(([,,,width],i)=>new T.Vector3(width,i,0)))
   const g=new T.PlaneGeometry(1,1,bed?26:44,rows.length*13)
@@ -141,7 +141,7 @@ export function cascade(group){
         float rate=mix(11.68,8.64,step(8.0,uv.y));
         float phase=crest-rate*waterTime;
         float folds=sin(phase)+0.43*sin(phase*1.83+uv.x*26.);
-        transformed+=normal*0.016*sin(uv.x*3.14159)*folds;
+        transformed+=normal*0.016*sin(uv.x*3.14159)*folds*smoothstep(-9.40,-8.8,uv.y);
         #include <displacementmap_vertex>
       `)
   }

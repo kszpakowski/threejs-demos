@@ -1,3 +1,8 @@
+import {terraceMirrors} from './terraceMirrors.js'
+import { terraceWater } from './terraceWater.js'
+import { terraceBanks } from './terraceBanks.js'
+import { terraceRock } from './terraceRock.js'
+import { terraceWood } from './terraceWood.js'
 import {flight} from './travel.js'
 import {frameLoop,refreshSchedule} from './frameLoop.js'
 import {butterflies} from './butterflies.js'
@@ -19,7 +24,8 @@ import { stationForest } from './stationForest.js'
 import { stationHouse } from './stationHouse.js'
 import { stationProps } from './stationProps.js'
 import { site, stationProxy } from './stationLayout.js'
-import { shots,shotCode } from './cameras.js'
+import { terraceProxy } from './terraceLayout.js'
+import { shots,shotCode,conceptPath } from './cameras.js'
 import { blockout } from './layout.js'
 
 const canvas=document.querySelector('canvas'), photo=document.querySelector('img')
@@ -34,6 +40,7 @@ const camera=new T.PerspectiveCamera(48,1,0.055,135)
 const orbit=new OrbitControls(camera,canvas)
 const layout=blockout()
 stationProxy(layout)
+terraceProxy(layout)
 scene.add(layout)
 const mode=document.querySelector('#mode')
 let reflection,effects,current=0,zoomed,travel,viewCrop
@@ -85,8 +92,9 @@ function render(now,dt,refreshView,playing){
   }
   // Shift the shadow volume with the route, preserving sun direction and texel density.
   const focus=T.MathUtils.smoothstep(camera.position.x,10,23)
-  if(sun.target.position.x!==31*focus){
-    sun.target.position.set(31*focus,12*focus,14*focus)
+  const upstream=T.MathUtils.smoothstep(-camera.position.z,6.6,10.5)*(1-focus)
+  if(sun.target.position.x!==31*focus+7*upstream){
+    sun.target.position.set(31*focus+7*upstream,12*focus+6*upstream,14*focus-16*upstream)
     sun.target.updateMatrixWorld()
     sun.position.set(-9.8,17,6.6).add(sun.target.position)
     renderer.shadowMap.needsUpdate=true
@@ -102,7 +110,8 @@ function render(now,dt,refreshView,playing){
   // invalidates screen-space lighting and the planar reflection.
   const refresh=schedule(elapsed,playing,refreshView,reflection.enabled.value)
   if(refresh.shadows)renderer.shadowMap.needsUpdate=true
-  if(refresh.reflection)reflection.update(renderer,scene,camera)
+  const facingUpstream=updateTerraces(renderer,camera,reflection.enabled.value,refresh.reflection,refreshView)
+  if(refresh.reflection&&!facingUpstream)reflection.update(renderer,scene,camera)
   effects.draw(refresh.lighting)
   if(playing)meter.frame(now)
 }
@@ -173,7 +182,7 @@ function select(i,crop,animate=true){
     frames.select()
   }
   if(extension)photo.alt=name+' concept'
-  photo.src=extension?'../reference/study/extensions/04-stacja-'+extension.at(-1)+'.png':'../reference/study/crossing/supplied/'+(crop?'high-res/':'')+'frame-0'+(i+1)+'.png'
+  photo.src=extension?conceptPath(extension):'../reference/study/crossing/supplied/'+(crop?'high-res/':'')+'frame-0'+(i+1)+'.png'
   overlay(false)
   document.querySelector('#shot').textContent=shotCode(i)+' · '+(study?.label??name)
 }
@@ -196,6 +205,13 @@ const building=site(extension)
 stationHouse(building)
 stationProps(building)
 stationForest(extension,draw)
+const terraces=new T.Group()
+terraces.name='Upstream terraces 01'
+detail.add(terraces)
+terraceBanks(terraces)
+terraceWood(terraces)
+terraceRock(terraces)
+const updateTerraces=terraceMirrors(terraces,terraceWater(terraces),scene)
 
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFSoftShadowMap

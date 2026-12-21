@@ -48,6 +48,24 @@ export function flight(camera,target,source,shot,destination){
 // Route transfers through the turn on the east trail. A straight chord
 // from the bridge to the mast would cut through the forested slope.
 function trailRoute(start,finish){
+  // The outer shoulders rise above the low inspection lens. Return through
+  // the outlet before crossing the gorge or joining the eastern trail.
+  if((start.z< -8)!==(finish.z< -8)){
+    const back=finish.z< -8
+    const [upper,lower]=back?[finish,start]:[start,finish]
+    const mouth=new Vector3(6.34,8.03,-6.7)
+    const points=[upper]
+    if(upper.z< -10)points.push(new Vector3(6.76,8.39,-10.65))
+    points.push(mouth)
+    if(lower.x>20){
+      points.push(new Vector3(7.21,7.51,-2.16))
+      points.push(...trailRoute(new Vector3(8.15,7.15,0),lower).points)
+    }else{
+      if(lower.x<1||lower.z>8)points.push(new Vector3(4.05,7.66,-1.15))
+      points.push(lower)
+    }
+    return new CatmullRomCurve3(back?points.reverse():points)
+  }
   const reverse=start.x>finish.x
   const [a,b]=reverse?[finish,start]:[start,finish]
   if(b.x<21)return

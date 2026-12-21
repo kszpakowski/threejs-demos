@@ -15,7 +15,8 @@ export default defineConfig({
     writeBundle({ dir }) {
       // Preserve relative links used by the static crop viewer and reference overlay.
       const root = 'jungle/reference'
-      const paths = ['study/details/index.html', ...['a','b','c'].map(key => 'study/extensions/04-stacja-'+key+'.png')]
+      const paths = ['study/details/index.html', ...['04-stacja','01-tarasy'].flatMap(name =>
+        ['a','b','c'].map(key => 'study/extensions/'+name+'-'+key+'.png'))]
       for (let n = 1; n <= 8; n++) {
         for (const prefix of ['', 'high-res/']) {
           paths.push(`study/crossing/supplied/${prefix}frame-0${n}.png`)
