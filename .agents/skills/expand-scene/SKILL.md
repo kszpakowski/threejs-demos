@@ -7,6 +7,12 @@ description: Extend an existing 3D world, propose adjacent locations, plan consi
 
 Resume at the current decision. Preserve proposal numbers, approved options, postponed ideas, explicit exclusions and inspirations. Keep location IDs separate from camera IDs. If asked only for ideas, references or planning, stop at that deliverable.
 
+## Confirm the destination
+
+Look for a location index or implementation brief before opening a gallery. Match the user's latest destination to its ID, physical entry and specific source files. A view number can also be the ID of an unrelated region. If the destination and named reference set conflict, check the project records. When the intended destination is still unclear, ask one focused question before editing or distributing work. Inspect shared infrastructure while waiting.
+
+Write a short scope line such as “Region [ID] via [entry], sources [files], preserve [other regions].” Include it in each assignment. If the user changes regions, stop obsolete work, separate your provisional changes from concurrent edits and verify the restored boundary before reusing shared infrastructure.
+
 ## Discover and choose
 
 - Follow [map-scene](../map-scene/SKILL.md) to identify the active build, scale, landmarks, real mesh boundaries and concealed terrain. Compare fresh views with the strongest sources. Mark archival images. Describe left and right from a named camera.

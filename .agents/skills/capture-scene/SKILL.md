@@ -15,6 +15,8 @@ Resolve the active build, target renderer, viewport, drawing buffer scale, aspec
 4. For a feature toggle, freeze time, capture A, disable it, wait for the next completed draw, capture B, restore it and capture A again. Confirm the expected difference and recovery within renderer-specific tolerance. For animation check play, pause stability and repeatable reset.
 5. Write a manifest with the settings above, frame and source IDs, crop rectangles, file paths and exceptions. Verify every image decodes in the built gallery and links to the intended revision. A passing capture test still requires visual inspection.
 
+When adding camera IDs, check direct URLs, controls, overlay sources, proxy mode, automated capture and built asset paths together. Derive expected projection counts from the camera and crop registries while separately asserting the original IDs still exist. Save the pose and reference ID with each revision. Mark superseded frames when reframing a shot.
+
 ## Independent check
 
 Assign capture integrity separately from art review. Ask the verifier to check IDs, reference pairing, revisions and a toggle round trip. Give the visual reviewer only verified pairs and one control. If rendering is unavailable, identify archived evidence explicitly.

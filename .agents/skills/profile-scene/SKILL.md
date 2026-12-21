@@ -12,6 +12,8 @@ Establish the symptom, target device and budget. Record build, renderer backend,
 3. Test the narrowest causal change. Coalesce redundant requests, preserve the last camera pose, reuse valid work and separate update rates only where stale state is acceptable. Keep user quality settings fixed unless a tradeoff is requested.
 4. Repeat the same measurements. Compare matched frames, motion, pause and reset. Verify that improvements in median time do not hide worse tail latency. If the target hardware is unavailable, state what was simulated and leave target results open.
 
+When extending a world, include an old camera facing the new area from behind an occluder. Large instance bounds can submit a whole region in main, mirror and shadow passes. Compare visible, hidden and restored batches before changing visibility rules. Keep shared ground continuous. Verify both crossings and elevated orbits for popping and first-use compilation. Report screenshot readback latency separately from frame timing.
+
 ## Independent check
 
 Assign a performance reviewer the raw trace and route without the preferred explanation. Have a separate visual reviewer compare anonymous baseline and candidate images when preserving quality is critical. Require evidence for both timing gains and image parity.

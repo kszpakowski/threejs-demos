@@ -12,6 +12,12 @@ Trace the actual entry point to the running scene, including scene variants, gen
 - For each candidate join record owner, point, heading, usable width, height, slope, neighboring surfaces, route purpose, visibility and protected views. Include shared dependencies such as baked lighting, visibility cells, random sequences and streaming regions.
 - Return a compact map or table identifying measured, inferred and unknown values. Give a control view and the next diagnostic for any critical unknown. Leave construction to a separate change.
 
+## Inspect the space behind the boundary
+
+Measure the final generated cross section including shoulder vertices, transforms and winding. A sampled loop can end short of a nominal design distance. Keep the actual edge available to the next mesh. Inspect background shells, displaced surfaces, procedural populations and opaque caps in the future volume. Note which can be lowered, relocated or replaced without changing unrelated seeds.
+
+Check shadow coverage, indirect light grids, effect bounds and capture tools at both ends of the route. Record world-to-grid transforms and consumers together so a resized lighting volume cannot leave sampling on its old scale.
+
 ## Independent check
 
 Give a reviewer the route endpoints and the original views. Ask them to trace connections in reverse and identify any claimed passage supported only by a screen-space overlap. Resolve disagreement with a section cut or world-coordinate probe.

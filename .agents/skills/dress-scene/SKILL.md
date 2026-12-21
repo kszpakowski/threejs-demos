@@ -12,6 +12,8 @@ Read use patterns before filling space. Identify the focal silhouette, negative 
 3. Seed each region and family independently. Preserve stable IDs and unchanged placements when a neighboring area expands. Use instancing and spatial batches where compatible.
 4. Probe contact on the final support. Check local shadows, accidental alignment, obvious repeats, occlusion and pop-in from a moving view. Compare the same shot with dressing disabled. Remove details that obscure the intended read.
 
+For critical views, test a bundle of sightlines from each lens to the edges and center of required features. A clear camera position can still face an intervening trunk or prop. Account for the full transformed size, wind range and existing scatter. Retain intentional framing. Prefer local placement changes that survive a reverse view over hiding individual objects for one pose.
+
 ## Independent check
 
 Assign one reviewer the task of finding repeated patterns and another the task of tracing the usable path when both matter. Ask for locations and evidence before accepting extra props. Verify the corrected local cluster and the full composition.

@@ -12,6 +12,8 @@ Identify the target time, weather, key direction, shadow softness, ambient tint 
 3. Inspect local exposure in sheltered and open areas. Preserve intentional darkness. Check translucent silhouettes, reflected light and the horizon before adding fog or shafts. Verify the scene with each expensive effect isolated.
 4. Compare the final approach and reverse view with identical camera settings. Check for clipped highlights, lost silhouettes, abrupt lighting boundaries and temporal instability. Report the changed lighting controls and measured cost when available.
 
+At a region boundary verify shadow coverage and texel density, indirect light sampling and the extent of existing atmospheric effects. Check the old view after moving or resizing those systems. For localized haze compare near details, midground silhouettes and distant contrast at equal exposure. Inspect the return direction and watch for doubled fog where passes overlap.
+
 ## Independent check
 
 Give a reviewer the reference and matched full render, plus crops of a bright and dark material. Ask them to rank contrast and color errors independently. Return a fixed-exposure comparison after the correction, including the protected dark region.

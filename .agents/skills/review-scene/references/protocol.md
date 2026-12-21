@@ -10,6 +10,12 @@ The coordinator reads the brief, preserves user exclusions and owns shared trans
 
 > Implement [one subject] within [files or modules]. Match [source ID and crop] at [scale and nearest distance]. Keep [anchors, material conventions, cameras, budget, forbidden changes]. Inspect the current model from [poses]. Replace only the named proxy. Compare neutral shape before surface detail. Return changed files, tests, matched captures, assumptions and unresolved issues. Flag required shared changes to the coordinator. Leave unrelated work intact.
 
+**Shared interface for parallel builders**
+
+> Work only in [owned files] on [region ID and subject]. Use [approved source IDs and crop] and preserve [excluded areas]. All positions are in [local axes, units, origin]. Read [shared dimensions and functions] for supports and openings. Check [contact samples and sightlines] and report any proposed interface change before moving an anchor.
+
+The coordinator owns the transform and common parameters. Recheck attachment points and camera paths in the assembled scene. A fixture and its support can pass separate tests while disagreeing after integration.
+
 ## Separate observation from diagnosis
 
 For an independent first pass use a new reviewer with an empty conversation context when supported. Supply enough standalone context to work. Include the goal, style, physical constraints, user exclusions, evidence paths with revision and pose, and the control view. Withhold preferred fixes and prior verdicts. Ask for actual image inspection. A reviewer who cannot open the render must say so. A source inspection cannot establish visible quality.
