@@ -5,6 +5,8 @@ description: Inspect rendered images, close-ups or motion against a visual targe
 
 # Review a 3D Scene
 
+For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
+
 ## Set the scope
 
 Identify the requested lens. A fidelity review compares exact landmarks. A realism audit examines plausibility and detail with framing held as context. A technical review needs tests or profiling. Respect explicit exclusions. For a review-only request report findings without changing the scene.

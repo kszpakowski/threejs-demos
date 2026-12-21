@@ -5,6 +5,8 @@ description: Construct or revise an editable 3D proxy layout before detailed ass
 
 # Block Out a 3D Scene
 
+For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
+
 Set units, reference landmarks, known dimensions and a provisional camera set. When image-derived, use [match-cameras](../match-cameras/SKILL.md) for uncertain poses.
 
 1. Establish ground levels, voids, major masses, horizon and near occluders. Use named, replaceable groups and neutral materials. Share curves, datums and support transforms between proxy and detailed versions.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Iterate on a 3D Scene"
+  short_description: "Coordinate independent review after every visual pass"
+  default_prompt: "Use $iterate-scene to refine this working scene with independent reviews and matched rechecks after every pass."

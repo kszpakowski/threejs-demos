@@ -1,0 +1,4 @@
+interface:
+  display_name: "Inspect a 3D Close-Up"
+  short_description: "Review supplied detail crops without creating assets"
+  default_prompt: "Use $inspect-closeup to evaluate these supplied detail crops and report visible discrepancies in text only."

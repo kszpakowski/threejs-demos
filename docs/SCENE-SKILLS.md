@@ -1,6 +1,6 @@
 # Reusable skills for building and expanding 3D worlds
 
-The project includes 16 skills. Each table entry links to its operating instructions.
+The project includes 18 skills. Each table entry links to its operating instructions.
 
 ## Example requests
 
@@ -74,6 +74,13 @@ Move 6 and 7 ahead of blockout when starting from new imagery. Skip camera fitti
 | 16. [`stream-world`](../.agents/skills/stream-world/SKILL.md) | Measured memory, load time or visibility limits justify partitioning. | Define region ownership, dependencies, level of detail, preload boundaries and resource disposal. Traverse both ways repeatedly. Check for seams, popping, missing collision, duplicate objects and retained memory. |
 
 Collect a performance baseline before choosing a streaming strategy. The streaming procedure still needs a practical trial.
+
+## Refinement after the first working version
+
+| Skill | When to use it | Deliverable and completion check |
+| --- | --- | --- |
+| 17. [`iterate-scene`](../.agents/skills/iterate-scene/SKILL.md) | Coordinate each subsequent visual iteration, including work on existing scenes. | Main agent assigns independent reviewers before changes and collects rechecks after every pass. |
+| 18. [`inspect-closeup`](../.agents/skills/inspect-closeup/SKILL.md) | Evaluate contact and material detail in supplied crops. | Read-only text findings tied to a reference, a visible criterion and the revision reviewed. |
 
 ## Shared handoff
 

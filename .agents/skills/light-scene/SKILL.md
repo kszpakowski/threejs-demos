@@ -5,6 +5,8 @@ description: Calibrate illumination, exposure, shadows, fog and indirect light a
 
 # Light a 3D Scene
 
+For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
+
 Identify the target time, weather, key direction, shadow softness, ambient tint and depth cues. Choose a bright control, a shaded subject and a transition. Lock camera, time, material settings and exposure for each comparison.
 
 1. Verify output color space, tone mapping and texture decoding. Use neutral surfaces to separate material errors from missing illumination.

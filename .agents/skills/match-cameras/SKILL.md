@@ -5,6 +5,8 @@ description: Fit camera poses, fields of view and detail framing to photographs 
 
 # Match 3D Cameras
 
+For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
+
 Use the original uncropped frames for pose fitting. Inspect metadata, lens distortion, rotation, aspect and letterboxing. Keep restored crops linked to their source rectangle.
 
 1. Label stable near, middle and far landmarks in normalized image coordinates from the top left. Track shared identities, visible contact lines and occlusion order. Exclude moving features.

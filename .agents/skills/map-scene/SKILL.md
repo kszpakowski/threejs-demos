@@ -5,6 +5,8 @@ description: Survey an existing scene before changing its extent or integrating 
 
 # Map a 3D Scene
 
+For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
+
 Trace the actual entry point to the running scene, including scene variants, generation seeds and parent transforms. Identify authoritative sources for geometry, placement, collision, lighting and camera definitions. Use existing tools or read-only probes before proposing edits.
 
 - Record axis conventions, world origin, unit assumptions and at least one verifiable dimension. Transform local anchors into the same space before measuring.

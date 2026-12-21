@@ -5,6 +5,8 @@ description: Extend an existing 3D world, propose adjacent locations, plan consi
 
 # Expand a 3D World
 
+For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
+
 Resume at the current decision. Preserve proposal numbers, approved options, postponed ideas, explicit exclusions and inspirations. Keep location IDs separate from camera IDs. If asked only for ideas, references or planning, stop at that deliverable.
 
 ## Confirm the destination
@@ -30,4 +32,4 @@ At a new boundary compare the inherited surfaces with close references and flag 
 4. Split independent subjects by asset or region. Use the [assignment and review protocol](../review-scene/references/protocol.md). Give each builder a crop, scale, support points, file ownership, allowed changes and acceptance test. Keep shared systems with the integrator. Only invoke the relevant modeling, contact, material, dressing, lighting or animation procedures.
 5. Merge changes in dependency order. Check shared seams after each integration and the combined build after concurrent work. Capture both directions, the approach in motion, the nearest legal close-up and old views at their original settings. Measure cost when visibility or simulation load changes.
 6. Verify the integrated location through the public controls. Enter from an existing area, visit a local view, trigger any actions and return. Check zone visibility after each selection and on direct load. Add regression coverage and record the tested route. Treat an unreachable location or missing return as incomplete.
-7. Request a focused comparison from a clean-context reviewer when delegated. Fix the highest-impact defect first, send the same reviewer fresh evidence and verify an unrelated control. Record open issues, accepted deviations, files, tests and the next boundary. Avoid expanding into deferred regions.
+7. Complete the independent recheck in [iterate-scene](../iterate-scene/SKILL.md). Fix the highest-impact defect first, send the same reviewer fresh evidence and verify an unrelated control. Record open issues, accepted deviations, files, tests and the next boundary. Avoid expanding into deferred regions.

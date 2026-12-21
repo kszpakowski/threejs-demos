@@ -5,6 +5,8 @@ description: Produce comparable renders, inspection crops or a versioned gallery
 
 # Capture a 3D Scene
 
+For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
+
 ## Freeze the experiment
 
 Resolve the active build, target renderer, viewport, drawing buffer scale, aspect, seed, camera pose, controlled time, exposure and effect flags. Give each run a fresh revision. Keep calibrated shots separate from temporary inspection lenses. Retain the original and the previous accepted build.

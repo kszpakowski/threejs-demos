@@ -5,6 +5,8 @@ description: Populate a scene with props, vegetation, surface debris, wear or pr
 
 # Dress a 3D Scene
 
+For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
+
 Read use patterns before filling space. Identify the focal silhouette, negative space, traffic, access, maintenance, environmental exposure and what should remain undisturbed. Distinguish required details from optional storytelling and recorded exclusions.
 
 1. Map density and exclusion zones from actual geometry, slope, reachable surfaces, visible approaches and clearance. Reserve space for moving objects and cameras.

@@ -5,6 +5,8 @@ description: Create, import or procedurally model an individual 3D asset against
 
 # Build a 3D Asset
 
+For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
+
 Write a short asset brief with reference and crop IDs, intended scale, closest camera distance, pivot, bounding volume, interfaces, motion and cost. Identify inferred surfaces. For an important hidden face use [prepare-references](../prepare-references/SKILL.md) before committing to a shape.
 
 1. Choose native primitives for dimensions, procedural construction for controlled variation or a sourced mesh for shape complexity. Check provenance and available permissions before using external services.

@@ -5,6 +5,8 @@ description: Design or repair PBR and procedural materials, generate aligned tex
 
 # Author a 3D Material
 
+For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
+
 Use a neutral render to isolate geometry problems first. Gather a material crop, physical scale, expected finish and lighting reference. Inspect existing material families and target renderer conventions before adding maps.
 
 ## Select the source
