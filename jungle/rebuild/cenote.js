@@ -141,7 +141,7 @@ export function cenote(actions,edge,limestone){
   const calcite=mineral(0xffa45d,limestone,.37)
   calcite.bumpScale=.29
   group.add(new T.Mesh(curtain,calcite))
-  const beach=(x,z)=>.30*(x-4.3)-.033*(z+2.55)**2+.09*noise.noise(x*2,0,z*2)
+  const beach=(x,z)=>.37*(x-4.12)-.021*(z+2.55)**2+.09*noise.noise(x*2,0,z*2)
     -.28*Math.max(0,4-x)**2
   group.add(new T.Mesh(grid(122,169,(i,j)=>{
     const x=-1+i*.085,z=-9+j*.085
@@ -163,7 +163,7 @@ export function cenote(actions,edge,limestone){
     return m
   }
   scatter(new T.IcosahedronGeometry(1,0),2100,()=>{
-    const x=4.1+rand()*2.9,z=-6.8+rand()*8,r=.015+.095*rand()**3
+    const x=3.96+rand()*3.56,z=-6.8+rand()*9.7,r=.015+.095*rand()**3
     return [x,beach(x,z)+.01,z,r,r*.65,r*1.4,0xffe6c6]
   })
   const stone=new T.IcosahedronGeometry(1,3)
@@ -196,10 +196,34 @@ export function cenote(actions,edge,limestone){
     })
     batch.material=rock
   }
-  scatter(new T.IcosahedronGeometry(1,0),560,()=>{
-    const a=rand()*tau,r=1.48+1.9*rand()
-    return [sin(a)*r,8.1+rand()*1.7,cos(a)*r,.18,.07,.37,0x426a27,rand()]
-  }).material.map=null
+  // Fold each leaf along its midrib and let the tip droop.
+  const leaf=grid(6,2,(i,j)=>{
+    const t=i/6,w=sin(t*PI)**.8
+    return [t*2,.24*w-.36*t*t-.16*w*Math.abs(j-1),.43*(j-1)*w,t,j/2,.67+.46*t]
+  })
+  const crowns=[]
+  const branch=new T.MeshStandardMaterial({map:layers.bark,color:0x867159})
+  for(let i=0;i<19;i++){
+    const a=i*2.4,r=.31+1.05*rand(),y=8.5+rand()*1.34
+    const limb=new T.CatmullRomCurve3([v(2.42*sin(a),7.68,2.42*cos(a)),
+      v(1.63*sin(a+.22),8.35,1.63*cos(a+.22)),v(r*sin(a),y,r*cos(a))])
+    group.add(new T.Mesh(new T.TubeGeometry(limb,12,.028+.058*rand(),6),branch))
+    for(let j=4;j<=10;j++)crowns.push(limb.getPointAt(j/10))
+  }
+  const leaves=scatter(leaf,1280,i=>{
+    const p=crowns[i%crowns.length],s=.055+.19*rand()**2
+    return [p.x,p.y,p.z,s,s,s,0x709b31,rand()*2-1]
+  })
+  leaves.material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:0x26390c})
+  const rosettes=Array.from({length:56},()=>{
+    const k=(21+Math.floor(rand()*16))*257+(Math.floor(rand()*154)+185)%256
+    return v().fromBufferAttribute(wall,k)
+  })
+  const foliage=scatter(leaf,1120,i=>{
+    const p=rosettes[i%rosettes.length],s=.064+rand()*.26
+    return [p.x*.99,p.y,p.z*.99,s,s,s,0x708036,.84*rand()]
+  })
+  foliage.material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   // Small ledges along the foot of the wall, clear of the tunnel and beach.
   scatter(stone,140,()=>{
     const a=1.98+rand()*3.84,r=7.95+rand()*.45,s=.16+.72*rand()**3

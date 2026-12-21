@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {layers} from './surfaceMaps.js'
 import {anchors,origin} from './cenoteLayout.js'
@@ -51,7 +52,7 @@ function mesh(parent,geo,color){
 }
 
 function vines(group,actions,rand){
-  const bark=new T.MeshStandardMaterial({color:0xe5bb8d,map:layers.bark,roughness:.72})
+  const bark=new T.MeshStandardMaterial({color:0xffce98,map:layers.bark,bumpMap:layers.bark,bumpScale:.044,roughness:.56,vertexColors:true})
   const swing={value:0}
   bark.onBeforeCompile=shader=>{
     shader.uniforms.swing=swing
@@ -60,22 +61,50 @@ function vines(group,actions,rand){
       transformed.x+=swing*sin(clamp((position.y-.65)/7.35,0.,1.)*3.14159);
     `)
   }
-  const ends=[[-.48,.45,.04],[.67,.32,.44],[.27,.39,-.56]]
-  for(let i=0;i<36;i++){
-    const a=2*PI*i/36,r=1.86+rand()*.53
-    const base=v(...ends[i%3])
-    const x=base.x*.45+.22+rand()*.24,z=base.z*.48+rand()*.22
-    const y=i%5===0?1+rand()*2:base.y
-    const curve=new T.CatmullRomCurve3([
-      v(r*sin(a),8.65,r*cos(a)),v(1.69*sin(a),7.83,1.69*cos(a)),
-      v(x+.61*sin(a),6.7,z+.64*cos(a)),v(x+.39*sin(a*2),4.4,z+.33*cos(a)),
-      v(x+.22*sin(a*3),Math.max(y+.6,1.35),z+.29*cos(a*3)),v(i%5===0?x:base.x+rand()*.42-.2,y,i%5===0?z:base.z+rand()*.32-.16)
-    ])
-    const tube=new T.TubeGeometry(curve,48,.009+.06*rand()**3,7,false)
-    const uv=tube.attributes.uv
-    for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getY(k)*.25,uv.getX(k)*4)
-    group.add(new T.Mesh(tube,bark))
+  const paths=[]
+  function root(points,radius,loose){
+    const curve=new T.CatmullRomCurve3(points)
+    const tube=new T.TubeGeometry(curve,64,radius,8,false)
+    const {position,uv}=tube.attributes
+    const colors=[],hue=.59+rand()*.83
+    for(let j=0;j<=64;j++){
+      const t=j/64,p=curve.getPointAt(t)
+      const width=(1+.14*sin(t*34)+.56*(1-t)**5)*(loose?1-t**3:1+.64*t**9)
+      for(let i=0;i<=8;i++){
+        const k=j*9+i
+        const q=v().fromBufferAttribute(position,k).sub(p)
+        q.multiplyScalar(width*(1+.11*sin(i*PI*.75+t*6))).add(p)
+        position.setXYZ(k,q.x,q.y,q.z)
+        const c=hue*(.88+.12*cos(i*PI*.75+t*6))
+        colors.push(c,c,c)
+        uv.setXY(k,i*.045,t*4)
+      }
+    }
+    tube.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    paths.push(tube)
   }
+  // Several families share a supporting limb. Fine tips hang free, heavier
+  // roots splay near the waterline and follow the shoulders of the boulders.
+  const ends=[[-.48,.61,.04],[.67,.43,.44],[.27,.53,-.56]]
+  for(let i=0;i<34;i++){
+    const a=[.62,2.4,4.92,5.48,3.8][i%5]+rand()*.44
+    const x=sin(a),z=cos(a),base=v(...ends[i%3])
+    const dx=rand()-.5,dz=rand()-.5
+    const loose=i>=20
+    const anchor=v(1.95*x,8.35,1.95*z)
+    const path=[anchor,v(1.33*x,7.88,1.33*z),v(.96*x+.15,6.45,.95*z),
+      v(.49*x+dx+.14,4.3,.52*z+dz*.66)]
+    if(loose){
+      path.push(v(.51*x+dx+.2,.44+rand()*2.9,.51*z+dz*.68))
+    }else{
+      path.push(v(.16+dx*.53,1.25+rand()*.52,dz*.59),
+        v(base.x*.78+dx*.42,base.y+.05,base.z*.8+dz*.48),
+        v(base.x+dx*.97,base.y*.57,base.z+dz*.93),
+        v(base.x+dx*1.14,.05,base.z+dz*1.14))
+    }
+    root(path,loose?.009+rand()*.012:.017+.057*rand()**2,loose)
+  }
+  group.add(new T.Mesh(mergeGeometries(paths),bark))
   const drops=Array.from({length:42},()=>mesh(group,new T.SphereGeometry(.024,6,4),0xbffff7))
   actions.add('roots',4,t=>{
     swing.value=.49*sin(8*t)*Math.exp(-t)*Math.min(1,4-t)

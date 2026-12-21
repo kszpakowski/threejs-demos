@@ -6,6 +6,6 @@ export const cenoteShots=[
   ['Pebble beach',world(6.15,2,-4.55),world(.6,3.06,2.25),78,'cenote-c']
 ]
 export const anchors={
-  roots:world(.3,2,0), pebble:world(4.95,.31,-2.8),
+  roots:world(.3,2,0), pebble:world(4.95,.434,-2.8),
   shoal:world(-.8,0,1.65), bats:world(.6,7.85,-.6)
 }
