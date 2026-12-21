@@ -5,7 +5,11 @@ description: Construct or revise an editable 3D proxy layout before detailed ass
 
 # Block Out a 3D Scene
 
-For a new location, first open the three original concept images and verify their provenance under [concepts before blockout](../prepare-references/SKILL.md#concepts-before-blockout). If absent or derived from the new scene, [collect visual references](../prepare-references/SKILL.md#references-before-generation) before prompting for independent concepts. Do not create a temporary proxy to guide generation. Derive the massing, openings and viewpoints from the checked images. Keep subsequent proxy captures separate.
+Before any proxy, mesh or camera rig for a new scene or location, verify the [reference handoff](../prepare-references/SKILL.md#before-handing-off-to-blockout) yourself, including on resume.
+
+1. Check the inspected web photo URLs and their observations. User photos and footage alone fail this check.
+2. Open A, B and C individually. Verify three separate generations and A as an image input to both B and C. Reject a board, its crops, extracted frames or render-derived targets even if three files exist.
+3. Compare landmarks and viewpoint changes with the recorded result. If evidence is missing or inconsistent, stop and return to [prepare-references](../prepare-references/SKILL.md#references-before-generation) before writing any blockout code. Keep proxy captures separate from originals.
 
 Open the existing boundary and attach the proxy to the same scene. Test through the real controls both ways. Inspect the seam from the side and measure eye and near-plane clearance before detailing. Resolve blocked passages in geometry or routing. Follow [connected locations](../expand-scene/SKILL.md#connected-locations).
 

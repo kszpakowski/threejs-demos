@@ -7,7 +7,7 @@ description: Extend an existing 3D world, propose adjacent locations, plan consi
 
 ## Design every new location first
 
-After surveying the existing boundary, follow [concepts before blockout](../prepare-references/SKILL.md#concepts-before-blockout). Generate and inspect A, B and C before any new geometry or camera blockout. Record the three paths in the scope brief. Keep the concepts independent of destination renders and use them throughout review. If the set is incomplete, finish it before starting construction.
+After surveying the existing boundary, follow [concepts before blockout](../prepare-references/SKILL.md#concepts-before-blockout). Verify the [source log and three separate image generations](../prepare-references/SKILL.md#before-handing-off-to-blockout) before any new geometry or camera blockout. Keep the concepts independent of destination renders and use them throughout review. If the set is incomplete, finish it before starting construction.
 
 ## Connected locations
 

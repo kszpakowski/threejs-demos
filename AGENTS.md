@@ -9,9 +9,11 @@
 
 ## Nowa lokalizacja
 
-Przed napisaniem opisu dla generatora grafik [zbierz i obejrzyj referencje](.agents/skills/prepare-references/SKILL.md#references-before-generation). Zapisz źródła i konkretne cechy do wykorzystania w opisie. Przy kolejnych kadrach wykorzystaj sprawdzony zestaw i uzupełnij brakujące motywy.
+**Przed makietą każdej nowej sceny i lokalizacji** otwórz [prepare-references](.agents/skills/prepare-references/SKILL.md#references-before-generation). Nawet przy komplecie zdjęć lub filmie użytkownika wyszukaj w internecie dodatkowe fotografie miejsca lub jego realnych odpowiedników. Obejrzyj zdjęcia i zapisz adresy źródeł oraz widoczne cechy przed napisaniem pierwszego promptu.
 
-**Najpierw grafiki koncepcyjne, potem blockout.** Po sprawdzeniu istniejącego terenu zawsze wygeneruj zgodnie z [prepare-references](.agents/skills/prepare-references/SKILL.md#concepts-before-blockout) fotorealistyczny kadr główny A oraz dwa inne widoki B i C oparte na A. Zapisz, otwórz i sprawdź komplet przed budową nawet tymczasowej makiety nowej lokalizacji. Odrzuć uproszczone, klockowe obrazy. Nie używaj renderu projektowanej sceny jako podstawy koncepcji. Jeśli brakuje grafik, wstrzymaj modelowanie do czasu ich przygotowania.
+Wykonaj [trzy osobne generacje](.agents/skills/prepare-references/SKILL.md#concepts-before-blockout). Najpierw zapisz i sprawdź A. Następnie przekaż plik A jako wejście do każdej z dwóch osobnych generacji B i C z innych pozycji. Domyślnie twórz fotorealistyczne ujęcia. Stylizację stosuj na wyraźne życzenie użytkownika. Otwórz trzy oryginały i porównaj je. Plansza, jej wycinki i klatki filmu nie spełniają tego warunku.
+
+Przed rozpoczęciem nawet tymczasowej geometrii lub ustawianiem kamer podaj użytkownikowi źródła internetowe, ścieżki A, B i C oraz wynik porównania. Jeśli brakuje dowodów, wróć do pominiętego kroku. Jeśli wyszukiwanie lub generowanie jest niedostępne, zgłoś przeszkodę i wstrzymaj makietę.
 
 Stosuj [zasady ciągłości świata](.agents/skills/expand-scene/SKILL.md#connected-locations) jak przy stacji i tarasach. Każda dostępna lokalizacja należy do tej samej sceny Three.js. Osobne siatki mogą stykać się we wspólnych współrzędnych. Zachowaj ciągły ruch kamery przez rzeczywisty otwór w obu kierunkach. Osobna scena, teleport, cięcie lub wygaszenie wymagają wyraźnego życzenia użytkownika.
 

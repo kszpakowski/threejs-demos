@@ -1,6 +1,6 @@
 # Reusable skills for building and expanding 3D worlds
 
-The project includes 18 skills. Each table entry links to its operating instructions.
+The project includes 18 skills. For every first scene or new location, [inspect additional web photographs](../.agents/skills/prepare-references/SKILL.md#references-before-generation) even with supplied photos or video. Before any blockout, verify the [source log and three separate generations](../.agents/skills/prepare-references/SKILL.md#before-handing-off-to-blockout). A contact sheet cannot replace the originals.
 
 ## Connected locations
 

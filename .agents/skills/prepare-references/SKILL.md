@@ -1,6 +1,6 @@
 ---
 name: prepare-references
-description: Build reference sets for 3D work from images, ChatGPT camera GIFs or video. Use for generating missing angles, selecting keyframes, upscaling reference stills and creating matched detail studies.
+description: Research web photographs and generate three separate reference views before blocking out any new 3D scene or location, even with user images or video. Also prepare detail views, extract frames and review upscales.
 ---
 
 # Prepare 3D References
@@ -11,20 +11,30 @@ Start at the stage matching the request. When given an existing sequence, preser
 
 Before writing a generation prompt or requesting any scene artwork, collect visual references for the brief. This includes concept A, additional views, details and generated texture sources.
 
-1. List the defining motifs and constraints. Open relevant user and project images first. Search for real photographs of missing subjects, including local names and period equipment where useful. Inspect the actual images. Replace inaccessible results. Captions alone do not count as visual evidence.
-2. Before generation, record each selected file or source URL, the visible feature to carry into the description and its intended view. Distinguish observed features, design assumptions and files actually passed to the generator. For example, use a period radio desk for equipment spacing and a separate shutter photograph for the direction of light.
-3. Build the prompt from these observations and the measured scene constraints. If key motifs lack visual evidence, obtain suitable references first or report the gap before generating. Reuse a verified set across views and revisions, researching only newly exposed subjects. For restoration use the original frames as evidence.
+1. Inspect supplied images and footage. For every new scene or location, **also search the web for additional photographs**, even if the supplied material appears complete. For a real site search by local name and check viewpoint, date and landmark placement. For invented subjects search for real analogues. Open the photographs themselves. Replace inaccessible results. Captions, search snippets and extracted frames cannot fulfill this web research step.
+2. Before drafting the first prompt, save a source log in the project. Include the inspected web photo URLs, any supplied file paths, the visible feature to carry into the description and its intended view. Distinguish observed features, design assumptions and files actually passed to the generator. For example, use a period radio desk for equipment spacing and a separate shutter photograph for the direction of light.
+3. Build the prompt from these observations and the measured scene constraints. If key motifs lack visual evidence, resolve the gap before prompting. Reuse a verified set across views and revisions, researching only newly exposed subjects. For restoration use the original frames as evidence.
 
 ## Concepts before blockout
 
-Complete [references before generation](#references-before-generation) before drafting the first image prompt.
+Complete [references before generation](#references-before-generation) first. Use photorealistic images by default. Stylize only when requested. A supplied video or complete photo set remains source material when the task is to build a new scene. Extraction and restoration alone are separate tasks.
 
 For every new location, generate the concept images **before** creating any proxy, building the destination, or setting its production cameras. Survey the existing world first for dimensions, access and light. For a resumed location, reuse its verified pre-blockout concepts. If they are missing, pause construction and create an independent set now.
 
-1. Generate a detailed wide establishing image A from the brief, real-world cues and any supplied inspiration. In Jungle use a square, photorealistic field photograph with natural light, irregular silhouettes, plausible scale and weathered surfaces. Use the existing boundary only to establish continuity. Never condition these concepts on a render of the new location, a primitive mockup, a low-poly image or a blocky composition.
-2. Inspect A. Regenerate if it reads as a model, hides the route or contradicts known constraints. Generate B and C as separate stills using the selected A as their common visual anchor. Move to the approach or connection and a distinct local, reverse or interior viewpoint. Retain the same landmarks, proportions, materials and light.
+1. Use an image generator for one standalone wide establishing image A from the brief, real-world cues and any supplied inspiration. In Jungle use a square, photorealistic field photograph with natural light, irregular silhouettes, plausible scale and weathered surfaces. Use the existing boundary only to establish continuity. Never condition these concepts on a render of the new location, a primitive mockup, a low-poly image or a blocky composition.
+2. Save and open A. Check style, layout and shared landmarks against the photographs. Resolve contradictions before continuing. Make two further, separate image-generation calls, one for B and one for C. Pass the approved A image itself as a reference input to **each** call. Move the camera to two distinct positions that reveal new spatial information. Preserve identity, scale and light. If A changes, regenerate both dependent views.
 3. Save and open all three images. Check scale, access, sightlines and shared landmarks across views. Regenerate inconsistent views before modeling. Record paths, prompts, parent images, camera intentions and inferred details. Keep these originals separate from later captures and use them for modeling, comparison overlays and independent review.
-4. If generation is unavailable, report the missing images and stop before blockout. A prompt, plan, screenshot or proxy cannot substitute for an image. A request limited to planning or concept art ends within that scope.
+4. Reject a triptych, board, crops from a board, duplicate files, video frames, manual sketches and scene renders as substitutes. A gallery may summarize the three verified originals afterward.
+
+## Before handing off to blockout
+
+Save the evidence with the location and report the source links, three original paths and comparison outcome to the user before starting geometry. Check these items again on resume.
+
+- Inspected web photographs with visible observations used in the prompts, separate from supplied media.
+- Three individual generation records with prompt, input images and one output path each. Verify that B and C both used the accepted A.
+- A comparison of the opened originals identifying shared landmarks, what each new viewpoint reveals and any discrepancies. Check real geography against the photographs. Generated details remain hypotheses.
+
+If any check fails, return to the earliest missing step. If search, image access or generation is unavailable, state what is missing and stop before any temporary proxy or camera setup. A request limited to planning or concept art ends within that scope.
 
 ## References before detail modeling
 
@@ -50,7 +60,7 @@ For every new location, generate the concept images **before** creating any prox
 
 ## Deliver the reference set
 
-Use stable IDs, separate raw frames from restored versions and index both with source-relative paths. Include a contact sheet or gallery when useful. Record accepted geometry cues, appearance-only cues, rejected views, open questions and suggested camera or asset studies. A generated sequence remains inferred even after extraction. Keep the original frame as the pose source within that sequence.
+Use stable IDs, separate raw frames from restored versions and index both with source-relative paths. Use contact sheets only as indexes alongside the originals. Record accepted geometry cues, appearance-only cues, rejected views, open questions and suggested camera or asset studies. A generated sequence remains inferred even after extraction. Keep the original frame as the pose source within that sequence.
 
 ## Independent check
 
