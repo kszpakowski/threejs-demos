@@ -105,11 +105,18 @@ export function cenote(actions,edge,limestone){
   scene.add(opening)
   opening.position.add(group.position)
   scene.fog=new T.FogExp2(0x415248,.022)
-  const sky=new T.PointLight(0xfff8ee,53,19,1.8)
+  const sky=new T.PointLight(0xfff8ee,41,19,1.8)
   sky.position.set(.3,6.65,-.3)
-  const bounce=new T.PointLight(0xb6f8e7,26,13,1.65)
+  const bounce=new T.PointLight(0xe0fbee,14,13,1.65)
   bounce.position.set(-1,1.7,1)
-  group.add(sky,bounce)
+  const fill=new T.PointLight(0xffdfae,9,5,1.65)
+  fill.position.set(-5.41,1.61,3.55)
+  const skylight=new T.SpotLight(0xfffce5,182,12,.44,.74,1.68)
+  skylight.position.set(-.3,7.63,1.14)
+  skylight.target.position.set(.18,0,.03)
+  const shoreLight=new T.PointLight(0xfff9e9,21,6,1.7)
+  shoreLight.position.set(4.79,3,-2)
+  group.add(sky,bounce,fill,skylight,skylight.target,shoreLight)
   scene.add(new T.HemisphereLight(0xffeed9,0x899f99,.52))
   let seed=712
   const rand=()=> (seed=seed*16807%2147483647)/2147483647
@@ -138,7 +145,7 @@ export function cenote(actions,edge,limestone){
     return [-6.15+sin(a)*r,y,cos(a)*r-.34,i/140,j/75,
       Math.max(.13,shade)*(.56+.44*T.MathUtils.smoothstep(y,0,.32))]
   })
-  const calcite=mineral(0xffa45d,limestone,.37)
+  const calcite=mineral(0xffa45d,limestone,.44)
   calcite.bumpScale=.29
   group.add(new T.Mesh(curtain,calcite))
   const beach=(x,z)=>.37*(x-4.12)-.021*(z+2.55)**2+.09*noise.noise(x*2,0,z*2)
@@ -229,6 +236,11 @@ export function cenote(actions,edge,limestone){
     const a=1.98+rand()*3.84,r=7.95+rand()*.45,s=.16+.72*rand()**3
     return [sin(a)*r,rand()*.64-.21,cos(a)*r,s,s*.66,s*1.3,0x848765]
   }).material.map=limestone
+  const litter=scatter(leaf,115,()=>{
+    const a=rand()*tau,r=2+5.25*rand(),s=.013+.044*rand()
+    return [sin(a)*r,.006,cos(a)*r,s,.009,s*.76,rand()<.4?0xdb8a28:0xbbaf45]
+  })
+  litter.material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   const animate=waterAndWildlife(group,actions,rand)
   return {scene,update(time,detailed,mirror){
     group.visible=detailed

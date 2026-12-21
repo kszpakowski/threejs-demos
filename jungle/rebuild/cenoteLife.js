@@ -16,26 +16,32 @@ function water(group){
   u.clock={value:0}
   u.wave={value:-1}
   u.mirror={value:true}
+  u.rippleMap={value:layers.gravel}
   m.vertexShader='varying vec2 point;\n'+m.vertexShader.replace('vUv =','point=vec2(position.x,-position.y); vUv =')
   m.fragmentShader=`
     varying vec2 point;
     varying vec4 vUv;
-    uniform sampler2D tDiffuse;
+    uniform sampler2D tDiffuse,rippleMap;
     uniform float clock,wave;
     uniform bool mirror;
     uniform vec3 center;
     void main(){
       vec2 q=point;
       float t=clock;
-      vec2 ripple=vec2(sin(q.y*13.+t*1.9+sin(q.x*4.))+sin(q.x*22.+q.y*29.-t),
-        cos(q.x*11.+q.y*17.-t*1.4)+sin(q.y*38.+t*2.+cos(q.x*9.)));
+      vec2 swell=texture2D(rippleMap,q*.057+t*vec2(.004,.006)).rg;
+      vec2 chop=texture2D(rippleMap,q.yx*.114+t*vec2(.009,-.005)).gr;
+      vec2 ripple=vec2(sin(q.y*13.+t*1.9+sin(q.x*4.)+chop.r*7.),
+        cos(q.x*8.+q.y*17.-t*1.4+swell.g*6.))+3.*(swell-chop);
       float d=distance(q,vec2(2.1,-.7))-wave*1.75;
       float crest=wave>0.?exp(-d*d*3.-wave*.65)*sin(21.*d):0.;
-      vec2 uv=vUv.xy/vUv.w+ripple*vec2(.002,.005)+crest*.055;
+      vec2 uv=vUv.xy/vUv.w+ripple*vec2(.003,.008)+crest*.055;
       vec3 reflection=mirror?texture2D(tDiffuse,uv).rgb:vec3(.07,.12,.1);
       float fresnel=pow(1.-clamp(cameraPosition.y/length(cameraPosition-center-vec3(q.x,0.,q.y)),0.,1.),4.);
-      float f=.12+.7*fresnel;
-      gl_FragColor=vec4(mix(vec3(.009,.103,.08),reflection,f)+max(crest,0.)*.35,.34+.61*f);
+      float f=.21+.71*fresnel;
+      float gleam=smoothstep(.35,1.1,dot(swell+chop,vec2(.59)))*smoothstep(.85,1.9,ripple.y);
+      reflection*=.89+.15*chop.r;
+      reflection+=gleam*vec3(.5,.62,.56);
+      gl_FragColor=vec4(mix(vec3(.006,.041,.032),reflection,f)+max(crest,0.)*.35,.27+.73*f);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`
@@ -182,23 +188,49 @@ function wildlife(group,actions){
 
 export function waterAndWildlife(group,actions,rand){
   const u=water(group)
-  const bed=mesh(group,new T.CircleGeometry(12,64),0x288e79)
-  bed.material.map=layers.gravel
-  // A moving caustic pattern confined to the pool of light below the opening.
-  bed.material.onBeforeCompile=shader=>{
+  // The same caustics cross the floor and individual submerged cobbles.
+  const floor=new T.MeshStandardMaterial({color:0x507765,map:layers.gravel,roughness:.82})
+  floor.onBeforeCompile=shader=>{
     shader.uniforms.seconds=u.clock
-    shader.fragmentShader='uniform float seconds;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-      vec2 p=(vMapUv-.5)*24.;
-      float t=seconds*.6;
-      vec2 q=6.*p+sin(3.*p.yx+t)+.46*cos(7.*p+t);
-      float lines=pow(1.-abs(.5*sin(q.x+t)+.5*sin(q.y-t)),9.);
-      float pool=exp(-.31*dot(p+vec2(.65,1.),p+vec2(.65,1.)));
-      outgoingLight=outgoingLight*.55+vec3(.08,.51,.43)*pool*(.68+lines*1.5);
+    shader.vertexShader='varying vec3 bedPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+      #include <project_vertex>
+      #ifdef USE_INSTANCING
+        bedPoint=(instanceMatrix*vec4(transformed,1.)).xyz;
+      #else
+        bedPoint=vec3(position.x,-1.24,-position.y);
+      #endif
+    `)
+    shader.fragmentShader='varying vec3 bedPoint; uniform float seconds;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      vec2 p=bedPoint.xz;
+      float t=seconds*.48;
+      vec2 q=9.*p+1.5*sin(4.*p.yx+t)+.67*cos(9.*p+t)+.47*sin(p.yx*18.-t);
+      q+=bedPoint.y*vec2(.9,1.7);
+      float lines=pow(1.-abs(.49*sin(q.x+t)+.51*sin(q.y-t)),12.);
+      float pool=exp(-.55*dot(p+vec2(.65,1.),p+vec2(.65,1.)));
+      float fleck=texture2D(map,p*.31).g;
+      outgoingLight*=.45+pool*2.;
+      outgoingLight+=vec3(.075,.35,.29)*pool*(.2+fleck*3.);
+      outgoingLight+=vec3(.34,.52,.24)*lines*(.04+pool)*(.2+fleck*3.);
       #include <opaque_fragment>
     `)
   }
+  const bed=new T.Mesh(new T.CircleGeometry(12,64),floor)
+  const uv=bed.geometry.attributes.uv
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*8,uv.getY(i)*8)
   bed.rotation.x=-PI/2
   bed.position.y=-1.24
+  const stones=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),floor,1800)
+  const pose=new T.Object3D()
+  for(let i=0;i<stones.count;i++){
+    const a=rand()*2*PI,r=7.6*Math.sqrt(rand()),s=.045+.33*rand()**3
+    pose.position.set(r*cos(a),-1.23,r*sin(a))
+    pose.scale.set(s,s*(.42+.5*rand()),s*1.42)
+    pose.rotation.set(.16*rand(),rand()*PI,.2*rand())
+    pose.updateMatrix()
+    stones.setMatrixAt(i,pose.matrix)
+    stones.setColorAt(i,new T.Color(0xdde8ca).multiplyScalar(.25+1.64*rand()))
+  }
+  group.add(bed,stones)
   vines(group,actions,rand)
   toss(group,actions,u)
   const swim=wildlife(group,actions)

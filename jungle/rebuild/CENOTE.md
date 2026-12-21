@@ -32,3 +32,21 @@ W Chrome sprawdzono przejście od basenu przez A, B i C do basenu w uproszczonym
 W porównaniu z ilustracjami plaża w A zajmuje mniejszą część kadru, a roślinność nad otworem i kształty nacieków są uproszczone. Świetlik kończy się lokalną koroną liści i jasnym tłem. Brak trasy po powierzchni ponad otworem. Refleksy na dnie i fale po kamieniu są proceduralne. Weryfikacja obejmuje zaplanowane kamery i trasę, bez gwarancji kolizji przy dowolnym obrocie kamery.
 
 Pełne `JUNGLE_METAL=1 npm run qa` zakończyło się kodem 0 w Chrome. Sprawdzono fazy czterech akcji i ich reset, widok przy szerokości 320 px oraz pierwotne osiem kamer. Dodatkowo obejrzano klatki po 670 ms na odcinkach A → B, B → C i C → A, sprawdzono zmianę rozmiaru, obrót oraz przełączanie odbić. W kadrze Pool złota pinezka znajduje się w ciemnym wlocie jaskini. Test mostu korzysta z kontrolowanego zegara i mierzy ugięcie po 4,3 s oraz stabilność po 300 ms pauzy.
+
+## Trzy iteracje realizmu
+
+Samokontrola w Chrome z Metal przy `?still`, czasie 0 i kwadratowym kadrze 800 × 800. Wszystkie cztery serie pochodzą z kamer w [cenoteLayout.js](cenoteLayout.js) bez zmian obiektywu. Poniżej są podglądy JPEG 600 × 600. Referencje to wcześniejsze wizualizacje koncepcyjne.
+
+| Wersja | A · wlot | B · korzenie | C · powrót |
+| --- | --- | --- | --- |
+| Referencja | ![02A](../reference/study/extensions/02-cenota-a.png) | ![02B](../reference/study/extensions/02-cenota-b.png) | ![02C](../reference/study/extensions/02-cenota-c.png) |
+| Początek | ![A](reviews/cenote/0-a.jpg) | ![B](reviews/cenote/0-b.jpg) | ![C](reviews/cenote/0-c.jpg) |
+| 1 · Nacieki | ![A](reviews/cenote/1-a.jpg) | ![B](reviews/cenote/1-b.jpg) | ![C](reviews/cenote/1-c.jpg) |
+| 2 · Roślinność | ![A](reviews/cenote/2-a.jpg) | ![B](reviews/cenote/2-b.jpg) | ![C](reviews/cenote/2-c.jpg) |
+| 3 · Woda i światło | ![A](reviews/cenote/3-a.jpg) | ![B](reviews/cenote/3-b.jpg) | ![C](reviews/cenote/3-c.jpg) |
+
+1. Nacieki w A i C tworzą nieregularne skupiska na sklepieniu. W B widać rozszerzoną podstawę draperii i pionowe żłobienia. Po tej zmianie strona od kamery pozostawała ciemna.
+2. Korzenie zwężają się i rozchodzą u podstawy, a drobne liście rosną na gałęziach nad otworem. W B widać szerszy pas plaży. W C wiązka nadal jest bardziej zwarta i położona bliżej środka niż na ilustracji.
+3. Światło przy kolumnie odsłoniło fakturę w B. Pod wodą widać kamienie, refleksy pod otworem i ciemniejsze obrzeża. W C można odczytać odbicie korzeni i linię brzegu. Kamienie przy korzeniach wciąż mają wyraźne płaskie ściany, a mokry kalcyt mniej drobnych refleksów niż w referencji.
+
+Kadr kontrolny Pool po ostatniej zmianie różnił się od początkowego średnio o 0,205 poziomu na kanał RGB w skali 0–255. Nie zaobserwowano zmiany kompozycji. W przeglądarce Codex sprawdzono ujęcie B w ruchu z widocznymi znacznikami.
