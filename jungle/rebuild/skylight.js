@@ -38,7 +38,7 @@ export function forestLight(material,sun){
     shader.fragmentShader='uniform vec3 forestSun;\n'+shader.fragmentShader.replace('#include <aomap_fragment>',`
       vec3 forestSite=cameraPosition-vViewPosition*mat3(viewMatrix);
       vec3 forestNormal=inverseTransformDirection(normal,viewMatrix);
-      vec3 skyCell=(forestSite+0.68*forestNormal+vec3(18.,1.,21.))/vec3(36.,20.,36.);
+      vec3 skyCell=(forestSite+0.68*forestNormal+vec3(18.,1.,21.))/vec3(64.,32.,56.);
       float skyView=texture(bounceMap,skyCell).a;
       // Preserve lift on the exposed upper crowns and a dim floor in recesses.
       float openSky=mix(0.39,1.10,skyView);

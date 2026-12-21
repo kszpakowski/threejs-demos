@@ -25,7 +25,7 @@ for(const [w,h,left=0,right=0] of [[320,568],[390,844],[800,800],[1152,720],[192
       framing(camera,crop,w,h)
       points.update(index)
       const visible=pins.filter(b=>!b.hidden)
-      assert.equal(visible.length,7)
+      assert.equal(visible.length,shots.length-1)
       const coords=visible.map(b=>{
         const [,x,y]=b.style.transform.match(/^translate3d\((-?\d+)px,(-?\d+)px,0\)$/)
         return [Number(x)+22,Number(y)+22]
@@ -42,4 +42,4 @@ for(const [w,h,left=0,right=0] of [[320,568],[390,844],[800,800],[1152,720],[192
     }
   }
 }
-console.log('All 16 views preserve their central projection with seven separated markers at seven viewport sizes and three landscape inset combinations.')
+console.log('All views preserve their central projection with separated markers at seven viewport sizes and three landscape inset combinations.')

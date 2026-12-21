@@ -1,4 +1,5 @@
 // Fixed world coordinates, in metres. Cameras are estimates, not measured poses.
+import {stationShots} from './stationLayout.js'
 export const shots = [
   ['Pool', [0,5.95,18.3], [0,3.98,0], 48],
   ['East bank', [5.65,7.65,14.8], [1.35,4.29,0], 51],
@@ -8,4 +9,6 @@ export const shots = [
   ['Reverse approach', [6.92,7.68,-5.43], [1,4.72,0.61], 73],
   ['Upstream', [5.38,7.68,-6.37], [0.55,4.52,-0.97], 66.5],
   ['Return', [0.42,5.87,18.62], [0,3.91,0], 48],
+  ...stationShots
 ]
+export const shotCode=i=>shots[i][4]?.at(-1).toUpperCase()??String(i+1).padStart(2,'0')

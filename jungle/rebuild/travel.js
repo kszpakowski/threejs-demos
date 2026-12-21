@@ -1,4 +1,5 @@
-import {Vector3,MathUtils} from 'three'
+import {pathY,pathZ} from './layout.js'
+import {Vector3,MathUtils,CatmullRomCurve3} from 'three'
 import {resolution} from './studies.js'
 
 const full={x:0,y:0,size:resolution}
@@ -9,6 +10,7 @@ const direction=v=>({yaw:Math.atan2(v.x,-v.z),pitch:Math.asin(MathUtils.clamp(v.
 export function flight(camera,target,source,shot,destination){
   const [,eye,look,fov]=shot
   const start=camera.position.clone(),finish=new Vector3(...eye)
+  const route=trailRoute(start,finish)
   const from=direction(target.clone().sub(start))
   const to=direction(new Vector3(...look).sub(finish))
   const delta=to.yaw-from.yaw
@@ -23,7 +25,8 @@ export function flight(camera,target,source,shot,destination){
     const u=t*t*t*(10+t*(-15+6*t))
     const mix=(x,y)=>MathUtils.lerp(x,y,u)
     const arch=4*u*(1-u)
-    camera.position.lerpVectors(start,finish,u)
+    if(route)route.getPointAt(u,camera.position)
+    else camera.position.lerpVectors(start,finish,u)
     camera.position.y+=lift*arch
     const theta=from.yaw+yaw*u
     const phi=mix(from.pitch,to.pitch)-arch*Math.min(0.33,0.02*distance)
@@ -40,4 +43,25 @@ export function flight(camera,target,source,shot,destination){
     camera.lookAt(target)
     return {window,done:t===1}
   }
+}
+
+// Route transfers through the turn on the east trail. A straight chord
+// from the bridge to the mast would cut through the forested slope.
+function trailRoute(start,finish){
+  const reverse=start.x>finish.x
+  const [a,b]=reverse?[finish,start]:[start,finish]
+  if(b.x<21)return
+  const points=[a]
+  if(a.x<18){
+    if(a.x<6)points.push(new Vector3(5.6,7.08,0))
+    for(const d of [4,8,12,15.2]){
+      if(d+6>a.x+0.6)points.push(new Vector3(6+d,pathY(d)+2.05,pathZ(d,1)))
+    }
+  }
+  if(a.x<23.5&&b.x>24){
+    points.push(new Vector3(23.2,12.12,6.53),new Vector3(25.44,13.2,9.12))
+    if(b.z>18)points.push(new Vector3(26.87,13.65,13.15))
+  }
+  points.push(b)
+  if(points.length>2)return new CatmullRomCurve3(reverse?points.reverse():points)
 }

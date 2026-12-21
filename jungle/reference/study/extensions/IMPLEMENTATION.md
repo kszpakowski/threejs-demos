@@ -1,6 +1,6 @@
 # Jungle · Trzy rozszerzenia wąwozu
 
-**Stan projektu** — wybrane kierunki 01, 02 i 04 mają po trzy obrazy koncepcyjne. Geometria tych rozszerzeń pozostaje do wykonania. Numer 03 (zachodni szlak wielkich drzew) został odłożony. Numery lokacji są niezależne od numerów istniejących kamer.
+**Project status** — Location 04 is implemented in [Jungle Rebuild](../../../rebuild/index.html#station-a). See the [field trial](../../../rebuild/STATION.md) for evidence and remaining differences. Locations 01 and 02 remain concepts. Location 03 is deferred. Location IDs and camera numbers are independent.
 
 > Przykładowe zlecenie na kolejną sesję  
 > Zaimplementuj lokację 01 według jungle/reference/study/extensions/IMPLEMENTATION.md w istniejącej scenie Jungle Rebuild. Obejrzyj A–C, dodaj trzy widoki, porównaj je z referencjami i sprawdź osiem dotychczasowych kadrów. Pozostałe rozszerzenia zostaw na później.

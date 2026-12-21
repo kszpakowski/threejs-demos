@@ -1,3 +1,4 @@
+import {underClearing} from './stationGround.js'
 import * as T from 'three'
 
 // Close the low horizon with an uneven, planted slope beyond the survey
@@ -8,7 +9,7 @@ export function highlands(scene,material,shoots,tree,color,random){
     const x=r*Math.cos(angle),z=r*Math.sin(angle)
     const undulation=2.1*Math.sin(5*angle+1.2*t)+1.2*Math.sin(13*angle)+0.4*Math.cos(x*1.1+z)
     const height=-2+T.MathUtils.smoothstep(t,0,0.91)*(16.6+undulation)
-    return [x,height,z]
+    return [x,underClearing(x,height,z),z]
   }
   const ridge=new T.PlaneGeometry(1,1,176,16)
   const p=ridge.attributes.position

@@ -39,5 +39,5 @@ for(const [i,[,eye,target,fov]] of shots.entries()){
     }
   }
 }
-assert.equal(draws,48)
+assert.equal(draws,3*(shots.length+Object.keys(studies).length))
 console.log('Verified mirror alignment in all camera and crop projections at three aspect ratios.')

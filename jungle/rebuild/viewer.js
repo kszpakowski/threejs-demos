@@ -1,5 +1,5 @@
 import {Vector3,Vector4,MathUtils} from 'three'
-import {shots} from './cameras.js'
+import {shots,shotCode} from './cameras.js'
 import {resolution} from './studies.js'
 
 // Keep the calibrated square in the center. Extend the frustum on its long
@@ -16,10 +16,10 @@ export function cameraPoints(camera,select){
   const toggle=document.querySelector('#points')
   const pins=shots.map(([name,eye],i)=>{
     const button=document.createElement('button')
-    button.dataset.shot=i+1
-    button.setAttribute('aria-label','0'+(i+1)+' · '+name)
+    button.dataset.shot=shots[i][4]??i+1
+    button.setAttribute('aria-label',shotCode(i)+' · '+name)
     const dot=document.createElement('b')
-    dot.textContent='0'+(i+1)
+    dot.textContent=shotCode(i)
     button.append(dot)
     button.onclick=()=>select(i)
     nav.append(button)

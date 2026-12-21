@@ -9,7 +9,7 @@ export const lighting = {
 // Bake a single diffuse bounce in one-meter cells. Vertex samples approximate
 // opaque coverage, including instance colors, without rendering extra views.
 export function bakeBounce(scene, sun, bakeSky) {
-  const w = 36, h = 20, d = 36
+  const w = 64, h = 32, d = 56
   const opacity = bakeSky && new Float32Array(w*h*d)
   const cells = new Float32Array(w*h*d*4)
   const index = (x,y,z) => 4*(x+w*(y+h*z))
@@ -104,7 +104,7 @@ export function shadeLight(shader, thin) {
     #if NUM_DIR_LIGHTS > 0
       if (bounceEnabled) {
         vec3 nWorld = inverseTransformDirection(normal,viewMatrix);
-        vec3 cell = (worldPoint + nWorld*1.12 + vec3(18.,1.,21.))/vec3(36.,20.,36.);
+        vec3 cell = (worldPoint + nWorld*1.12 + vec3(18.,1.,21.))/vec3(64.,32.,56.);
         reflectedLight.indirectDiffuse += diffuseColor.rgb*texture(bounceMap,cell).rgb*0.39;
       }
       ${thin ? /* glsl */ `

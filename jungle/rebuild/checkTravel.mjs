@@ -28,4 +28,4 @@ for(const [[,eye,look,fov],a] of views)for(const [shot,b] of views){
     assert(ms<1900)
   }
 }
-console.log('Verified all 256 camera and crop transitions.')
+console.log('Verified all camera and crop transitions.')

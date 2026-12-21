@@ -1,0 +1,89 @@
+{
+  "width": 512,
+  "height": 512,
+  "label": "station-release",
+  "paused": true,
+  "views": [
+    {
+      "id": "view-1",
+      "title": "01 · Pool",
+      "readbackMs": 44
+    },
+    {
+      "id": "view-2",
+      "title": "02 · East bank",
+      "readbackMs": 4076
+    },
+    {
+      "id": "view-5",
+      "title": "05 · Facing east",
+      "readbackMs": 4096
+    },
+    {
+      "id": "view-7",
+      "title": "07 · Upstream",
+      "readbackMs": 4076
+    },
+    {
+      "id": "station-a",
+      "title": "A · Station approach",
+      "pose": [
+        "Station approach",
+        [
+          22.219451813541145,
+          12.700000000000001,
+          5.8178077746935095
+        ],
+        [
+          31.939139965788033,
+          12.67,
+          14.99051523885432
+        ],
+        49,
+        "station-a"
+      ],
+      "readbackMs": 6119
+    },
+    {
+      "id": "station-b",
+      "title": "B · Radio mast",
+      "pose": [
+        "Radio mast",
+        [
+          24.045297529142204,
+          13.33,
+          18.50509225258007
+        ],
+        [
+          32.234169283497465,
+          13.22,
+          16.071559965816117
+        ],
+        61,
+        "station-b"
+      ],
+      "readbackMs": 3419
+    },
+    {
+      "id": "station-c",
+      "title": "C · Veranda",
+      "pose": [
+        "Veranda",
+        [
+          29.856168556339995,
+          13.36,
+          15.332904063762566
+        ],
+        [
+          34.01841310964163,
+          12.690000000000001,
+          13.345211864625362
+        ],
+        76,
+        "station-c"
+      ],
+      "readbackMs": 1926
+    }
+  ],
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)"
+}

@@ -1,3 +1,4 @@
+import {trailZ,underClearing} from './stationGround.js'
 import {trailDetails} from './trailDetails.js'
 import {highlands} from './highlands.js'
 import {branchBatches} from './limbs.js'
@@ -30,6 +31,7 @@ function planting(scene,geometry,kind,doubleSided=false){
     sphere.copy(geometry.boundingSphere).applyMatrix4(object.matrix)
     // Keep near-bank crowns below the lowest ray from the two pool views.
     if(z>10 && z<19 && Math.abs(x)<5.5 && sphere.center.y+sphere.radius>5.8-0.60*(18.7-z))return
+    if(x>22 && Math.abs(z-trailZ(x))<13)return
     const lowBank=z>10 && sphere.center.y+sphere.radius<3.6
     if(!lowBank&&clearances.some(area=>area.intersectsSphere(sphere)))return
     add(tint,x,y,z,sx,sy,sz,rx,ry,rz)
@@ -63,6 +65,7 @@ export function forest(scene,redraw,cliff,trails) {
   }
   function tree(x,y,z,h,r) {
     if (z>5 && z<15 && Math.abs(x)<11) return
+    if(x>22 && Math.abs(z-trailZ(x))<13)z=trailZ(x)+(z<trailZ(x)?-14:14)
     // Shift deep woodland stems out of the trail even when they start below
     // the bank. Include trunk lean at the elevation of the path.
     const d=Math.abs(x)-6
@@ -332,7 +335,7 @@ export function forest(scene,redraw,cliff,trails) {
     const points=hill.attributes.position
     function height(x,z){
       const rise=T.MathUtils.smoothstep(Math.max((Math.abs(x)-18)*1.48,z-19),0,13)
-      return -1.5+rise*(10+2*Math.cos(x*0.52)+1.6*Math.sin(z*0.72+x*0.19))
+      return underClearing(x,-1.5+rise*(10+2*Math.cos(x*0.52)+1.6*Math.sin(z*0.72+x*0.19)),z)
     }
     for(let j=0;j<points.count;j++){
       const x=points.getX(j)+side*17,z=points.getZ(j)+18

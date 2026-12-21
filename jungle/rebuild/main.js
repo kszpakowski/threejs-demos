@@ -14,7 +14,12 @@ import { crossing } from './span.js'
 import { banks } from './banks.js'
 import { lightModels } from './lighting.js'
 import { lighting } from '../bounceLight.js'
-import { shots } from './cameras.js'
+import { stationGround } from './stationGround.js'
+import { stationForest } from './stationForest.js'
+import { stationHouse } from './stationHouse.js'
+import { stationProps } from './stationProps.js'
+import { site, stationProxy } from './stationLayout.js'
+import { shots,shotCode } from './cameras.js'
 import { blockout } from './layout.js'
 
 const canvas=document.querySelector('canvas'), photo=document.querySelector('img')
@@ -28,6 +33,7 @@ scene.add(new T.HemisphereLight(0xc0e2ff,0x728683,1.53),sun)
 const camera=new T.PerspectiveCamera(48,1,0.055,135)
 const orbit=new OrbitControls(camera,canvas)
 const layout=blockout()
+stationProxy(layout)
 scene.add(layout)
 const mode=document.querySelector('#mode')
 let reflection,effects,current=0,zoomed,travel,viewCrop
@@ -69,6 +75,21 @@ function render(now,dt,refreshView,playing){
   if(!detail.visible){
     renderer.render(scene,camera)
     return
+  }
+  // The ridge hides the clearing from the river. Keep the connecting ground
+  // resident, but skip the far forest batches in the river and mirror passes.
+  const visible=camera.position.x>10 || camera.position.y>10
+  if(extension.visible!==visible){
+    extension.visible=visible
+    renderer.shadowMap.needsUpdate=true
+  }
+  // Shift the shadow volume with the route, preserving sun direction and texel density.
+  const focus=T.MathUtils.smoothstep(camera.position.x,10,23)
+  if(sun.target.position.x!==31*focus){
+    sun.target.position.set(31*focus,12*focus,14*focus)
+    sun.target.updateMatrixWorld()
+    sun.position.set(-9.8,17,6.6).add(sun.target.position)
+    renderer.shadowMap.needsUpdate=true
   }
   if(playing){
     elapsed+=dt
@@ -133,7 +154,8 @@ function select(i,crop,animate=true){
   const study=studies[crop]
   photo.style.transform=study?cropTransform(study):''
   photo.alt=study?study.label+' detail from restored frame':'Original GIF frame'
-  const hash=crop||'view-'+(i+1)
+  const extension=shots[i][4]
+  const hash=crop||extension||'view-'+(i+1)
   if(location.hash!=='#'+hash)history.replaceState(null,'','#'+hash)
   current=i
   const [name,eye,target,fov]=shots[i]
@@ -150,9 +172,10 @@ function select(i,crop,animate=true){
     orbit.update()
     frames.select()
   }
-  photo.src='../reference/study/crossing/supplied/'+(crop?'high-res/':'')+'frame-0'+(i+1)+'.png'
+  if(extension)photo.alt=name+' concept'
+  photo.src=extension?'../reference/study/extensions/04-stacja-'+extension.at(-1)+'.png':'../reference/study/crossing/supplied/'+(crop?'high-res/':'')+'frame-0'+(i+1)+'.png'
   overlay(false)
-  document.querySelector('#shot').textContent='0'+(i+1)+' · '+(study?.label??name)
+  document.querySelector('#shot').textContent=shotCode(i)+' · '+(study?.label??name)
 }
 
 const detail=new T.Group()
@@ -164,6 +187,15 @@ const cliff=gorge(detail)
 forest(detail,()=>{renderer.shadowMap.needsUpdate=true;draw()},cliff,trails)
 const flutter=butterflies(detail)
 reflection=pool(detail)
+const extension=new T.Group()
+extension.name='Station 04'
+detail.add(extension)
+const clearing=stationGround(detail,trails.get(1))
+layout.add(new T.Mesh(clearing.geometry,new T.MeshLambertMaterial({color:0x735e43})))
+const building=site(extension)
+stationHouse(building)
+stationProps(building)
+stationForest(extension,draw)
 
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -220,6 +252,7 @@ window.addEventListener('keydown',e=>{
 function openStudy(animate=true){
   const key=location.hash.slice(1)
   if(Object.hasOwn(studies,key))select(studies[key].frame,key,animate)
+  else if(shots.some(s=>s[4]===key))select(shots.findIndex(s=>s[4]===key),undefined,animate)
   else select(/^view-[1-8]$/.test(key)?Number(key.at(-1))-1:0,undefined,animate)
 }
 // Hold the environment at time zero for matched bridge load captures.

@@ -177,7 +177,7 @@ export function banks(scene) {
       }
       return point
     }
-    trails.set(side,{ground,stamp})
+    trails.set(side,{ground,stamp,edge:Array.from({length:89},(_,i)=>new T.Vector3().fromBufferAttribute(p,p.count-89+i)),earth})
     for(let i=0;i<1300;i++){
       const row=8+(i<420?rnd()*4.6:rnd()*77)
       const column=44+(rnd()<0.5?-1:1)*((i<420?i%5<2:i%6===0)?rnd()*3.5:2.45+rnd()*5.6)
