@@ -1,3 +1,4 @@
+import {actions} from './actions.js'
 import {terraceMirrors} from './terraceMirrors.js'
 import { terraceWater } from './terraceWater.js'
 import { terraceBanks } from './terraceBanks.js'
@@ -76,6 +77,7 @@ function advance(now){
   }else draw()
 }
 const play=document.querySelector('#play')
+const interactions=actions()
 let bridgeOffset=0,elapsed=0,schedule=refreshSchedule(mobile?6:12)
 function render(now,dt,refreshView,playing){
   if(sizeDirty){
@@ -106,6 +108,7 @@ function render(now,dt,refreshView,playing){
   }
   if(playing){
     elapsed+=dt
+    interactions.update(elapsed)
     updateWater(elapsed)
     flutter(elapsed)
     updateWind(elapsed)
@@ -139,6 +142,7 @@ function reset(){
   bridgeOffset=0
   flutter(0)
   bridge.reset()
+  interactions.reset()
   updateWind(0)
   renderer.shadowMap.needsUpdate=true
   updateWater(0)
@@ -220,8 +224,8 @@ export async function start(phase){
   const clearing=stationGround(detail,trails.get(1))
   layout.add(new T.Mesh(clearing.geometry,new T.MeshLambertMaterial({color:0x735e43})))
   const building=site(extension)
-  stationHouse(building)
-  stationProps(building)
+  const house=stationHouse(building)
+  stationProps(building,interactions,house.userData.rattle)
   stationForest(extension,draw)
   await phase(59,'Building upstream terraces')
   const terraces=new T.Group()
@@ -230,7 +234,7 @@ export async function start(phase){
   terraceBanks(terraces)
   terraceWood(terraces)
   terraceRock(terraces)
-  updateTerraces=terraceMirrors(terraces,terraceWater(terraces),scene)
+  updateTerraces=terraceMirrors(terraces,terraceWater(terraces,interactions),scene)
 
   await phase(65,'Baking forest lighting')
   renderer.shadowMap.enabled=true
@@ -267,14 +271,19 @@ function stage(detailed){
   frames.select()
 }
 function toggleDetail(key){select(studies[key].frame,zoomed===key?undefined:key)}
-function testBridge(){
+function trigger(id){
   if(!detail.visible)stage(true)
   overlay(false)
-  bridge.cross()
+  if(id==='load')bridge.cross()
+  else interactions.start(id,elapsed)
   if(!frames.playing)playback(true)
-  document.querySelector('#settings').hidePopover()
 }
-document.querySelector('#load').onclick=testBridge
+for(const button of document.querySelectorAll('nav [data-action]')){
+  button.onclick=()=>trigger(button.id)
+}
+function testBridge(){
+  trigger('load')
+}
 mode.onclick=()=>stage(!detail.visible)
 layout.visible=false
 document.querySelector('#photo').onclick=()=>overlay(photo.hidden)

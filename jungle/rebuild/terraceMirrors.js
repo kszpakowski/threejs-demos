@@ -61,6 +61,8 @@ export function terraceMirrors(group,pools,scene){
       // Reflector disables automatic updates but honors a pending shadow refresh.
       // Let the first local reflection consume it before sampling either pool.
       for(let i=0;i<2;i++){
+        mirrors[i].position.y=(i?6.72:6)+pools.userData.levels[i]
+        mirrors[i].updateMatrixWorld()
         if((both||next===i)&&camera.position.y>mirrors[i].position.y)
           mirrors[i].onBeforeRender(renderer,scene,source)
       }

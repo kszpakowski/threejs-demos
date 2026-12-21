@@ -13,7 +13,13 @@
 <main inert>
   <canvas aria-label="Jungle gorge. Drag to orbit and scroll to zoom."></canvas>
   <section id="reference" hidden><img alt="Original GIF frame" hidden></section>
-  <nav aria-label="Camera positions"></nav>
+  <nav aria-label="Camera positions and interactions">
+    <button id="dish" data-action hidden aria-label="Rotate dish"><b></b></button>
+    <button id="door" data-action hidden aria-label="Open door"><b></b></button>
+    <button id="surge" data-action hidden aria-label="Surge upstream"><b></b></button>
+    <button id="stone" data-action hidden aria-label="Dislodge stone"><b></b></button>
+    <button id="load" data-action hidden aria-label="Test bridge" aria-keyshortcuts="F"><b></b></button>
+  </nav>
   <header>
     <div class="title"><strong>Jungle</strong><span id="shot"></span></div>
     <div class="glass meter" title="Rendered frames per second"><i></i><span id="fps">—</span> FPS</div>
@@ -23,7 +29,6 @@
   </header>
   <aside class="glass" popover id="settings">
     <button id="mode" aria-pressed="false">Blockout <kbd>B</kbd></button>
-    <button id="load">Test bridge <kbd>F</kbd></button>
     <a href="./reviews/">Compare</a>
     <a href="../reference/study/details/">Details</a>
   </aside>
@@ -34,7 +39,7 @@
     <label><select id="study" aria-label="Detail study"><option value="">Full frame</option></select>
       <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
     </label>
-    <button id="points" title="Camera points (V)" aria-label="Camera points" aria-pressed="true">
+    <button id="points" title="Scene markers (V)" aria-label="Scene markers" aria-pressed="true">
       <svg viewBox="0 0 24 24"><path d="M12 22S4.5 14.5 4.5 9.5a7.5 7.5 0 1 1 15 0C19.5 14.5 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.7"/></svg>
     </button>
     <button id="photo" aria-label="Reference" title="Reference (Space)" aria-pressed="false">

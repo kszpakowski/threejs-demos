@@ -39,12 +39,14 @@ Use these five together for a first extension. The workflow below shows how to c
 
 ### How expand-scene should work
 
+Every new accessible location requires working navigation. For Jungle follow the [zone, marker and interaction guide](../jungle/rebuild/NAVIGATION.md). Map the entry, local views, actions and return in `map-scene`. Wire the controls during `blockout-scene`. Verify the complete route in `review-scene` and record it with the location.
+
 1. Read the scene map or create the missing portion. Identify the existing edge and what the user should be able to see or reach beyond it.
 2. Capture the old side, the future connection and one unrelated control. Preserve the existing cameras. Add inspection poses for surfaces they cannot see.
 3. List the shared constraints at the join. Include position, direction, width, elevation, collision, visible material scale and lighting where relevant. Identify who owns each shared surface.
 4. Block out the destination and a plausible continuation. Cross the join in both directions. Check oblique views, occlusion and the skyline before increasing detail.
 5. Replace the most visible proxies first. Reuse existing assets and material families when suitable. Keep local random placement stable outside the edited area.
-6. Verify the integrated result under the original conditions and in motion. Compare cost against the baseline. Record the next open boundary and any remaining uncertainty.
+6. Enter through the live controls, select a local view, test object actions and return. Verify the integrated result under the original conditions and in motion. Compare cost against the baseline. Record the next open boundary and any remaining uncertainty.
 
 A requested extension should have a useful endpoint. A distant landmark may only need a silhouette. An accessible building needs a route, an entrance and sufficient interior depth for the intended camera.
 

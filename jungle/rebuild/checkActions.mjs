@@ -1,0 +1,84 @@
+import {strict as assert} from 'node:assert'
+import {mkdirSync,writeFileSync,mkdtempSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {launchBrowser} from './browser.mjs'
+import {waitForAssets} from './waitForAssets.mjs'
+import {shots} from './cameras.js'
+
+const dir=join(process.env.QA_OUTPUT||mkdtempSync(join(tmpdir(),'jungle-')),'actions')
+mkdirSync(dir,{recursive:true})
+console.log(dir)
+const browser=await launchBrowser()
+try{
+  const viewport={width:760,height:560}
+  const page=await browser.newPage({viewport,hasTouch:true,deviceScaleFactor:1})
+  page.setDefaultTimeout(180000)
+  const errors=[],frames=[]
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text())}})
+  const time=new Date('2026-01-02T10:00:00Z')
+  await page.clock.install({time})
+  await page.goto(new URL('/jungle/rebuild/?still#station-a',process.env.BASE_URL||'http://127.0.0.1:4173').href)
+  await waitForAssets(page)
+  await page.clock.pauseAt(new Date(time.getTime()+150000))
+  const key=k=>page.keyboard.press(k)
+  const step=ms=>page.clock.fastForward(ms)
+  const select=async shot=>{
+    if(!page.url().endsWith('#'+shot)){
+      await page.locator('[data-shot="'+(shot==='view-1'?1:shot)+'"]').click()
+    }
+    assert(page.url().endsWith('#'+shot))
+    const ids=await page.locator('[data-action]:visible').evaluateAll(nodes=>nodes.map(n=>n.id))
+    assert.deepEqual(ids,shot.startsWith('station')?['dish','door']:shot.startsWith('terraces')?['surge','stone']:['load'])
+    await page.locator('#reference img').evaluate(img=>img.decode())
+  }
+  const read=()=>page.locator('canvas').evaluate(canvas=>canvas.toDataURL())
+  const save=async name=>{
+    const data=await read()
+    writeFileSync(join(dir,name+'.png'),Buffer.from(data.split(',')[1],'base64'))
+    frames.push({name,url:page.url(),shot:shots.find(s=>s[4]===page.url().split('#')[1])})
+    return data
+  }
+  for(const [id,shot,ms] of [['dish','station-a',[1800,4100]],['door','station-c',[1200,2600,3900]],
+    ['surge','terraces-a',[2000,6000,9400]],['stone','terraces-b',[700,1370,2090]]]){
+    await select(shot)
+    await key('r')
+    await page.screenshot({path:join(dir,id+'-ui.png')})
+    const rest=await save(id+'-rest')
+    const button=page.locator('#'+id)
+    if(id==='door')await button.press('Enter')
+    else if(id==='stone')await button.tap()
+    else await button.click()
+    assert.equal(await page.locator('#play').getAttribute('aria-pressed'),'true')
+    await step(20)
+    let previous=0
+    for(const t of ms){
+      await step(t-previous)
+      assert((await save(id+'-'+t))!==rest,id+' did not animate')
+      previous=t
+    }
+    await key('m')
+    // Touch mode redraws both reflections once at still quality.
+    await step(25)
+    const paused=await read()
+    await step(300)
+    assert(paused===await read())
+    await key('r')
+    assert(rest===await read(),id+' reset')
+    console.log(id,'passed')
+    if(id==='door')await select('view-1')
+  }
+  await select('view-1')
+  await page.setViewportSize({width:320,height:568})
+  await step(100)
+  for(const shot of ['station-a','station-b','terraces-a','terraces-c','view-1']){
+    await select(shot)
+    await page.screenshot({path:join(dir,shot+'-narrow.png')})
+    await key('v')
+    assert(await page.locator('nav').isHidden())
+    await key('v')
+  }
+  assert.deepEqual(errors,[])
+  writeFileSync(join(dir,'frames.json'),JSON.stringify({viewport,frames},null,2))
+}finally{await browser.close()}

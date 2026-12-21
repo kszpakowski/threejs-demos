@@ -73,3 +73,29 @@ for(const a of [shots[4],...stationShots])for(const b of [shots[4],...stationSho
   }
 }
 console.log('Verified camera paths against the station shell and equipment.')
+
+// A clear camera path alone does not ensure a readable facade. Test the
+// projected landmarks against the porch posts and braces in the final shell.
+for(const [name,eye,target,fov,id] of stationShots){
+  const camera=new PerspectiveCamera(fov,1,.05,100)
+  camera.position.set(...eye)
+  camera.lookAt(...target)
+  camera.updateMatrixWorld()
+  const landmarks=[
+    ['knob',.668,1.79,.18],
+    ['cable',1.22,2.38,.21],
+    ['trunk handle',-2.03,1.16,.87]
+  ]
+  if(id==='station-c')landmarks.push(['trunk side',-1.33,1.14,.47])
+  for(const [label,x,y,z] of landmarks){
+    const point=world(x,y,z),screen=point.clone().project(camera)
+    assert(Math.max(Math.abs(screen.x),Math.abs(screen.y),Math.abs(screen.z))<1,
+      name+' crops '+label+' at '+screen.toArray())
+    ray.ray.origin.copy(camera.position)
+    ray.ray.direction.subVectors(point,camera.position)
+    ray.far=ray.ray.direction.length()
+    ray.ray.direction.normalize()
+    assert(!ray.intersectObject(shell,false).length,name+' shell obscures '+label)
+  }
+}
+console.log('Verified station sightlines in the square reference frames.')

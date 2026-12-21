@@ -2,8 +2,8 @@ import * as T from 'three'
 
 export const terraceShots=[
   ['Terraces',[6.44,8.54,-8.34],[7,6.05,-15.55],59,'terraces-a'],
-  ['Travertine lip',[4.18,7.02,-13.62],[7.56,6.36,-17.68],83,'terraces-b'],
-  ['Upper pool',[10.11,9.63,-13.06],[7.32,6.55,-17.75],74,'terraces-c']
+  ['Travertine lip',[4.18,7.02,-13.62],[8.48,5.25,-16.51],83,'terraces-b'],
+  ['Upper pool',[10.11,9.63,-13.06],[7.57,6.76,-17.89],68,'terraces-c']
 ]
 // x, receiving water level, impact z, width, source height, source z
 export const spills=[
@@ -38,3 +38,6 @@ export function terraceProxy(group){
   box(0x916838,9.78,6.55,-15.4,1.22,1.36,1.21)
   box(0xdcd2b9,6.8,7.82,-20.62,6.4,0.25,0.25).rotation.set(0,0.41,0.28)
 }
+
+export const looseStone=[9.73,7.19,-14.62]
+export const impact=[8.54,-13.91]

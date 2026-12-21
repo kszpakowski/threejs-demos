@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {pathY,pathZ} from './layout.js'
-import {origin} from './stationLayout.js'
+import {origin,yaw} from './stationLayout.js'
 
 const smooth=T.MathUtils.smoothstep
 const bend=x=>pathZ(x-5.99,1)
@@ -42,7 +42,27 @@ export function stationGround(group,{edge,earth}){
     index[k+1]=a
   }
   geo.computeVertexNormals()
-  const mesh=new T.Mesh(geo,earth)
+  // Approximate sky occlusion below the raised floor in facade coordinates.
+  // Keep the upstream trail material and its contact map unchanged.
+  const soil=earth.clone(),compileSoil=earth.onBeforeCompile
+  soil.customProgramCacheKey=()=> 'station-soil'
+  soil.onBeforeCompile=shader=>{
+    compileSoil(shader)
+    shader.uniforms.stationOrigin={value:origin}
+    shader.uniforms.stationBasis={value:new T.Vector2(Math.cos(yaw),Math.sin(yaw))}
+    shader.fragmentShader='uniform vec3 stationOrigin; uniform vec2 stationBasis;\n'+
+      shader.fragmentShader.replace('#include <aomap_fragment>',`
+        #include <aomap_fragment>
+        vec2 delta=(worldPoint-stationOrigin).xz;
+        vec2 stationXZ=mat2(stationBasis, -stationBasis.y, stationBasis.x)*delta;
+        float edgeDist=max(abs(stationXZ.x)-3.5,abs(stationXZ.y+1.76)-3.24);
+        float stairDist=max(abs(stationXZ.x-.24)-1.04,abs(stationXZ.y-1.94)-.5);
+        float floorVisibility=smoothstep(-.47,.38,min(edgeDist,stairDist));
+        reflectedLight.indirectDiffuse*=mix(.12,1.,floorVisibility);
+        reflectedLight.indirectSpecular*=floorVisibility;
+      `)
+  }
+  const mesh=new T.Mesh(geo,soil)
   mesh.name='East trail and station clearing'
   group.add(mesh)
   return mesh

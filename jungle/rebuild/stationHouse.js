@@ -10,7 +10,7 @@ export function stationHouse(group){
   let seed=4629
   const random=()=> (seed=seed*16807%2147483647)/2147483647
   const parts=[]
-  const sage=0xc0ba9b, ivory=0xe4ddba, timber=0x886e55, iron=0x584739
+  const sage=0xb3b092, ivory=0xd5cfaa, timber=0x886e55, iron=0x584739
   const paint=1, boards=2, tin=3, stone=4, slats=5
   const sides=[-1,1]
   let wall=new T.Matrix4()
@@ -80,6 +80,7 @@ export function stationHouse(group){
       add(new T.CylinderGeometry(.011,.011,.004,6),iron,0,.24+s*.875,y,z+offset*.09)
   }
 
+  const blades=[]
   function shutter(x,y,w,h,panes,rows){
     box(0x110e09,0,x,y,-.101,w+.051,h+.04,.026)
     for(const s of sides){
@@ -95,6 +96,7 @@ export function stationHouse(group){
         const cy=y+(h-.053)*((j+.5)/rows-.5)
         const angle=.29+.42*(1-j/rows)**2
         const d=(h-.06)/rows*1.12
+        blades.push({start:parts.length,cy})
         box(0x413e35,slats,cx,cy,.001,w/panes-.037,.012,d,angle)
         box(iron,boards,cx,cy-d*.5*Math.sin(angle),.001+d*.5*Math.cos(angle),w/panes-.036,.018,.012,angle)
       }
@@ -124,7 +126,31 @@ export function stationHouse(group){
     if(s===1) box(sage,paint,.24,2.989,-.025,1,.138,.043)
     for(const x of windows) shutter(x,2.25,1.59,1.26,2,8)
     // Dark backing reveals the fine shadow lines between lap boards.
-    box(0x3c3828,0,0,2.153,-.164,6.97,2.866,.05)
+    if(s===1){
+      for(const [a,b] of [[-3.485,-.26],[.74,3.485]])
+        box(0x3c3828,0,(a+b)/2,2.153,-.164,b-a,2.866,.05)
+      box(0x30291d,0,.24,3.25,-.164,1,.7,.05)
+      // Recessed vestibule seen through the partly open door.
+      box(0x231e14,0,.24,2.94,-.8,1.1,.08,1.6)
+      for(const side of sides){
+        for(let j=0;j<13;j++)
+          box(0x423629,boards,.24+side*.52,.805+j*.17,-.8,.05,.166,1.6)
+        for(const z of [-.26,-1.34])box(0x423629,boards,.24+side*.46,1.82,z,.068,2.2,.085)
+      }
+      for(const y of [1.22,1.87]){
+        box(0x594634,boards,-.09,y,-.92,.31,.043,.9)
+        for(const z of [-.63,-1.18]){
+          box(iron,boards,-.19,y-.11,z,.067,.2,.04)
+          box(0x323022,boards,-.1,y+.14,z,.23,.23,.31)
+          box(0x64513c,boards,-.1,y+.264,z,.24,.027,.325)
+          box(iron,boards,.02,y+.19,z,.015,.083,.045)
+        }
+      }
+      box(0x16140f,0,.24,1.82,-1.6,1.1,2.2,.05)
+      for(let j=0;j<8;j++)box(timber,boards,.24,.715,-.1-j*.2,1.02,.04,.194)
+      box(0x433524,boards,.46,1.03,-1.22,.56,.58,.54)
+      box(0x624f35,boards,.46,1.33,-1.22,.58,.04,.56)
+    }else box(0x3c3828,0,0,2.153,-.164,6.97,2.866,.05)
     for(const edge of sides) box(0x99987b,paint,edge*3.47,2.19,0,.103,2.94,.114)
 
     wall=new T.Matrix4().makeRotationY(s*Math.PI/2).setPosition(s*3.5,0,-2.5)
@@ -171,6 +197,30 @@ export function stationHouse(group){
   mesh.name='Station | weatherboards, louvres and corrugated iron'
   mesh.castShadow=mesh.receiveShadow=true
   group.add(mesh)
+  // Each blade and its metal edge share a pivot. Keep the shell in one draw.
+  const offsets=[0]
+  for(const part of parts)offsets.push(offsets.at(-1)+part.attributes.position.count)
+  const {position,normal}=mesh.geometry.attributes
+  const rest=blades.map(({start,cy})=>{
+    const first=offsets[start],last=offsets[start+2]
+    return {first,cy,xyz:position.array.slice(first*3,last*3),n:normal.array.slice(first*3,last*3)}
+  })
+  let previous=0
+  mesh.userData.rattle=value=>{
+    if(value===previous)return
+    previous=value
+    for(const {first,cy,xyz,n} of rest){
+      const angle=value*.21*Math.sin(cy*12),c=Math.cos(angle),s=Math.sin(angle)
+      for(let j=0;j<xyz.length;j+=3){
+        const y=xyz[j+1]-cy,z=xyz[j+2]-.001,i=first+j/3
+        position.setY(i,cy+c*y-s*z)
+        position.setZ(i,.001+s*y+c*z)
+        normal.setY(i,c*n[j+1]-s*n[j+2])
+        normal.setZ(i,s*n[j+1]+c*n[j+2])
+      }
+    }
+    position.needsUpdate=normal.needsUpdate=true
+  }
   return mesh
 }
 
@@ -190,10 +240,21 @@ function finish(random){
     baseCompile(shader)
     shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
       #include <roughnessmap_fragment>
-      if(houseSurface.x>1.5 && houseSurface.x<2.5){
-        float wet=smoothstep(.35,.76,.59*cloud+.41*scale);
-        roughnessFactor=mix(.75,.31,wet);
-        diffuseColor.rgb*=1.-.33*wet;
+      if(family>1.5 && family<2.5){
+        float rain=smoothstep(.92,1.42,houseP.z);
+        float wet=smoothstep(.42,.71,.56*cloud+.44*scale+.19*rain);
+        roughnessFactor=mix(.8,.24,wet);
+        diffuseColor.rgb*=1.-.41*wet;
+      }
+    `).replace('#include <aomap_fragment>',`
+      #include <aomap_fragment>
+      // Approximate sky visibility under the deep veranda and gable overhangs.
+      if(abs(family-3.)>.5){
+        float inset=smoothstep(.02,1.42,1.6-houseP.z)*smoothstep(-.46,0.,houseP.z);
+        float overhang=mix(.32,1.,inset);
+        float shade=1.-overhang*(.22+.64*smoothstep(1.62,3.39,houseP.y));
+        reflectedLight.indirectDiffuse*=shade;
+        reflectedLight.indirectSpecular*=shade;
       }
     `)
     shader.uniforms.stationField={value:noise}
@@ -208,6 +269,7 @@ function finish(random){
       vec2 uvWood=houseSurface.yz;
       float family=houseSurface.x;
       vec2 q=vec2(houseP.x+houseP.z,houseP.y+houseP.z*.65);
+      if(family>1.5 && family<2.5)q=uvWood;
       float damp=1.-smoothstep(.72,1.58,houseP.y);
       float cloud=grain(q*3.1);
       float scale=grain(q*17.);
@@ -216,13 +278,15 @@ function finish(random){
       float fiber=grain(uvWood*vec2(23.,214.)+cloud*1.1);
       vec3 coat=diffuseColor.rgb;
       if(family>.5 && family<1.5){
-        float peel=smoothstep(.65,.694,weathering+.113*damp+.06*(fiber-.5));
-        coat=mix(coat,vec3(.205,.139,.085),peel);
-        coat*=1.-.31*damp;
-        coat*=.68+.46*fiber+.19*pores;
+        float wear=weathering+.086*damp+.13*(fiber-.5)+.19*(pores-.5);
+        float peel=smoothstep(.68,.74,wear);
+        coat=mix(coat,vec3(.19,.142,.094),peel);
+        coat*=1.-.32*damp;
+        coat*=.51+.46*fiber+.4*pores;
         float seam=fract((houseP.y-.72)/.18);
         if(houseP.y<3.36 && houseP.z<.026)coat*=.52+.48*smoothstep(0.,.11,seam);
-        coat=mix(coat,vec3(.74,.719,.608),1.-smoothstep(.221,.253,weathering-.08*damp));
+        coat=mix(coat,vec3(.74,.719,.608),1.-smoothstep(.21,.32,wear-.174*damp));
+        coat=mix(coat,vec3(.114,.112,.028),smoothstep(.63,.78,weathering+.14*damp));
       }else if(family>2.5 && family<3.5){
         float oxide=smoothstep(.485,.565,weathering+.14*(grain(houseP.xz*vec2(19.,2.))-.5));
         coat=mix(coat,vec3(.352,.145,.081),oxide);
@@ -230,9 +294,21 @@ function finish(random){
         if(!gl_FrontFacing) coat*=.36;
       }else if(family>4.5){
         coat=mix(coat,vec3(.279,.241,.096),smoothstep(.681,.742,weathering));
+      }else if(family>3.5){
+        coat=mix(coat,vec3(.144,.146,.039),smoothstep(.51,.68,weathering));
+        coat*=.35+1.23*pores;
       }else if(family>1.5){
-        coat=mix(coat,vec3(.144,.146,.039),smoothstep(.585,.715,weathering+.05*damp));
-        coat*=(.34+.67*fiber)*(.6+.75*grain(uvWood*vec2(7.,38.)));
+        // Dark waterlogged wood exposed in streaks between worn golden ridges.
+        float ring=grain(uvWood*vec2(5.,91.)+cloud*.64);
+        float scrape=smoothstep(.57,.72,.48*ring+.32*fiber+.2*scale);
+        coat*=vec3(.55,.58,.61)*(.41+.93*fiber);
+        coat=mix(coat,vec3(.402,.255,.141),scrape);
+        coat=mix(coat,vec3(.107,.112,.029),smoothstep(.59,.71,weathering+.13*(pores-.5)));
+        coat*=.54+.88*pores;
+        if(houseP.y>.717 && houseP.y<.721 && houseP.z>0. && houseP.z<1.48){
+          float edge=abs(fract(houseP.z*(9./1.48))-.5);
+          coat*=1.-.68*smoothstep(.42,.47,edge);
+        }
       }
       diffuseColor.rgb=coat*(.30+.54*weathering+.27*fiber+.42*pores+.17*scale);
     `)

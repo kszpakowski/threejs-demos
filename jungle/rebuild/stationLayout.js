@@ -2,10 +2,11 @@ import * as T from 'three'
 import {box} from './layout.js'
 
 // Shared dimensions keep the dish feet, roof and proxy on the same pitch.
+export const dishBase=[-2.95,4.35,.76]
 export const ridge=4.97
 export const frontPitch=(ridge-3.45)/3.98
 export const rearPitch=(ridge-3.48)/2.92
-export const supports=[-3.4,-0.92,1.88,3.4]
+export const supports=[-3.4,-0.92,1.84,3.4]
 export const origin=new T.Vector3(32,11.65,14.8)
 export const yaw=-1.88
 export const world=(x,y,z)=>new T.Vector3(x,y,z).applyAxisAngle(new T.Vector3(0,1,0),yaw).add(origin)
@@ -18,9 +19,9 @@ export function site(parent){
 }
 const shot=(name,eye,target,fov,key)=>[name,world(...eye).toArray(),world(...target).toArray(),fov,'station-'+key]
 export const stationShots=[
-  shot('Station approach',[-5.58,1.05,12.05],[0.2,1.02,0],49,'a'),
-  shot('Radio mast',[5.95,1.68,6.45],[1.14,1.57,-0.61],61,'b'),
-  shot('Veranda',[1.16,1.71,1.88],[-2,1.04,-1.48],76,'c')
+  shot('Station approach',[-5.58,1.05,12.05],[0.01,1.19,0],51,'a'),
+  shot('Radio mast',[5.95,1.68,6.45],[1.31,1.57,-0.61],61,'b'),
+  shot('Veranda',[1.77,1.59,1.75],[-1.46,1.71,-.61],71,'c')
 ]
 
 export function stationProxy(parent){

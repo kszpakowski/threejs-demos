@@ -3,7 +3,7 @@ import {Group,Vector3,Raycaster,PerspectiveCamera} from 'three'
 import {channel,mainChannel} from './cascade.js'
 import {shots,shotCode,conceptPath} from './cameras.js'
 import {terraceShots,spills,chuteDrift} from './terraceLayout.js'
-import {basin} from './terraceWater.js'
+import {basin,curtain} from './terraceWater.js'
 import {terraceRock} from './terraceRock.js'
 import {terraceGround} from './terraceBanks.js'
 import {flight} from './travel.js'
@@ -37,6 +37,26 @@ for(const [x,y,z,w,top,start] of spills){
   }
   assert(z>start&&top>y)
 }
+// The feed can clear its entry and still hit a side wall as it bends.
+// Probe the central half of the three sheets up to the free fall. Allow
+// the full 18 mm animated displacement above every solid surface.
+for(const [index,spill] of spills.slice(0,3).entries()){
+  const sheet=curtain(spill,index)
+  const {position,uv}=sheet.attributes
+  const p=new Vector3()
+  let supported=0
+  for(let i=0;i<position.count;i++){
+    p.fromBufferAttribute(position,i)
+    if(Math.abs(uv.getX(i)-.5)>.25 || p.y<spill[4]-.14)continue
+    ray.ray.origin.set(p.x,10,p.z)
+    const hit=ray.intersectObject(rock,true)[0]
+    if(!hit)continue
+    supported++
+    assert(p.y-hit.point.y>.018,'Spill '+index+' touches rock near '+p.toArray())
+  }
+  assert(supported>0,'Missing crest under spill '+index)
+  sheet.dispose()
+}
 for(const shot of terraceShots)for(const other of shots){
   for(const [a,b] of [[shot,other],[other,shot]]){
     const c=new PerspectiveCamera(a[3])
@@ -49,4 +69,4 @@ for(const shot of terraceShots)for(const other of shots){
     }
   }
 }
-console.log('Verified unique camera codes, both outlet edges, five spill entries and bidirectional terrain clearance.')
+console.log('Verified unique camera codes, both outlet edges, five spill entries, three curved sheets and bidirectional terrain clearance.')

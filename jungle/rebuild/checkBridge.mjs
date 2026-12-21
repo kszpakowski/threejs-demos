@@ -36,7 +36,6 @@ try{
     await capture(key+'-rest')
   }
   assert(loaded!==still,'No visible bridge deflection')
-  await page.locator('#more').click()
   await page.locator('#load').click()
   assert.equal(await play.getAttribute('aria-pressed'),'true')
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))

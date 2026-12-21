@@ -70,25 +70,61 @@ export function stationForest(group,redraw){
       fern(green(),x,elevation(x,z)-0.055,z,l,l,l,k*0.17-0.44,i+k*2.39,rnd()*0.32)
     }
   }
+  // Separate seed keeps the forest canopy fixed while the clearing fills in.
+  seed=81453
+  for(const [u,v,size] of [
+    [-4.3,1.9,1.12],[-3.4,1.8,.59],[-2.2,1.55,.46],[-1.44,1.65,.32],
+    [1.71,1.5,.36],[2.43,1.44,.55],[3.32,1.82,.48],[3.93,1.48,.55],
+    [4.67,1.85,.77],[5.49,1.44,.69],[5.86,2.25,.84],[-4.7,4.1,1.26]
+  ]){
+    for(let i=0;i<5;i++){
+      const {x,z}=world(u+.5*(rnd()-.5),0,v+.38*rnd())
+      for(let j=0;j<9;j++){
+        const s=size*(.35+.68*rnd())
+        fern(new T.Color().setHSL(.207+.052*rnd(),.49,.15+.13*rnd()),
+          x,elevation(x,z)-.024,z,s,s,s,rnd()*.8-.32,j*2.4+i,rnd()*.3)
+      }
+    }
+  }
+  // Small runners colonize the margins, leaving a worn route up the middle.
+  for(let i=0;i<930;i++){
+    const u=rnd()*11-5,v=1.5+rnd()*7
+    if(Math.abs(u-.24+.45*(v-2))<1.17+.28*Math.sin(v*3))continue
+    const radius=.08+rnd()*.31
+    for(let j=0;j<8;j++){
+      const {x,z}=world(u+radius*(rnd()-.5),0,v+radius*(rnd()-.5))
+      if(Math.abs(z-trailZ(x))<.84 && x<26)continue
+      const s=(.025+.075*rnd())*(.62+radius)
+      blade(new T.Color().setHSL(.18+.075*rnd(),.42,.08+.12*rnd()),
+        x,elevation(x,z)-.013,z,s*.58,s,s,-.22-.68*rnd(),j*2.4+i,0)
+    }
+  }
   const posts=[],risers=[]
   for(let i=0;i<4;i++){
     const x=24.18+i*0.53,z=trailZ(x)
     const points=[]
     for(let j=-5;j<=5;j++){
       const px=x-j*.177,pz=z+j*.133
-      points.push(new T.Vector3(px,elevation(px,pz)-0.023-0.084*(j/5)**6,pz))
+      points.push(new T.Vector3(px,elevation(px,pz)+.007-0.084*(j/5)**6,pz))
     }
     risers.push(new T.TubeGeometry(new T.CatmullRomCurve3(points),16,.083,10))
     if(i!==1){
       const px=x-.87,pz=z+.76,py=elevation(px,pz)
-      twig(0x736044,px,py+.404,pz,.085,1.04,.085)
-      posts.push(new T.Vector3(px,py+.79,pz))
+      twig(0x736044,px,py+.49,pz,.099,1.23,.099)
+      posts.push(new T.Vector3(px,py+.93,pz))
     }
   }
   const timber=new T.MeshStandardMaterial({color:0x71503a})
   textureSurface(timber,'post')
   group.add(new T.Mesh(mergeGeometries(risers),timber))
   const lines=[]
+  for(const post of posts){
+    const wrap=Array.from({length:57},(_,j)=>{
+      const a=j*Math.PI/8
+      return post.clone().add(new T.Vector3(.123*Math.cos(a),.052-j*.003,.123*Math.sin(a)))
+    })
+    lines.push(new T.TubeGeometry(new T.CatmullRomCurve3(wrap),72,.024,7))
+  }
   for(let i=1;i<posts.length;i++){
     const a=posts[i-1],b=posts[i],mid=a.clone().lerp(b,0.5)
     mid.y-=0.075

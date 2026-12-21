@@ -37,3 +37,13 @@ Use the east trail from camera 05. The extension copies all 89 vertices from the
 The old bridge view still hides the building. The new irradiance volume changes some distant canopy brightness. The shadow camera shifts along the eastern route. The viewer omits the remote house and forest batches below the ridge while keeping terrain resident. Check arbitrary high orbits separately for visibility transitions.
 
 In one local run, paused navigation and PNG readback for views 2, 5 and 7 took 4153, 4263 and 4181 ms before construction. With the new forest always submitted the same views took 4266, 9285 and 5843 ms. With visibility filtering they took 4076, 4096 and 4076 ms. These are single software-renderer observations including browser overhead. They do not predict device FPS. The first shot was already drawn at measurement start and is excluded.
+
+## Follow-up against 04A–C
+
+The 640 px square review used a paused SwiftShader render and the bridge view 05 as a control. The original 512 px release above remains an archive. Reproduce the current views with `PROXY=1 WIDTH=640 node jungle/rebuild/stationSurvey.mjs station-followup station-c station-b station-a 5` on port 5187, using a fresh label on each run.
+
+- A retains the approach eye with a slightly wider field and a higher aim. The hand line now wraps the posts. Seeded fern groups and low plants break up the bare clearing.
+- B looks slightly farther toward the mast. The first adjustment put a support in front of the door. The revised support and cable positions separate the coil from the knob. The support still grazes the door edge.
+- C looks along the porch from just outside its edge. The first pass clipped the coil behind a near post. The revised pose shows both trunk faces, the knob and the cable. The trunk still occupies less of the frame than in 04C.
+
+The shading under the roof and floor approximates lost skylight. The plinth and trunk share a procedural atlas. Run `node jungle/rebuild/checkStation.mjs` to check square-frame landmarks and shell occlusion as well as terrain and travel. Review the images separately for foliage and partial occlusion. View 05 retained its composition with a mean absolute RGB channel difference of 0.36/255 across the two runs. Other scene edits were concurrent, so this measurement does not isolate the station.

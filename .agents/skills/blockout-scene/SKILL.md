@@ -11,6 +11,7 @@ Set units, reference landmarks, known dimensions and a provisional camera set. W
 2. Place the same objects in all shots. Measure projected landmark spacing, negative space and depth order. If a mismatch appears in every stage, check layout and lens before editing final assets.
 3. Walk or sample the intended route and reverse it. Verify turning clearance, headroom, grade and contact at joins. Distinguish geometric continuity from actual collision or navigation tests.
 4. Reserve the intended camera envelope. Test the widest viewport and a low oblique inspection near boundaries. Save accepted anchors and residual errors. Keep the proxy available for later comparison.
+5. When building a new location, implement the entry, local destinations and return through the existing navigation controls at proxy stage. Use the project navigation guide. Check visible destinations from both sides and reserve anchors for object actions. Keep inspection cameras separate.
 
 Review the same proxy twice when extending an existing world. Isolate the masses to judge projected spacing, then restore surrounding terrain and dressing to expose blocked views. Share an origin, axes, support coordinates and attachment equations between the proxy and final builders. After a dimension changes, recheck every dependent fixture and the proxy.
 

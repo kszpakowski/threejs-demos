@@ -4,10 +4,13 @@ import {framing,cameraPoints} from './viewer.js'
 import {shots} from './cameras.js'
 import {studies,resolution} from './studies.js'
 
+const bridge={style:{setProperty(){}},toggleAttribute(){}}
+const actions={dish:'station',door:'station',surge:'terraces',stone:'terraces'}
+const buttons=Object.fromEntries(Object.keys(actions).map(id=>['#'+id,{...bridge,style:{...bridge.style}}]))
 const pins=[]
 const nav={append:b=>pins.push(b)}
 globalThis.document={
-  querySelector:q=>q==='nav'?nav:{},
+  querySelector:q=>q==='nav'?nav:q==='#load'?bridge:buttons[q]??{},
   createElement:()=>({dataset:{},style:{setProperty(){}},setAttribute(){},toggleAttribute(){},append(){}})
 }
 const camera=new PerspectiveCamera()
@@ -25,7 +28,20 @@ for(const [w,h,left=0,right=0] of [[320,568],[390,844],[800,800],[1152,720],[192
       framing(camera,crop,w,h)
       points.update(index)
       const visible=pins.filter(b=>!b.hidden)
-      assert.equal(visible.length,shots.length-1)
+      const zone=shots[index][4]?.split('-')[0]
+      const expected=shots.filter((shot,i)=>{
+        const key=shot[4]
+        const entry=i===0||key?.endsWith('-a')
+        return i!==index && (entry || key?.split('-')[0]===zone)
+      })
+      assert.deepEqual(visible.map(b=>b.dataset.shot),expected.map(s=>s[4]??shots.indexOf(s)+1))
+      assert.equal(bridge.hidden,zone!==undefined)
+      if(!bridge.hidden)visible.push(bridge)
+      for(const [id,target] of Object.entries(actions)){
+        const button=buttons['#'+id]
+        assert.equal(button.hidden,zone!==target)
+        if(!button.hidden)visible.push(button)
+      }
       const coords=visible.map(b=>{
         const [,x,y]=b.style.transform.match(/^translate3d\((-?\d+)px,(-?\d+)px,0\)$/)
         return [Number(x)+22,Number(y)+22]

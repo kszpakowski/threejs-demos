@@ -1,0 +1,22 @@
+# Praca w repozytorium Three.js
+
+## Gdzie zacząć
+
+- [README](README.md) opisuje uruchamianie, sterowanie i publikację. Rozwijana scena Jungle działa pod `/jungle/rebuild/`. Pod `/` znajduje się pierwotne studium.
+- [Katalog 16 skilli](docs/SCENE-SKILLS.md) podaje zakresy, oczekiwane wyniki i linki do instrukcji w [.agents/skills](.agents/skills/). Przeczytaj wybrany `SKILL.md` przed pracą. Do lokalnej poprawki wybierz skill odpowiadający zmianie.
+- [Plan lokalizacji](jungle/reference/study/extensions/IMPLEMENTATION.md) określa zakres i status regionów. Numery lokalizacji są niezależne od numerów kamer. Sprawdź też zapisy wdrożeń [stacji](jungle/rebuild/STATION.md) i [tarasów](jungle/rebuild/TERRACES.md).
+- [Proces budowy i kontroli](jungle/rebuild/PROCESS.md) opisuje kolejne etapy. Szczegóły znajdziesz w [przygotowaniu referencji](jungle/reference/WORKFLOW.md), [technikach modelowania](jungle/rebuild/TECHNIQUES.md), [przeglądach wizualnych](jungle/rebuild/ART-REVIEW.md), [pomiarach kamer](jungle/rebuild/CAMERA-PERFORMANCE.md) i [backlogu](jungle/rebuild/BACKLOG.md).
+
+## Nowa lokalizacja
+
+Każda wdrażana lokalizacja wymaga działającej [nawigacji strefowej i obsługi interakcji](jungle/rebuild/NAVIGATION.md). Przy zadaniu ograniczonym do koncepcji lub planu opisz trasę i punkty w projekcie.
+
+1. Prowadź rozbudowę według [expand-scene](.agents/skills/expand-scene/SKILL.md). W [map-scene](.agents/skills/map-scene/SKILL.md) określ wejście, widoki lokalne, powrót i obiekty interaktywne. Zachowaj istniejące adresy, skróty i kadry kontrolne.
+2. W [blockout-scene](.agents/skills/blockout-scene/SKILL.md) podłącz strefę do działającego widoku. Wejdź do niej i wróć przez punkty w scenie przed dopracowaniem modeli.
+3. Po integracji użyj [capture-scene](.agents/skills/capture-scene/SKILL.md) i [review-scene](.agents/skills/review-scene/SKILL.md). Oprócz renderów sprawdź interfejs z widocznymi znacznikami. Zapisz trasę, wyniki kontroli i ograniczenia w dokumentacji lokalizacji.
+
+## Weryfikacja
+
+Uruchamiaj polecenia z katalogu głównego. Po instalacji zależności przez `npm ci` uruchom `npm run dev`. Do kontroli stałego kadru użyj `/jungle/rebuild/?still#view-1`. Ruch kamery sprawdzaj bez `?still`.
+
+Po zmianach nawigacji wykonaj testy z [listy odbioru](jungle/rebuild/NAVIGATION.md#odbiór). Przy pełnym odbiorze sceny uruchom `npm run qa` z zainstalowanym Chrome. [Runner](jungle/rebuild/qa.mjs) buduje projekt, uruchamia testy i zapisuje obrazy w katalogu tymczasowym. Edytuj źródła, pliki w `dist/` generuje Vite.

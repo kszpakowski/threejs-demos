@@ -34,3 +34,19 @@ BASE_URL=http://127.0.0.1:5188 WIDTH=768 HEIGHT=432 PROXY=1 node jungle/rebuild/
 ```
 
 Use a fresh label per run. Review the [manifest](reviews/upstream-04/manifest.json) and compare with the gallery at equal scale. The original eight views were inspected before and after the extension. The upper falls now appear from the river, particularly in 02. On Chrome SwiftShader at 440 px square the paused 02 transition and PNG readback took 4462 ms before and 5838 ms in a development pass with the new watershed. This is a single software-renderer observation with possible concurrent load. Measure camera travel on target hardware before inferring an FPS change.
+
+## Pool refinement against 01A–C
+
+TA retains the original pose. TB looks farther right and down to separate the three impacts. TC looks slightly higher with a 68° vertical field of view. All three eye positions and the downstream seam are unchanged. Compare the exposed ochre stone, the root fan, the visibility of the bed and the broken foam around each impact. Use 02 to check the outlet above the bridge.
+
+The 600 px SwiftShader review used basins-before, trial, basins-final and basins-polish in sequence. The last pass increases sheet opacity near impact independently of the foam brightness. The rock boundary can still show through the nearest sheet in TB and the right spill in TC. The large root arches higher than the reference in TB.
+
+## Material and model review
+
+The next three iterations hold the previous TA, TB and TC poses at 600 × 600, paused at reset on Chrome SwiftShader. The local review gallery at `reviews/terrace-materials/index.html` compares basins-polish and mineral-1, mineral-2 and mineral-release (the indexed version of mineral-3) with the original 01A–C images. Generated reviews are local and ignored by Git.
+
+- TA and TC show the broken wet rim, the log above the two chutes and the shallow approach to the lip. The first mineral pass exaggerated the undercut into sharp teeth. The second softened those projections and brought moss down the damp face. The upper streams are still smoother and more regular than the concept.
+- TB shows the oxide-stained stone, a lower root fan and smaller lichen patches. The western shoal rises under the lens. The new scatter samples triangles on the bed with an independent seed. The 3,089 bed stones share one indexed 92-vertex prototype with 180 triangles, up from 1,870 stones with 144 triangles each.
+- TC exposed a lateral excursion beyond the right channel and a visible line under the transparent sheet. The lower chutes now fan after the crest and gain opacity above impact. The test in checkTerraces.mjs casts down from the middle half of each lower sheet at the crest and checks for 18 mm of vertical clearance where supported. It does not test the entire moving fringe.
+
+Run `node jungle/rebuild/checkTerraces.mjs` and use the survey above at WIDTH=600 with terraces-b, terraces-c and terraces-a in that order. Keep view 2 as the downstream control.

@@ -17,7 +17,8 @@ import { limestone } from './limestone.js'
 const smooth=T.MathUtils.smoothstep
 const noise=new ImprovedNoise()
 function shore(side,d){
-  return 2.95-0.15*smooth(d,15,16)-1.15*smooth(d,18.8,21.5)
+  const point=(side>0?1.67:1.04)*(1-smooth(d,10.6,12.86))
+  return 2.95-point-0.15*smooth(d,15,16)-1.15*smooth(d,18.8,21.5)
     +(side>0?0.41*smooth(d,19.65,21.5):0)
     +0.19*Math.sin(1.46*d+2*side)+0.085*Math.cos(3.83*d+side)
 }
@@ -35,7 +36,9 @@ function slope(x,z){
   const ridge=1.6*smooth(d,28,32)+smooth(d,22.4,31)*(2.6+1.35*Math.cos(x*0.77+d*0.53))
   const shoulder=smooth(edge,1.8,6.8)*smooth(d,11,15)
     *(1.28+0.76*Math.sin(0.82*d+x*0.49)+0.6*Math.cos(d*0.36-x))
-  return level+ridge+shoulder+Math.max(-2.2,rise*(rise<0?1.58:0.89))
+  const rootShelf=smooth(x,9.14,10.24)*Math.exp(-((d-16.2)**2)/4.3)
+  const buttress=smooth(x,9.62,10.42)*Math.exp(-((d-14.86)**2)/1.28)
+  return level+0.93*rootShelf+0.57*buttress+ridge+shoulder+Math.max(-2.2,rise*(rise<0?1.58:0.89))
     +folds*(0.39+smooth(rise,0,2.4))-5.8*(1-smooth(d,9.5,10.68))
 }
 
@@ -127,6 +130,17 @@ export function terraceBanks(group){
         const tint=new T.Color().setHSL(0.19+0.103*leaves(),0.38+0.31*leaves(),0.081+leaves()*0.146)
         blade(tint,x,y-0.016,z,s*1.23,s,s,k*0.144-0.55,i+2.4*k+leaves()*0.45,leaves()*0.54-0.27)
       }
+    }
+  }
+
+  // Ferns lean over the narrow outlet and the shaded edge of the sill.
+  const sprout=randomStream(935)
+  for(const [x,z,size] of [[8.81,-11.33,.79],[8.52,-11.06,.86],[3.82,-14.85,.67],
+    [4.08,-18.45,.65],[9.63,-16.12,.52],[10.12,-14.8,.65]]){
+    const y=terraceGround(x,z)
+    for(let i=0;i<14;i++){
+      const s=size*(.55+.58*sprout())
+      fern(i%3?0x637b28:0x869537,x,y-.03,z,s*1.25,s,s,sprout()-.54,i*2.4,sprout()*.5-.25)
     }
   }
 

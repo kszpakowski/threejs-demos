@@ -2,6 +2,15 @@
 
 This is a trial workflow for rebuilding a scene from multiple images. Start with the [reference preparation record](../reference/WORKFLOW.md). Keep the original frames for poses, restored frames for detail studies and generated views for hypotheses. The [comparison page](reviews/index.html) shows the original, primitive layout and detailed scene for each current pose.
 
+## Adding a location
+
+Use the [extension brief](../reference/study/extensions/IMPLEMENTATION.md), [scene skills](../../docs/SCENE-SKILLS.md) and [navigation guide](NAVIGATION.md). Working navigation is required for every new location.
+
+1. Map the zone, main entry, local cameras, return path and any interactive objects. Preserve existing camera links and reference frames.
+2. Register the zone during blockout. Enter and leave through the scene markers before detailing. Check the flight in both directions.
+3. Anchor each available action to its object. After integration verify zone switching, labels, keyboard access and touch targets. Check direct links and reference images in the production build.
+4. Complete the [navigation checks](NAVIGATION.md#odbiór). Record the tested route, screenshots with markers visible and outstanding issues alongside the location review.
+
 ## Establish a shared world
 
 1. Trace the near and far deck edges, four posts, cave mouth, waterfall impact and visible trail continuations. Record coordinates as fractions of the frame measured from the top left. Use the original images before cropping.

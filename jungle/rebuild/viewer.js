@@ -1,5 +1,8 @@
+import {looseStone,spills} from './terraceLayout.js'
 import {Vector3,Vector4,MathUtils} from 'three'
-import {shots,shotCode} from './cameras.js'
+import {world,dishBase} from './stationLayout.js'
+import {deck} from './layout.js'
+import {shots,zones} from './cameras.js'
 import {resolution} from './studies.js'
 
 // Keep the calibrated square in the center. Extend the frustum on its long
@@ -14,17 +17,26 @@ export function framing(camera,study,width,height){
 export function cameraPoints(camera,select){
   const nav=document.querySelector('nav')
   const toggle=document.querySelector('#points')
-  const pins=shots.map(([name,eye],i)=>{
+  const pins=shots.map((shot,i)=>{
+    const [name,eye]=shot
+    const zone=Object.values(zones).find(group=>group.includes(shot))
     const button=document.createElement('button')
     button.dataset.shot=shots[i][4]??i+1
-    button.setAttribute('aria-label',shotCode(i)+' · '+name)
+    button.setAttribute('aria-label',name)
     const dot=document.createElement('b')
-    dot.textContent=shotCode(i)
     button.append(dot)
     button.onclick=()=>select(i)
     nav.append(button)
-    return {button,eye:new Vector3(...eye)}
+    return {button,eye:new Vector3(...eye),zone,entry:zone[0]===shot,index:i}
   })
+  // Reserve the projected deck position before separating nearby camera dots.
+  const bridge={button:document.querySelector('#load'),eye:new Vector3(0,deck(0)+0.4,0),zone:zones.bridge}
+  const markers=[bridge,
+    {button:document.querySelector('#dish'),eye:world(...dishBase),zone:zones.station},
+    {button:document.querySelector('#door'),eye:world(.668,1.79,.135),zone:zones.station},
+    {button:document.querySelector('#surge'),eye:new Vector3(...spills[3].slice(0,3)),zone:zones.terraces},
+    {button:document.querySelector('#stone'),eye:new Vector3(...looseStone),zone:zones.terraces},
+    ...pins]
   let enabled=true
   function visible(reference){
     nav.hidden=reference||!enabled
@@ -47,9 +59,11 @@ export function cameraPoints(camera,select){
     const leftLimit=w/2-34-insetLeft,rightLimit=w/2-34-insetRight
     const limitY=Math.max(22,h/2-(h<470?74:104))
     const occupied=[]
-    pins.forEach(({button,eye},i)=>{
-      if(button.hidden!==(i===active))button.hidden=i===active
-      if(i===active)return
+    const activeZone=pins[active].zone
+    markers.forEach(({button,eye,index,zone,entry})=>{
+      const hidden=index===active || (zone!==activeZone && !entry)
+      if(button.hidden!==hidden)button.hidden=hidden
+      if(hidden)return
       clip.set(eye.x,eye.y,eye.z,1).applyMatrix4(camera.matrixWorldInverse)
       const behind=clip.z>=-camera.near
       const lateral=clip.x
@@ -72,6 +86,7 @@ export function cameraPoints(camera,select){
       occupied.push({x:px,y:py})
       const left=Math.round(w/2+px)-22,top=Math.round(h/2+py)-22
       button.style.transform=`translate3d(${left}px,${top}px,0)`
+      button.toggleAttribute('data-tip-below',top<110)
       button.style.setProperty('--tip',22+MathUtils.clamp(px,94-w/2+insetLeft,w/2-94-insetRight)-px+'px')
     })
   }
