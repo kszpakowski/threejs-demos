@@ -53,3 +53,12 @@ nav button:is(:hover,:focus-visible){z-index:2}
  select{width:112px;font-size:13px}
 }
 @media(max-height:470px){header{top:8px}footer{bottom:8px;padding:4px}strong{font-size:24px}}
+#loader{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 22%,#213e30,#101b17 70%)}
+#loader div{width:min(82vw,345px);font-size:13px;color:#dce1db}
+#loader strong{display:block;color:white;font-size:44px}
+#loader progress{display:block;margin:22px 0 12px;width:100%;height:4px;appearance:none;border:0;border-radius:4px;overflow:hidden;background:#ffffff24;accent-color:var(--accent)}
+#loader progress::-webkit-progress-bar{background:transparent}
+#loader progress::-webkit-progress-value{background:var(--accent)}
+#loader output{float:right;color:var(--accent);font:13px ui-monospace,monospace}
+#loader[hidden]{display:none}
+main[inert]{visibility:hidden}

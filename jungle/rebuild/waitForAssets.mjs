@@ -6,6 +6,7 @@ export async function waitForAssets(page){
     const assets=window.materialAssets
     return assets && (names.some(name=>assets[name]==='failed') || names.every(name=>assets[name]==='ready'))
   },required)
+  await page.waitForSelector('#loader',{state:'hidden'})
   return page.evaluate(async names=>{
     const assets=window.materialAssets
     const failed=names.filter(name=>assets[name]==='failed')

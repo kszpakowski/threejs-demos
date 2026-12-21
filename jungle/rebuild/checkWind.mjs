@@ -15,6 +15,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   await page.goto(new URL('/jungle/rebuild/#canopy',process.env.BASE_URL||'http://127.0.0.1:4173').href,{timeout:180000})
+  await page.waitForSelector('nav button:visible')
   await page.waitForLoadState('networkidle')
   assert.equal(await page.locator('#play').getAttribute('aria-pressed'),'true')
   // Only sample the top of the crown. The river cannot affect the result.

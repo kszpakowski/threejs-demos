@@ -11,6 +11,7 @@ async function measure(token){
   const frame=document.querySelector('iframe')
   await new Promise(resolve=>frame.onload=resolve)
   const w=frame.contentWindow,c=w.document.querySelector('canvas')
+  while(w.document.querySelector('#loader:not([hidden])'))await new Promise(r=>w.requestAnimationFrame(r))
   const gl=c.getContext('webgl2')
   const tick=()=>new Promise(resolve=>w.requestAnimationFrame(resolve))
   const press=key=>w.dispatchEvent(new KeyboardEvent('keydown',{code:'Key'+key}))
