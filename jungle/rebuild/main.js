@@ -6,7 +6,7 @@ import { terraceWater } from './terraceWater.js'
 import { terraceBanks } from './terraceBanks.js'
 import { terraceRock } from './terraceRock.js'
 import { terraceWood } from './terraceWood.js'
-import {flight} from './travel.js'
+import {flight,caveFlight} from './travel.js'
 import {frameLoop,refreshSchedule} from './frameLoop.js'
 import {butterflies} from './butterflies.js'
 import { waitForMaterials } from './materialAssets.js'
@@ -74,7 +74,12 @@ window.addEventListener('resize',()=>{sizeDirty=true;draw()})
 // A tap starts an orbit gesture but only a camera change takes over the flight.
 orbit.addEventListener('change',()=>{travel=null;draw()})
 function advance(now){
-  const {window,done}=travel.sample(now-travel.start)
+  const {window,done,at}=travel.sample(now-travel.start)
+  if(at!==undefined)passage=at
+  if(passage===1||passage===0){
+    inside=passage===1
+    passage=undefined
+  }
   viewCrop=window
   framing(camera,viewCrop,innerWidth,innerHeight)
   if(done){
@@ -85,7 +90,7 @@ function advance(now){
 const play=document.querySelector('#play')
 const interactions=actions()
 let chamber
-let inside=false
+let inside=false,passage
 let bridgeOffset=0,elapsed=0,schedule=refreshSchedule(Number(settings.hz))
 function render(now,dt,refreshView,playing){
   if(sizeDirty){
@@ -94,16 +99,6 @@ function render(now,dt,refreshView,playing){
   }
   if(travel)advance(now)
   if(refreshView)points.update(current)
-  if(inside){
-    if(playing){
-      elapsed+=dt
-      interactions.update(elapsed)
-    }
-    chamber.update(elapsed,detail.visible,reflection.enabled.value)
-    renderer.render(chamber.scene,camera)
-    if(playing)meter.frame(now)
-    return
-  }
   if(!detail.visible){
     renderer.render(scene,camera)
     return
@@ -136,8 +131,10 @@ function render(now,dt,refreshView,playing){
   // invalidates screen-space lighting and the planar reflection.
   const refresh=schedule(elapsed,playing,refreshView,reflection.enabled.value)
   if(refresh.shadows)renderer.shadowMap.needsUpdate=true
+  const underground=camera.position.x<0&&camera.position.z< -12&&camera.position.y<5
+  chamber.update(elapsed,reflection.enabled.value,camera.position.z< -5&&camera.position.x<0)
   const facingUpstream=updateTerraces(renderer,camera,reflection.enabled.value,refresh.reflection,refreshView,smallMirror)
-  if(refresh.reflection&&!facingUpstream)reflection.update(renderer,scene,camera,smallMirror)
+  if(refresh.reflection&&!facingUpstream&&!underground)reflection.update(renderer,scene,camera,smallMirror)
   effects.draw(refresh.lighting)
   if(playing)meter.frame(now)
 }
@@ -214,17 +211,17 @@ function select(i,crop,animate=true){
   current=i
   const [name,eye,target,fov]=shots[i]
   const enter=!!extension?.startsWith('cenote-')
-  const crossing=inside!==enter
-  inside=enter
+  const crossing=inside!==enter||passage!==undefined
   const moving=animate&&!parameters.has('still')&&!reducedMotion.matches
-  if(crossing&&moving){
-    canvas.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-in-out'})
-  }
-  if(!crossing&&moving){
-    travel={start:performance.now(),sample:flight(camera,orbit.target,viewCrop,shots[i],study)}
+  if(moving){
+    const sample=crossing?caveFlight(camera,orbit.target,viewCrop,shots[i],study,enter,passage)
+      :flight(camera,orbit.target,viewCrop,shots[i],study)
+    travel={start:performance.now(),sample}
     draw()
   }else{
     travel=null
+    inside=enter
+    passage=undefined
     viewCrop=study
     camera.position.set(...eye)
     orbit.target.set(...target)
@@ -283,8 +280,16 @@ export async function start(phase){
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.normalBias=0.018
   sun.shadow.bias=-0.0003
-  effects=lightModels(scene,detail,camera,sun,renderer,draw)
-  chamber=cenote(interactions,detail.getObjectByName("Folded limestone vault").geometry,effects.karst.karstColor.value)
+  const vault=detail.getObjectByName('Folded limestone vault')
+  vault.layers.enable(3)
+  const shell=vault.geometry
+  layout.add(new T.Mesh(shell,new T.MeshLambertMaterial({color:0x706959,side:T.DoubleSide})))
+  effects=lightModels(scene,detail,camera,sun,renderer,draw,limestone=>{
+    chamber=cenote(interactions,shell,limestone)
+    detail.add(chamber.group)
+    layout.add(chamber.simple)
+    camera.layers.enable(3)
+  })
   interactions.reset()
   await waitForMaterials(phase)
   await phase(94,'Compiling shaders and drawing the first frame')

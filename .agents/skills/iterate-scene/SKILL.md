@@ -5,6 +5,8 @@ description: Coordinate visual improvements after the first working 3D version. 
 
 # Iterate on a working scene
 
+For changes near a route include intermediate frames in both directions in the baseline and each independent recheck. Assign geometry and visual continuity explicitly. Record any missing motion evidence as unverified. Recheck the integrated route after fixes. Follow [connected locations](../expand-scene/SKILL.md#connected-locations).
+
 The main agent owns this loop. Planning and the first implementation precede it. An existing scene starts at its current revision. Preserve a plan-only or review-only scope. A reviewer never starts this loop.
 
 1. Establish the baseline with [capture-scene](../capture-scene/SKILL.md). Keep a full frame, nearest legal detail, reverse or neighboring view, and an unaffected control. Record source and revision IDs, pose, renderer, time, seed and any missing evidence. Prepare matched crops for [inspect-closeup](../inspect-closeup/SKILL.md).

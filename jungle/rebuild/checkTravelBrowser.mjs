@@ -68,9 +68,20 @@ try{
   const dragged=await read()
   await page.clock.fastForward(2200)
   assert(dragged!==cave&&dragged===await read())
-  for(const key of ['cenote-a','cenote-b','cenote-c','1']){
+  await page.keyboard.press('1')
+  await page.clock.fastForward(2200)
+  for(const key of ['cenote-a','1','cenote-a','cenote-b','cenote-c','1']){
+    const start=await read()
     await page.locator('[data-shot="'+key+'"]').evaluate(b=>b.click())
-    await page.clock.fastForward(2200)
+    if(key==='cenote-a'||key==='1'){
+      const frames=new Set([start])
+      for(const dt of [320,2080,800,600,400,4000]){
+        await page.clock.fastForward(dt)
+        frames.add(await read())
+        assert.equal(await canvas.evaluate(c=>getComputedStyle(c).opacity),'1')
+      }
+      assert.equal(frames.size,7,key+' continuous passage')
+    }else await page.clock.fastForward(2200)
     const settled=await read()
     await page.keyboard.press('r')
     assert(settled===await read(),key+' flight endpoint')

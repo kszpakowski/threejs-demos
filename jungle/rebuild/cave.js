@@ -1,3 +1,4 @@
+import {seamZ} from './passage.js'
 import { carveVault } from './vaultRelief.js'
 import { cavePlants } from './cavePlants.js'
 import { limestone,shallows } from './limestone.js'
@@ -99,6 +100,25 @@ export function cave(group,banks){
   shell.setAttribute('color',minerals)
   shell.computeVertexNormals()
   carveVault(shell)
+  // Preserve the surveyed mouth and first bend. Open the last four metres
+  // above the flooded floor, ending on a vertical cross-section at the join.
+  for(let row=88;row<=depth;row++){
+    const t=(row-88)/(depth-88)
+    for(let i=0;i<=across;i++){
+      const k=row*(across+1)+i,a=Math.PI*i/across
+      const r=1.68+.12*Math.sin(a*11+row*.34)+.18*noise.noise(i*.08,t*3,2)
+      const mix=T.MathUtils.smoothstep(t,0,.62)
+      const center=-4.91-3.84*t
+      const arch=Math.sin(a)*r*1.54-.68
+      const base=(88*(across+1)+i)
+      const height=pos.getY(base)
+      const width=pos.getX(base)+4.91
+      const startZ=pos.getZ(base)
+      pos.setXYZ(k,center+T.MathUtils.lerp(width,-r*Math.cos(a),mix),
+        T.MathUtils.lerp(height,arch,mix),T.MathUtils.lerp(startZ,seamZ,t))
+    }
+  }
+  shell.computeVertexNormals()
   const material=new T.MeshStandardMaterial({color:0x948f80,side:T.DoubleSide,vertexColors:true})
   textureRock(material)
   const vault=new T.Mesh(shell,material)
@@ -184,6 +204,9 @@ export function shelter(material,water=false){
       ${water?'distanceIn=log(1.0+exp(recess-2.12));':''}
       float exposure=mix(1.0,0.0007+exp(-distanceIn*(0.84+0.38*smoothstep(1.0,3.8,distanceIn))),beneath);
       outgoingLight*=min(exposure,1.0);
+      float caveGlow=beneath*smoothstep(4.,10.,recess)*smoothstep(-14.35,-12.1,site.z);
+      outgoingLight+=caveGlow*diffuseColor.rgb*vec3(.16,.24,.21);
+      ${water?'outgoingLight+=vec3(.001,.002,.0016)*caveGlow;':''}
       outgoingLight*=mix(vec3(1.0),vec3(1.05,0.99,0.73),beneath*smoothstep(0.0,3.8,recess));
       #include <opaque_fragment>
     `).replace('#include <fog_fragment>',`

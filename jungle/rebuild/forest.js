@@ -96,6 +96,11 @@ export function forest(scene,redraw,cliff,trails) {
         y=site.p.y
       }
     }
+    // Place roots above the new passage while retaining the canopy height.
+    if(z< -10 && z> -21 && x< -2 && x> -14 && y<5.4){
+      h=Math.max(2.1,h+y-5.4)
+      y=5.4
+    }
     // Keep placement randomness independent of the number of branches.
     const state=seed
     const bark=new T.Color().setHSL(0.063+rnd()*0.076,0.24+rnd()*0.28,0.027+rnd()*0.088)

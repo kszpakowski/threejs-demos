@@ -71,6 +71,15 @@ const scatterShader = /* glsl */ `
     vec3 ray = mat3(cameraWorld) * (farPoint.xyz / farPoint.w);
     vec3 direction = normalize(ray);
     float distanceToSurface = min(45.0, length(ray));
+    // The depth prepass omits transparent water. Stop the air column at
+    // the flooded passage instead of tracing past the end of its bed.
+    vec3 eye = cameraWorld[3].xyz;
+    if (forestDensity > 0.0 && eye.y > 0.0 && direction.y < 0.0) {
+      float reach = -eye.y / direction.y;
+      vec3 hit = eye + reach * direction;
+      float cave = smoothstep(1.0, 3.0, -hit.x) * smoothstep(2.0, 6.0, -hit.z);
+      distanceToSurface = mix(distanceToSurface, min(distanceToSurface, reach), cave);
+    }
     const int steps = 56;
     float stride = distanceToSurface / float(steps);
     float jitter = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))));

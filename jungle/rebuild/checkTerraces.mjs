@@ -59,7 +59,7 @@ for(const [index,spill] of spills.slice(0,3).entries()){
   sheet.dispose()
 }
 for(const shot of terraceShots)for(const other of shots){
-  // Transfers to the submerged chamber are cuts. Only continuous flights cross this terrain.
+  // Cenote transfers use the Pool route tested here, then checkPassage covers the vault.
   if(cenoteShots.includes(other))continue
   for(const [a,b] of [[shot,other],[other,shot]]){
     const c=new PerspectiveCamera(a[3])

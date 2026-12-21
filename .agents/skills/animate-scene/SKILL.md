@@ -5,6 +5,8 @@ description: Implement or debug ambient motion, articulated assets, simulated st
 
 # Animate a 3D Scene
 
+Move the production camera along a continuous route in both directions. Preserve pose when redirecting during a turn. Check the near plane and test reset, reduced motion and direct loads separately. Follow [connected locations](../expand-scene/SKILL.md#connected-locations).
+
 For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
 
 Identify drivers, responders, attachment frames, collision surfaces, time units and a stable rest pose. Choose keyframes for authored motion, procedural motion for variation and simulation for coupled responses.

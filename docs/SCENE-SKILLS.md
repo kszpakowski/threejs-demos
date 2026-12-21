@@ -2,6 +2,10 @@
 
 The project includes 18 skills. Each table entry links to its operating instructions.
 
+## Connected locations
+
+Apply [expand-scene](../.agents/skills/expand-scene/SKILL.md#connected-locations) to every accessible extension. Map the opening and reverse route with `map-scene`. Test the shared scene and camera clearance in `blockout-scene` before detail work. Use `capture-scene` for intermediate frames in each direction and `iterate-scene` for independent rechecks with `review-scene`. Repeat the [navigation checks](../jungle/rebuild/NAVIGATION.md#odbiór) after integration or changes near the boundary.
+
 ## Example requests
 
 - `Use $expand-scene to extend the corridor into a courtyard. Keep the existing entrance and check the return view.`

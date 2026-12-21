@@ -5,6 +5,8 @@ description: Construct or revise an editable 3D proxy layout before detailed ass
 
 # Block Out a 3D Scene
 
+Open the existing boundary and attach the proxy to the same scene. Test through the real controls both ways. Inspect the seam from the side and measure eye and near-plane clearance before detailing. Resolve blocked passages in geometry or routing. Follow [connected locations](../expand-scene/SKILL.md#connected-locations).
+
 For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
 
 Set units, reference landmarks, known dimensions and a provisional camera set. When image-derived, use [match-cameras](../match-cameras/SKILL.md) for uncertain poses.

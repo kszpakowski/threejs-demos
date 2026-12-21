@@ -4,6 +4,8 @@ This is a trial workflow for rebuilding a scene from multiple images. Start with
 
 ## Adding a location
 
+Follow the [connected location rules](../../.agents/skills/expand-scene/SKILL.md#connected-locations). Keep the live camera in one world with shared depth. The station, terraces and cenote use distinct geometry within this scene. Remove caps, join edges and inspect the passage from the side. When the path crosses a barrier, adjust the geometry or route. At blockout and after integration, test the actual flight in both directions with motion enabled. Include intermediate frames and clearance measurements in independent reviews. Reserve cuts, fades, scene swaps or teleports for explicit requests.
+
 Use the [extension brief](../reference/study/extensions/IMPLEMENTATION.md), [scene skills](../../docs/SCENE-SKILLS.md) and [navigation guide](NAVIGATION.md). Working navigation is required for every new location.
 
 1. Map the zone, main entry, local cameras, return path and any interactive objects. Preserve existing camera links and reference frames.

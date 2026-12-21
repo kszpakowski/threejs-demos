@@ -38,11 +38,18 @@ W [main.js](main.js) podłącz kliknięcie i ewentualny skrót do tej samej funk
 
 ## Odbiór
 
+Strefa steruje listą celów. Wszystkie dostępne strefy współdzielą jedną `THREE.Scene`, układ współrzędnych i głębię widoku głównego. Można używać oddzielnych siatek, świateł lokalnych i przebiegów odbić. Zmiana celu zachowuje ciągłość przestrzeni. Cięcie, wygaszenie, teleport i podmiana sceny wymagają wyraźnej decyzji użytkownika.
+
+- [ ] Na makiecie i po integracji sprawdź styk z boku. Usuń zaślepki, dopasuj krawędzie, poziom wody i podłoże. Zmierz prześwit dla oka i narożników bliskiej płaszczyzny na najciaśniejszym odcinku.
+- [ ] Bez `?still` i z włączonym ruchem wybierz pinezkę i wróć. Zapisz klatki dojazdu, obu stron styku, przewężenia, odsłonięcia celu oraz powrotu. Sprawdź paralaksę, przenikanie, skoki światła, odbicia i niezmieniony widok kontrolny. Przekaż obie sekwencje do niezależnej recenzji również po poprawkach.
+- [ ] Zmień cel w trakcie lotu i sprawdź powrót z widoku lokalnego. Dodaj test trasy do QA. Osobno sprawdź natychmiastowe ustawienie kamery przy starcie z adresu, resecie, `?still` i ograniczeniu ruchu.
+
 Z katalogu głównego uruchom testy rozmieszczenia i przejść oraz kompilację.
 
 ```sh
 node jungle/rebuild/checkViewer.mjs
 node jungle/rebuild/checkTravel.mjs
+node jungle/rebuild/checkPassage.mjs
 npm run build -- --base ./
 ```
 

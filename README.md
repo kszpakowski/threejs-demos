@@ -8,7 +8,7 @@ Use a WebGL 2 browser with hardware acceleration. The [Pages workflow](.github/w
 
 ## Jungle reconstruction
 
-The [cenote](jungle/rebuild/CENOTE.md) is behind the flooded passage. Select the gold pin at the cave mouth to enter `#cenote-a`. Visit the hanging roots at `#cenote-b` and the beach at `#cenote-c`. Shake the roots, throw a pebble, scatter the fish or disturb the bats with the green rings. Choose **Go to Pool** to return.
+The [cenote](jungle/rebuild/CENOTE.md) shares the gorge scene with the station and terraces. The camera travels above the water through the bend inside the cave in both directions. Select the gold pin at the cave mouth to enter `#cenote-a`. Visit the hanging roots at `#cenote-b` and the beach at `#cenote-c`. Shake the roots, throw a pebble, scatter the fish or disturb the bats with the green rings. Choose **Go to Pool** to return.
 
 The [upper terraces](jungle/rebuild/TERRACES.md) feed the waterfall. Select the terraces entry dot for the [outlet](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-a), then choose a local dot for the [travertine lip](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-b) or for the [upper pool](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-c). Space compares each view with its concept. **P** toggles reflections and **R** resets the view and animation.
 

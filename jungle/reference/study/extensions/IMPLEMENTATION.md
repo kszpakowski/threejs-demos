@@ -26,7 +26,7 @@ Pracuj w [jungle/rebuild](../../../rebuild/main.js) pod adresem `/jungle/rebuild
 
 ## 02 · Cenota za zalanym zakrętem
 
-**Połączenie.** [Obecny widok 01](../crossing/supplied/frame-01.png). W [cave.js](../../../rebuild/cave.js) przekroje sections za pierwszym łukiem przesuwają się ku −X i −Z, zwężają i schodzą pod wodę. Zachowaj wejście oraz pierwszy zakręt. Rozwiń końcowe przekroje za przewężeniem, zostawiając zalany odcinek. Kamerę A umieść już po drugiej stronie. Nie zakładaj suchego przejścia. Sprawdź zasięg [siatki wody](../../../rebuild/waterline.js) i dna, zwłaszcza poza Z = −21 m.
+**Połączenie.** Z [basenu](../crossing/supplied/frame-01.png) kamera płynie nad wodą przez istniejący łuk. [Sklepienie](../../../rebuild/cave.js) za zakrętem zostawia prześwit nad taflą. [Tunel](../../../rebuild/cenote.js) łączy jego ostatni przekrój z otworem komory. Zachowaj wspólną scenę i [ciągłą trasę](../../../rebuild/passage.js) w obu kierunkach.
 
 **Układ.** Zacznij od komory szerokiej na około 16 m z wodą na poziomie głównego basenu. Pojedynczy otwór w sklepieniu nad trzema jasnymi skałami. Długie korzenie łączą otwór ze skałami. Rdzawa draperia kalcytowa po lewej w A, łuk żwirowej plaży po prawej. Zapewnij teren i roślinność ponad otworem. Sprawdź przecięcia ze szlakiem i skarpą. Inspiracje z Jukatanu obejmują [Samulá](https://sds.yucatan.gob.mx/cenotes-grutas/cenote-samula-valladolid-yucatan.php) i [X’Kekén](https://www.yucatan.gob.mx/index.php/?p=xkeken).
 
@@ -54,7 +54,7 @@ Pracuj w [jungle/rebuild](../../../rebuild/main.js) pod adresem `/jungle/rebuild
 
 ## Weryfikacja każdej implementacji
 
-1. Zapisz stan bazowy kamer 01–08. Zbuduj najpierw uproszczone bryły i połączenie z pierwotnym terenem. Przejdź kamerą w obie strony i obejrzyj styk z boku.
+1. Zapisz stan bazowy kamer 01–08. Zbuduj najpierw uproszczone bryły i połączenie z pierwotnym terenem. W tej samej scenie przejdź kamerą w obie strony, obejrzyj styk z boku i wykonaj [odbiór trasy](../../../rebuild/NAVIGATION.md#odbiór) przed detalami i po integracji.
 2. Już w uproszczonej scenie wdroż [nawigację strefową](../../../rebuild/NAVIGATION.md). Zarejestruj główne wejście i lokalne punkty. Przejdź do nowej strefy, zmień widok i wróć przez punkty w scenie. Sprawdź zmianę widocznych celów oraz działanie dostępnych interakcji przy obiektach.
 3. Dodaj osobne identyfikatory widoków, np. terraces-a, cenote-b, station-c. Zachowaj skróty 1–8 i dotychczasowe referencje. Sprawdź obsługę adresów, nawigacji i porównania w [main.js](../../../rebuild/main.js). Obecny [skrypt przechwytywania](../../../rebuild/inspect.mjs) obsługuje numerowane kamery i zdefiniowane detale. Nowe widoki wymagają osobnej obsługi.
 4. Porównaj rendery A–C z PNG w kwadracie i sprawdź szerszy ekran. Obejrzyj krawędzie podczas ruchu, odbicia, cienie i zasłanianie dalszego planu. Sprawdź pauzę, reset i koszt renderowania przed i po zmianie w tych samych warunkach.

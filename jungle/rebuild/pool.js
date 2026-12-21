@@ -1,3 +1,4 @@
+import {waterJoin} from './passage.js'
 import {fish,fishLayer,swim} from './shoal.js'
 import { layers } from './surfaceMaps.js'
 import { shoreMap,waterGrid,waves,displace,foamParticles } from './waterline.js'
@@ -25,6 +26,7 @@ export function pool(group) {
   const uniforms={shore:{value:shoreMap(group)},waterTime,impactPoint:{value:outlets[0]},sideImpact:{value:outlets[1]}}
   const material=new T.MeshStandardMaterial()
   applyTexture(material,'pool',`
+    if(worldPoint.x< -1. && worldPoint.z<${waterJoin.toFixed(1)}) discard;
     float inlet=(1.0-smoothstep(-2.01,-0.26,worldPoint.x))*(1.0-smoothstep(-2.0,3.8,worldPoint.z));
     float agitation=1.0-smoothstep(0.1,4.6,length(worldPoint.xz-impactPoint));
     vec3 features=flowingWater(worldPoint);

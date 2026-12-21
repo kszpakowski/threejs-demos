@@ -5,6 +5,8 @@ description: Partition and stream a large world when measured visibility, loadin
 
 # Stream a 3D World
 
+Keep both sides of a traversable seam resident throughout the visible approach and reversal. Test cold entry for missing surfaces or a visible swap. Follow [connected locations](../expand-scene/SKILL.md#connected-locations).
+
 Confirm a measured limit or an explicit streaming requirement. Record the unpartitioned route and memory, frame-time and loading baseline. Start with one representative boundary and a reversible implementation.
 
 1. Define region IDs, bounds, neighbors and owners for shared edges, resources, transforms, baked data and persistent state. Use stable seeds independent of visit order. Preserve a common coordinate frame or define origin rebasing.

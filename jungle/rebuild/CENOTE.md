@@ -10,9 +10,11 @@ Z widoku Pool wybierz złotą pinezkę przy wlocie jaskini. Przejdź przez **Cen
 
 ## Przekrój i światło
 
-[Układ](cenoteLayout.js) podaje pozycje w metrach, +Y do góry. Środek komory leży w (−11, 0, −27), promień u podstawy wynosi około 8,5 m. Tafla leży na Y = 0. [Sklepienie](cenote.js) łączy 93 punkty obrysu otworu z ostatnim rzędem 241 wierzchołków starej jaskini po deformacji. Najwyższy z nich leży około 43 cm pod taflą.
+[Układ](cenoteLayout.js) podaje pozycje w metrach, +Y do góry. Środek komory leży w (−11, 0, −27), promień u podstawy wynosi około 8,5 m. Tafla leży na Y = 0. [Sklepienie](cenote.js) łączy 93 punkty obrysu otworu z ostatnim rzędem 241 wierzchołków starej jaskini po deformacji. Na styku przy Z = −14 m łuk wznosi się nad wodę. Jaskinia, tunel i komora mają oddzielne siatki we wspólnej scenie.
 
-Widz zmienia scenę przez krótkie rozjaśnienie po cięciu w ciemności. W trybie still i przy ograniczeniu ruchu przejście jest natychmiastowe. Pod wodą nie ma sterowanej kamery. Lokalny lot między B i C omija kolumnę i korzenie. Strefa ma osobną taflę, dno, odbicie planarne 640 × 640 i lokalne światła. Nie poszerza map cieni ani obszaru odbitego światła na powierzchni. Używa istniejących tekstur skał, żwiru i kory oraz własnego ziarna 712.
+[Lot](passage.js) z Pool do A trwa 5,6 s. Kamera przechodzi pod mostem, skręca za łukiem i odsłania korzenie. Wraca tą samą drogą. [Przejazdy](travel.js) z innych stref prowadzą przez Pool, a z B i C przez A. Start z adresu, reset, tryb still i ograniczenie ruchu ustawiają kadr natychmiast. Komora korzysta z lokalnych świateł i odbicia 640 × 640. Lustro przybliża kolor odległego brzegu poza zakresem swojej warstwy.
+
+[Test przejścia](checkPassage.mjs) porównuje 241 punktów starego sklepienia i 93 punkty otworu komory z tunelem. W obu kierunkach co 20 ms sprawdza trzy powłoki i poziom wody. Przy 1920 × 810 minimalna odległość oka wyniosła 0,65 m, a zapas dla sfery obejmującej bliską płaszczyznę wyniósł 0,528 m. Pomiar nie obejmuje drobnych dekoracji ani swobodnego obrotu kamery.
 
 ## Interakcje
 
@@ -25,9 +27,15 @@ Widz zmienia scenę przez krótkie rozjaśnienie po cięciu w ciemności. W tryb
 | Startle fish | 5 s | B, rozproszenie ławicy i powrót |
 | Disturb bats | 5 s | A, wylot spod świetlika i powrót |
 
-## Samokontrola i ograniczenia
+## Kontrola przejazdu
 
-W Chrome sprawdzono przejście od basenu przez A, B i C do basenu w uproszczonym i pełnym widoku, wejście bezpośrednio do B, odczyt referencji oraz przełączanie stref. [Test akcji](checkActions.mjs) zapisuje kadry ruchu, pauzy i interfejsu w katalogu tymczasowym QA. [Test widoku](checkViewer.mjs) sprawdza etykiety, rozstaw i krawędzie ekranu. [Test ruchu](checkTravelBrowser.mjs) sprawdza docelowe kadry po przejściu bez still.
+Arkusze [Pool → A](reviews/cenote/passage-0.jpg) i [A → Pool](reviews/cenote/passage-1.jpg) pokazują po 16 klatek co 400 ms od kliknięcia, od lewej do prawej, wierszami. Zapis wykonano w Chrome z Metal przy 480 × 320, bez `?still`, z kontrolowanym zegarem. Ostatnie klatki pokazują zatrzymanie w celu.
+
+Dwaj niezależni recenzenci oceniali geometrię oraz światło i wodę. W pierwszym przejeździe pnie przenikały przez sklepienie. Po podniesieniu podstaw drzew sprawdzono obrys łuku i prześwit. Porównanie powrotu z odbiciami i bez nich pozwoliło oddzielić jasną krawędź dna od błysku w lustrze basenu. Ograniczono przezroczystość w tunelu i udział odbicia zewnętrznego pod łukiem. Po wyrównaniu oświetlenia na styku obaj recenzenci potwierdzili zanik pionowej granicy na lewej ścianie. Test wczesnej klatki wykrył dodatkowy postój po resecie. Porównanie pozycji z tolerancją 1 µm usuwa ten zbędny etap.
+
+## Weryfikacja i ograniczenia
+
+W Chrome sprawdzono przejście od basenu przez A, B i C do basenu w uproszczonym i pełnym widoku, wejście bezpośrednio do B, odczyt referencji oraz przełączanie stref. [Test akcji](checkActions.mjs) zapisuje kadry ruchu, pauzy i interfejsu w katalogu tymczasowym QA. [Test widoku](checkViewer.mjs) sprawdza etykiety, rozstaw i krawędzie ekranu. [Test ruchu](checkTravelBrowser.mjs) sprawdza klatki pośrednie, widoczność płótna i kadry końcowe bez still.
 
 W porównaniu z ilustracjami plaża w A zajmuje mniejszą część kadru, a roślinność nad otworem i kształty nacieków są uproszczone. Świetlik kończy się lokalną koroną liści i jasnym tłem. Brak trasy po powierzchni ponad otworem. Refleksy na dnie i fale po kamieniu są proceduralne. Weryfikacja obejmuje zaplanowane kamery i trasę, bez gwarancji kolizji przy dowolnym obrocie kamery.
 

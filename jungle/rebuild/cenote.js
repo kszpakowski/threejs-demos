@@ -8,21 +8,19 @@ import {origin} from './cenoteLayout.js'
 export function proxy(){
   const group=new T.Group()
   group.position.set(...origin)
-  const sun=new T.PointLight(0xfff5dc,100)
-  sun.position.set(0,6,0)
-  group.add(sun)
+
   function shape(geo,color,x,y,z){
     const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
     group.add(m)
     m.position.set(x,y,z)
     return m
   }
-  shape(new T.CylinderGeometry(8,9,10,32,1,true),0x72695e,0,3,0)
+
   const roof=shape(new T.RingGeometry(1.7,9,40),0x635b51,0,8,0)
   roof.rotation.x=Math.PI/2
   shape(new T.CylinderGeometry(.3,.15,9),0x875531,.3,4,0)
   shape(new T.CylinderGeometry(1,1.45,8),0xa66236,-5,4,0)
-  shape(new T.CircleGeometry(12,48),0x196658,0,0,0).rotation.x=-Math.PI/2
+  shape(new T.PlaneGeometry(26,26),0x196658,0,0,0).rotation.x=-Math.PI/2
   shape(new T.SphereGeometry(1),0xab9987,7,-.5,-4).scale.set(3,1.2,4)
   return group
 }
@@ -53,7 +51,7 @@ function grid(w,h,point,skip=()=>false){
 }
 
 function vault(group,edge,rock){
-  // The missing sector faces the submerged end of the old vault.
+  // The missing sector faces the open end of the old vault.
   const w=256,h=112
   const shell=grid(w,h,(i,j)=>{
     const a=.31+(i-128)*tau/w
@@ -88,25 +86,26 @@ function vault(group,edge,rock){
     const start=lip[l].clone().lerp(lip[Math.min(92,l+1)],k-l)
     const p=v().fromBufferAttribute(last,last.count-241+i).sub(offset)
     start.lerp(p,t)
-    start.y+=sin(t*PI)*(.6+.25*noise.noise(i*.09,t*6,1))
-    return [...start.toArray(),i/96,j/26,.55*(1-t)**3+.009]
+    start.x-=1.22*sin(t*PI)
+    start.y+=sin(t*PI)*(.24+.17*noise.noise(i*.09,t*6,1))
+    return [...start.toArray(),i/96,j/26,.48*(1-t)**2+.21]
   })
-  group.add(new T.Mesh(tunnel,rock))
+  const passage=new T.Mesh(tunnel,rock)
+  passage.name='Cenote passage'
+  group.add(passage)
   return shell.attributes
 }
 
 export function cenote(actions,edge,limestone){
-  const scene=new T.Scene(),group=new T.Group(),simple=proxy()
-  scene.add(simple,group)
+  const group=new T.Group(),simple=proxy()
+  group.name='Cenote 02'
   group.position.set(...origin)
-  scene.background=new T.Color(0x102425)
+
   const opening=new T.Mesh(new T.CircleGeometry(7,48),new T.MeshBasicMaterial({color:0xfffee5,side:T.DoubleSide}))
   opening.rotation.x=PI/2
   opening.position.y=10.4
-  scene.add(opening)
-  opening.position.add(group.position)
-  scene.fog=new T.FogExp2(0x415248,.022)
-  const sky=new T.PointLight(0xfff8ee,41,19,1.8)
+  group.add(opening)
+  const sky=new T.PointLight(0xfff8ee,41,14,1.8)
   sky.position.set(.3,6.65,-.3)
   const bounce=new T.PointLight(0xe0fbee,14,13,1.65)
   bounce.position.set(-1,1.7,1)
@@ -118,7 +117,7 @@ export function cenote(actions,edge,limestone){
   const shoreLight=new T.PointLight(0xfff9e9,21,6,1.7)
   shoreLight.position.set(4.79,3,-2)
   group.add(sky,bounce,fill,skylight,skylight.target,shoreLight)
-  scene.add(new T.HemisphereLight(0xffeed9,0x899f99,.52))
+
   let seed=712
   const rand=()=> (seed=seed*16807%2147483647)/2147483647
   function mineral(color,map=layers.gravel,roughness=.77){
@@ -126,6 +125,11 @@ export function cenote(actions,edge,limestone){
   }
   const rock=mineral(0xeee5ce,limestone)
   const {position:wall,color:tint}=vault(group,edge,rock)
+  const neutral=new T.MeshStandardMaterial({color:0x72695e,side:T.DoubleSide})
+  for(const part of group.children.filter(m=>m.isMesh&&m!==opening))simple.add(new T.Mesh(part.geometry,neutral))
+  const glow=new T.PointLight(0x9fe5d6,2.7,6,1.6)
+  glow.position.set(1.46,1.15,10.72)
+  group.add(glow)
   for(let i=0;i<wall.count;i++){
     const x=wall.getX(i),y=wall.getY(i),z=wall.getZ(i)
     const moss=T.MathUtils.smoothstep(noise.noise(x*.65,y*1.6,z*.65)+.16*sin(y*3),.06,.58)
@@ -268,9 +272,26 @@ export function cenote(actions,edge,limestone){
   })
   litter.material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   const animate=waterAndWildlife(group,actions,rand)
-  return {scene,update(time,detailed,mirror){
-    group.visible=detailed
-    simple.visible=!detailed
-    if(detailed)animate(time,mirror)
-  }}
+  // Register the local mirror and lights on a layer shared with the main
+  // camera. The exterior mirrors omit this water to prevent recursive draws.
+  const materials=new Set()
+  group.traverse(object=>{
+    object.layers.set(3)
+    const m=object.material
+    if(!m||materials.has(m)||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial))return
+    materials.add(m)
+    const compile=m.onBeforeCompile,key=m.customProgramCacheKey()
+    m.customProgramCacheKey=()=>key+':vault'
+    m.onBeforeCompile=(shader,renderer)=>{
+      compile.call(m,shader,renderer)
+      // The vault blocks directional sunlight. The opening and water bounce
+      // supply the direct illumination while the common hemisphere is dimmed.
+      shader.fragmentShader=shader.fragmentShader
+        .replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin
+          .replace('getDirectionalLightInfo( directionalLight, directLight );',
+            'getDirectionalLightInfo( directionalLight, directLight ); directLight.color=vec3(0.);'))
+        .replace('#include <lights_fragment_end>', 'irradiance*=.34;\n#include <lights_fragment_end>')
+    }
+  })
+  return {group,simple,update:animate}
 }

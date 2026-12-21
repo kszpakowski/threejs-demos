@@ -27,6 +27,10 @@ const blend = /* glsl */ `
     #ifdef FOREST_POOL
       // Artistic exposure compensation for the dark canopy. Protect foam
       // and the near shelf where the camera looks through the surface.
+      // The exterior mirror sees sky beyond the banks from deep inside.
+      // Let the shaded river bed dominate along that grazing sightline.
+      tunnel*=1.-smoothstep(4.,11.,-cameraPosition.z)*(1.-smoothstep(2.,5.,cameraPosition.y))
+        *(1.-smoothstep(-2.,0.,cameraPosition.x));
       float angleFade=1.0-smoothstep(0.22,0.83,facing);
       float mirrorWeight=mix(0.084,0.39,angleFade);
       fresnel=mix(mirrorWeight,1.,fresnel)*(1.-0.87*surfaceFoam)*(1.-0.52*shoreGlare);

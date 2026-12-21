@@ -9,6 +9,10 @@
 
 ## Nowa lokalizacja
 
+Stosuj [zasady ciągłości świata](.agents/skills/expand-scene/SKILL.md#connected-locations) jak przy stacji i tarasach. Każda dostępna lokalizacja należy do tej samej sceny Three.js. Osobne siatki mogą stykać się we wspólnych współrzędnych. Zachowaj ciągły ruch kamery przez rzeczywisty otwór w obu kierunkach. Osobna scena, teleport, cięcie lub wygaszenie wymagają wyraźnego życzenia użytkownika.
+
+Już na makiecie i po integracji wykonaj [odbiór trasy](jungle/rebuild/NAVIGATION.md#odbiór). Przy zmianach w pobliżu przejścia dołącz recenzentom klatki pośrednie w obu kierunkach i pomiar prześwitu. Zachowaj natychmiastowy start z adresu, reset, tryb still i ograniczenie ruchu.
+
 Każda wdrażana lokalizacja wymaga działającej [nawigacji strefowej i obsługi interakcji](jungle/rebuild/NAVIGATION.md). Przy zadaniu ograniczonym do koncepcji lub planu opisz trasę i punkty w projekcie.
 
 1. Prowadź rozbudowę według [expand-scene](.agents/skills/expand-scene/SKILL.md). W [map-scene](.agents/skills/map-scene/SKILL.md) określ wejście, widoki lokalne, powrót i obiekty interaktywne. Zachowaj istniejące adresy, skróty i kadry kontrolne.

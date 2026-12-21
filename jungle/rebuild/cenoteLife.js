@@ -1,13 +1,17 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {Reflector} from 'three/addons/objects/Reflector.js'
+import {waterJoin} from './passage.js'
 import {layers} from './surfaceMaps.js'
 import {anchors,origin,rootStones} from './cenoteLayout.js'
 const {sin,cos,PI}=Math
 const v=(...p)=>new T.Vector3(...p)
 function water(group){
-  const surface=new Reflector(new T.PlaneGeometry(26,26),{textureWidth:640,textureHeight:640,multisample:0})
+  const reach=waterJoin-origin[2]
+  const sheet=new T.PlaneGeometry(26,reach+13).translate(0,-(reach-13)/2,0)
+  const surface=new Reflector(sheet,{textureWidth:640,textureHeight:640,multisample:0})
   surface.rotation.x=-PI/2
+  surface.camera.layers.set(3)
   const m=surface.material
   m.transparent=true
   m.depthWrite=false
@@ -27,6 +31,8 @@ function water(group){
     uniform vec3 center;
     void main(){
       vec2 q=point;
+      if(q.x+center.x> -1.)discard;
+      float tunnel=smoothstep(8.,18.,q.y);
       float t=clock;
       vec2 swell=texture2D(rippleMap,q*.057+t*vec2(.004,.006)).rg;
       vec2 chop=texture2D(rippleMap,q.yx*.114+t*vec2(.009,-.005)).gr;
@@ -35,18 +41,29 @@ function water(group){
       float d=distance(q,vec2(2.1,-.7))-wave*1.75;
       float crest=wave>0.?exp(-d*d*3.-wave*.65)*sin(21.*d):0.;
       vec2 uv=vUv.xy/vUv.w+ripple*vec2(.003,.008)+crest*.055;
-      vec3 reflection=mirror?texture2D(tDiffuse,uv).rgb:vec3(.07,.12,.1);
+      vec3 reflection=mirror?texture2D(tDiffuse,uv).rgb:mix(vec3(.07,.12,.1),vec3(.008,.025,.02),smoothstep(7.,12.,q.y));
       float fresnel=pow(1.-clamp(cameraPosition.y/length(cameraPosition-center-vec3(q.x,0.,q.y)),0.,1.),4.);
       float f=.21+.71*fresnel;
       float gleam=smoothstep(.35,1.1,dot(swell+chop,vec2(.59)))*smoothstep(.85,1.9,ripple.y);
       reflection*=.89+.15*chop.r;
       reflection+=gleam*vec3(.5,.62,.56);
-      gl_FragColor=vec4(mix(vec3(.006,.041,.032),reflection,f)+max(crest,0.)*.35,.27+.73*f);
+      vec3 tint=mix(vec3(.006,.041,.032),reflection,f)+max(crest,0.)*.35;
+      float edge=smoothstep(16.,19.4,q.y);
+      tint=mix(tint,vec3(.002,.006,.005)+min(reflection,vec3(.08))*.26,tunnel);
+      gl_FragColor=vec4(tint*(1.-edge*.93),mix(.27+.73*f,1.,smoothstep(7.,10.,q.y)));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`
   const draw=surface.onBeforeRender
-  surface.onBeforeRender=function(...args){if(u.mirror.value)draw.apply(this,args)}
+  // The local mirror excludes exterior foliage. Supply the shaded bank
+  // color for rays through the mouth instead of reflecting an empty sky.
+  const bank=new T.Color(0x32473a)
+  surface.onBeforeRender=function(renderer,scene,...args){
+    if(!u.mirror.value)return
+    const background=scene.background
+    scene.background=bank
+    try{draw.call(this,renderer,scene,...args)}finally{scene.background=background}
+  }
   group.add(surface)
   return u
 }
@@ -230,14 +247,18 @@ export function waterAndWildlife(group,actions,rand){
     stones.setMatrixAt(i,pose.matrix)
     stones.setColorAt(i,new T.Color(0xdde8ca).multiplyScalar(.25+1.64*rand()))
   }
+  const bedExtension=mesh(group,new T.PlaneGeometry(13,11),0x183630)
+  bedExtension.position.set(3,-1.27,14.4)
+  bedExtension.rotation.x=-PI/2
+  bedExtension.material.map=layers.gravel
   group.add(bed,stones)
   vines(group,actions,rand)
   toss(group,actions,u)
   const swim=wildlife(group,actions)
 
-  return (time,mirror)=>{
+  return (time,mirror,near)=>{
     u.clock.value=time
-    u.mirror.value=mirror
+    u.mirror.value=mirror&&near
     swim(time)
   }
 }

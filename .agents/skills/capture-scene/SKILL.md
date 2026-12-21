@@ -5,6 +5,8 @@ description: Produce comparable renders, inspection crops or a versioned gallery
 
 # Capture a 3D Scene
 
+For extensions capture a time-ordered sequence through the live controls with motion enabled in both directions. Include the approach, either side of the seam, narrowest point, reveal, return and a prior control. Record timestamps and mode. Follow [connected locations](../expand-scene/SKILL.md#connected-locations).
+
 For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
 
 ## Freeze the experiment

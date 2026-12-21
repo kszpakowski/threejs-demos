@@ -14,7 +14,7 @@ import { textureRock } from '../rockTexture.js'
 import { outlets,mainChannel } from './cascade.js'
 
 // Register all models after construction, before the first compile and bounce bake.
-export function lightModels(scene,models,camera,sun,renderer,redraw){
+export function lightModels(scene,models,camera,sun,renderer,redraw,addInterior){
   const karst=karstMaps(redraw)
   const profile=mainChannel.filter((row,i)=>i%3===0||i===mainChannel.length-1).map(([x,y,z])=>new T.Vector3(x,y,z))
   const prepared=new Set()
@@ -40,12 +40,13 @@ export function lightModels(scene,models,camera,sun,renderer,redraw){
   const angle=setupSoftShadows(models,sun)
   angle(0.029)
   partitionPlants(models)
+  addInterior(karst.karstColor.value)
   const ao=ambientOcclusion(scene,camera)
   const mist=volumetricLighting(camera,sun,ao.depth,outlets[0],0.36,0.009)
   renderer.shadowMap.autoUpdate=false
   renderer.shadowMap.needsUpdate=true
   return {
-    ao,mist,angle,karst,
+    ao,mist,angle,
     draw(refresh=true){
       if(refresh)ao.dirty=true
       ao.render(renderer,mist.enabled)

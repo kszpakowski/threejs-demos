@@ -5,6 +5,12 @@ description: Extend an existing 3D world, propose adjacent locations, plan consi
 
 # Expand a 3D World
 
+## Connected locations
+
+Build every accessible extension in the existing world, as with the station and terraces. Use one coordinate system, one live scene and shared depth for the main camera. Separate meshes, local lights, reflection passes and streamed groups are fine. Match adjoining edges and water levels, open the old boundary and keep both sides visible wherever sightlines cross it. Reserve detached scenes, fades, cuts and teleports for explicit user requests. A hidden bend still needs traversable geometry.
+
+At planning time name the approach, seam, first reveal and reverse path. At blockout and after integration drive the production camera both ways with motion enabled. Sample the eye and near plane through tight sections. If blocked, reshape the opening or route before detailing. Save intermediate frames, a side inspection of the join, an unchanged control and a regression test. Check redirection, return and marker behavior separately. A working URL or endpoint comparison alone cannot establish continuity. Direct loads, reset, still capture and reduced motion may place the camera immediately.
+
 For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
 
 Resume at the current decision. Preserve proposal numbers, approved options, postponed ideas, explicit exclusions and inspirations. Keep location IDs separate from camera IDs. If asked only for ideas, references or planning, stop at that deliverable.
@@ -27,7 +33,7 @@ At a new boundary compare the inherited surfaces with close references and flag 
 ## Build the selected extension
 
 1. Freeze old views and capture an unchanged control. Define shared dimensions, position, tangent, elevation, materials, access, visibility and performance constraints at the join. Assign one owner for shared boundaries, seeds, cameras and registration.
-2. Follow [blockout-scene](../blockout-scene/SKILL.md). Add inspection cameras without shifting the baseline. Verify an unbroken route or a credible distant continuation. Review the proxy before authoring detail.
+2. Follow [blockout-scene](../blockout-scene/SKILL.md). Add inspection cameras without shifting the baseline. Verify an unbroken route. A distant continuation suffices only for inaccessible scenery. Review the proxy before authoring detail.
 3. Implement navigation for every new accessible location during blockout. Read the project navigation guide and register one main entry, local views and a return route in the live viewer. For zone navigation expose only the entry of each inactive zone and all other local views in the selected zone. Attach any actions to their objects with distinct, labeled controls. Preserve existing links and shortcuts.
 4. Split independent subjects by asset or region. Use the [assignment and review protocol](../review-scene/references/protocol.md). Give each builder a crop, scale, support points, file ownership, allowed changes and acceptance test. Keep shared systems with the integrator. Only invoke the relevant modeling, contact, material, dressing, lighting or animation procedures.
 5. Merge changes in dependency order. Check shared seams after each integration and the combined build after concurrent work. Capture both directions, the approach in motion, the nearest legal close-up and old views at their original settings. Measure cost when visibility or simulation load changes.

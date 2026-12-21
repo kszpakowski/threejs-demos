@@ -42,7 +42,7 @@ export function blockout() {
     }
   }
   const cave = group('gorge')
-  box(cave,0x080e13,-3,1,-7.2,7,5,0.5)
+
   box(cave,0x6a7267,-3,5.32,-6.8,7.3,5,3)
   box(cave,0x5a6056,-6.9,2,-6.6,2.1,6,3)
   box(cave,0x5a6056,1.25,2.85,-6,3.3,7,4)
@@ -52,11 +52,11 @@ export function blockout() {
     box(cascade,0x434a46,4+i*0.28,0.39*i-0.1,-3.3-i*0.77,3.45,1.3+i*0.78,1)
     box(cascade,0xe6f8fc,3.65+i*0.28,0.78*i+0.13,-2.77-i*0.77,1.36,1.05,0.17)
   }
-  box(group('pool'),0x306462,0,-0.12,3,44,0.24,27)
+  box(group('pool'),0x306462,0,-0.12,1.25,44,0.24,30.5)
   const woods=group('forest')
   for(let i=0;i<35;i++) {
     const x=17*Math.sin(i*17),z=-12-2*Math.cos(i)
-    box(woods,0x354c36,x,10,z,4,13+4*Math.sin(i*3),4)
+    box(woods,0x354c36,x,x<0?13:10,z,4,13+4*Math.sin(i*3),4)
   }
   box(woods,0x354c36,0,8,24,55,22,4)
   for(const side of [-1,1]) {

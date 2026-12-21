@@ -1,3 +1,6 @@
+import {throughCave} from './passage.js'
+import {cenoteShots} from './cenoteLayout.js'
+import {shots} from './cameras.js'
 import {pathY,pathZ} from './layout.js'
 import {Vector3,MathUtils,CatmullRomCurve3} from 'three'
 import {resolution} from './studies.js'
@@ -41,7 +44,7 @@ export function flight(camera,target,source,shot,destination){
       camera.position.copy(finish)
     }
     camera.lookAt(target)
-    return {window,done:t===1}
+    return {window,done:t===1,duration}
   }
 }
 
@@ -90,4 +93,29 @@ function trailRoute(start,finish){
   }
   points.push(b)
   if(points.length>2)return new CatmullRomCurve3(reverse?points.reverse():points)
+}
+
+// A station or terrace transfer visits Pool first. Camera crops and an
+// interrupted orbit return to the appropriate end before entering the vault.
+export function caveFlight(camera,target,source,shot,destination,enter,at){
+  const first=enter?shots[0]:cenoteShots[0]
+  const last=enter?cenoteShots[0]:shots[0]
+  const steps=[]
+  if(at===undefined&&(source&&source.size!==full.size||
+      camera.position.distanceToSquared(new Vector3(...first[1]))>1e-12)){
+    steps.push(()=>flight(camera,target,source,first))
+  }
+  steps.push(()=>throughCave(camera,target,enter,at))
+  if(shot!==last||destination)steps.push(()=>flight(camera,target,null,shot,destination))
+  let sample=steps.shift()(),offset=0
+  return ms=>{
+    let result=sample(ms-offset)
+    while(result.done&&steps.length){
+      const {at,duration}=result
+      offset+=duration
+      sample=steps.shift()()
+      result={at,...sample(ms-offset)}
+    }
+    return {window:full,...result}
+  }
 }
