@@ -323,3 +323,19 @@ export function cenote(actions,edge,limestone){
   })
   return {group,simple,update:animate}
 }
+
+// Partition only after registering the original meshes for the depth pass.
+// The vault, tunnel, water and bed remain visible through the mouth.
+// Lights stay registered and wildlife keeps animating behind the bend.
+export function partitionChamber(group){
+  const interior=new T.Group()
+  interior.name='Chamber details'
+  const rock=group.getObjectByName('Cenote passage').material
+  for(const child of [...group.children]){
+    if(!child.isMesh||child.isReflector||child.material===rock||
+       child.geometry.type==='PlaneGeometry'||child.geometry.type==='CircleGeometry')continue
+    interior.add(child)
+  }
+  group.add(interior)
+  return interior
+}

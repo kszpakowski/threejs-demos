@@ -1,3 +1,4 @@
+import {exteriorLighting} from './localLighting.js'
 import { partitionPlants } from './cells.js'
 import { leafMaterial } from './foliage.js'
 import { karstMaps } from './karst.js'
@@ -40,6 +41,7 @@ export function lightModels(scene,models,camera,sun,renderer,redraw,addInterior)
   const angle=setupSoftShadows(models,sun)
   angle(0.029)
   partitionPlants(models)
+  exteriorLighting(models,models.getObjectByName('Folded limestone vault'))
   addInterior(karst.karstColor.value)
   const ao=ambientOcclusion(scene,camera)
   const mist=volumetricLighting(camera,sun,ao.depth,outlets[0],0.36,0.009)

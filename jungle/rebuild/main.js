@@ -1,4 +1,4 @@
-import {cenote} from './cenote.js'
+import {cenote,partitionChamber} from './cenote.js'
 import {actions} from './actions.js'
 import {graphicsSettings} from './graphics.js'
 import {terraceMirrors} from './terraceMirrors.js'
@@ -6,6 +6,7 @@ import { terraceWater } from './terraceWater.js'
 import { terraceBanks } from './terraceBanks.js'
 import { terraceRock } from './terraceRock.js'
 import { terraceWood } from './terraceWood.js'
+import {seamZ} from './passage.js'
 import {flight,caveFlight} from './travel.js'
 import {frameLoop,refreshSchedule} from './frameLoop.js'
 import {butterflies} from './butterflies.js'
@@ -29,7 +30,7 @@ import { stationHouse } from './stationHouse.js'
 import { stationProps } from './stationProps.js'
 import { site, stationProxy } from './stationLayout.js'
 import { terraceProxy } from './terraceLayout.js'
-import { shots,shotCode,conceptPath } from './cameras.js'
+import { shots,shotCode,conceptPath,zones } from './cameras.js'
 import { blockout } from './layout.js'
 
 const canvas=document.querySelector('canvas'), photo=document.querySelector('img')
@@ -89,7 +90,19 @@ function advance(now){
 }
 const play=document.querySelector('#play')
 const interactions=actions()
-let chamber
+let chamber,landscape
+// A low camera inside the chamber can omit the landscape only if its
+// entire view lies behind the join. Keep both vaults and all lights live.
+const farCorner=new T.Vector3()
+function behindBend(camera){
+  const {x,y,z}=camera.position
+  if(z>=seamZ-1||x>=-4||x<=-20||z<=-36||y>3)return false
+  camera.updateMatrixWorld()
+  for(const u of [-1,1])for(const v of [-1,1]){
+    if(farCorner.set(u,v,1).unproject(camera).z>=seamZ)return false
+  }
+  return true
+}
 let inside=false,passage
 let bridgeOffset=0,elapsed=0,schedule=refreshSchedule(Number(settings.hz))
 function render(now,dt,refreshView,playing){
@@ -131,8 +144,18 @@ function render(now,dt,refreshView,playing){
   // invalidates screen-space lighting and the planar reflection.
   const refresh=schedule(elapsed,playing,refreshView,reflection.enabled.value)
   if(refresh.shadows)renderer.shadowMap.needsUpdate=true
-  const underground=camera.position.x<0&&camera.position.z< -12&&camera.position.y<5
-  chamber.update(elapsed,reflection.enabled.value,camera.position.z< -5&&camera.position.x<0)
+  const {x,y,z}=camera.position
+  // The first distant glimpse of the roots comes before the bridge.
+  // Limit culling to elevated views well downstream of that sightline.
+  chamber.interior.visible=z<10||y<3||y>12
+  const showLandscape=!behindBend(camera)
+  if(landscape.visible!==showLandscape){
+    landscape.visible=showLandscape
+    renderer.shadowMap.needsUpdate=true
+  }
+  // The exterior reflection weight reaches zero at this point in reflections.js.
+  const underground=!showLandscape||(x<=-2&&z<=-11&&y<=2)
+  chamber.update(elapsed,reflection.enabled.value,z< -5&&x<0)
   const facingUpstream=updateTerraces(renderer,camera,reflection.enabled.value,refresh.reflection,refreshView,smallMirror)
   if(refresh.reflection&&!facingUpstream&&!underground)reflection.update(renderer,scene,camera,smallMirror)
   effects.draw(refresh.lighting)
@@ -290,6 +313,13 @@ export async function start(phase){
     layout.add(chamber.simple)
     camera.layers.enable(3)
   })
+  chamber.interior=partitionChamber(chamber.group)
+  landscape=new T.Group()
+  landscape.name='Exterior beyond the cave'
+  for(const child of [...detail.children]){
+    if(child!==vault&&child!==chamber.group&&!child.userData.caveRoof)landscape.add(child)
+  }
+  detail.add(landscape)
   interactions.reset()
   await waitForMaterials(phase)
   await phase(94,'Compiling shaders and drawing the first frame')
@@ -303,9 +333,33 @@ export async function start(phase){
     }
   }
   applyGraphics()
+  if(!parameters.has('still'))await prepareRoutes(phase)
   ready=true
   openStudy(false)
   playback(autoplay,true)
+}
+// Exercise the real shadow, depth and mirror paths under the loading screen.
+// These passes use different light sets and programs from the main camera.
+// Do not change the selected view, animation clock or interaction state.
+async function prepareRoutes(phase){
+  const poses=[
+    [zones.station[0],95,'Preparing the station'],
+    [['Trail',[10.9,9.1,.47],[25,4,-1],90],96,'Preparing the trail'],
+    [zones.terraces[0],96,'Preparing the terraces'],
+    [zones.cenote[0],97,'Preparing the chamber'],
+    [['Arch',[-4,.93,-6.5],[-5,.82,-10],90],98,'Preparing the arch'],
+    [['Passage',[-5.7,.81,-10.9],[-3.4,1,-4],94],99,'Preparing the passage']
+  ]
+  for(const [[,eye,look,fov],percent,label] of poses){
+    await phase(percent,label)
+    camera.position.set(...eye)
+    camera.lookAt(...look)
+    camera.fov=fov
+    framing(camera,null,innerWidth,innerHeight)
+    render(0,0,true,false)
+  }
+  renderer.shadowMap.needsUpdate=true
+  schedule=refreshSchedule(Number(settings.hz))
 }
 function stage(detailed){
   if(!detailed)playback(false)

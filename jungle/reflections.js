@@ -40,7 +40,7 @@ const blend = /* glsl */ `
   }
 `
 
-export function riverReflections(river, channel=false) {
+export function riverReflections(river, channel=false, waterJoin=-18) {
   // Use Reflector only for its mirror camera, oblique clip plane and target.
   // The actual river keeps its displaced mesh and procedural standard material.
   const mirror = new Reflector(new T.PlaneGeometry(1, 1), {
@@ -53,7 +53,19 @@ export function riverReflections(river, channel=false) {
   const frustum=new T.Frustum(),projection=new T.Matrix4()
   // The pool grid ends at ±22.5 m. The shader fades out the mirror at
   // z = -17. Leave headroom for waves and test the off-axis crop as well.
-  const reflectingWater=new T.Box3(new T.Vector3(-23,-1,-18),new T.Vector3(23,1,22))
+  // The river shader discards the west half behind the water seam.
+  // Never update its mirror when only the chamber water is in the frustum.
+  const west=new T.Box3(new T.Vector3(-23,-1,waterJoin),new T.Vector3(-1,1,22))
+  // The six frustum planes alone cannot always separate a wide box
+  // behind the eye. Also test the water seam against the four far rays.
+  const corner=new T.Vector3()
+  function seesMouth(camera){
+    for(const x of [-1,1])for(const y of [-1,1]){
+      if(corner.set(x,y,1).unproject(camera).z>=waterJoin)return true
+    }
+    return false
+  }
+  const east=new T.Box3(new T.Vector3(-1,-1,-18),new T.Vector3(23,1,22))
   const source = new T.PerspectiveCamera()
   const enabled = { value: true }
   const material = river.material
@@ -80,7 +92,12 @@ export function riverReflections(river, channel=false) {
       if(channel){
         projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
         frustum.setFromProjectionMatrix(projection)
-        if(!frustum.intersectsBox(reflectingWater))return
+        // Below the arch the eastern bank blocks the river beyond the
+        // seam. Retain the mirror on the return as soon as the mouth is in view.
+        const {x,y,z}=camera.position
+        const inside=x< -3&&y<2&&z<waterJoin
+        if(inside&&!seesMouth(camera))return
+        if(!frustum.intersectsBox(west)&&!frustum.intersectsBox(east))return
         const size=economy?448:768
         mirror.getRenderTarget().setSize(size,size)
       }

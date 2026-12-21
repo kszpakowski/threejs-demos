@@ -1,8 +1,9 @@
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
+import {exteriorLighting} from './localLighting.js'
 import {actions} from './actions.js'
 import {layers} from './surfaceMaps.js'
-import {cenote} from './cenote.js'
+import {cenote,partitionChamber} from './cenote.js'
 import {gorge} from './gorge.js'
 import {shots,zones} from './cameras.js'
 import {caveFlight} from './travel.js'
@@ -13,7 +14,7 @@ for(const k of ['gravel','bark','calcite','calcite-normal','calcite-surface'])la
 const group=new T.Group()
 gorge(group)
 const vault=group.getObjectByName('Folded limestone vault')
-const room=cenote(actions(),vault.geometry,new T.Texture()).group
+const {group:room}=cenote(actions(),vault.geometry,new T.Texture())
 group.add(room)
 group.updateMatrixWorld(true)
 const tunnel=room.getObjectByName('Cenote passage')
@@ -22,6 +23,33 @@ function vertices(mesh){
   const p=mesh.geometry.attributes.position
   return Array.from({length:p.count},(_,i)=>new T.Vector3().fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld))
 }
+const interior=partitionChamber(room)
+interior.visible=false
+const visible=[]
+room.traverseVisible(o=>visible.push(o))
+assert(visible.includes(shell)&&visible.includes(tunnel)&&visible.some(o=>o.isReflector))
+assert.equal(visible.filter(o=>o.isLight).length,6)
+assert(interior.children.length>0)
+const material=new T.MeshStandardMaterial()
+const exterior=new T.Group()
+const shared=new T.Mesh(undefined,vault.material)
+exterior.add(new T.Mesh(undefined,material),shared)
+const protectedMaterials=['caveRoof','windWood'].map(flag=>{
+  const mesh=new T.Mesh(undefined,new T.MeshStandardMaterial())
+  mesh.userData[flag]=true
+  exterior.add(mesh)
+  return mesh.material
+})
+const original=vault.material.onBeforeCompile
+exteriorLighting(exterior,shared)
+assert.equal(vault.material.onBeforeCompile,original)
+for(const m of protectedMaterials)assert.equal(m.onBeforeCompile,T.Material.prototype.onBeforeCompile)
+const shader={fragmentShader:'#include <lights_fragment_begin>'}
+material.onBeforeCompile(shader)
+assert(!shader.fragmentShader.includes('NUM_POINT_LIGHTS'))
+assert(!shader.fragmentShader.includes('NUM_SPOT_LIGHTS'))
+assert(shader.fragmentShader.includes('getDirectionalLightInfo'))
+interior.visible=true
 const old=vertices(vault),join=vertices(tunnel),wall=vertices(shell)
 for(let i=1;i<=241;i++)assert(old.at(-i).distanceTo(join.at(-i))<1e-5,'Open cave seam')
 for(let i=0;i<=92;i++){

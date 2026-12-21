@@ -1,13 +1,14 @@
 import {strict as assert} from 'node:assert'
 import {Mesh,PerspectiveCamera,Vector3} from 'three'
 import {riverReflections} from '../reflections.js'
+import {waterJoin} from './passage.js'
 import {shots} from './cameras.js'
 import {studies} from './studies.js'
 import {framing} from './viewer.js'
 
 // Exercise Three's real oblique mirror projection without allocating a GPU target.
 const river=new Mesh()
-const reflection=riverReflections(river,true)
+const reflection=riverReflections(river,true,waterJoin)
 const camera=new PerspectiveCamera(48,1,0.055,135)
 let draws=0
 const renderer={
@@ -51,4 +52,15 @@ assert.equal(draws,before)
 camera.lookAt(0,0,0)
 reflection.update(renderer,null,camera)
 assert.equal(draws,before+1)
+// The chamber faces away from the pool on entry. Reversing in the same
+// spot must immediately restore a fresh reflection through the mouth.
+camera.position.set(-4.8,.85,-9.6)
+camera.lookAt(-5.3,.8,-12)
+framing(camera,null,1280,720)
+const entry=draws
+reflection.update(renderer,null,camera)
+assert.equal(draws,entry)
+camera.lookAt(-3.5,.9,-4)
+reflection.update(renderer,null,camera)
+assert.equal(draws,entry+1)
 console.log('Verified mirror alignment in all camera and crop projections at three aspect ratios.')

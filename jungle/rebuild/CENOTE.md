@@ -1,5 +1,7 @@
 # Cenota 02
 
+[Pomiary przejazdów przed optymalizacją i po niej](CENOTE-OPTIMIZATION.md) obejmują basen, stację i tarasy.
+
 Z widoku Pool wybierz złotą pinezkę przy wlocie jaskini. Przejdź przez **Cenote → Hanging roots → Pebble beach**, po czym wybierz **Go to Pool**. Skrót 1 również wraca do basenu. W cenocie są dwie lokalne kropki, trzy wyjścia i cztery zielone pierścienie. Po wyjściu zostaje tylko pinezka wejściowa do cenoty.
 
 | Kadr | Adres | Co sprawdzić |

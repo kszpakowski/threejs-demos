@@ -20,7 +20,9 @@ export function highlands(scene,material,shoots,tree,color,random){
     p.setXYZ(i,...terrain((p.getX(i)+0.5)*Math.PI*2,p.getY(i)+0.5))
   }
   ridge.computeVertexNormals()
-  scene.add(new T.Mesh(ridge,material))
+  const roof=new T.Mesh(ridge,material)
+  roof.userData.caveRoof=true
+  scene.add(roof)
   for(let i=0;i<345;i++){
     const angle=2*Math.PI*(i+random())/345
     const [x,y,z]=terrain(angle,0.36+random()*0.57)

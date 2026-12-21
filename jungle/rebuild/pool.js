@@ -141,7 +141,7 @@ export function pool(group) {
   floating.userData.water=true
   applyTexture(floating.material,'floatingLeaf','')
   displace(floating.material,uniforms,true)
-  const mirror=riverReflections(surface,true)
+  const mirror=riverReflections(surface,true,waterJoin)
   shelter(material,true)
   return mirror
 }
