@@ -37,3 +37,29 @@ Apple M1 Pro, Safari 27.3, 960 × 540 CSS viewport, 1440 × 810 drawing buffer. 
 | H, fog off | 17 / 20 | 16 / 20 | 17 / 19 | 16 / 18 |
 
 Disabling reflections gave the largest median reduction on the original build but raised the slow-frame tail on both. Disabling AO matched the median gain in the revision. No single effect explains the earlier 5 FPS report in this warmed orbit. Retain all passes. The scheduling tests establish correct cadence independently of this comparison. These samples include other scene edits and do not isolate scheduler speed or GPU timings. A cold first drag and larger viewports need separate measurements if the slowdown recurs.
+
+## Touch playback and world growth
+
+On devices reporting a coarse primary pointer, playback caps pixel ratio at 1.15 and the buffer at 850,000 pixels. The river mirror uses 448² pixels. A stationary camera refreshes reflections at up to 6 Hz and shadows and indirect screen effects at 3 Hz. Moving the camera still refreshes the mirror and screen effects on each changed view. Pause restores the 1.5 ratio cap, 1,650,000 pixel budget and 768² mirror. Use `?full` to compare with the original playback settings. Expect softer foliage edges and water highlights, and less fluid reflected motion. Geometry, terrain seams, shadow resolution and camera framing are unchanged.
+
+[Spatial cells](cells.js) split large opaque instance batches after the light bake. Each camera, including the sun and mirror, uses its own frustum. The cell split trades more draw calls for fewer submitted triangles when only part of the world is in view. Keep animated placements and transparent batches out of this partition. Update the bounds margin if the wind shader gains more reach. The river reflection also checks the water bounds before submitting a pass. Update those bounds if the river grid or reflection fade changes.
+
+The loader uses weighted milestones for procedural work and counts settled texture requests during decoding. The percentage estimates progress through startup, not bytes or seconds. After eight seconds waiting on maps, the scene can appear with late maps still pending. Capture tests wait for decoded maps and a hidden loader.
+
+### Local comparison
+
+Self-review in Chrome on Apple M1 Pro via ANGLE Metal, touch emulation at 390 × 844 CSS pixels and DPR 3. This was an isolated development snapshot including upstream terrain under construction. No iPhone or Safari timing was measured. Two trials per variant, one second warm-up followed by 2.4 seconds each of stationary animation, horizontal drag (±36 CSS pixels) and recovery. Each column gives median / p95 animation callback intervals in ms for the two trials. These are short samples, with 16–46 callbacks per segment, and include scheduling overhead. Image readback was separate.
+
+| Camera and activity | Original | Touch playback |
+| --- | --- | --- |
+| Pool, stationary | 144/175, 144/163 | 100/118, 96/123 |
+| Pool, drag | 140/402, 142/160 | 120/137, 106/126 |
+| Pool, recovery | 139/163, 134/152 | 105/129, 110/120 |
+| Station approach, stationary | 75/94, 72/92 | 51/67, 54/70 |
+| Station approach, drag | 80/107, 81/104 | 55/78, 64/87 |
+
+The first pool view still submits about 4.04 million triangles in 138 screen draws (previously 107). At the station the main pass dropped from 2.96 to 2.18 million triangles and the offscreen passes from 8.11 to 4.79 million on a camera change with a shadow refresh. Five paused views compared at 585 × 1266 with seeded randomness had mean absolute RGB differences of 0.17–0.27 out of 255. This comparison does not measure softness during playback. Local startup to a decoded paused view took 3.2–3.6 s originally and 3.4–3.9 s with progress feedback.
+
+### Further growth
+
+Prioritize projected-size LOD for dense leaves and branches if vertex cost still dominates on device. Use separate enter and exit thresholds and retain canopy silhouettes in the shadow pass. A single distance cutoff can remove visible hillside trees, particularly in detail crops and elevated views. Reserve hard cutoffs for small ground litter after checking projected size. For regions beyond the current route, measure memory on a return trip before adding asynchronous loading and eviction. Cells currently stay resident and share vertex buffers. Eviction would also need ownership of shared textures, a fallback for direct camera links, and a way to preserve the light bake across region boundaries.

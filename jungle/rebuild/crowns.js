@@ -3,10 +3,12 @@ import * as T from 'three'
 import { applyTexture } from '../procedural.js'
 const atlas=new URL('./assets/sprigs.png',import.meta.url).href
 
+let sharedAtlas
+
 // Anchor each scan at the actual cut end. Keep the four variants in separate
 // instance batches so the shadow and depth passes use exactly the same UVs.
 export function crownSprays(scene,planting,redraw){
-  const texture=materialMap('sprigs.png',atlas,redraw)
+  const texture=sharedAtlas??=materialMap('sprigs.png',atlas,redraw)
   texture.colorSpace=T.SRGBColorSpace
   texture.anisotropy=4
   const variants=[298,924,309,922].map((stem,i)=>{

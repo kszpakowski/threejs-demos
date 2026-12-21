@@ -33,11 +33,22 @@ for(const [i,[,eye,target,fov]] of shots.entries()){
     for(const [w,h] of [[800,800],[1280,720],[390,844]]){
       framing(camera,study,w,h)
       const before=camera.projectionMatrix.clone()
+      const count=draws
       reflection.update(renderer,null,camera)
+      if(i<8&&!study)assert.equal(draws,count+1,'Missing mirror in river view '+i)
       assert(river.visible)
       assert(before.equals(camera.projectionMatrix))
     }
   }
 }
-assert.equal(draws,3*(shots.length+Object.keys(studies).length))
+assert(draws>0)
+const before=draws
+camera.clearViewOffset()
+camera.position.set(32,12,10)
+camera.lookAt(45,12,10)
+reflection.update(renderer,null,camera)
+assert.equal(draws,before)
+camera.lookAt(0,0,0)
+reflection.update(renderer,null,camera)
+assert.equal(draws,before+1)
 console.log('Verified mirror alignment in all camera and crop projections at three aspect ratios.')

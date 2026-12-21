@@ -46,6 +46,10 @@ export function riverReflections(river, channel=false) {
   mirror.updateMatrixWorld()
   // Reflector reverses the camera right vector. Match the horizontal
   // principal point for off-axis crops without mutating the main camera.
+  const frustum=new T.Frustum(),projection=new T.Matrix4()
+  // The pool grid ends at ±22.5 m. The shader fades out the mirror at
+  // z = -17. Leave headroom for waves and test the off-axis crop as well.
+  const reflectingWater=new T.Box3(new T.Vector3(-23,-1,-18),new T.Vector3(23,1,22))
   const source = new T.PerspectiveCamera()
   const enabled = { value: true }
   const material = river.material
@@ -67,8 +71,15 @@ export function riverReflections(river, channel=false) {
 
   return {
     enabled,
-    update(renderer, scene, camera) {
+    update(renderer, scene, camera, economy=false) {
       camera.updateMatrixWorld()
+      if(channel){
+        projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+        frustum.setFromProjectionMatrix(projection)
+        if(!frustum.intersectsBox(reflectingWater))return
+        const size=economy?448:768
+        mirror.getRenderTarget().setSize(size,size)
+      }
       river.visible = false
       try {
         source.matrixWorld.copy(camera.matrixWorld)

@@ -46,10 +46,10 @@ export function frameLoop(render){
 
 // Keep each deadline on the original timeline. Missed intervals collapse
 // into a single draw and an extra camera refresh never moves the next tick.
-export function refreshSchedule(){
+export function refreshSchedule(hz=12){
   let mirror=-1,light=-1
   return (elapsed,playing,viewChanged,reflecting)=>{
-    const tick=Math.floor(elapsed*12+1e-8)
+    const tick=Math.floor(elapsed*hz+1e-8)
     const shadows=playing&&tick>=light
     const reflection=reflecting&&(viewChanged||tick>=mirror)
     if(shadows)light=tick-tick%2+2

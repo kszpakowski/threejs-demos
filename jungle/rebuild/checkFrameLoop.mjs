@@ -74,6 +74,13 @@ assert.equal(history.pop().dt,0)
 loop.playback(false)
 console.log('Verified 5 FPS scene clock, loaded suspension, long stall and clock resets.')
 
+const touch=refreshSchedule(6)
+assert(touch(0,true,false,true).shadows)
+assert(!touch(0.1,true,false,true).reflection)
+assert(touch(0.12,true,true,true).reflection)
+assert(!touch(0.18,true,false,true).shadows)
+assert(touch(0.34,true,false,true).shadows)
+
 for(const fps of [30,60,120]){
   let time=0,mirrors=0,lights=0
   const schedule=refreshSchedule()

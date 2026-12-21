@@ -1,6 +1,7 @@
 import {flight} from './travel.js'
 import {frameLoop,refreshSchedule} from './frameLoop.js'
 import {butterflies} from './butterflies.js'
+import { waitForMaterials } from './materialAssets.js'
 import { loadSurfaces } from './surfaceMaps.js'
 import { framing,cameraPoints,frameRate } from './viewer.js'
 import { updateWind } from './wind.js'
@@ -38,18 +39,22 @@ scene.add(layout)
 const mode=document.querySelector('#mode')
 let reflection,effects,current=0,zoomed,travel,viewCrop
 const parameters=new URLSearchParams(location.search)
+const mobile=matchMedia('(pointer: coarse)').matches&&!parameters.has('full')
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)")
+const autoplay=!parameters.has('still')&&!reducedMotion.matches
+let economy=mobile&&autoplay
 const points=cameraPoints(camera,select)
 const meter=frameRate()
 function resize(){
   points.resize()
-  const scale=Math.min(devicePixelRatio,1.5,Math.sqrt(1650000/(innerWidth*innerHeight)))
+  const scale=Math.min(devicePixelRatio,economy?1.15:1.5,Math.sqrt((economy?850000:1650000)/(innerWidth*innerHeight)))
   renderer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale),false)
   framing(camera,viewCrop,innerWidth,innerHeight)
 }
 resize()
 const frames=frameLoop(render)
-const draw=frames.invalidate
+let ready=false
+const draw=()=>{if(ready)frames.invalidate()}
 let sizeDirty=false
 window.addEventListener('resize',()=>{sizeDirty=true;draw()})
 // A tap starts an orbit gesture but only a camera change takes over the flight.
@@ -64,7 +69,7 @@ function advance(now){
   }else draw()
 }
 const play=document.querySelector('#play')
-let bridgeOffset=0,elapsed=0,schedule=refreshSchedule()
+let bridgeOffset=0,elapsed=0,schedule=refreshSchedule(mobile?6:12)
 function render(now,dt,refreshView,playing){
   if(sizeDirty){
     resize()
@@ -102,11 +107,17 @@ function render(now,dt,refreshView,playing){
   // invalidates screen-space lighting and the planar reflection.
   const refresh=schedule(elapsed,playing,refreshView,reflection.enabled.value)
   if(refresh.shadows)renderer.shadowMap.needsUpdate=true
-  if(refresh.reflection)reflection.update(renderer,scene,camera)
+  if(refresh.reflection)reflection.update(renderer,scene,camera,economy)
   effects.draw(refresh.lighting)
   if(playing)meter.frame(now)
 }
 function playback(on){
+  if(economy!==(mobile&&on)){
+    economy=mobile&&on
+    sizeDirty=true
+    renderer.shadowMap.needsUpdate=true
+    draw()
+  }
   frames.playback(on)
   play.setAttribute('aria-pressed',String(on))
   play.setAttribute('aria-label',on?'Pause':'Play')
@@ -115,7 +126,7 @@ function playback(on){
 function reset(){
   playback(false)
   elapsed=0
-  schedule=refreshSchedule()
+  schedule=refreshSchedule(mobile?6:12)
   bridgeOffset=0
   flutter(0)
   bridge.reset()
@@ -180,33 +191,56 @@ function select(i,crop,animate=true){
 
 const detail=new T.Group()
 scene.add(detail)
-loadSurfaces(draw)
-const bridge=crossing(detail)
-const trails=banks(detail)
-const cliff=gorge(detail)
-forest(detail,()=>{renderer.shadowMap.needsUpdate=true;draw()},cliff,trails)
-const flutter=butterflies(detail)
-reflection=pool(detail)
 const extension=new T.Group()
-extension.name='Station 04'
-detail.add(extension)
-const clearing=stationGround(detail,trails.get(1))
-layout.add(new T.Mesh(clearing.geometry,new T.MeshLambertMaterial({color:0x735e43})))
-const building=site(extension)
-stationHouse(building)
-stationProps(building)
-stationForest(extension,draw)
+let bridge,flutter
+export async function start(phase){
+  await phase(5,'Loading surface textures')
+  loadSurfaces(draw)
+  await phase(15,'Building bridge and banks')
+  bridge=crossing(detail)
+  const trails=banks(detail)
+  await phase(28,'Growing the forest')
+  const cliff=gorge(detail)
+  forest(detail,()=>{renderer.shadowMap.needsUpdate=true;draw()},cliff,trails)
+  await phase(42,'Preparing river and wildlife')
+  flutter=butterflies(detail)
+  reflection=pool(detail)
+  await phase(52,'Building the station')
+  extension.name='Station 04'
+  detail.add(extension)
+  const clearing=stationGround(detail,trails.get(1))
+  layout.add(new T.Mesh(clearing.geometry,new T.MeshLambertMaterial({color:0x735e43})))
+  const building=site(extension)
+  stationHouse(building)
+  stationProps(building)
+  stationForest(extension,draw)
 
-renderer.shadowMap.enabled=true
-renderer.shadowMap.type=T.PCFSoftShadowMap
-sun.castShadow=true
-sun.position.set(-9.8,17,6.6)
-sun.shadow.mapSize.set(2048,2048)
-Object.assign(sun.shadow.camera,{left:-17,right:17,bottom:-17,top:17,near:0.1,far:48})
-sun.shadow.camera.updateProjectionMatrix()
-sun.shadow.normalBias=0.018
-sun.shadow.bias=-0.0003
-effects=lightModels(scene,detail,camera,sun,renderer,draw)
+  await phase(65,'Baking forest lighting')
+  renderer.shadowMap.enabled=true
+  renderer.shadowMap.type=T.PCFSoftShadowMap
+  sun.castShadow=true
+  sun.position.set(-9.8,17,6.6)
+  sun.shadow.mapSize.set(2048,2048)
+  Object.assign(sun.shadow.camera,{left:-17,right:17,bottom:-17,top:17,near:0.1,far:48})
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.normalBias=0.018
+  sun.shadow.bias=-0.0003
+  effects=lightModels(scene,detail,camera,sun,renderer,draw)
+  await waitForMaterials(phase)
+  await phase(94,'Compiling shaders and drawing the first frame')
+  // Hold the environment at time zero for matched bridge load captures.
+  if(parameters.has('still') && parameters.has('load')){
+    const seconds=Number(parameters.get('load'))
+    if(Number.isFinite(seconds)&&seconds>0){
+      bridge.cross()
+      bridgeOffset=Math.min(20,seconds)
+      bridge.update(bridgeOffset)
+    }
+  }
+  ready=true
+  openStudy(false)
+  playback(autoplay)
+}
 function stage(detailed){
   if(!detailed)playback(false)
   detail.visible=detailed
@@ -229,7 +263,7 @@ layout.visible=false
 document.querySelector('#photo').onclick=()=>overlay(photo.hidden)
 document.querySelector('#reset').onclick=reset
 window.addEventListener('keydown',e=>{
-  if(e.target===picker||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+  if(!ready||e.target===picker||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
   if(e.code==='Space'){
     if(e.target.closest('button,a,input,select,textarea,[contenteditable]'))return
     e.preventDefault()
@@ -255,16 +289,4 @@ function openStudy(animate=true){
   else if(shots.some(s=>s[4]===key))select(shots.findIndex(s=>s[4]===key),undefined,animate)
   else select(/^view-[1-8]$/.test(key)?Number(key.at(-1))-1:0,undefined,animate)
 }
-// Hold the environment at time zero for matched bridge load captures.
-if(parameters.has('still') && parameters.has('load')){
-  const seconds=Number(parameters.get('load'))
-  if(Number.isFinite(seconds)&&seconds>0){
-    bridge.cross()
-    bridgeOffset=Math.min(20,seconds)
-    bridge.update(bridgeOffset)
-  }
-}
-window.addEventListener('hashchange',()=>openStudy())
-openStudy(false)
-
-playback(!parameters.has('still')&&!reducedMotion.matches)
+window.addEventListener('hashchange',()=>{if(ready)openStudy()})
