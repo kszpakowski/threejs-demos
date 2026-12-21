@@ -48,11 +48,13 @@ export function terraceMirrors(group,pools,scene){
     `)
   }
   let next=0
-  return function update(renderer,camera,reflect,refresh,both){
+  return function update(renderer,camera,reflect,refresh,both,smallMirror=false){
     camera.updateMatrixWorld()
     const near=camera.position.z< -7.5 && camera.position.x<16 && camera.position.y>6
     enabled.value=near && reflect
     if(refresh && enabled.value){
+      const size=smallMirror?256:384
+      for(const mirror of mirrors)mirror.getRenderTarget().setSize(size,size)
       source.matrixWorld.copy(camera.matrixWorld)
       source.far=camera.far
       source.projectionMatrix.copy(camera.projectionMatrix)

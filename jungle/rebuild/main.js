@@ -1,3 +1,4 @@
+import {graphicsSettings} from './graphics.js'
 import {terraceMirrors} from './terraceMirrors.js'
 import { terraceWater } from './terraceWater.js'
 import { terraceBanks } from './terraceBanks.js'
@@ -46,19 +47,23 @@ scene.add(layout)
 const mode=document.querySelector('#mode')
 let reflection,effects,current=0,zoomed,travel,viewCrop
 const parameters=new URLSearchParams(location.search)
-const mobile=matchMedia('(pointer: coarse)').matches&&!parameters.has('full')
+const graphics=graphicsSettings(parameters,applyGraphics)
+const {settings}=graphics
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)")
 const autoplay=!parameters.has('still')&&!reducedMotion.matches
-let economy=mobile&&autoplay
+let smallMirror
 const points=cameraPoints(camera,select)
 const meter=frameRate()
-function resize(){
+function resize(playing){
   points.resize()
-  const scale=Math.min(devicePixelRatio,economy?1.15:1.5,Math.sqrt((economy?850000:1650000)/(innerWidth*innerHeight)))
-  renderer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale),false)
+  const resolution=graphics.resolution(playing)
+  const scale=resolution.scale
+  smallMirror=resolution.smallMirror
+  const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale)
+  if(canvas.width!==w||canvas.height!==h)renderer.setSize(w,h,false)
   framing(camera,viewCrop,innerWidth,innerHeight)
 }
-resize()
+resize(autoplay)
 const frames=frameLoop(render)
 let ready=false
 const draw=()=>{if(ready)frames.invalidate()}
@@ -76,10 +81,10 @@ function advance(now){
   }else draw()
 }
 const play=document.querySelector('#play')
-let bridgeOffset=0,elapsed=0,schedule=refreshSchedule(mobile?6:12)
+let bridgeOffset=0,elapsed=0,schedule=refreshSchedule(Number(settings.hz))
 function render(now,dt,refreshView,playing){
   if(sizeDirty){
-    resize()
+    resize(playing)
     sizeDirty=false
   }
   if(travel)advance(now)
@@ -115,14 +120,26 @@ function render(now,dt,refreshView,playing){
   // invalidates screen-space lighting and the planar reflection.
   const refresh=schedule(elapsed,playing,refreshView,reflection.enabled.value)
   if(refresh.shadows)renderer.shadowMap.needsUpdate=true
-  const facingUpstream=updateTerraces(renderer,camera,reflection.enabled.value,refresh.reflection,refreshView)
-  if(refresh.reflection&&!facingUpstream)reflection.update(renderer,scene,camera,economy)
+  const facingUpstream=updateTerraces(renderer,camera,reflection.enabled.value,refresh.reflection,refreshView,smallMirror)
+  if(refresh.reflection&&!facingUpstream)reflection.update(renderer,scene,camera,smallMirror)
   effects.draw(refresh.lighting)
   if(playing)meter.frame(now)
 }
-function playback(on){
-  if(economy!==(mobile&&on)){
-    economy=mobile&&on
+function applyGraphics(){
+  effects.ao.enabled=settings.ao
+  effects.mist.enabled=settings.mist
+  lighting.bounceEnabled.value=settings.bounce
+  lighting.scatterEnabled.value=settings.scatter
+  reflection.enabled.value=settings.water!=='off'
+  schedule=refreshSchedule(Number(settings.hz))
+  if(ready){
+    sizeDirty=true
+    renderer.shadowMap.needsUpdate=true
+    draw()
+  }
+}
+function playback(on,initial=false){
+  if(settings.boost&&on!==frames.playing&&!initial){
     sizeDirty=true
     renderer.shadowMap.needsUpdate=true
     draw()
@@ -135,7 +152,7 @@ function playback(on){
 function reset(){
   playback(false)
   elapsed=0
-  schedule=refreshSchedule(mobile?6:12)
+  schedule=refreshSchedule(Number(settings.hz))
   bridgeOffset=0
   flutter(0)
   bridge.reset()
@@ -254,9 +271,10 @@ export async function start(phase){
       bridge.update(bridgeOffset)
     }
   }
+  applyGraphics()
   ready=true
   openStudy(false)
-  playback(autoplay)
+  playback(autoplay,true)
 }
 function stage(detailed){
   if(!detailed)playback(false)
@@ -280,17 +298,13 @@ layout.visible=false
 document.querySelector('#photo').onclick=()=>overlay(photo.hidden)
 document.querySelector('#reset').onclick=reset
 window.addEventListener('keydown',e=>{
-  if(!ready||e.target===picker||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+  if(!ready||e.target.closest?.('#graphics')||e.target===picker||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
   if(e.code==='Space'){
     if(e.target.closest('button,a,input,select,textarea,[contenteditable]'))return
     e.preventDefault()
     overlay(photo.hidden)
   }
-  const switches={KeyJ:lighting.bounceEnabled,KeyK:lighting.scatterEnabled,KeyP:reflection.enabled}
-  const toggle=switches[e.code]
-  if(toggle){toggle.value=!toggle.value;draw()}
-  if(e.code==='KeyA'){effects.ao.enabled=!effects.ao.enabled;draw()}
-  if(e.code==='KeyH'){effects.mist.enabled=!effects.mist.enabled;draw()}
+  graphics.shortcut(e.code)
   if(e.code==='KeyR')reset()
   if(e.code==='KeyF')testBridge()
   if(e.code==='KeyM')play.click()
