@@ -43,11 +43,14 @@ function water(group){
       vec2 uv=vUv.xy/vUv.w+ripple*vec2(.003,.008)+crest*.055;
       vec3 reflection=mirror?texture2D(tDiffuse,uv).rgb:mix(vec3(.07,.12,.1),vec3(.008,.025,.02),smoothstep(7.,12.,q.y));
       float fresnel=pow(1.-clamp(cameraPosition.y/length(cameraPosition-center-vec3(q.x,0.,q.y)),0.,1.),4.);
-      float f=.21+.71*fresnel;
+      // Preserve the grazing reflection in the passage. Under the opening
+      // let the illuminated floor show through the broken reflection.
+      float windowLight=exp(-.068*dot(q,q));
+      float f=.21+.71*fresnel-.18*windowLight;
       float gleam=smoothstep(.35,1.1,dot(swell+chop,vec2(.59)))*smoothstep(.85,1.9,ripple.y);
       reflection*=.89+.15*chop.r;
       reflection+=gleam*vec3(.5,.62,.56);
-      vec3 tint=mix(vec3(.006,.041,.032),reflection,f)+max(crest,0.)*.35;
+      vec3 tint=mix(vec3(.006,.041,.032)+windowLight*vec3(.004,.085,.081),reflection,f)+max(crest,0.)*.35;
       float edge=smoothstep(16.,19.4,q.y);
       tint=mix(tint,vec3(.002,.006,.005)+min(reflection,vec3(.08))*.26,tunnel);
       gl_FragColor=vec4(tint*(1.-edge*.93),mix(.27+.73*f,1.,smoothstep(7.,10.,q.y)));
@@ -92,7 +95,7 @@ function vines(group,actions,rand){
     const colors=[],hue=.59+rand()*.83
     for(let j=0;j<=64;j++){
       const t=j/64,p=curve.getPointAt(t)
-      const width=(1+.14*sin(t*34)+.56*(1-t)**5)*(loose?1-t**3:1-.73*t**12)
+      const width=(1+.14*sin(t*34)+.56*(1-t)**5)*(loose?1-t**3:1-.91*t**6)
       for(let i=0;i<=8;i++){
         const k=j*9+i
         const q=v().fromBufferAttribute(position,k).sub(p)
@@ -121,11 +124,24 @@ function vines(group,actions,rand){
       path.push(v(.51*x+dx+.2,.44+rand()*2.9,.51*z+dz*.68))
     }else{
       path.push(v(.16+dx*.53,1.25+rand()*.52,dz*.59),
-        v(base.x*.82+dx*.36,base.y+.02,base.z*.85+dz*.38),
-        v(base.x+dx*.78,base.y*.55,base.z+dz*.77),
-        v(base.x+dx*.94,-.19,base.z+dz*.94))
+        v(base.x*.67+dx*.41,base.y+.19,base.z*.64+dz*.4),
+        v(base.x*.89+dx*.8,base.y+.015,base.z*.89+dz*.84),
+        v(base.x+dx*1.06,base.y*.56,base.z+dz*1.01),
+        v(base.x*1.09+dx*1.21,-.19,base.z*1.12+dz*1.18))
     }
     root(path,loose?.009+rand()*.012:.017+.057*rand()**2,loose)
+  }
+  // A central bundle continues between the three stones. Side roots fork
+  // from these same curves and taper freely outside the heavier strands.
+  for(let i=0;i<7;i++){
+    const a=2.4*i,x=sin(a),z=cos(a)
+    const spine=[v(1.95*x,8.35,1.95*z),v(1.35*x,7.88,1.35*z),
+      v(.74*x,5.9,.8*z),v(.26+.36*z,3.8,.41*x),
+      v(-.12+.31*x,1.9,.24*z),v(.27*x,.74,.24*z),
+      v(-.08+.16*z,.39,.23*x),v(-.19+.23*z,-.29,.34*x)]
+    root(spine,.024+.021*(1+x),false)
+    root([spine[1],v(1.21*x,6.1,1.32*z),v(1.32*x+.12*z,4.7,1.26*z),
+      v(1.29*x,2.1+1.6*z,1.27*z),v(1.32*x,.97+.89*z,1.3*z)],.014,true)
   }
   group.add(new T.Mesh(mergeGeometries(paths),bark))
   const drops=Array.from({length:42},()=>mesh(group,new T.SphereGeometry(.024,6,4),0xbffff7))
@@ -203,39 +219,43 @@ function wildlife(group,actions){
   })
 }
 
-export function waterAndWildlife(group,actions,rand){
+export function waterAndWildlife(group,actions,rand,shore){
   const u=water(group)
   // The same caustics cross the floor and individual submerged cobbles.
   const floor=new T.MeshStandardMaterial({color:0x507765,map:layers.gravel,roughness:.82})
-  floor.onBeforeCompile=shader=>{
+  shore.onBeforeCompile=floor.onBeforeCompile=shader=>{
     shader.uniforms.seconds=u.clock
     shader.vertexShader='varying vec3 bedPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',`
       #include <project_vertex>
       #ifdef USE_INSTANCING
         bedPoint=(instanceMatrix*vec4(transformed,1.)).xyz;
       #else
-        bedPoint=vec3(position.x,-1.24,-position.y);
+        bedPoint=position;
       #endif
     `)
     shader.fragmentShader='varying vec3 bedPoint; uniform float seconds;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      vec3 dry=outgoingLight;
       vec2 p=bedPoint.xz;
       float t=seconds*.48;
       vec2 q=9.*p+1.5*sin(4.*p.yx+t)+.67*cos(9.*p+t)+.47*sin(p.yx*18.-t);
       q+=bedPoint.y*vec2(.9,1.7);
       float lines=pow(1.-abs(.49*sin(q.x+t)+.51*sin(q.y-t)),12.);
-      float pool=exp(-.55*dot(p+vec2(.65,1.),p+vec2(.65,1.)));
+      // Offset the footprint toward the beach and scatter light across
+      // the shallows. All receivers share the same moving wave field.
+      vec2 offset=(p-vec2(.35,.38))*vec2(.39,.42);
+      float pool=exp(-dot(offset,offset))*(.8+.22*sin(p.x*3.+sin(p.y*4.)));
       float fleck=texture2D(map,p*.31).g;
-      outgoingLight*=.45+pool*2.;
-      outgoingLight+=vec3(.075,.35,.29)*pool*(.2+fleck*3.);
-      outgoingLight+=vec3(.34,.52,.24)*lines*(.04+pool)*(.2+fleck*3.);
+      outgoingLight*=.45+pool*3.;
+      outgoingLight+=vec3(.035,.46,.39)*pool*(.13+fleck*3.);
+      outgoingLight+=vec3(1.52,2.68,1.28)*lines*(.009+pool)*(.34+fleck*4.);
+      outgoingLight=mix(outgoingLight,dry,smoothstep(-.19,0.,bedPoint.y));
       #include <opaque_fragment>
     `)
   }
   const bed=new T.Mesh(new T.CircleGeometry(12,64),floor)
   const uv=bed.geometry.attributes.uv
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*8,uv.getY(i)*8)
-  bed.rotation.x=-PI/2
-  bed.position.y=-1.24
+  bed.geometry.rotateX(-PI/2).translate(0,-1.24,0)
   const stones=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),floor,1800)
   const pose=new T.Object3D()
   for(let i=0;i<stones.count;i++){

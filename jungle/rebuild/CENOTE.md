@@ -91,3 +91,22 @@ Uruchomienie `node jungle/rebuild/bakeCalcite.mjs` z katalogu głównego wymaga 
 | [calcite-surface.png](assets/calcite-surface.png) | Dane liniowe. R odpowiada za lokalne zacienienie, G za szorstkość, B za maskę wilgoci w odbiciu |
 
 UV powtarzają się 12 razy na obwodzie i 5 razy na wysokości 10,6 m. Odbicie świetlika i światła od wody na kalcycie przybliżają dwa kierunki w shaderze. Kamienie korzystają nadal z istniejącej tekstury krasowej, własnej geometrii i barw wierzchołków.
+
+## Kolejne cztery iteracje wyglądu po 0afb7d5
+
+[Porównanie A, B i C](reviews/cenote/appearance.jpg) pokazuje stan początkowy po lewej i wynik po prawej. [Przejazd](reviews/cenote/appearance-passage.jpg) pokazuje wjazd w dwóch górnych wierszach i powrót w dwóch dolnych, co 700 ms od wyboru pinezki. Chrome 144, ANGLE Metal, 1280 × 720, `?full`, po załadowaniu map. Kadry statyczne po R i 20 ms kontrolowanego zegara, bez zmiany zapisanych kamer. Zbliżenia kontrolne obejmowały prostokąt 640 × 400 od (320, 240). Ziarno komory 712, od roślin świetlika 5281. Zmieniło się też rozmieszczenie kamieni na dnie.
+
+Dwie niezależne recenzje przed zmianami i po każdym etapie obejmowały geometrię i ciągłość trasy (F) oraz materiały i światło (L). Punktem odniesienia były 02A–C. Pomocnicze zbliżenie wygenerowane wbudowanym ImageGen posłużyło do oceny wilgoci i światła. Scena korzysta z istniejących map.
+
+1. Rozszerzenie nacieku i dodanie korzeni poprawiło podparcie. Jasne kaustyki urywały się na styku dna z plażą (L01). Odrzucono okap z osobnych bloków (F1).
+2. Wspólny ruchomy wzór na kamieniach, dnie i zanurzonej plaży usunął ostrą granicę. Odrzucono szeroką półkę przecinającą żebra.
+3. Cofnięcie górnych fałd w ścianę ukryło końce żeber w obu kierunkach. W B boczne korzenie miały zbyt ostre załamania (F2).
+4. Zwężono i wygładzono końce korzeni. Drobniejsza próbka szorstkości w poprzek żeber rozbiła długie refleksy (L02). Dwie końcówki na prawym głazie nadal wyglądają dość tępo w B. Profil kalcytu jest gładszy niż w koncepcji. W pozycji spoczynkowej osie 17 z 20 głównych korzeni przecinają trójkąty głazów w ostatniej ćwiartce krzywej. Pozostałe trzy schodzą do wody. Test przejścia ponownie wykazał 0,65 m dla oka i 0,528 m dla obiektywu.
+
+Próbka wydajności na Apple M1 Pro, 960 × 540 CSS, bufor 1440 × 810, jakość wysoka. W pierwszej klatce Pool liczba wywołań rysowania wzrosła z 642 do 643, liczba tekstur pozostała równa 43. Przy drugim wjeździe mediana odstępów między klatkami wyniosła 47 ms, p95 248 ms. W drodze powrotnej odpowiednio 133 i 274 ms. Wyniki są zmienne, a pierwszy wjazd nadal może się zacinać.
+
+Po przełączeniu B i ponownym włączeniu detali kadr A był identyczny bajtowo z pierwotnym obrazem tej samej wersji. Uproszczony filar w trybie makiety pozostaje wyższy od widocznego nacieku. Kadr kontrolny Pool wygląda spójnie, choć piksele różnią się między wersjami.
+
+Polecenie do pomocniczego studium ImageGen
+
+> Use case: photorealistic-natural. A single square photographic material study for a Three.js cenote. At water level in a limestone sinkhole, oblique close-up of intertwined wet aerial roots branching and wrapping pale eroded mossy limestone rocks at the edge of transparent deep emerald water, suspended fine rootlets, dappled sun from a narrow opening overhead, vivid refracted turquoise caustics over individual submerged pebbles, dark wet contact lines. Natural exposure, no people, no text.

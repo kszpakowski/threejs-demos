@@ -68,6 +68,11 @@ function vault(group,edge,rock){
     y+=b*(.14*noise.noise(x*6,y*6,z*6)+.24*sin(9*a)*cos(3*r))
     r+=n*.87+(.5*cos(5*a)+.25*sin(11*a))*(1-b)
     y+=n*(.25+b*.8)+.4*sin(4*a)*b
+    // Project the western beds over the calcite crown. Fade back into
+    // the original roof well before the skylight and the tunnel seam.
+    const west=T.MathUtils.smoothstep(-sin(a),.73,.98)
+    const shelf=T.MathUtils.smoothstep(y+.58*n,3.6,6.15)*(1-T.MathUtils.smoothstep(b,.12,.68))
+    r-=west*shelf*(1.83+.41*ledge+.76*n)
     return [r*sin(a),y,r*cos(a),i/w*10,j/27,.71+n*.64+.17*ledge]
   },(i,j)=>i>=116&&i<140&&j<34)
   group.add(new T.Mesh(shell,rock))
@@ -105,16 +110,16 @@ export function cenote(actions,edge,limestone){
   opening.rotation.x=PI/2
   opening.position.y=10.4
   group.add(opening)
-  const sky=new T.PointLight(0xfff8ee,41,14,1.8)
+  const sky=new T.PointLight(0xfff4da,57,14,1.8)
   sky.position.set(.3,6.65,-.3)
-  const bounce=new T.PointLight(0xe0fbee,14,13,1.65)
+  const bounce=new T.PointLight(0xadffed,18,13,1.65)
   bounce.position.set(-1,1.7,1)
   const fill=new T.PointLight(0xffdfae,9,5,1.65)
   fill.position.set(-5.41,1.61,3.55)
   const skylight=new T.SpotLight(0xfffce5,182,12,.44,.74,1.68)
   skylight.position.set(-.3,7.63,1.14)
   skylight.target.position.set(.18,0,.03)
-  const shoreLight=new T.PointLight(0xfff9e9,21,6,1.7)
+  const shoreLight=new T.PointLight(0xfff9e9,33,6,1.7)
   shoreLight.position.set(4.79,3,-2)
   group.add(sky,bounce,fill,skylight,skylight.target,shoreLight)
 
@@ -148,15 +153,20 @@ export function cenote(actions,edge,limestone){
     const crown=T.MathUtils.smoothstep(y+.31*sin(9*a),3.75,6.45)
     const ribs=.054*sin(phase*54+crinkle)+.021*cos(phase*93+.37*y)
     const r=1.03+(flute+ribs)*(1-.84*crown)+.19*sin(5*a)+.68*foot+
-      1.38*crown+.039*grain+.14*crown*crinkle
+      1.38*crown+.068*grain+.14*crown*crinkle
     const shade=.84+1.98*ribs+flute*1.35+.46*crinkle+.24*grain-.47*runnel
-    return [-6.15+sin(a)*r,y,cos(a)*r-.34,12*i/768,5*t,
+    // Extend the back into the west wall, leaving the near face clear of B.
+    const back=T.MathUtils.smoothstep(-sin(a),.04,.98)
+    const apron=T.MathUtils.smoothstep(-cos(a),.05,1)
+    const recede=T.MathUtils.smoothstep(y+.43*sin(6*a)+.24*crinkle,3.35,6.18)
+    return [-6.15+sin(a)*r-3.65*back-4.1*recede,y,cos(a)*r-.34-apron*(1.15+.56*foot),12*i/768,5*t,
       Math.max(.13,shade)*(.56+.44*T.MathUtils.smoothstep(y,0,.32))*(1-.5*crown)]
   })
   const calcite=new T.MeshPhysicalMaterial({
     map:layers.calcite,normalMap:layers['calcite-normal'],
     roughnessMap:layers['calcite-surface'],aoMap:layers['calcite-surface'],
-    clearcoat:.93,clearcoatRoughness:.135,clearcoatNormalMap:layers['calcite-normal'],
+    clearcoat:.93,clearcoatRoughness:.39,
+    clearcoatRoughnessMap:layers['calcite-surface'],clearcoatNormalMap:layers['calcite-normal'],
     vertexColors:true,side:T.DoubleSide
   })
   // Use the wet mask for coverage. A finer sample breaks the reflected
@@ -166,24 +176,34 @@ export function cenote(actions,edge,limestone){
       .replace('#include <clearcoat_normal_fragment_maps>',`
         #include <clearcoat_normal_fragment_maps>
         vec3 film=texture2D(clearcoatNormalMap,vClearcoatNormalMapUv*2.83).xyz*2.-1.;
-        clearcoatNormal=normalize(clearcoatNormal+tbn2*vec3(film.xy*.84,0.));
+        clearcoatNormal=normalize(clearcoatNormal+tbn2*vec3(film.xy*2.35,0.));
+      `)
+      .replace('#include <lights_physical_fragment>',`
+        #include <lights_physical_fragment>
+        float deposit=texture2D(roughnessMap,vRoughnessMapUv*3.71).g;
+        // Cross the runnels with finer mineral grain to interrupt long glints.
+        float grain=texture2D(roughnessMap,vRoughnessMapUv.yx*vec2(1.87,.63)).g;
+        float coverage=1.-smoothstep(.2,.36,.33*deposit+.67*grain);
+        material.clearcoat*=.04+.96*coverage;
+        material.roughness=mix(.76,material.roughness,coverage);
       `)
       .replace('#include <opaque_fragment>',`
         float wet=texture2D(roughnessMap,vRoughnessMapUv).b;
         vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),clearcoatNormal),viewMatrix);
         float sky=pow(max(0.,dot(ray,normalize(vec3(.81,.99,-.12)))),19.);
         float bounce=pow(max(0.,dot(ray,normalize(vec3(.84,-.36,.32)))),32.);
-        outgoingLight+=wet*wet*(vec3(.86,.95,1.)*sky+vec3(.42,.56,.52)*bounce);
+        outgoingLight+=wet*wet*(.14+1.32*coverage)*(vec3(.86,.95,1.)*sky+vec3(.42,.56,.52)*bounce);
         #include <opaque_fragment>
       `)
   }
   group.add(new T.Mesh(curtain,calcite))
   const beach=(x,z)=>.37*(x-4.12)-.021*(z+2.55)**2+.09*noise.noise(x*2,0,z*2)
     -.28*Math.max(0,4-x)**2
+  const shore=mineral(0xfff9ef)
   group.add(new T.Mesh(grid(122,169,(i,j)=>{
     const x=-1+i*.085,z=-9+j*.085
     return [x,beach(x,z),z,x/2,z/2,T.MathUtils.smoothstep(beach(x,z),-1.24,.15)]
-  }),mineral(0xfff9ef)))
+  }),shore))
   function scatter(geo,count,pose){
     const material=new T.MeshStandardMaterial({map:layers.gravel,roughness:.72})
     const m=new T.InstancedMesh(geo,material,count),o=new T.Object3D()
@@ -271,7 +291,15 @@ export function cenote(actions,edge,limestone){
     return [sin(a)*r,.006,cos(a)*r,s,.009,s*.76,rand()<.4?0xdb8a28:0xbbaf45]
   })
   litter.material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
-  const animate=waterAndWildlife(group,actions,rand)
+  // Ferns follow the actual rim and stay outside the central light shaft.
+  seed=5281
+  const fringe=scatter(leaf,560,i=>{
+    const k=111*257+Math.floor(i/14)*6
+    const s=.053+.16*rand()
+    return [wall.getX(k),wall.getY(k),wall.getZ(k),s,s*2,s,0x829c36,rand()-.5]
+  })
+  fringe.material=leaves.material
+  const animate=waterAndWildlife(group,actions,rand,shore)
   // Register the local mirror and lights on a layer shared with the main
   // camera. The exterior mirrors omit this water to prevent recursive draws.
   const materials=new Set()
