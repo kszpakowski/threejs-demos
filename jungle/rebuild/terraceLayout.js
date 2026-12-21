@@ -36,7 +36,7 @@ export function terraceProxy(group){
   box(0x494943,7,7.15,-21.65,6,2,1.8)
   for(const x of [2,12])box(0x516348,x,5,-16,4,4.7,13)
   box(0x916838,9.78,6.55,-15.4,1.22,1.36,1.21)
-  box(0xdcd2b9,6.8,7.82,-20.62,6.4,0.25,0.25).rotation.set(0,0.41,0.28)
+  box(0xdcd2b9,6.8,8.98,-20.62,6.4,0.25,0.25).rotation.set(0,0.41,0.28)
 }
 
 export const looseStone=[9.73,7.19,-14.62]

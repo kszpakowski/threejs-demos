@@ -312,11 +312,13 @@ export function stationProps(group,actions,rattle){
     rotor.rotation.set(-.19*(ease(t,3.2,4.3)-ease(t,4.6,6.6)),-1.26*scan+.04*catchUp,0,'YXZ')
   })
   const door=mount(leaf,V(-.249,0,.079))
+  let manual=0
   actions?.add('door',5,t=>{
     const impact=Math.max(0,t-3.85)
     const shake=Math.exp(-4*impact)*Math.sin(31*impact)*(1-ease(t,4.6,5))
     const swing=ease(t,0,2.25)*(1-ease(t,3.15,3.85)**2)
-    door.rotation.y=-.98*swing-.064*Math.abs(shake)
+    manual=-.98*swing-.064*Math.abs(shake)
+    door.rotation.y=manual
     rattle?.(shake)
   })
   fixed.forEach((parts,i)=>{
@@ -327,6 +329,11 @@ export function stationProps(group,actions,rattle){
     mesh.castShadow=mesh.receiveShadow=true
     group.add(mesh)
   })
+  return p=>{
+    const distance=Math.hypot(p.x-.24,Math.max(0,p.z))
+    const swing=1-T.MathUtils.smoothstep(distance,1.25,2.26)
+    door.rotation.y=Math.min(manual,-1.62*swing)
+  }
 }
 
 // Concentric bends preserve the order of the three 44 mm conduits.

@@ -1,5 +1,7 @@
+import {approach} from './wreckLayout.js'
 import {throughCave} from './passage.js'
 import {cenoteShots} from './cenoteLayout.js'
+import {local,world,interiorShots} from './stationLayout.js'
 import {shots} from './cameras.js'
 import {pathY,pathZ} from './layout.js'
 import {Vector3,MathUtils,CatmullRomCurve3} from 'three'
@@ -11,18 +13,37 @@ const direction=v=>({yaw:Math.atan2(v.x,-v.z),pitch:Math.asin(MathUtils.clamp(v.
 // Interpolating two opposite look-at targets can put the eye at its target.
 // Interpolate heading, elevation and focus distance separately to stay upright.
 export function flight(camera,target,source,shot,destination){
+  const a=local(camera.position),b=local(new Vector3(...shot[1]))
+  const room=p=>Math.abs(p.x)<3.5&&p.z>=-5&&p.z<0
+  const throat=p=>Math.abs(p.x-.24)<.47&&p.z>=0&&p.z<2.45
+  const doorway=interiorShots[0]
+  const porch=['Threshold',world(.24,2.02,2.45).toArray(),world(.24,2,-3).toArray(),58]
+  const via=[]
+  if(room(b)){
+    if(!room(a)&&!throat(a))via.push(porch)
+    if(a.z>-.35&&shot!==doorway)via.push(doorway)
+  }else if(room(a)||throat(a)){
+    if(a.z<-.36)via.push(doorway)
+    via.push(porch)
+  }
+  return sequence([...via,shot].map((step,i)=>()=>leg(camera,target,i?null:source,step,
+    step===shot?destination:null,step===doorway||room(local(camera.position))||throat(local(camera.position)))))
+}
+
+function leg(camera,target,source,shot,destination,indoors){
   const [,eye,look,fov]=shot
   const start=camera.position.clone(),finish=new Vector3(...eye)
-  const route=trailRoute(start,finish)
+  const canopy=[start,finish].some(p=>p.x>0&&p.z< -16.7)
+  const route=canopy?canopyRoute(start,finish):trailRoute(start,finish)
   const from=direction(target.clone().sub(start))
   const to=direction(new Vector3(...look).sub(finish))
   const delta=to.yaw-from.yaw
   const yaw=Math.atan2(Math.sin(delta),Math.cos(delta))
   const distance=start.distanceTo(finish)
-  const duration=560+Math.min(1260,54*distance+165*Math.abs(yaw))
+  const duration=indoors?1150+100*distance:canopy?850+Math.min(2900,92*route.getLength()):560+Math.min(1260,54*distance+165*Math.abs(yaw))
   const f0=camera.fov,a=source??full,b=destination??full
   const window={...a}
-  const lift=Math.min(1.05,0.065*distance)
+  const lift=canopy||indoors?0:Math.min(1.05,0.065*distance)
   return function sample(ms){
     const t=MathUtils.clamp(ms/duration,0,1)
     const u=t*t*t*(10+t*(-15+6*t))
@@ -32,7 +53,7 @@ export function flight(camera,target,source,shot,destination){
     else camera.position.lerpVectors(start,finish,u)
     camera.position.y+=lift*arch
     const theta=from.yaw+yaw*u
-    const phi=mix(from.pitch,to.pitch)-arch*Math.min(0.33,0.02*distance)
+    const phi=mix(from.pitch,to.pitch)-arch*(canopy?-.16:Math.min(0.33,0.02*distance))
     target.set(Math.sin(theta)*Math.cos(phi),Math.sin(phi),-Math.cos(theta)*Math.cos(phi))
       .multiplyScalar(mix(from.distance,to.distance)).add(camera.position)
     camera.fov=mix(f0,fov)
@@ -46,6 +67,21 @@ export function flight(camera,target,source,shot,destination){
     camera.lookAt(target)
     return {window,done:t===1,duration}
   }
+}
+
+function canopyRoute(start,finish){
+  const reverse=start.z<finish.z
+  const [a,b]=reverse?[finish,start]:[start,finish]
+  const points=[a]
+  if(a.z>=-8){
+    const outlet=new Vector3(6.76,8.39,-10.65)
+    points.push(...trailRoute(a,outlet).points.slice(1))
+  }
+  for(const p of approach){
+    if(p[2]<a.z-.05&&p[2]>b.z+.05)points.push(new Vector3(...p))
+  }
+  points.push(b)
+  return new CatmullRomCurve3(reverse?points.reverse():points)
 }
 
 // Route transfers through the turn on the east trail. A straight chord
@@ -107,6 +143,10 @@ export function caveFlight(camera,target,source,shot,destination,enter,at){
   }
   steps.push(()=>throughCave(camera,target,enter,at))
   if(shot!==last||destination)steps.push(()=>flight(camera,target,null,shot,destination))
+  return sequence(steps)
+}
+
+function sequence(steps){
   let sample=steps.shift()(),offset=0
   return ms=>{
     let result=sample(ms-offset)
@@ -116,6 +156,6 @@ export function caveFlight(camera,target,source,shot,destination,enter,at){
       sample=steps.shift()()
       result={at,...sample(ms-offset)}
     }
-    return {window:full,...result}
+    return {window:full,...result,duration:offset+result.duration}
   }
 }

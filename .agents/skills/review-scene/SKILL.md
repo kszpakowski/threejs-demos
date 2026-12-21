@@ -19,7 +19,13 @@ Read the [review protocol and assignment templates](references/protocol.md) when
 
 ## Read-only review assignments
 
-Include the [reviewer instructions](references/protocol.md#read-only-reviewers) in every assignment. Use the [independent brief](references/protocol.md#independent-review) for fresh reviewers. Read-only applies to the project. Reviewers may collect their own evidence and report findings in text. Only the main agent implements fixes or generates scene assets.
+For every round, including rechecks, assign exactly one [photorealism reviewer](references/protocol.md#photorealism-reviewer) for the complete set of views. Give that reviewer the specialist brief in place of the regional brief. Keep all other independent assignments open-ended and cover every region. All reviewers follow the same read-only rules.
+
+Include the [reviewer instructions](references/protocol.md#read-only-reviewers) in every assignment. Use the [independent brief](references/protocol.md#independent-review) for fresh regional reviewers. Read-only applies to the project. Reviewers may collect their own evidence and report findings in text. Only the main agent implements fixes or generates scene assets.
+
+## Reference coverage in every review
+
+Report missing angles and insufficient detail in writing, including on rechecks. Identify the source image, unresolved feature and perspective needed to reveal it. Distinguish missing evidence from a confirmed model defect. Only the main agent [generates missing views before modeling](../prepare-references/SKILL.md#references-before-detail-modeling). On recheck compare each new reference with its anchor and corresponding render, then report whether the original gap is resolved.
 
 ## Compare actual images
 

@@ -1,0 +1,364 @@
+import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {sideOpening,fanZ} from './stationLayout.js'
+import {paper} from './stationPaper.js'
+import {roomFinish} from './roomFinish.js'
+
+// 05A establishes the room, 05B the control faces, 05C the sleeping corner.
+// Dimensions in metres, station-local. Finished floor .74, writing surface 1.52.
+export function stationInterior(parent,actions,house,draw){
+  const room=new T.Group()
+  room.name='05 | Radio room'
+  parent.add(room)
+  const open={value:0},material=roomFinish(open,draw)
+  const fixed=[],V=(...v)=>new T.Vector3(...v),pi=Math.PI
+  let parts=fixed,seed=5021
+  const rnd=()=> (seed=seed*16807%2147483647)/2147483647
+  const oak=0x875332,dark=0x412518,iron=0x35312a,brass=0xc39857,nickel=0xc8bc9d,black=0x201e1a
+  function add(g,c,k=0){
+    if(g.index)g=g.toNonIndexed()
+    const n=g.attributes.position.count,color=new T.Color(c)
+    const rgb=new Float32Array(3*n)
+    for(let i=0;i<n;i++)color.toArray(rgb,3*i)
+    g.setAttribute('color',new T.BufferAttribute(rgb,3))
+    g.setAttribute('finish',new T.BufferAttribute(new Float32Array(n).fill(k),1))
+    parts.push(g)
+    return g
+  }
+  function box(c,x,y,z,w,h,d,k=1,r=0,rz=0){
+    const g=r?new RoundedBoxGeometry(w,h,d,2,r):new T.BoxGeometry(w,h,d)
+    return add(g.rotateZ(rz).translate(x,y,z),c,k)
+  }
+  const ball=(c,x,y,z,w,h=w,d=w,k=2)=>add(new T.SphereGeometry(1,20,14).scale(w,h,d).translate(x,y,z),c,k)
+  const disc=(c,x,y,z,r,d,k=2)=>add(new T.CylinderGeometry(r,r,d,40).rotateX(pi/2).translate(x,y,z),c,k)
+  const ring=(c,x,y,z,r,d)=>add(new T.TorusGeometry(r,d,8,48).translate(x,y,z),c,2)
+  function pipe(c,r,...pts){
+    const curve=new T.CatmullRomCurve3(pts.map(p=>V(...p)))
+    add(new T.TubeGeometry(curve,pts.length===2?1:pts.length*5,r,9),c,2)
+  }
+  function mount(name,p,build){
+    parts=[]
+    build()
+    const mesh=new T.Mesh(mergeGeometries(parts),material)
+    mesh.position.set(...p)
+    mesh.name=name
+    mesh.userData.mobile=true
+    room.add(mesh)
+    parts=fixed
+    return mesh
+  }
+  function sheet(kind,x,y,z,w,h,angle=0){
+    const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:paper(kind,draw),color:kind==='map'?0xfff9ef:0xecdac4}))
+    mesh.position.set(x,y,z)
+    if(kind==='log'){
+      const geo=new T.PlaneGeometry(w,h,52,10)
+      const p=geo.attributes.position
+      for(let i=0;i<p.count;i++){
+        const u=Math.abs(p.getX(i))*2/w
+        const rise=.019*Math.max(0,Math.sin(u*pi))**.65
+        p.setZ(i,rise+.005*u**3*(1+p.getY(i)*5))
+      }
+      geo.computeVertexNormals()
+      mesh.geometry.dispose()
+      mesh.geometry=geo
+    }
+    mesh.rotation.x=angle
+    room.add(mesh)
+  }
+  const pulse=t=>Math.sin(pi*t/5)**2
+  // Tongue-and-groove lining and collar beams.
+  for(let i=0;i<32;i++)box(i%2?0x80563c:0x73503b,0,.73,-.08-i*.155,6.93,.02,.153)
+  for(let i=0;i<16;i++){
+    const y=.83+.18*i
+    // Front lining wraps the two windows and meets the open door jambs.
+    const panels=i>=5&&i<12
+      ? [[-3.45,-2.865],[-1.275,-.26],[.74,1.585],[3.175,3.45]]
+      : i<12?[[-3.45,-.26],[.74,3.45]]:[[-3.45,3.45]]
+    for(const [a,b] of panels)box(0x909e79,(a+b)*.5,y,-.132,b-a,.177,.04,3)
+    box(i%2?0x97a277:0x9ca582,0,y,-4.78,6.86,.178,.044,3)
+    for(const x of [-3.41,3.41]){
+      if(i>=5&&i<12){
+        for(const [a,b] of sideOpening(x).panels)box(0x9aab87,x,y,(a+b)/2,.05,.178,b-a,3)
+      }else box(0x9aab87,x,y,-2.5,.05,.178,4.98,3)
+    }
+  }
+  for(const x of [-2.07,2.38]){
+    for(const s of [-1,1]){
+      box(oak,x+.82*s,2.25,-.11,.07,1.36,.137)
+      box(oak,x,2.25+.655*s,-.11,1.69,.06,.142)
+    }
+  }
+  for(const z of [-.29,-1.57,-2.51,-4.65]){
+    box(dark,0,3.57,z,6.86,.19,.16)
+    for(const s of [-1,1]){
+      if(z===-2.51)continue
+      box(dark,3.32*s,2.1,z,.12,2.78,.12)
+      box(oak,2.92*s,3.19,z,.13,1.14,.12,1,0,s*.85)
+    }
+  }
+  const bay=sideOpening(1)
+  for(const z of [bay.rear-.033,bay.front+.033])box(oak,3.37,2.25,z,.16,1.43,.078)
+  for(const y of [1.587,2.914])box(oak,3.37,y,bay.center,.18,.082,bay.width+.16)
+  for(const x of [-1.46,1.33]){
+    pipe(0x857052,.015,[x,2.03,-4.71],[x,3.26,-4.71],[x*.96,3.39,-4.71],[x*.81,3.4,-4.71])
+    box(iron,x,2.15,-4.7,.1,.14,.08,2,.009)
+  }
+  pipe(0x857052,.015,[-1.19,3.4,-4.71],[1.08,3.4,-4.71])
+  box(0xb78d5a,0,2.62,-4.74,2.04,1.19,.03)
+  sheet('map',0,2.62,-4.723,2.04,1.19)
+  for(const x of [-.99,.99])for(const y of [2.06,3.18])ball(iron,x,y,-4.713,.012)
+  const route=mount('River survey',[0,2.62,-4.71],()=>{
+    for(const [x,y] of [[-.546,.284],[.36,-.015],[-.059,-.363]])ring(0xff4821,x,y,0,.064,.007)
+  })
+  actions.add('chart',5,t=>{route.visible=t>0;route.scale.z=1+pulse(t);route.position.z=-4.71+.035*pulse(t)})
+  // Two pedestal desk and bentwood chair.
+  box(oak,0,1.48,-4.34,2.42,.08,.82,1,.014)
+  box(0xb6854f,0,1.494,-3.929,2.408,.009,.006,1,.002)
+  box(dark,0,1.395,-4.36,2.34,.09,.74)
+  for(const s of [-1,1]){
+    const x=s*.86
+    box(dark,x,1.09,-4.36,.56,.7,.74,1,.01)
+    for(let i=0;i<3;i++){
+      const y=.867+i*.222
+      box(oak,x,y,-3.974,.52,.21,.054,1,.009)
+      box(0x764427,x,y,-3.944,.47,.16,.012,1,.005)
+      pipe(brass,.011,[x-.077,y,-3.93],[x-.06,y-.02,-3.889],[x+.06,y-.02,-3.889],[x+.077,y,-3.93])
+    }
+    for(const z of [-3.73,-3.36])pipe(dark,.018,[-.3+s*.21,.74,z],[-.3+s*.16,1.19,z])
+  }
+  ball(oak,-.3,1.185,-3.54,.244,.04,.235,1)
+  ball(0xc4995b,-.3,1.213,-3.54,.21,.013,.21,4)
+  for(const r of [.16,.094])pipe(dark,.018,[-.3-r,1.17,-3.36],[-.3-r,1.57,-3.3],[-.3,1.67,-3.3],[-.3+r,1.57,-3.3],[-.3+r,1.17,-3.36])
+  // Three stacked transmitter stages.
+  for(const z of [-3.36,-3.73])pipe(oak,.011,[-.5,.9,z],[-.1,.9,z])
+  for(const x of [-.495,-.105])pipe(oak,.011,[x,.9,-3.36],[x,.9,-3.73])
+  box(iron,-1.62,1.67,-4.4,.69,1.86,.66,2,.02)
+  for(let j=0;j<3;j++){
+    const y=1.07+j*.597
+    box(0x686257,-1.62,y,-4.065,.626,.575,.045,2,.008)
+    box(black,-1.62,y+.125,-4.035,.243,.134,.023,2)
+    sheet('S',-1.62,y+.125,-4.022,.215,.105)
+    for(let i=0;i<7;i++)box(black,-1.62,y-.115-i*.017,-4.04,.403,.009,.009)
+    for(const x of [-1.86,-1.38]){
+      disc(black,x,y,-4.02,.038,.071)
+      pipe(nickel,.009,[x,y+.164,-4.04],[x,y+.155,-3.989],[x,y+.07,-3.989],[x,y+.064,-4.04])
+    }
+  }
+  // Recording deck with separate reel shafts.
+  box(black,-.747,1.806,-4.424,.608,.572,.35,2,.016)
+  box(nickel,-.747,1.596,-4.24,.597,.107,.027,2)
+  const reels=[-.895,-.599].map(x=>mount('Tape reel',[x,1.936,-4.2],()=>{
+    disc(iron,0,0,-.025,.138,.05)
+    disc(0xd0c8b7,0,0,0,.143,.009)
+    disc(iron,0,0,.008,.035,.017)
+    disc(brass,0,0,.021,.012,.02)
+    for(let i=0;i<3;i++){
+      const a=i*2*pi/3
+      box(black,.091*Math.cos(a),.091*Math.sin(a),.005,.074,.042,.005,2,.002,a)
+    }
+  }))
+  for(let i=0;i<6;i++)disc(i%2?nickel:iron,-.965+.087*i,1.59,-4.206,.024,.048)
+  pipe(0x583524,.005,[-.895,1.812,-4.22],[-.81,1.72,-4.22],[-.674,1.72,-4.22],[-.599,1.812,-4.22])
+  actions.add('tape',5,t=>{for(const r of reels)r.rotation.z=2*pi*(2*t-Math.sin(2*pi*t/5)*5/pi)})
+  // Analog receiver, dials with independent pointers.
+  box(iron,.02,1.752,-4.423,.74,.464,.42,2,.017)
+  sheet('panel',.02,1.752,-4.211,.722,.443)
+  for(const x of [-.32,.36])for(const y of [1.556,1.95]){
+    disc(nickel,x,y,-4.206,.008,.015)
+    box(iron,x,y,-4.197,.012,.002,.003,2)
+  }
+  for(let i=0;i<11;i++)box(black,-.24,1.786+i*.013,-4.207,.174,.008,.013,2,.002)
+  const needles=[]
+  for(const x of [-.037,.148]){
+    box(black,x,1.876,-4.204,.183,.124,.016,2,.006)
+    sheet(x<0?'S':'MHz',x,1.876,-4.194,.164,.099)
+    needles.push(mount('Pointer',[x,1.83,-4.19],()=>box(black,0,.034,0,.002,.07,.002)))
+  }
+  const knob=mount('Vernier',[.136,1.687,-4.175],()=>{
+    disc(brass,0,0,-.02,.098,.03)
+    ring(0xbe995a,0,0,.036,.091,.002)
+    disc(black,0,0,.005,.093,.069)
+    for(let i=0;i<48;i++){
+      const a=i*pi/24
+      pipe(iron,.002,[.093*Math.cos(a),.093*Math.sin(a),-.02],[.093*Math.cos(a),.093*Math.sin(a),.03])
+    }
+    box(nickel,0,.072,.041,.004,.03,.004)
+  })
+  for(const x of [-.234,-.107,.306])for(const y of [1.73,1.619]){
+    ring(brass,x,y,-4.192,.037,.002)
+    disc(nickel,x,y,-4.203,.036,.021)
+    disc(black,x,y,-4.173,.031,.053)
+    box(nickel,x,y+.015,-4.145,.002,.018,.002)
+  }
+  ball(0xff9325,.306,1.874,-4.194,.016)
+  actions.add('tune',5,t=>{
+    knob.rotation.z=-5*pulse(t)
+    needles.forEach((v,i)=>v.rotation.z=.55-.38*i-(1.14+.09*Math.sin(t*23+i))*pulse(t))
+  })
+  // Microphone, jointed enamel lamp, field log and mug.
+  // Separate base lip, neck, yoke and grille ribs catch window reflections.
+  ball(iron,.558,1.529,-4.114,.094,.009,.087)
+  for(const s of [-1,1]){
+    pipe(nickel,.006,[.558,1.696,-4.114],[.558+s*.061,1.725,-4.114],[.558+s*.061,1.813,-4.114])
+    ball(iron,.558+s*.057,1.813,-4.114,.009)
+  }
+  ball(nickel,.558,1.539,-4.114,.09,.019,.083)
+  pipe(nickel,.015,[.558,1.54,-4.114],[.558,1.795,-4.114])
+  box(nickel,.558,1.825,-4.114,.098,.172,.089,2,.042)
+  for(let i=-5;i<=5;i++)for(const x of [.538,.578]){
+    box(black,x,1.825+i*.011,-4.07-Math.max(0,Math.abs(i)-3)*.004,.032,.006,.007,2)
+  }
+  const enamel=0x516438
+  ball(enamel,.992,1.55,-4.244,.11,.03,.11)
+  for(const z of [-4.25,-4.22])pipe(brass,.01,[.99,1.56,z],[1.146,1.97,z],[.69,2.139,z])
+  for(const [x,y] of [[.99,1.56],[1.146,1.97],[.69,2.139]])disc(iron,x,y,-4.235,.022,.07)
+  add(new T.CylinderGeometry(.048,.139,.151,40,1,true).rotateZ(-.35).translate(.655,2.089,-4.235),enamel,2)
+  const bulb=new T.Mesh(new T.SphereGeometry(.041,24,16),new T.MeshBasicMaterial({color:0xfff2bf}))
+  bulb.position.set(.639,2.052,-4.235)
+  room.add(bulb)
+  add(new T.TorusGeometry(.139,.004,8,48).rotateX(pi/2).rotateZ(-.35).translate(.629,2.018,-4.235),brass,2)
+  // Microphone lead terminates behind the receiver. Lamp cord descends
+  // through the gap between desktop and rear wall.
+  pipe(black,.005,[.574,1.545,-4.156],[.698,1.526,-4.151],[.788,1.526,-4.241],[.58,1.526,-4.453],[.39,1.55,-4.50])
+  pipe(iron,.005,[1.06,1.546,-4.265],[1.098,1.526,-4.46],[1.068,1.528,-4.62],[1.184,1.549,-4.653],[1.253,1.441,-4.683],[1.3,1.61,-4.705],[1.33,2.08,-4.70])
+  box(0xe4c896,.11,1.53,-4.073,.535,.019,.273,1,.005)
+  sheet('log',.11,1.542,-4.073,.535,.274,-pi/2)
+  // Tangent to the crest of the right-hand page.
+  pipe(0x465432,.005,[.16,1.566,-4.121],[.314,1.566,-3.998])
+  pipe(0xb9874a,.005,[.314,1.566,-3.998],[.327,1.566,-3.988])
+  pipe(0xa04537,.005,[.327,1.566,-3.988],[.336,1.566,-3.981])
+  pipe(0xcca476,.003,[.16,1.566,-4.121],[.149,1.566,-4.13])
+  // Open enamel cup, rolled rim and recessed coffee.
+  add(new T.CylinderGeometry(.062,.054,.134,40,1,true).translate(-.38,1.587,-4.056),0xe4cda0,2)
+  add(new T.TorusGeometry(.062,.0036,8,48).rotateX(pi/2).translate(-.38,1.654,-4.056),dark,2)
+  add(new T.CylinderGeometry(.061,.061,.003,40).translate(-.38,1.631,-4.056),0x241309)
+  ring(0xc9af88,-.445,1.596,-4.056,.036,.007)
+  // Two lockers, vent slots, catches, tool boxes.
+  for(const x of [1.777,2.288]){
+    box(iron,x,1.713,-4.434,.51,1.946,.61,7,.012)
+    box(0x69734d,x,1.723,-4.113,.489,1.902,.034,7,.009)
+    for(let i=0;i<6;i++){
+      const y=2.57-i*.035
+      box(black,x,y,-4.092,.27,.012,.014)
+      box(0x838356,x,y+.012,-4.09,.272,.017,.024,2,.005)
+    }
+    for(const dy of [-.76,.76]){
+      const hinge=x+Math.sign(x-2)*.24
+      pipe(iron,.011,[hinge,1.68+dy,-4.087],[hinge,1.78+dy,-4.087])
+    }
+    const edge=x+.15*Math.sign(2-x)
+    pipe(brass,.012,[edge,1.56,-4.1],[edge,1.58,-4.046],[edge,1.692,-4.046],[edge,1.71,-4.1])
+    box(oak,x,2.765,-4.43,.418,.158,.463,2,.008)
+    box(dark,x,2.824,-4.43,.425,.014,.47)
+    box(brass,x,2.803,-4.19,.06,.049,.016,2)
+  }
+  for(const x of [2.615,3.319]){
+    pipe(0x958765,.023,[x,.74,-4.126],[x,1.16,-4.125],[x,1.185,-4.095],[x,1.185,-2.14],[x,1.16,-2.108],[x,.74,-2.108])
+    for(const z of [-4.11,-2.12])box(iron,x,.762,z,.068,.044,.074,2)
+  }
+  for(const z of [-4.12,-2.125])pipe(nickel,.019,[2.61,1.14,z],[3.32,1.14,z])
+  box(0x888052,2.967,1.181,-3.12,.69,.105,2.04,4,.048)
+  // Pin the piped seam to the canvas and pull the corners outward.
+  const pillow=new T.PlaneGeometry(1,1,44,32)
+  function cushion(u,v){
+    const puff=Math.pow(Math.max(0,(1-u*u)*(1-v*v)),.34)
+    const crease=Math.sin(20*u+6*v)*Math.abs(v)+.75*Math.sin(16*v-5*u)*Math.abs(u)
+    const hollow=Math.exp(-5*((u-.21)**2+(v+.1)**2))
+    return [2.945+u*(.29+.031*v*v)+.028*v,
+      1.235+puff*(.182+.023*crease-.068*hollow+.018*u),
+      -3.847+v*(.193+.036*u*u)-.032*u]
+  }
+  const points=pillow.attributes.position
+  for(let i=0;i<points.count;i++)points.setXYZ(i,...cushion(points.getX(i)*2,points.getY(i)*2))
+  pillow.computeVertexNormals()
+  add(pillow,0xbca888,4)
+  for(const s of [-1,1]){
+    pipe(0x887355,.005,...Array.from({length:15},(_,i)=>cushion(s,i/7-1)))
+    pipe(0x887355,.005,...Array.from({length:15},(_,i)=>cushion(i/7-1,s)))
+  }
+  // One continuous woven surface. Bend around the rails, then gather
+  // loose folds towards the uneven, fringed edge.
+  const blanket=new T.PlaneGeometry(1,1,96,60)
+  function drape(u,v){
+    const x=u*.705,edge=Math.abs(x),drop=Math.max(0,edge-.366)
+    const fold=Math.sin(19*v+8*x+1.4*Math.sin(12*x+3*v))+.58*Math.sin(33*v-6*x)
+    const bunch=Math.exp(-((x+.18)**2)*57)*(.5+.5*Math.cos(4*v+1.2))
+    const fall=drop*(1+.09*fold+.105*Math.sin(v*3.4))
+    const y=1.236+.006*(1+fold*.61)+.033*bunch+.008*v*v
+    const radius=.044
+    const bend=Math.min(drop/radius,pi/2)
+    const out=Math.min(edge,.366)+radius*Math.sin(bend)+drop*(.095+.061*fold)
+    return [2.967+Math.sign(x)*out,
+      y-radius*(1-Math.cos(bend))-Math.max(0,fall-radius*pi/2),
+      -2.459+.319*v+.031*Math.sin(x*5+.68*v)+.012*fold]
+  }
+  const cloth=blanket.attributes.position
+  for(let i=0;i<cloth.count;i++)cloth.setXYZ(i,...drape(2*cloth.getX(i),2*cloth.getY(i)))
+  blanket.computeVertexNormals()
+  add(blanket,0x948271,6)
+  for(let i=0;i<92;i++){
+    const [x,y,z]=drape(-1,2*i/91-1)
+    pipe(i%6?0xa69379:0x69543a,.0018,[x,y,z],[x-.012*Math.sin(i),y-.027-.03*rnd(),z+.009*Math.cos(17*i)])
+  }
+  for(const z of [-4.126,-2.108]){
+    const anchor=z+.34*Math.sign(-3-z)
+    pipe(0x897546,.012,[2.615,.81,z],[2.615,1.185,anchor])
+    for(const [y,end] of [[.81,z],[1.185,anchor]])
+      add(new T.CylinderGeometry(.017,.017,.013,16).rotateZ(pi/2).translate(2.592,y,end),iron,2)
+  }
+  // Epiphytes rooted in the sill.
+  for(const z of [-4.04,-3.878,-1.85,-2.75,-1.96]){
+    const x=3.302+.06*rnd(),length=.47+rnd()*1.08
+    const stem=Array.from({length:15},(_,j)=>[x+.044*Math.sin(j),2.932-length*j/14,z+.069*Math.cos(j*.54)])
+    pipe(0x53532a,.005,[3.46,2.94,z],...stem)
+    for(const [i,[a,b,c]] of stem.entries()){
+      const s=i%2?1:-1,size=.55+.65*rnd()
+      const leaf=new T.SphereGeometry(1,10,7).scale(.008,.076*size,.039*size).rotateX(-s*(.35+.68*rnd())).rotateY(.31*rnd())
+      add(leaf.translate(a,b-.04,c+.04*s),rnd()<.5?0x819c31:0x42581b,0)
+    }
+  }
+  box(dark,.2,3.52,-3.58,.12,.1,2.16)
+  pipe(iron,.021,[.2,3.56,fanZ],[.2,3.149,fanZ])
+  const fan=mount('Fan',[.2,3.147,fanZ],()=>{
+    ball(0xdac393,0,0,0,.146,.084,.146)
+    for(let i=0;i<3;i++){
+      const a=i*2*pi/3
+      add(new RoundedBoxGeometry(.646,.023,.148,2,.011).rotateX(.16).translate(.415,0,0).rotateY(a),0xe2cca1,2)
+    }
+  })
+  actions.add('fan',5,t=>fan.rotation.y=6*pi*(t/5-Math.sin(2*pi*t/5)/(2*pi)))
+  actions.add('shutters',5,t=>{open.value=pulse(t);house.userData.open(open.value)})
+  // A rooted patch beyond the east sill. Blade normals and ribs follow the
+  // same arc. This stays in world space with the rest of the clearing.
+  for(let i=0;i<7;i++){
+    const root=V(4.52+rnd(),.06,-4+rnd()*3.3)
+    const tip=root.clone().add(V(.52*rnd(),1.45+1.9*rnd(),rnd()-.5))
+    pipe(0x59682a,.017,root.toArray(),tip.toArray())
+    for(let j=0;j<5;j++){
+      const angle=2.4*j+i
+      const axis=V(.25*Math.sin(angle),.4+rnd()*.6,.82*Math.cos(angle))
+      const start=tip.clone().add(V(0,-j*.21,0))
+      const blade=new T.PlaneGeometry(1,1,6,14)
+      const p=blade.attributes.position
+      for(let k=0;k<p.count;k++){
+        const u=p.getY(k)+.5,v=p.getX(k)
+        const q=start.clone().addScaledVector(axis,u)
+        q.y-=u*u*.57
+        const width=v*.237*Math.sin(pi*u)
+        p.setXYZ(k,q.x+Math.abs(width)*.52,q.y+width*Math.cos(angle),q.z-width*.64)
+      }
+      blade.computeVertexNormals()
+      add(blade,rnd()<.48?0x839d3c:0x3f7129,5)
+    }
+  }
+  // Scattered dry leaflets, confined to the light well.
+  for(let i=0;i<38;i++){
+    const x=1.12+1.41*rnd(),z=-1.24-2.48*rnd()
+    add(new T.OctahedronGeometry(1).scale(.018,.004,.046*rnd()+.017).rotateY(6*rnd()).translate(x,.745,z),i%3?0x765221:0xad8041)
+  }
+  const mesh=new T.Mesh(mergeGeometries(fixed),material)
+  mesh.name='Station | Room and furniture'
+  room.add(mesh)
+  return room
+}

@@ -158,8 +158,8 @@ export function terraceWood(group){
   // Extend the straight chord into both banks beyond the visible contacts.
   const left=v(3.68,6.98,-18.68),right=v(9.6,8.91,-21.85)
   const chord=t=>left.clone().lerp(right,t)
-  const log=stem([chord(-0.09),left,chord(0.71).add(v(0,0.05,0.035)),right,chord(1.15)],
-    t=>0.116-0.047*t,0xb7af98,18,62)
+  const log=stem([chord(-0.09),left,chord(0.71).add(v(0,1.08,0.035)),right,chord(1.15)],
+    t=>0.213-0.107*t,0xb7af98,18,62)
   for(const t of [0.26,0.57,0.78]){
     const p=log.getPointAt(t)
     stem([p,p.clone().add(v(0.085,0.11,0.04)),p.clone().add(v(0.17,0.16,0.07))],

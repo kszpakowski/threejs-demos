@@ -1,0 +1,200 @@
+import {applyTexture} from '../procedural.js'
+import * as T from 'three'
+import {materialMap} from './materialAssets.js'
+import {origin,yaw,sideOpening} from './stationLayout.js'
+
+// Local lighting in the station frame. Keep the jungle's exposure and shadow
+// volume unchanged. The occlusion terms follow the desk, lockers and sill.
+export function roomFinish(open,draw){
+  const atlas=materialMap('station-finishes.jpg',new URL('./assets/station-finishes.jpg',import.meta.url),draw)
+  atlas.colorSpace=T.SRGBColorSpace
+  atlas.anisotropy=4
+  const bay=sideOpening(1)
+  let seed=672
+  const field=new T.DataTexture(Uint8Array.from({length:256*256},()=>256*(seed=seed*16807%2147483647)/2147483647),256,256,T.RedFormat)
+  field.wrapS=field.wrapT=T.RepeatWrapping
+  field.magFilter=T.LinearFilter
+  field.minFilter=T.LinearMipmapLinearFilter
+  field.generateMipmaps=field.needsUpdate=true
+  const frame=new T.Matrix4().makeRotationY(yaw).setPosition(origin).invert()
+  const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.72})
+  applyTexture(mat,'room-05','')
+  const compile=mat.onBeforeCompile
+  mat.onBeforeCompile=s=>{
+    compile(s)
+    s.uniforms.roomAtlas={value:atlas}
+    s.uniforms.sill={value:new T.Vector2(bay.center,bay.width/2)}
+    s.uniforms.grit={value:field}
+    s.uniforms.room={value:frame}
+    s.uniforms.opening=open
+    s.vertexShader='uniform mat4 room; attribute float finish; varying float kind; varying vec3 roomP; varying vec3 restP;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      kind=finish;
+      restP=position;
+      roomP=(room*modelMatrix*vec4(position,1.)).xyz;
+    `)
+    s.fragmentShader=`
+      uniform mat4 room;
+      uniform sampler2D roomAtlas;
+      uniform vec2 sill;
+      uniform sampler2D grit;
+      uniform float opening;
+      varying vec3 roomP;
+      varying vec3 restP;
+      varying float kind;
+      // Ray / box slab test along the projected sunlight, in room metres.
+      float clearRay(vec3 p,vec3 lo,vec3 hi){
+        vec3 ray=vec3(1.,.48,.47);
+        vec3 a=(lo-p)/ray,b=(hi-p)/ray;
+        float enter=max(max(a.x,a.y),max(a.z,.003));
+        float leave=min(min(b.x,b.y),b.z);
+        return 1.-smoothstep(.0,.026,leave-enter);
+      }
+      float grain(vec2 uv){return texture2D(grit,uv).r;}
+    `+s.fragmentShader.replace('#include <roughnessmap_fragment>',`
+      #include <roughnessmap_fragment>
+      vec3 p=roomP;
+      vec2 uv=vec2(restP.x+restP.z,restP.y+.47*restP.z);
+      float dirt=grain(uv*.52)*.36+grain(uv*.13)*.32+grain(uv*2.7)*.32;
+      float speck=grain(uv*3.1);
+      float wood=1.-step(.5,abs(kind-1.));
+      float steel=1.-step(.5,abs(kind-2.));
+      float wall=1.-step(.5,abs(kind-3.));
+      float linen=1.-step(.5,abs(kind-4.));
+      float wool=1.-step(.5,abs(kind-6.));
+      float fabric=linen+wool;
+      float locker=1.-step(.5,abs(kind-7.));
+      float streak=grain(uv*vec2(.038,1.6)+.007*grain(uv*.15));
+      if(p.y<.747)streak=.5+.38*(streak-.5);
+      float flake=smoothstep(.70,.77,dirt+.09*speck);
+      diffuseColor.rgb*=.58+.74*dirt+.52*(streak-.5)*(wood+wall);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.081,.026),flake*(.8*steel+.7*wall+.4*wood));
+      diffuseColor.rgb*=1.-wall*.42*smoothstep(.58,.8,grain(uv*vec2(.47,.043))*.5+dirt*.5);
+      // Project in metres along the face of each board. Mirror the swatch
+      // before sampling to keep both sides of repeat boundaries continuous.
+      vec3 plane=abs(normalize(cross(dFdx(restP),dFdy(restP))));
+      vec2 grainUV=plane.y>.6?restP.xz:(plane.x>.6?restP.zy:restP.xy);
+      if(wood>.5)grainUV*=vec2(.73,1.34);
+      else if(locker>.5)grainUV*=vec2(1.47,.56);
+      else grainUV*=vec2(.53,.73);
+      if(p.y<.747)grainUV.x+=.24*floor(-p.z/.155);
+      vec2 tile=1.-abs(mod(grainUV+vec2(.16,.29),2.)-1.);
+      if(wool>.5)tile=meshUV;
+      vec2 corner=.5*vec2(wall+wool,wood+wall);
+      vec3 wear=texture2D(roomAtlas,corner+.014+.472*tile).rgb;
+      float relief=dot(wear,vec3(.29,.57,.14));
+      if(wood>.5){
+        float age=smoothstep(.35,.8,grain(uv*.047));
+        diffuseColor.rgb*=mix(vec3(1.),wear*vec3(3.75,9.5,18.),.8);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.39,.25,.123),.22*age*flake);
+      }
+      if(wall>.5)diffuseColor.rgb=mix(diffuseColor.rgb,wear*vec3(.82,.94,.87),.86);
+      if(locker>.5)diffuseColor.rgb=wear*vec3(1.11,1.31,1.08);
+      if(wool>.5)diffuseColor.rgb=wear*vec3(1.27,1.25,1.23);
+      float patina=grain(uv*.072)*.36+dirt*.44+speck*.2;
+      if(steel>.5||locker>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.073,.018),.75*smoothstep(.635,.75,patina));
+      roughnessFactor=clamp(.65-.38*steel+.18*fabric-.25*wood+.32*(dirt-.5)+.2*flake,.19,1.);
+    `).replace('#include <normal_fragment_maps>',`
+      #include <normal_fragment_maps>
+      // Small relief from the same registered albedo and grain.
+      float micro=(wood+wall+locker+wool)*relief+.11*dirt;
+      normal=normalize(normal+vec3(-dFdx(micro),-dFdy(micro),0.)*.63);
+    `).replace('#include <opaque_fragment>',`
+      // Project each louvre onto surfaces along a common afternoon sun ray.
+      float run=3.45-p.x;
+      float h=p.y+.48*run-1.65;
+      float along=p.z+.47*run-sill.x;
+      float windowMask=(1.-smoothstep(sill.y-.06,sill.y+.03,abs(along)))*(1.-smoothstep(.57,.65,abs(h-.6)));
+      float slit=smoothstep(.13,.25,fract(h/.151))*(1.-smoothstep(.52+.3*opening,.78+.2*opening,fract(h/.151)));
+      float leafShadow=smoothstep(.26,.65,grain(vec2(h,along)*.028));
+      float mullions=smoothstep(.012,.036,abs(abs(along)-sill.y/3.));
+      float sunPatch=windowMask*slit*mullions*(.19+.93*leafShadow);
+      if(p.y<1.518){
+        sunPatch*=clearRay(p,vec3(-1.21,1.44,-4.75),vec3(1.21,1.52,-3.93));
+        for(int i=0;i<2;i++){
+          float x=i==0?-.86:.86;
+          sunPatch*=clearRay(p,vec3(x-.28,.74,-4.73),vec3(x+.28,1.44,-3.99));
+        }
+      }
+      // Diffuse sky through the lower slats on the fabric below the sill.
+      if(fabric>.5&&p.x>2.42){
+        sunPatch+=.92*slit*(.35+.72*leafShadow)*smoothstep(2.42,3.12,p.x);
+      }
+      float lamp=exp(-5.*length((p-vec3(.624,1.768,-4.15))*vec3(1.,.75,1.)));
+      float floorShade=smoothstep(.72,.99,p.y);
+      float windowLight=exp(-.51*length((p-vec3(3.46,2.44,sill.x))*vec3(1.,1.4,1.2)));
+      float base=.26+.25*floorShade+.83*windowLight;
+      vec3 n=inverseTransformDirection(normal,viewMatrix);
+      vec3 facing=mat3(room)*n;
+      float fill=.48+.52*max(0.,dot(facing,normalize(vec3(.94,.8,.42))));
+      base*=fill;
+      float edge=abs(fract((p.y-.74)/.18)-.5);
+      if(kind>2.5&&kind<3.5&&(p.z< -4.75||abs(p.x)>3.36)){
+        base*=1.-.84*smoothstep(.43,.5,edge);
+      }
+      if(p.y<.747){
+        float chair=length((p.xz-vec2(-.3,-3.54))*vec2(.95,1.15));
+        base*=.26+.74*smoothstep(.04,.44,chair);
+        base*=.31+.69*smoothstep(.02,.32,length(max(abs(p.xz-vec2(2.965,-3.11))-vec2(.354,.998),vec2(0.))));
+      }
+      if(p.y>1.515&&p.y<1.523&&abs(p.x)<1.22){
+        base*=.28+.72*smoothstep(.0,.115,length(max(abs(p.xz-vec2(-.33,-4.41))-vec2(.72,.212),vec2(0.))));
+        base*=.31+.69*smoothstep(.07,.133,distance(p.xz,vec2(.558,-4.114)));
+        base*=.31+.69*smoothstep(.05,.101,distance(p.xz,vec2(-.38,-4.056)));
+      }
+      float sheen=pow(max(0.,dot(reflect(-normalize(vec3(.86,.49,.5)),facing),normalize(mat3(room)*inverseTransformDirection(normalize(vViewPosition),viewMatrix)))),14.);
+      outgoingLight+=steel*sheen*vec3(.69,.56,.4);
+      base*=.62+.38*smoothstep(.0,.44,4.87+p.z+.24*wall);
+      base*=1.-.55*(1.-floorShade)*smoothstep(3.51,4.04,-p.z);
+      base*=1.-.48*(1.-floorShade)*smoothstep(2.26,2.65,p.x);
+      vec3 warmth=vec3(1.,.83,.56);
+      vec3 viewDir=normalize(mat3(room)*inverseTransformDirection(normalize(vViewPosition),viewMatrix));
+      vec3 ray=reflect(-viewDir,facing);
+      float roomAperture=smoothstep(.57,.98,ray.x);
+      float contact=1.;
+      if(p.y<.747){
+        contact*=.22+.78*smoothstep(-.05,.26,length(p.xz-vec2(-.3,-3.54))-.21);
+        contact*=.15+.85*smoothstep(0.,.39,3.98+p.z);
+        contact*=.24+.76*smoothstep(0.,.34,abs(p.x-2.96)-.31);
+      }
+      if(p.y>1.515&&p.y<1.523&&abs(p.x)<1.22){
+        contact*=.23+.77*smoothstep(.0,.075,length(max(abs(p.xz-vec2(-.33,-4.41))-vec2(.72,.212),vec2(0.))));
+        contact*=.21+.79*smoothstep(.077,.127,distance(p.xz,vec2(.558,-4.114)));
+        contact*=.24+.76*smoothstep(.05,.101,distance(p.xz,vec2(-.38,-4.056)));
+        contact*=.23+.77*smoothstep(.0,.044,length(max(abs(p.xz-vec2(.11,-4.073))-vec2(.266,.136),vec2(0.))));
+      }
+      float roomBeam=sunPatch*max(0.,dot(facing,normalize(vec3(1.,.48,.47))));
+      outgoingLight=outgoingLight*.43+diffuseColor.rgb*(base*vec3(.88,.77,.62)+warmth*(3.25*lamp+7.7*roomBeam));
+      float sheenMask=mix(.08+.19*smoothstep(.35,.68,grain(p.xz*.011)),1.,step(.751,p.y));
+      outgoingLight+=wood*warmth*(.014+.14*roomAperture)*sheenMask*(.62+.36*streak)*max(0.,facing.y);
+      if(steel>.5&&length((p-vec3(.558,1.724,-4.114))*vec3(1.,.42,1.))<.132){
+        float band=smoothstep(.04,.31,ray.y)+2.*roomAperture+.72*smoothstep(.83,.96,ray.z);
+        outgoingLight=outgoingLight*.21+diffuseColor.rgb*(.06+band)*vec3(.98,.97,.94);
+      }
+      outgoingLight*=contact;
+      // Rough, interrupted reflections of the daylight opening. The reflected
+      // ray meets the actual wall plane rather than following screen coordinates.
+      if(wood>.5 && facing.y>.72){
+        vec3 hit=p+ray*(3.46-p.x)/max(.001,ray.x);
+        float skyReflection=(1.-smoothstep(.52,1.18,abs(hit.y-2.25)))*(1.-smoothstep(.95,1.66,abs(hit.z-sill.x)));
+        float wet=smoothstep(.46,.69,.38*dirt+.62*grain(p.xz*.024));
+        float splash=wet*smoothstep(.3,1.94,p.x)*(1.-smoothstep(.75,.79,p.y));
+        outgoingLight+=contact*skyReflection*vec3(.78,.89,1.)*(.018+.52*splash)*(.34+.66*speck);
+        outgoingLight+=contact*warmth*lamp*smoothstep(.35,.76,patina)*.33;
+      }
+      if(steel>.5){
+        float stripe=smoothstep(.73,.98,ray.x)+.62*smoothstep(.84,.98,ray.z);
+        outgoingLight+=warmth*(.025+stripe*.45)*(.4+.56*speck)*max(.18,diffuseColor.r);
+      }
+      if(linen>.5)outgoingLight*=.79+.41*speck;
+      if(kind>4.5 && kind<5.5){
+        float rim=smoothstep(.47,.80,grain(uv*.017));
+        float rib=1.-smoothstep(.004,.024,abs(meshUV.x-.5));
+        float vein=pow(.5+.5*cos(104.*meshUV.y-18.*abs(meshUV.x-.5)),8.);
+        outgoingLight=diffuseColor.rgb*(1.07+2.35*rim+1.9*max(0.,facing.y)+.41*vein+rib);
+      }
+      #include <opaque_fragment>
+    `)
+  }
+  return mat
+}

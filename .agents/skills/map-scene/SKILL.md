@@ -5,6 +5,8 @@ description: Survey an existing scene before changing its extent or integrating 
 
 # Map a 3D Scene
 
+For a new location, survey only the existing scene and describe the proposed route and dimensions in words. Hand these constraints to [prepare-references](../prepare-references/SKILL.md#concepts-before-blockout) for concept generation before creating any new proxy, mesh or camera rig.
+
 Map the live scene root, old caps, actual boundary vertices, water height and free cross-section along both directions. Record a feasible path and the first shared sightline before choosing destination cameras. Follow [connected locations](../expand-scene/SKILL.md#connected-locations).
 
 For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.

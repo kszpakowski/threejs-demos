@@ -1,0 +1,337 @@
+import {wing as makeWing,wingPoint} from './wreckWing.js'
+import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {finish,wreckSurface} from './wreckSurface.js'
+import {flightInstruments} from './wreckInstruments.js'
+import {mount} from './wreckLayout.js'
+
+const pi=Math.PI, tau=2*pi
+const paint=0xd6c9a1, oxide=0xae4220, alloy=0x817762, dark=0x202421, brass=0xcb9b53
+const v=(...p)=>new T.Vector3(...p)
+export function wreck(group,actions){
+  const plane=mount(group)
+  const parts=[]
+  let surface=finish.metal,seed=69123
+  const rnd=()=> (seed=seed*16807%2147483647)/2147483647
+  function add(color,g,x=0,y=0,z=0,rx=0,ry=0,rz=0){
+    if(g.index)g=g.toNonIndexed()
+    g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz))).translate(x,y,z)
+    const tint=new T.Color(color)
+    const colors=new T.BufferAttribute(new Float32Array(g.attributes.position.count*3),3)
+    for(let i=0;i<colors.count;i++)colors.setXYZ(i,tint.r,tint.g,tint.b)
+    g.setAttribute('color',colors)
+    const uv=new T.BufferAttribute(new Float32Array(colors.count*2),2)
+    for(let i=0;i<colors.count;i++)uv.setX(i,surface)
+    g.setAttribute('uv',uv)
+    parts.push(g)
+  }
+  const box=(c,x,y,z,w,h,d,...rot)=>add(c,new T.BoxGeometry(w,h,d),x,y,z,...rot)
+  const pad=(c,x,y,z,w,h,d,r)=>add(c,new RoundedBoxGeometry(w,h,d,2,r),x,y,z)
+  const ring=(c,x,y,z,r,w)=>add(c,new T.TorusGeometry(r,w,6,40),x,y,z)
+  const disc=(c,x,y,z,r,d)=>add(c,new T.CylinderGeometry(r,r,d,32),x,y,z,pi/2)
+  function pipe(c,r,...points){
+    add(c,new T.TubeGeometry(new T.CatmullRomCurve3(points),points.length*3,r,6))
+  }
+  function sheet(c,...points){
+    const g=new T.BufferGeometry().setFromPoints(points)
+    g.setIndex([0,1,2,2,3,0])
+    g.computeVertexNormals()
+    add(c,g)
+  }
+  // Separate seed keeps added damage independent of the existing scatter.
+  let wearSeed=3437
+  const wear=()=> (wearSeed=wearSeed*16807%2147483647)/2147483647
+  // Developed skin panels. Window bays are holes between frames. The torn
+  // end is shared by adjacent strips but varies around the circumference.
+  const skin=(i,z,r=1.34)=>v(r*Math.cos(i*tau/48),r*Math.sin(i*tau/48),z)
+  const breaks=Array.from({length:48},(_,i)=>3.22+.22*Math.cos(i*.79)+.19*rnd()+.11*Math.sin(i*1.7))
+  const folds=breaks.map((_,i)=>1.34+.096*Math.sin(i*.72)+.09*(rnd()-.5))
+  const torn=i=>breaks[(i+48)%48]
+  const spar=(k,z)=>skin(k,z,1.31)
+  surface=finish.skin
+  for(let i=-24;i<24;i++){
+    const side=Math.sign(i+.5)*Math.min(Math.abs(i+.5),24-Math.abs(i+.5))
+    for(let j=0;j<7;j++){
+      const z=-2.5+j*.84
+      if(side>0&&side<4&&j<6){
+        // Fold a return around each opening instead of leaving a continuous slot.
+        for(const [a,b] of [[z,z+.093],[z+.747,z+.84]]){
+          sheet(paint,skin(i,a),skin(i+1,a),skin(i+1,b),skin(i,b))
+          sheet(0x958369,skin(i,b),skin(i+1,b),skin(i+1,b,1.25),skin(i,b,1.25))
+          sheet(0xc5ac7f,skin(i,a,1.25),skin(i+1,a,1.25),skin(i+1,b,1.25),skin(i,b,1.25))
+        }
+        continue
+      }
+      const color=side< -3?0x425855:side< -1?oxide:side<0?0xd89a41:paint
+      const end=k=>j===6?torn(k):z+.84
+      surface=finish.skin
+      if(j===6){
+        const edge=k=>skin(k,end(k),folds[(k+48)%48])
+        const a=edge(i),b=edge(i+1)
+        const crease=skin(i+.5,2.69+.14*rnd(),1.31+.05*rnd())
+        sheet(color,skin(i,z),skin(i+1,z),b,crease)
+        sheet(color,skin(i,z),crease,b,a)
+        // The liner tears back farther than the outer skin. Bent stringers,
+        // narrow foil strips and loose cables survive across that gap.
+        for(let l=0;l<3;l++){
+          const t=l/3,q=a.clone().lerp(b,t),r=a.clone().lerp(b,t+.3)
+          const dz=.036+wear()**2*.34,offset=wear()*.27-.19
+          const tip=skin(i+t+.06,q.z+dz,1.31+offset)
+          if(wear()>.24)sheet(l===0?alloy:color,q,r,skin(i+t+.21,r.z+dz*.68,1.3+offset),tip)
+          if(l===1&&i%3===0)pipe(dark,.009,skin(i,2.52,1.24),q,tip,tip.clone().add(v(.05,-.21*wear(),.04)))
+        }
+        if(rnd()<.42){
+          const flap=a.clone().lerp(b,rnd()).add(v(.12*rnd(),-.06,.06+.19*rnd()))
+          sheet(0x736345,a,b,flap,flap.clone().lerp(a,.38))
+        }
+        if(rnd()<.36)pipe(alloy,.011,spar(i,z),spar(i,2.92),skin(i,end(i),1.2+.22*rnd()))
+      }else sheet(color,skin(i,z),skin(i+1,z),skin(i+1,end(i+1)),skin(i,end(i)))
+      surface=finish.lining
+      const inner=k=>j===6?2.69+.38*(torn(k)-2.94):end(k)
+      sheet(0xc1aa80,spar(i,z),spar(i+1,z),spar(i+1,inner(i+1)),spar(i,inner(i)))
+    }
+    if(i%4===0&&(side<0||side>4))pipe(alloy,.016,skin(i,-2.5,1.29),skin(i,2.76,1.29))
+    surface=finish.skin
+    // Round lower nose with an open, raked windscreen above the dash.
+    const ribs=[[1.34,0,-2.5],[1.08,-.13,-3.22],[1.01,-.15,-3.46],
+      [.905,-.19,-3.68],[.79,-.23,-3.86],[.704,-.248,-3.97],
+      [.57,-.27,-4.12],[.4,-.285,-4.24],[.24,-.3,-4.31],[.012,-.31,-4.35]]
+    const nose=(index,k)=>{
+      const [radius,y,z]=ribs[k]
+      const point=skin(index,z,radius)
+      point.y=Math.min(point.y+y,[1.34,.14,.14,.124,.103,.08,.045,-.02,-.11,-.3][k])
+      return point
+    }
+    for(let k=0;k<ribs.length-1;k++){
+      if(side>0&&k===0)continue
+      const band=side< -3?0x344c51:side< -1?oxide:side<0?0xc39543:paint
+      sheet(k>=5?0x303738:band,nose(i,k),nose(i+1,k),nose(i+1,k+1),nose(i,k+1))
+    }
+    if(i>=0){
+      const roof=k=>v(.985*Math.cos(k*pi/24),1.03+.09*Math.sin(k*pi/24),-2.85)
+      sheet(paint,skin(i,-2.5),skin(i+1,-2.5),roof(i+1),roof(i))
+    }
+  }
+  surface=finish.metal
+  pipe(alloy,.049,v(-1,1.03,-2.85),v(0,1.12,-2.85),v(1,1.03,-2.85))
+  pipe(dark,.041,v(0,1.12,-2.85),v(0,.15,-3.21))
+  box(alloy,0,.136,-3.04,2.1,.05,.38)
+  for(let j=0;j<=6;j++){
+    const z=-2.5+j*.84
+    ring(0x756953,0,0,z,1.285,.035)
+    ring(alloy,0,0,z,1.342,.006)
+    for(let i=0;i<84;i++){
+      const angle=i*48/84
+      add(0x695a40,new T.IcosahedronGeometry(.011),...skin(angle,z+.024,1.341).toArray())
+      add(0x403628,new T.OctahedronGeometry(.012),...skin(angle,z,1.25).toArray())
+    }
+  }
+  for(const s of [-1,1]){
+    for(const y of [.052,.594]){
+      const x=s*Math.sqrt(1.71-y*y)
+      surface=finish.skin
+      box(paint,x,y,0,.11,.105,5.08,.0,0,s*y*.8)
+      surface=finish.metal
+      box(0x736047,x-s*.056,y,0,.016,.034,5.1,0,0,s*y*.8)
+      for(let n=0;n<57;n++)add(alloy,new T.IcosahedronGeometry(.009),x-s*.067,y,n*.089-2.5)
+      for(let j=0;j<6;j++){
+        const z=-2.08+j*.84,h=y<.1?.071:-.071
+        pipe(dark,.016,v(x-s*.02,y+2*h,z-.327),v(x,y+h,z-.29),v(x,y+h,z+.29),v(x-s*.02,y+2*h,z+.327))
+      }
+    }
+    // Continue the waist stripe around the lower flight deck. Narrow rolled
+    // flanges frame the shattered side windscreen and the rear corner post.
+    const corners=[v(s*1.337,0,-2.5),v(s*1.07,-.13,-3.23),v(s*1.067,.14,-3.22),v(s*1.327,.15,-2.5)]
+    surface=finish.skin
+    sheet(paint,...corners)
+    const header=[v(s*1.157,.665,-2.5),v(s*1.023,.698,-2.98),v(s,1.03,-2.85),v(s*.94,.96,-2.5)]
+    sheet(paint,...header)
+    surface=finish.metal
+    pipe(alloy,.028,header[0],header[1])
+    pipe(alloy,.032,corners[2],corners[3])
+    pipe(dark,.025,header[0],corners[3])
+    for(let i=0;i<9;i++){
+      const q=header[0].clone().lerp(header[1],i/9)
+      add(alloy,new T.IcosahedronGeometry(.012),q.x+.022*s,q.y+.038,q.z)
+    }
+    for(let j=0;j<6;j++){
+      const z=-2.08+j*.84
+      for(const d of [-1,1]){
+        const post=v(s*1.345,.08,z+d*.33)
+        pipe(alloy,.013,post,v(s*1.307,.31,post.z),v(s*1.216,.561,post.z))
+        for(let i=0;i<6;i++){
+          const y=.094+i*.088
+          const x=s*Math.sqrt(1.81-y*y)
+          add(dark,new T.IcosahedronGeometry(.009),x,y,z+d*.364)
+        }
+      }
+    }
+    pipe(dark,.024,corners[0],corners[1])
+    pipe(alloy,.05,v(s,1.03,-2.85),v(s*1.07,-.13,-3.22))
+    box(alloy,s*.94,-.77,.18,.056,.084,5.6)
+    for(let i=0;i<4;i++){
+      const dz=.16*wear(),x=s*(.88+.09*wear())
+      pipe(i%2?dark:alloy,.009,v(x,-.75,2.4),v(x,-.73,2.95),
+        v(x-.11*s,-.79,3.21+dz),v(x-.13*s,-1.03,3.51+dz),v(x-.07*s,-1.21,3.46+dz))
+    }
+    for(let n=0;n<7;n++){
+      const z=-2.5+.84*n
+      box(0x645539,s*1.22,.325,z,.04,.48,.046,0,0,s*.27)
+      for(let j=0;j<4;j++)add(dark,new T.IcosahedronGeometry(.012),s*(1.245-j*.031),.14+j*.117,z)
+    }
+  }
+
+  // Exposed longerons and the ragged remains of the roof overhang.
+  for(let j=0;j<16;j++){
+    const i=4+j,a=skin(i,3.01),b=skin(i+1,3.01)
+    const d=.32+.58*wear(),end=skin(i+.2,3.12+d,1.28+.105*wear())
+    pipe(alloy,.013,a,skin(i,3.22),end)
+    if(j%4===0)continue
+    surface=finish.skin
+    sheet(paint,a,b,skin(i+.92,3+d,1.27+.11*wear()),end)
+    surface=finish.metal
+    if(j%3===0)pipe(dark,.009,end,end.clone().add(v(.018,-.22,.025)),end.clone().add(v(-.035,-.44,.008)))
+  }
+  surface=finish.deck
+  for(let i=0;i<11;i++)box(i%2?0x534d3e:0x655f4e,0,-.87,-2.45+i*.52,1.958,.105,.51)
+  for(let i=0;i<13;i++){
+    const d=.39+.24*rnd()
+    box(i%2?0x534d3e:0x655f4e,(i-6)*.15,-.862,3.012+d*.5,.149,.089,d)
+  }
+  surface=finish.metal
+  for(const x of [-.78,-.31,.31,.78]){
+    box(alloy,x,-.81,.35,.052,.02,6.04)
+    for(let j=0;j<62;j++)discOnDeck(x,-2.56+j*.096)
+  }
+  function discOnDeck(x,z){
+    add(dark,new T.CylinderGeometry(.013,.012,.005,8),x,-.799,z)
+  }
+
+  // Low wing, sheared starboard spar and two radial engines.
+  for(const s of [-1,1]){
+    makeWing(s,{box,pipe,add,sheet,ring,disc,random:wear,
+      skin:()=>{surface=finish.skin},metal:()=>{surface=finish.metal}})
+    // Paired bucket seats, webbing, sticks and control wheels.
+    const seat=s*.59
+    const leather=0x6a462c
+    for(const d of [-1,1]){
+      const x=seat+d*.195
+      box(alloy,x,-.79,-1.47,.071,.06,.65)
+      for(const q of [-1,1])pipe(dark,.029,v(x,-.78,-1.47+.23*q),v(x,-.45,-1.47-.23*q))
+      pipe(alloy,.021,v(x,-.42,-1.16),v(x,-.31,-1.018),v(x,.32,-1.048))
+    }
+    box(dark,seat,-.451,-1.47,.49,.035,.56)
+    surface=finish.leather
+    pad(leather,seat,-.36,-1.49,.62,.18,.62,.08)
+    pad(leather,seat,.015,-1.16,.64,.8,.17,.078)
+    pad(0x453526,seat,.47,-1.16,.4,.23,.18,.07)
+    surface=finish.cloth
+    for(const sign of [-1,1]){
+      box(0xa58c60,seat+sign*.118,.066,-1.158,.063,.74,.19,0,0,-sign*.29)
+      box(0x433927,seat+sign*.064,-.136,-1.05,.078,.073,.018)
+      for(const d of [-1,1]){
+        box(brass,seat+sign*.064+d*.034,-.136,-1.034,.009,.073,.017)
+        box(brass,seat+sign*.064,-.136+.031*d,-1.034,.076,.011,.017)
+      }
+      pipe(0x392513,.008,v(seat+sign*.27,-.28,-1.08),v(seat+sign*.27,.17,-1.08),v(seat+sign*.238,.38,-1.08))
+    }
+    surface=finish.metal
+    box(alloy,seat,-.785,-2.15,.18,.08,.2)
+    pipe(dark,.036,v(seat,-.83,-2.15),v(seat,-.12,-2.04),v(seat,.016,-2))
+    pipe(0x29251d,.021,v(seat-.155,.113,-2),v(seat-.14,-.095,-2),v(seat,-.12,-2),v(seat+.14,-.095,-2),v(seat+.155,.113,-2))
+    box(alloy,seat,.01,-2,.32,.036,.04)
+    disc(0x705238,seat,.01,-1.983,.063,.062)
+    disc(0xcdba91,seat,.01,-1.95,.049,.01)
+    for(const d of [-.15,.15])add(dark,new T.SphereGeometry(.027,10,8),seat+d,.113,-2)
+  }
+  // Corroded windshield returns, seal, fasteners and dash gutter.
+  for(const x of [-1,0,1]){
+    const a=v(x,1.035,-2.85),b=v(x*1.045,.14,-3.22)
+    pipe(0x998360,.052,a,b)
+    for(const sign of [-1,1])pipe(dark,.01,a.clone().add(v(.045*sign,0,.025)),b.clone().add(v(.045*sign,0,.025)))
+    for(let j=0;j<9;j++)disc(0x473628,...a.clone().lerp(b,j*.117).add(v(0,0,.051)).toArray(),.012,.011)
+  }
+  for(let i=0;i<19;i++){
+    const x=i*.108-.97
+    disc(alloy,x,-.376,-2.544,.015,.045)
+    disc(dark,x,-.376,-2.517,.009,.012)
+    box(alloy,x,.113,-2.55,.069,.009,.034)
+  }
+  for(let k=0;k<94;k++){
+    const x=wear()*2-1,r=.014+.052*wear()
+    add(k%3?0x667126:0x434e17,new T.IcosahedronGeometry(r).scale(1,.51,1),x,.21,-2.78+.17*wear())
+  }
+  pad(0x45473f,0,-.32,-2.71,2.18,1,.27,.11)
+  pad(dark,0,.17,-2.69,2.22,.085,.38,.04)
+  flightInstruments(plane,actions,{box,disc,ring})
+  pad(0x363834,0,-.56,-2.1,.32,.6,1.19,.04)
+  for(let i=-1;i<=1;i++){
+    box(0x11110c,i*.083,-.255,-1.92,.048,.019,.36)
+    for(const side of [-.026,.026])box(alloy,i*.083+side,-.246,-1.92,.008,.022,.38)
+    pipe(alloy,.012,v(i*.083,-.3,-1.9),v(i*.083,-.1,-1.84))
+    add(i?dark:oxide,new T.SphereGeometry(.038,10,6),i*.083,-.1,-1.84)
+  }
+  for(let i=-8;i<=8;i++)disc(i%4?alloy:oxide,i*.106,-.41,-2.54,.026,.097)
+  // Freight secured against the low side, leaving the central aisle free.
+  for(const [z,x] of [[.39,.58],[2.35,.67]]){
+    surface=finish.plank
+    pad(0x806039,x,-.538,z,.555,.548,.82,.018)
+    for(let i=0;i<5;i++){
+      box(i%2?0x936035:0x80552f,x+(i-2)*.108,-.538,z+.413,.104,.53,.012)
+      box(0x8f6031,x+(i-2)*.108,-.26,z,.104,.012,.81)
+    }
+    for(const h of [-.755,-.32])box(0x996c3c,x,h,z+.42,.56,.066,.028)
+    surface=finish.metal
+    for(const side of [-1,1]){
+      box(alloy,x+side*.252,-.54,z+.435,.043,.55,.013)
+      for(const h of [-.75,-.53,-.32])disc(dark,x+side*.252,h,z+.445,.011,.01)
+      box(0x423827,x,-.54,z+side*.29,.574,.58,.046)
+    }
+    box(0x726437,x,-.53,z,.061,.581,.899)
+    for(const d of [-1,1]){
+      box(brass,x+d*.041,-.57,z+.46,.009,.093,.017)
+      box(brass,x,-.57+d*.041,z+.46,.081,.009,.017)
+    }
+    box(dark,x,-.57,z+.47,.061,.013,.012)
+  }
+  for(let i=0;i<5;i++){
+    const a=.06*rnd(),d=.18*rnd()
+    pipe(i%2?dark:0x735136,.008,v(-.79,1,1.66),v(-.94-a,.76,2.4),
+      v(-.97,.86,2.72+d),v(-.89-d,.66-i*.12,3+d),v(-.95-a,.35-i*.2,3.22+d),
+      v(-1.04-d,.43-i*.19,3.29+d),v(-1.17,.54-i*.13,3.04))
+  }
+
+  for(let i=0;i<8;i++){
+    const a=1.6+rnd()*1.08
+    pipe(i%3?dark:0x835533,.007,skin(a*48/tau,2.47,1.285),skin(a*48/tau,2.9,1.24),
+      skin(a*48/tau,3.02+rnd()*.38,.86+.36*rnd()),skin(a*48/tau,3.32+rnd()*.36,.85+.3*rnd()))
+  }
+  // Curled litter collects on the low side, the sill and the top of the wing.
+  surface=finish.leaf
+  for(let i=0;i<1120;i++){
+    const shelf=i<52,wing=i>=410&&i<620
+    const x=shelf?rnd()*1.92-.96:wing?1.26+rnd()*3.63:(rnd()<.63?1:-1)*.92*Math.pow(rnd(),.48)
+    const z=shelf?-2.8+.24*rnd():wing?-.05+.84*rnd():-.98+rnd()*4.34
+    const onWing=wing?wingPoint(1,x,z+.098):null
+    if(i>=620&&Math.abs(x)<.57)continue
+    const y=shelf?.214:wing?onWing.y:-.814
+    const w=.019+rnd()*.043,l=w*(1.5+rnd())
+    const g=new T.PlaneGeometry(1,1,4,5).rotateX(-pi/2)
+    const p=g.attributes.position
+    for(let j=0;j<p.count;j++){
+      const t=p.getZ(j)*2,u=p.getX(j)*2
+      p.setXYZ(j,u*w*(1-t*t),w*(.32*Math.abs(u)+.43*t*t),l*t)
+    }
+    g.computeVertexNormals()
+    add([0xb47c3d,0x684121,0x676132,0x936131][i%4],g,x,y+rnd()*.005,wing?onWing.z:z,0,rnd()*tau,0)
+  }
+  surface=finish.metal
+  for(let i=0;i<80;i++){
+    const a=2.4*i,z=-2.5+Math.floor(i/12)*.84
+    add(alloy,new T.OctahedronGeometry(.019),1.222*Math.cos(a),1.222*Math.sin(a),z)
+  }
+  const body=new T.Mesh(mergeGeometries(parts),wreckSurface())
+  body.name='Airframe and flight deck'
+  plane.add(body)
+}

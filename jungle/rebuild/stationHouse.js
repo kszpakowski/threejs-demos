@@ -1,11 +1,11 @@
-import {ridge,frontPitch,rearPitch,supports} from './stationLayout.js'
+import {sideOpening,ridge,frontPitch,rearPitch,supports} from './stationLayout.js'
 import {applyTexture} from '../procedural.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 // 04-stacja-a/b/c. Static shell, metres from the foot of the facade,
 // 7.78 × 4.88 × 7.86 incl. steps. Closest study is on the porch (~1 m).
-// Rear wall, back pitch and interior darkness behind the shutters are inferred.
+// Rear wall and back pitch are inferred. Both side windows open into room 05.
 export function stationHouse(group){
   let seed=4629
   const random=()=> (seed=seed*16807%2147483647)/2147483647
@@ -82,24 +82,23 @@ export function stationHouse(group){
 
   const blades=[]
   function shutter(x,y,w,h,panes,rows){
-    box(0x110e09,0,x,y,-.101,w+.051,h+.04,.026)
     for(const s of sides){
       box(0x81765b,boards,x+s*w/2,y,.008,.047,h+.065,.14)
       box(0x82775e,boards,x,y+s*h/2,.011,w+.05,.04,.143)
       box(0xaaa184,paint,x,y+s*(h/2+.033),.022,w+.075,.032,.055)
       for(const t of sides) nail(x+s*w/2,y+t*(h/2-.022),.079)
     }
-    if(panes===2) box(iron,boards,x,y,.01,.043,h,.157)
+    for(let i=1;i<panes;i++)box(iron,boards,x+w*(i/panes-.5),y,.01,.043,h,.157)
     for(let p=0;p<panes;p++){
       const cx=x+w*((p+.5)/panes-.5)
       for(let j=0;j<rows;j++){
         const cy=y+(h-.053)*((j+.5)/rows-.5)
-        const angle=.29+.42*(1-j/rows)**2
+        const angle=wall.elements[12]>3 && y<3 ? .13+.07*(1-j/rows) : .29+.42*(1-j/rows)**2
         const d=(h-.06)/rows*1.12
         const pivot=new T.Vector3(cx,cy,.001).applyMatrix4(wall)
         const axis=new T.Vector3(1,0,0).transformDirection(wall)
         blades.push({start:parts.length,pivot,axis})
-        box(0x413e35,slats,cx,cy,.001,w/panes-.037,.012,d,angle)
+        box(wall.elements[12]>3 && y<3 ? 0xb49764 : 0x413e35,slats,cx,cy,.001,w/panes-.037,.012,d,angle)
         box(iron,boards,cx,cy-d*.5*Math.sin(angle),.001+d*.5*Math.cos(angle),w/panes-.036,.018,.012,angle)
       }
     }
@@ -127,44 +126,20 @@ export function stationHouse(group){
     }
     if(s===1) box(sage,paint,.24,2.989,-.025,1,.138,.043)
     for(const x of windows) shutter(x,2.25,1.59,1.26,2,8)
-    // Dark backing reveals the fine shadow lines between lap boards.
-    if(s===1){
-      for(const [a,b] of [[-3.485,-.26],[.74,3.485]])
-        box(0x3c3828,0,(a+b)/2,2.153,-.164,b-a,2.866,.05)
-      box(0x30291d,0,.24,3.25,-.164,1,.7,.05)
-      // Recessed vestibule seen through the partly open door.
-      box(0x231e14,0,.24,2.94,-.8,1.1,.08,1.6)
-      for(const side of sides){
-        for(let j=0;j<13;j++)
-          box(0x423629,boards,.24+side*.52,.805+j*.17,-.8,.05,.166,1.6)
-        for(const z of [-.26,-1.34])box(0x423629,boards,.24+side*.46,1.82,z,.068,2.2,.085)
-      }
-      for(const y of [1.22,1.87]){
-        box(0x594634,boards,-.09,y,-.92,.31,.043,.9)
-        for(const z of [-.63,-1.18]){
-          box(iron,boards,-.19,y-.11,z,.067,.2,.04)
-          box(0x323022,boards,-.1,y+.14,z,.23,.23,.31)
-          box(0x64513c,boards,-.1,y+.264,z,.24,.027,.325)
-          box(iron,boards,.02,y+.19,z,.015,.083,.045)
-        }
-      }
-      box(0x16140f,0,.24,1.82,-1.6,1.1,2.2,.05)
-      for(let j=0;j<8;j++)box(timber,boards,.24,.715,-.1-j*.2,1.02,.04,.194)
-      box(0x433524,boards,.46,1.03,-1.22,.56,.58,.54)
-      box(0x624f35,boards,.46,1.33,-1.22,.58,.04,.56)
-    }else box(0x3c3828,0,0,2.153,-.164,6.97,2.866,.05)
+    if(s<0)box(0x3c3828,0,0,2.153,-.164,6.97,2.866,.05)
     for(const edge of sides) box(0x99987b,paint,edge*3.47,2.19,0,.103,2.94,.114)
 
     wall=new T.Matrix4().makeRotationY(s*Math.PI/2).setPosition(s*3.5,0,-2.5)
+    const {center,width}=sideOpening(s)
+    const offset=-s*(center+2.5)
     for(let i=0;i<16;i++){
-      if(s<0 && i>=5 && i<12){
-        siding(-2.5,-.795,i)
-        siding(.795,2.5,i)
+      if(i>=5 && i<12){
+        siding(-2.5,offset-width/2,i)
+        siding(offset+width/2,2.5,i)
       }else siding(-2.5,2.5,i)
     }
-    if(s<0) shutter(0,2.25,1.59,1.26,2,8)
-    else shutter(0,3.97,.62,.48,1,4)
-    box(0x332d21,0,0,2.155,-.161,4.99,2.87,.05)
+    shutter(offset,2.25,width,1.26,s>0?3:2,8)
+    if(s>0) shutter(0,3.97,.62,.48,1,4)
     for(let i=-24;i<=24;i++){
       const x=i*.103
       const top=ridge-.025-Math.abs(x)*(x*s>0?rearPitch:pitch)
@@ -207,13 +182,20 @@ export function stationHouse(group){
     const first=offsets[start],last=offsets[start+2]
     return {first,pivot,axis,xyz:position.array.slice(first*3,last*3),n:normal.array.slice(first*3,last*3)}
   })
-  let previous=0
+  let previous=0,opening=0
+  mesh.userData.open=value=>{
+    if(value===opening)return
+    opening=value
+    const saved=previous
+    previous=NaN
+    mesh.userData.rattle(saved)
+  }
   mesh.userData.rattle=value=>{
     if(value===previous)return
     previous=value
     const rotation=new T.Quaternion(),v=new T.Vector3()
     for(const {first,pivot,axis,xyz,n} of rest){
-      rotation.setFromAxisAngle(axis,value*.21*Math.sin(pivot.y*12))
+      rotation.setFromAxisAngle(axis,value*.21*Math.sin(pivot.y*12)-(pivot.x>3.45 && pivot.y<3 ? .36*opening : 0))
       for(let j=0;j<xyz.length;j+=3){
         const i=first+j/3
         v.fromArray(xyz,j).sub(pivot).applyQuaternion(rotation).add(pivot)

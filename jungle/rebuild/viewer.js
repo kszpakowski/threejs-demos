@@ -1,7 +1,8 @@
+import {beacon} from './wreckLayout.js'
 import {anchors} from './cenoteLayout.js'
 import {looseStone,spills} from './terraceLayout.js'
 import {Vector3,Vector4,MathUtils} from 'three'
-import {world,dishBase} from './stationLayout.js'
+import {world,dishBase,equipment} from './stationLayout.js'
 import {deck} from './layout.js'
 import {shots,zones} from './cameras.js'
 import {resolution} from './studies.js'
@@ -39,6 +40,10 @@ export function cameraPoints(camera,select){
     {button:document.querySelector('#stone'),eye:new Vector3(...looseStone),zone:zones.terraces},
     ...Object.entries(anchors).map(([id,p])=>({
       button:document.querySelector('#'+id),eye:new Vector3(...p),zone:zones.cenote
+    })),
+    {button:document.querySelector('#radio'),eye:beacon,zone:zones.wreck},
+    ...Object.entries(equipment).map(([id,p])=>({
+      button:document.querySelector('#'+id),eye:world(...p),zone:zones.interior
     })),
     ...pins]
   const caveMouth=new Vector3(-3.55,1.05,-3.5)

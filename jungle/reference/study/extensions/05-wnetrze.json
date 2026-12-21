@@ -1,0 +1,32 @@
+{
+  "location": "05 · Wnętrze stacji",
+  "status": "Concept only. External references informed the text via descriptions. No photo supplied to the generator.",
+  "sources": [
+    "https://commons.wikimedia.org/wiki/File%3AStudy_room%2C_Finca_Vigia%2C_Hemingway%27s_house%2C_Cuba%2C_2014-10-10.jpg",
+    "https://commons.wikimedia.org/wiki/File%3AWT_Station_DNAI.jpg",
+    "https://commons.wikimedia.org/wiki/File%3ARevox_A77_MkIV.jpg",
+    "https://commons.wikimedia.org/wiki/File%3AAbandoned_house_Window.jpg",
+    "https://n4cf.mdodd.com/photo4.html",
+    "https://www.pexels.com/photo/sunlight-through-window-blinds-creates-lines-29587162/",
+    "https://www.pexels.com/photo/plants-in-abandoned-window-opening-19195839/"
+  ],
+  "route": "station-c → yellow door → A → B or C → A → veranda. Proposed actions: tune receiver, play tape, inspect map, operate shutters and fan.",
+  "constraints": "Use stationHouse.js for actual dimensions. C exaggerates the side window (model 1.59 × 1.26 m). Treat dial lettering, map markings and small props as illustrative.",
+  "views": [
+    {
+      "file": "05-wnetrze-a.png",
+      "parent": null,
+      "prompt": "A single square photographic environment concept frame. Standing at the entrance of a forgotten 1978 tropical hydrology radio outpost deep in Mexican rainforest, looking into a single compact 7 m wide by 5 m deep timber room from the middle of its long front wall. Immersive eye level architectural editorial photograph 23mm, straight verticals. A thin sliver of chipped mustard yellow open door and brass knob at extreme left foreground only. Composition reads immediately: centered against the solid back wall a handsome battered teak operator's desk, pulled out bentwood chair, large faded cream topographic river map pinned directly above with red pencil circles and three tiny old field photos. On desk from left to right upright Revox A77 recorder with two silver reels, charcoal 1970s ham radio receiver with large black tuning knob, cream gauges and tabletop microphone, green anglepoise task lamp. Loose logbook, ceramic mug. Tall narrow grey rack of vintage DEBEG transmitters to left. Right rear corner two rusty green lockers, narrow army cot along right wall below a broken wooden louvered window with live tropical vines entering, slashes of warm sun and lime green foliage outside. Only right wall has a window in this view. Exposed dark timber roof trusses, iconic still cream three blade ceiling fan, faded pale celadon horizontal plank walls, surface mounted wiring, warm scuffed floorboards, patches of damp, a few leaves. Natural tropical daylight like a Cuban writer's study, sunlight stripes through louvers on floor, subtle dust in sun, gentle green bounce, open shadows. Evocative quiet human story, decades of humidity but remarkably intact. Extraordinary material realism, restrained film color, elegant layered composition, no people, no readable text, no overlays, no collage, no modern technology, no artificial lighting."
+    },
+    {
+      "file": "05-wnetrze-b.png",
+      "parent": "05-wnetrze-a.png",
+      "prompt": "Create one square photorealistic frame from a new camera position INSIDE the exact reference image, same instant, same natural warm color and material realism. This is a camera move only, lock architecture and prop placement. No people, watermark, overlays or captions. Intimate operator desk detail photograph. Step forward to just to the RIGHT of the bentwood chair, look diagonally LEFT down the tabletop at 30 degrees from frontal, slightly downward, close to the microphone at seated eye level. Fill the image with the black two-meter receiver with huge tuning knob in center, chrome microphone to its right foreground, open handwritten log and pencil below, enamel mug left, twin silver reels further left, left transmitter rack just glimpsed, chipped green task lamp entering upper right. The lower portion of the same topographic map with pins and photos recedes diagonally into left distance above the devices. Show fine hairline scratches, dust in dial glass, tiny calibration markings, woven cables and wrinkled paper fibers. 40mm lens, detailed focus across instruments. Ceiling, door, floor, cot and window out of frame."
+    },
+    {
+      "file": "05-wnetrze-c.png",
+      "parent": "05-wnetrze-a.png",
+      "prompt": "Create one square photorealistic frame from a new camera position INSIDE the exact reference image, same instant, same natural warm color and material realism. This is a camera move only, lock architecture and prop placement. No people, watermark, overlays or captions. Move camera to just in front of the bentwood chair and turn RIGHT about 70 degrees to look across the cot at the wooden slatted jungle window. The subject now is the sleeping corner with the entire narrow green military cot running from left (cream pillow at the foot of the twin rusty lockers in the back corner) to right foreground (same plaid wool blanket and metal foot of bed). Center the broken horizontal wooden slats and heart shaped vines, sunlit rainforest banana leaves and ferns beyond, delicate bands of sunlight on worn canvas and wet floor. At far LEFT foreground only, glimpse the right edge of the desk with its green articulated lamp, beyond it the two green lockers with boxes on top, a sliver of map on perpendicular wall. Strong parallax. 28mm lens, camera at chest height. Keep the intimate authentic atmosphere, emphasize the contrast of bright living greenery with the quiet abandoned room."
+    }
+  ]
+}
