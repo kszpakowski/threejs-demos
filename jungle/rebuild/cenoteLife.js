@@ -75,7 +75,7 @@ function vines(group,actions,rand){
     const colors=[],hue=.59+rand()*.83
     for(let j=0;j<=64;j++){
       const t=j/64,p=curve.getPointAt(t)
-      const width=(1+.14*sin(t*34)+.56*(1-t)**5)*(loose?1-t**3:1+.64*t**9)
+      const width=(1+.14*sin(t*34)+.56*(1-t)**5)*(loose?1-t**3:1-.73*t**12)
       for(let i=0;i<=8;i++){
         const k=j*9+i
         const q=v().fromBufferAttribute(position,k).sub(p)
@@ -106,7 +106,7 @@ function vines(group,actions,rand){
       path.push(v(.16+dx*.53,1.25+rand()*.52,dz*.59),
         v(base.x*.78+dx*.42,base.y+.05,base.z*.8+dz*.48),
         v(base.x+dx*.97,base.y*.57,base.z+dz*.93),
-        v(base.x+dx*1.14,.05,base.z+dz*1.14))
+        v(base.x+dx*1.21,-.19,base.z+dz*1.21))
     }
     root(path,loose?.009+rand()*.012:.017+.057*rand()**2,loose)
   }

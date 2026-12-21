@@ -22,14 +22,14 @@ function boulder([cx,cy,cz,rx,ry,rz],index){
     const pore=noise(27)
     const vein=Math.abs(noise(3.3)+.19*chip)
     const fissure=(1-smoothstep(vein,.01,.095))*smoothstep(layer,-.23,.33)
-    const r=1+.22*bulge+.096*layer+.059*chip+.024*pore-.072*fissure
+    const r=1+.22*bulge+.062*layer+.033*chip+.014*pore-.041*fissure
     const px=x*r*rx,py=y*r*ry,pz=z*r*rz
     const level=cy+py+.055*x-.036*z
     position.setXYZ(i,cx+px,level,cz+pz)
     const damp=1-smoothstep(level+.085*chip,.025,.25)
-    const moss=damp*smoothstep(noise(5)+pore*.36,-.52,.34)
-    const value=(1+.47*layer+.39*chip+.31*pore)*(1-.59*fissure)*(1-.32*damp)
-    color.push(value*(1-.53*moss),value*(.96-.33*moss),value*(.86-.65*moss))
+    const moss=damp*smoothstep(noise(5)+pore*.36,-.67,.22)
+    const value=(1+.34*layer+.26*chip+.25*pore)*(1-.59*fissure)*(1-.32*damp)
+    color.push(value*(1-.53*moss),value*(.96-.33*moss),value*(.86-.75*moss))
     uv.setXY(i,uv.getX(i)*2,uv.getY(i))
   }
   geo.setAttribute('color',new T.Float32BufferAttribute(color,3))

@@ -143,11 +143,15 @@ export function cenote(actions,edge,limestone){
     const flute=.14*sin(phase*15)+.09*sin(phase*31)-.105*runnel+.1*crinkle
     const r=1.05+flute+.23*sin(5*a)+.78*foot+1.84*t**4+.046*grain
     const shade=.96+flute*1.35+.46*crinkle+.24*grain-.47*runnel
-    return [-6.15+sin(a)*r,y,cos(a)*r-.34,i/140,j/75,
+    return [-6.15+sin(a)*r,y,cos(a)*r-.34,5*i/380,4*t,
       Math.max(.13,shade)*(.56+.44*T.MathUtils.smoothstep(y,0,.32))]
   })
-  const calcite=mineral(0xffa45d,limestone,.44)
-  calcite.bumpScale=.29
+  const calcite=new T.MeshPhysicalMaterial({
+    map:layers.calcite,normalMap:layers['calcite-normal'],
+    roughnessMap:layers['calcite-surface'],aoMap:layers['calcite-surface'],
+    clearcoat:.84,clearcoatRoughness:.17,clearcoatNormalMap:layers['calcite-normal'],
+    vertexColors:true,side:T.DoubleSide
+  })
   group.add(new T.Mesh(curtain,calcite))
   const beach=(x,z)=>.37*(x-4.12)-.021*(z+2.55)**2+.09*noise.noise(x*2,0,z*2)
     -.28*Math.max(0,4-x)**2
