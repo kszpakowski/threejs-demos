@@ -14,6 +14,8 @@ Identify the target time, weather, key direction, shadow softness, ambient tint 
 
 At a region boundary verify shadow coverage and texel density, indirect light sampling and the extent of existing atmospheric effects. Check the old view after moving or resizing those systems. For localized haze compare near details, midground silhouettes and distant contrast at equal exposure. Inspect the return direction and watch for doubled fog where passes overlap.
 
+If a highlight fails on one surface under otherwise correct light, isolate roughness and normal response before adjusting global exposure. The coordinator can use [author-material](../author-material/SKILL.md) to evaluate reuse, procedural baking or generated texture sources. Reviewers only recommend changes under the [read-only review protocol](../review-scene/references/protocol.md).
+
 ## Independent check
 
 Give a reviewer the reference and matched full render, plus crops of a bright and dark material. Ask them to rank contrast and color errors independently. Return a fixed-exposure comparison after the correction, including the protected dark region.

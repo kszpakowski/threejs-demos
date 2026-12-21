@@ -2,6 +2,12 @@
 
 Use subagents when requested or authorized for the current task and available. Respect the user's preferred number, scope and review depth. For a small correction a single focused reviewer may suffice. When working solo, separate implementation and inspection, apply the same evidence checks and identify the review as your own.
 
+## Read-only reviewers
+
+Copy this instruction into every review and recheck brief so isolated reviewers receive it too.
+
+> Inspect only supplied images, maps, code and measurements. Return text findings only. Do not generate content, run generators or captures, make crops, edit files or delegate. Request missing evidence from the coordinator. If a surface mismatch survives a geometry and lighting check, recommend the relevant capability of [author-material](../../author-material/SKILL.md) for procedural baking or coordinated PBR maps, or imagegen for an original tileable source. Identify the crop, channel, physical scale if known and a visible pass condition. The coordinator decides and performs generation.
+
 ## Decide who owns what
 
 The coordinator reads the brief, preserves user exclusions and owns shared transforms, routing, scene registration, common shaders, random seeds, final integration and acceptance. Give one builder each independent asset or bounded region when parallelism helps. Avoid parallel edits to the same functions, generated outputs or capture labels. Resolve shared interfaces first. If two changes depend on each other, schedule the dependency first.

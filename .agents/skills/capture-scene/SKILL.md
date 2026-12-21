@@ -17,6 +17,8 @@ Resolve the active build, target renderer, viewport, drawing buffer scale, aspec
 
 When adding camera IDs, check direct URLs, controls, overlay sources, proxy mode, automated capture and built asset paths together. Derive expected projection counts from the camera and crop registries while separately asserting the original IDs still exist. Save the pose and reference ID with each revision. Mark superseded frames when reframing a shot.
 
+When a review needs missing channel previews, send the evidence request to the coordinator. Keep the capture baseline unchanged. The coordinator can use [author-material](../author-material/SKILL.md) to evaluate reuse, procedural baking or generated texture sources. Reviewers only recommend changes under the [read-only review protocol](../review-scene/references/protocol.md).
+
 ## Independent check
 
 Assign capture integrity separately from art review. Ask the verifier to check IDs, reference pairing, revisions and a toggle round trip. Give the visual reviewer only verified pairs and one control. If rendering is unavailable, identify archived evidence explicitly.

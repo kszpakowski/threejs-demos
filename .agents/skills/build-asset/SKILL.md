@@ -12,6 +12,8 @@ Write a short asset brief with reference and crop IDs, intended scale, closest c
 3. Validate orientation, units, transforms, UV conventions, normals, seams, support points and collision if applicable. Fit attachments before surface polish. Reuse shared pivots and boundaries.
 4. Integrate the model, materials and required passes. Instance repeated parts where appropriate. Preserve independently animated parts. Check shadow, reflection and depth silhouettes and any lower-detail transition. Return the asset path, dimensions, attachment points, before and after frames and measured cost if available.
 
+When the silhouette matches but a close-up reads as plastic or faceted, separate missing relief from shading before adding subdivisions. The coordinator can use [author-material](../author-material/SKILL.md) to evaluate reuse, procedural baking or generated texture sources. Reviewers only recommend changes under the [read-only review protocol](../review-scene/references/protocol.md).
+
 ## Independent check
 
 For a group of assets assign one builder per independent model. Assign a separate reviewer the source crop, proxy and neutral render. Ask them to identify a shape error that would still be visible without textures. Recheck the finished model in its surrounding scene.

@@ -1,11 +1,19 @@
 ---
 name: author-material
-description: Design or repair PBR and procedural materials, coordinated texture maps, projection, wear and shading on existing 3D geometry.
+description: Design or repair PBR and procedural materials, generate aligned texture maps, projection, wear and shading on existing 3D geometry.
 ---
 
 # Author a 3D Material
 
 Use a neutral render to isolate geometry problems first. Gather a material crop, physical scale, expected finish and lighting reference. Inspect existing material families and target renderer conventions before adding maps.
+
+## Select the source
+
+The coordinator checks the nearest reference crop against existing maps. For missing detail, choose a reproducible procedural bake for correlated height, tangent normals and roughness, or use the imagegen skill when available for an original seamless, evenly lit color source. Derive related channels in registration. Keep physical scale and orientation fixed. Record which files were generated, reused or derived, the generator or prompt, and the consuming shader inputs. Distinguish runtime shading from newly produced maps.
+
+Review subagents work read-only. They can recommend these options with a crop, missing property and visible acceptance test. Only the coordinator initiates generation or baking. Follow the [review protocol](../review-scene/references/protocol.md).
+
+## Validate the material
 
 - Choose base color without baked directional lighting, roughness for highlight spread and metalness by surface composition. Check color transforms for color images and linear sampling for data. Record packed channels, tangent handedness, normal orientation, tiling and scale.
 - Use normals for small relief, displacement for geometry changes with sufficient tessellation and opacity masks for cutouts. Validate matching displacement and coverage in shadow, depth and reflection passes. Avoid multiplying the same occlusion twice.

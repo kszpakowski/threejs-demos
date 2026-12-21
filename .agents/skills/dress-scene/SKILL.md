@@ -14,6 +14,8 @@ Read use patterns before filling space. Identify the focal silhouette, negative 
 
 For critical views, test a bundle of sightlines from each lens to the edges and center of required features. A clear camera position can still face an intervening trunk or prop. Account for the full transformed size, wind range and existing scatter. Retain intentional framing. Prefer local placement changes that survive a reverse view over hiding individual objects for one pose.
 
+When repeated assets share implausibly uniform wear, foliage cutouts or deposits, check the source maps at the nearest view. The coordinator can use [author-material](../author-material/SKILL.md) to evaluate reuse, procedural baking or generated texture sources. Reviewers only recommend changes under the [read-only review protocol](../review-scene/references/protocol.md).
+
 ## Independent check
 
 Assign one reviewer the task of finding repeated patterns and another the task of tracing the usable path when both matter. Ask for locations and evidence before accepting extra props. Verify the corrected local cluster and the full composition.

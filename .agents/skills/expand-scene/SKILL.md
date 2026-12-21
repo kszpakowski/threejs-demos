@@ -20,6 +20,8 @@ Write a short scope line such as “Region [ID] via [entry], sources [files], pr
 - When research is part of the task, search local place names and regional languages for actual photographs, alternative angles, material details and scale cues. Record source links and useful features. Separate descriptions, inspected photos and files actually supplied to the generator. Translate inspirations into compatible spatial and material properties.
 - Follow [prepare-references](../prepare-references/SKILL.md) for missing views or a camera GIF. Sketch entrances, exits, elevation changes, stable landmarks and light. For generated views anchor each to the approved wide image. Check approach, side and return parallax. Preserve prompts, parent files, camera notes and the gallery. Treat inferred details as provisional.
 
+At a new boundary compare the inherited surfaces with close references and flag material families missing from the existing library. The coordinator can use [author-material](../author-material/SKILL.md) to evaluate reuse, procedural baking or generated texture sources. Reviewers only recommend changes under the [read-only review protocol](../review-scene/references/protocol.md).
+
 ## Build the selected extension
 
 1. Freeze old views and capture an unchanged control. Define shared dimensions, position, tangent, elevation, materials, access, visibility and performance constraints at the join. Assign one owner for shared boundaries, seeds, cameras and registration.

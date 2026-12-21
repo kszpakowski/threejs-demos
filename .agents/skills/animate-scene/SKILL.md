@@ -12,6 +12,8 @@ Identify drivers, responders, attachment frames, collision surfaces, time units 
 3. Capture rest, mid-cycle, extremes and return. Test play, pause, resume, deterministic seek, reset and slow frames. Check time-based movement across frame rates and variable intervals. Test reduced motion behavior where relevant.
 4. For reported intersections identify participants and timestamp. Use broad bounds before triangle or swept tests. Retain the failing instant and sample neighboring cycles. State tested time span and sampling limits. Do not infer continuous collision freedom from isolated frames.
 
+If glints slide over a moving surface, check rest coordinates first. If breakup is still missing, identify the required surface masks. The coordinator can use [author-material](../author-material/SKILL.md) to evaluate reuse, procedural baking or generated texture sources. Reviewers only recommend changes under the [read-only review protocol](../review-scene/references/protocol.md).
+
 ## Independent check
 
 Give the motion reviewer a timed sequence and the intended behavior. Ask them to identify a visible failure time and affected support. Assign an independent timing check when slow frames are implicated. Compare the corrected sequence at matching phases.

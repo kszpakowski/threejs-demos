@@ -11,6 +11,10 @@ Identify the requested lens. A fidelity review compares exact landmarks. A reali
 
 Read the [review protocol and assignment templates](references/protocol.md) when coordinating independent agents, running a second pass or handling several subjects. If acting as a reviewer, return your own assessment directly. Do not recruit another layer of reviewers.
 
+## Read-only review assignments
+
+Include the [reviewer instructions](references/protocol.md#read-only-reviewers) in every initial and follow-up assignment, including those with no inherited context. Reviewers may recommend [author-material](../author-material/SKILL.md) or imagegen for missing surface detail. They inspect supplied evidence only and return findings in text. They never generate assets, renders, crops, maps or code, edit files or delegate. Ask the coordinator for missing evidence.
+
 ## Compare actual images
 
 1. Open the source and current render. Match lens, pose, crop, aspect, scale and exposure where known. Identify mismatches in the comparison itself. If one input is missing, narrow the claim to what the available evidence shows.
