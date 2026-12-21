@@ -1,3 +1,4 @@
+import {anchors} from './cenoteLayout.js'
 import {looseStone,spills} from './terraceLayout.js'
 import {Vector3,Vector4,MathUtils} from 'three'
 import {world,dishBase} from './stationLayout.js'
@@ -36,7 +37,11 @@ export function cameraPoints(camera,select){
     {button:document.querySelector('#door'),eye:world(.668,1.79,.135),zone:zones.station},
     {button:document.querySelector('#surge'),eye:new Vector3(...spills[3].slice(0,3)),zone:zones.terraces},
     {button:document.querySelector('#stone'),eye:new Vector3(...looseStone),zone:zones.terraces},
+    ...Object.entries(anchors).map(([id,p])=>({
+      button:document.querySelector('#'+id),eye:new Vector3(...p),zone:zones.cenote
+    })),
     ...pins]
+  const caveMouth=new Vector3(-3.55,1.05,-3.5)
   let enabled=true
   function visible(reference){
     nav.hidden=reference||!enabled
@@ -75,6 +80,7 @@ export function cameraPoints(camera,select){
       const hidden=index===active || (zone!==activeZone && !entry)
       if(button.hidden!==hidden)button.hidden=hidden
       if(hidden)return
+      if(entry&&zone===zones.cenote&&activeZone!==zone)eye=caveMouth
       clip.set(eye.x,eye.y,eye.z,1).applyMatrix4(camera.matrixWorldInverse)
       const behind=clip.z>=-camera.near
       const lateral=clip.x

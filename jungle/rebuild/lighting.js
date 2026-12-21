@@ -45,7 +45,7 @@ export function lightModels(scene,models,camera,sun,renderer,redraw){
   renderer.shadowMap.autoUpdate=false
   renderer.shadowMap.needsUpdate=true
   return {
-    ao,mist,angle,
+    ao,mist,angle,karst,
     draw(refresh=true){
       if(refresh)ao.dirty=true
       ao.render(renderer,mist.enabled)

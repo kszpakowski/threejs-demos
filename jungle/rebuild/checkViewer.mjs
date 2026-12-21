@@ -5,7 +5,7 @@ import {shots} from './cameras.js'
 import {studies,resolution} from './studies.js'
 
 const bridge={style:{setProperty(){}},toggleAttribute(){}}
-const actions={dish:'station',door:'station',surge:'terraces',stone:'terraces'}
+const actions={dish:'station',door:'station',surge:'terraces',stone:'terraces',roots:'cenote',pebble:'cenote',shoal:'cenote',bats:'cenote'}
 const buttons=Object.fromEntries(Object.keys(actions).map(id=>['#'+id,{...bridge,style:{...bridge.style}}]))
 const pins=[]
 const nav={append:b=>pins.push(b)}

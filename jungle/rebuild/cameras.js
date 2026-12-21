@@ -1,4 +1,5 @@
 // Fixed world coordinates, in metres. Cameras are estimates, not measured poses.
+import {cenoteShots} from './cenoteLayout.js'
 import {terraceShots} from './terraceLayout.js'
 import {stationShots} from './stationLayout.js'
 const bridgeShots = [
@@ -11,14 +12,14 @@ const bridgeShots = [
   ['Upstream', [5.38,7.68,-6.37], [0.55,4.52,-0.97], 66.5],
   ['Return', [0.42,5.87,18.62], [0,3.91,0], 48],
 ]
-export const zones={bridge:bridgeShots,station:stationShots,terraces:terraceShots}
+export const zones={bridge:bridgeShots,station:stationShots,terraces:terraceShots,cenote:cenoteShots}
 export const shots=Object.values(zones).flat()
 export function shotCode(i){
   const key=shots[i][4]
   if(!key)return String(i+1).padStart(2,'0')
-  return (key.startsWith('terraces-')?'T':'')+key.at(-1).toUpperCase()
+  return (key.startsWith('terraces-')?'T':key.startsWith('cenote-')?'C':'')+key.at(-1).toUpperCase()
 }
 export function conceptPath(key){
-  const prefix=key.startsWith('terraces-')?'01-tarasy':'04-stacja'
+  const prefix=key.startsWith('terraces-')?'01-tarasy':key.startsWith('cenote-')?'02-cenota':'04-stacja'
   return '../reference/study/extensions/'+prefix+'-'+key.at(-1)+'.png'
 }

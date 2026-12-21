@@ -30,7 +30,7 @@ try{
     }
     assert(page.url().endsWith('#'+shot))
     const ids=await page.locator('[data-action]:visible').evaluateAll(nodes=>nodes.map(n=>n.id))
-    assert.deepEqual(ids,shot.startsWith('station')?['dish','door']:shot.startsWith('terraces')?['surge','stone']:['load'])
+    assert.deepEqual(ids,shot.startsWith('cenote')?['roots','pebble','shoal','bats']:shot.startsWith('station')?['dish','door']:shot.startsWith('terraces')?['surge','stone']:['load'])
     await page.locator('#reference img').evaluate(img=>img.decode())
   }
   const read=()=>page.locator('canvas').evaluate(canvas=>canvas.toDataURL())
@@ -41,14 +41,16 @@ try{
     return data
   }
   for(const [id,shot,ms] of [['dish','station-a',[1800,4100]],['door','station-c',[1200,2600,3900]],
-    ['surge','terraces-a',[2000,6000,9400]],['stone','terraces-b',[700,1370,2090]]]){
+    ['surge','terraces-a',[2000,6000,9400]],['stone','terraces-b',[700,1370,2090]],
+    ['roots','cenote-a',[210,850]],['shoal','cenote-b',[440,1450]],
+    ['pebble','cenote-c',[420,1210,1890]],['bats','cenote-a',[700,2100]]]){
     await select(shot)
     await key('r')
     await page.screenshot({path:join(dir,id+'-ui.png')})
     const rest=await save(id+'-rest')
     const button=page.locator('#'+id)
-    if(id==='door')await button.press('Enter')
-    else if(id==='stone')await button.tap()
+    if(id==='door'||id==='roots')await button.press('Enter')
+    else if(id==='stone'||id==='pebble')await button.tap()
     else await button.click()
     assert.equal(await page.locator('#play').getAttribute('aria-pressed'),'true')
     await step(20)
@@ -72,13 +74,23 @@ try{
   await select('view-1')
   await page.setViewportSize({width:320,height:568})
   await step(100)
-  for(const shot of ['station-a','station-b','terraces-a','terraces-c','view-1']){
+  for(const shot of ['station-a','station-b','terraces-a','terraces-c','cenote-a','cenote-b','cenote-c','view-1']){
     await select(shot)
     await page.screenshot({path:join(dir,shot+'-narrow.png')})
     await key('v')
     assert(await page.locator('nav').isHidden())
     await key('v')
   }
+  await page.clock.resume()
+  await page.goto(new URL('/jungle/rebuild/?still#cenote-b',page.url()).href)
+  await page.reload()
+  await waitForAssets(page)
+  await select('cenote-b')
+  await key('Space')
+  assert(await page.locator('#reference').isVisible())
+  assert(await page.locator('#reference img').evaluate(i=>i.naturalWidth>0&&i.src.endsWith('02-cenota-b.png')))
+  await key('Space')
+  await select('view-1')
   assert.deepEqual(errors,[])
   writeFileSync(join(dir,'frames.json'),JSON.stringify({viewport,frames},null,2))
 }finally{await browser.close()}
