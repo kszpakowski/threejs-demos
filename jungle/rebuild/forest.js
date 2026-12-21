@@ -97,9 +97,12 @@ export function forest(scene,redraw,cliff,trails) {
       }
     }
     // Place roots above the new passage while retaining the canopy height.
-    if(z< -10 && z> -21 && x< -2 && x> -14 && y<5.4){
-      h=Math.max(2.1,h+y-5.4)
-      y=5.4
+    // The last bend meets the taller chamber roof. Allow for the buried
+    // trunk foot and keep attached limbs above the vault too.
+    const cap=5.4+3.45*T.MathUtils.smoothstep(-z,16,18.3)
+    if(z< -10 && z> -21 && x< -2 && x> -16 && y<cap){
+      h=Math.max(2.1,h+y-cap)
+      y=cap
     }
     // Keep placement randomness independent of the number of branches.
     const state=seed

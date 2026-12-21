@@ -10,13 +10,28 @@ Z widoku Pool wybierz złotą pinezkę przy wlocie jaskini. Przejdź przez **Cen
 | [02B](../reference/study/extensions/02-cenota-b.png) | `#cenote-b` | Kalcyt przy obiektywie, ryby, widok w stronę brzegu z wysokości 61 cm |
 | [02C](../reference/study/extensions/02-cenota-c.png) | `#cenote-c` | Z plaży widać tunel po lewej i kolumnę po prawej |
 
+## Podparcie głazów i korekta kadrów
+
+[Porównanie trzech kadrów](reviews/cenote/support-comparison.jpg) pokazuje po lewej wersję ASMil2, po prawej cenote-check4. Chrome z Metal, 1254 × 1254, `?still&full`, po załadowaniu map. Zmieniono kadry A, B i C, zachowując adresy i położenie oka przy wejściu. Przy porównaniu widać łączny efekt zmian kamery i geometrii.
+
+[Widok podwodny](reviews/cenote/support-underwater.jpg) powstał w dodatkowej pozycji lokalnej (2,2 m, −0,4 m, −1,24 m). Pod głazami są teraz zachodzące na siebie bryły wapienia sięgające poniżej dna na Y = −1,24 m. [Test](checkCenote.mjs) korzysta z przecięć promieni z gotowymi trójkątami. Dla każdego głazu bada środek i cztery punkty oddalone o 9 cm. Najmniejsza pionowa głębokość osadzenia w próbkach wyniosła odpowiednio 35, 29 i 15 cm po zaokrągleniu w dół. To kontrola piętnastu punktów, bez symulacji obciążeń. Test obejmuje również położenie podstawy wiązki w kwadratowych kadrach A i C.
+
+Trzej autorzy zgłoszeń sprawdzali kolejne wersje w osobnych sesjach Chrome. Każdy oceniał inną część każdej referencji i swobodnie wybierał dodatkowe pozycje kamery.
+
+1. W pierwszej wersji wróciły odbicia i zniknęły pnie nad wlotem tunelu. Odrzucono zbyt regularną podstawę z widocznym szwem i niedostatecznym podparciem najmniejszego głazu.
+2. Osobne występy pod głazami, wyrównanie normalnych na szwie i dopasowanie korzeni do powierzchni kamieni usunęły szczelinę i pierścienie. W C brzeg sięga przez cały pierwszy plan.
+3. Drobniejszy żwir, wznosząca się prawa część plaży i szerszy naciek zbliżyły kadry do referencji. Z dołu widać było zakończenia korzeni przy świetliku.
+4. Przesunięto nasady w głąb sklepienia i zmniejszono liście przy otworze. W A naciek pozostaje odsunięty od lewej krawędzi. W B żwir za korzeniami jest mniej oddzielony od głazów niż w koncepcji. Wszyscy trzej recenzenci potwierdzili podparcie i brak nowych istotnych regresji w standardowych kadrach. Jeden nadal widział tępe końcówki z wysokości 7,1–7,2 m przy samym otworze.
+
+[Wjazd i powrót](reviews/cenote/support-passage.jpg) pokazują po 14 klatek co 400 ms. [Przejazdy lokalne](reviews/cenote/support-local.jpg) przedstawiają kolejno A → B, B → C i C → A, po osiem klatek co 250 ms. W obu arkuszach kadry czyta się wierszami. Użyto pinezek w działającym widoku 480 × 320 z `?full` i kontrolowanym zegarem. Trasa B ↔ C omija naciek i wiązkę. Próbki ruchu nie wykluczają kolizji podczas swobodnego obrotu.
+
 ## Przekrój i światło
 
 [Układ](cenoteLayout.js) podaje pozycje w metrach, +Y do góry. Środek komory leży w (−11, 0, −27), promień u podstawy wynosi około 8,5 m. Tafla leży na Y = 0. [Sklepienie](cenote.js) łączy 93 punkty obrysu otworu z ostatnim rzędem 241 wierzchołków starej jaskini po deformacji. Na styku przy Z = −14 m łuk wznosi się nad wodę. Jaskinia, tunel i komora mają oddzielne siatki we wspólnej scenie.
 
 [Lot](passage.js) z Pool do A trwa 5,6 s. Kamera przechodzi pod mostem, skręca za łukiem i odsłania korzenie. Wraca tą samą drogą. [Przejazdy](travel.js) z innych stref prowadzą przez Pool, a z B i C przez A. Start z adresu, reset, tryb still i ograniczenie ruchu ustawiają kadr natychmiast. Komora korzysta z lokalnych świateł i odbicia 640 × 640. Lustro przybliża kolor odległego brzegu poza zakresem swojej warstwy.
 
-[Test przejścia](checkPassage.mjs) porównuje 241 punktów starego sklepienia i 93 punkty otworu komory z tunelem. W obu kierunkach co 20 ms sprawdza trzy powłoki i poziom wody. Przy 1920 × 810 minimalna odległość oka wyniosła 0,65 m, a zapas dla sfery obejmującej bliską płaszczyznę wyniósł 0,528 m. Pomiar nie obejmuje drobnych dekoracji ani swobodnego obrotu kamery.
+[Test przejścia](checkPassage.mjs) porównuje 241 punktów starego sklepienia i 93 punkty otworu komory z tunelem. W obu kierunkach co 20 ms sprawdza trzy powłoki i poziom wody. Przy 1920 × 810 minimalna odległość oka wyniosła 0,65 m, a zapas dla sfery obejmującej bliską płaszczyznę wyniósł 0,503 m. Pomiar nie obejmuje drobnych dekoracji ani swobodnego obrotu kamery.
 
 ## Interakcje
 

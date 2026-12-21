@@ -1,9 +1,10 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {Reflector} from 'three/addons/objects/Reflector.js'
+import {rootCollar} from './cenoteStone.js'
 import {waterJoin} from './passage.js'
 import {layers} from './surfaceMaps.js'
-import {anchors,origin,rootStones} from './cenoteLayout.js'
+import {anchors,bedLevel,origin,rootStones} from './cenoteLayout.js'
 const {sin,cos,PI}=Math
 const v=(...p)=>new T.Vector3(...p)
 function water(group){
@@ -46,11 +47,16 @@ function water(group){
       // Preserve the grazing reflection in the passage. Under the opening
       // let the illuminated floor show through the broken reflection.
       float windowLight=exp(-.068*dot(q,q));
-      float f=.21+.71*fresnel-.18*windowLight;
+      float f=mix(.50+.45*fresnel-.16*windowLight,.21+.71*fresnel,tunnel);
+      // Near the island shallow suspended particles catch the light before
+      // the reflected rays reach the darker limestone underneath.
+      vec2 shaft=q-vec2(-.78,.64);
+      float scatter=exp(-.52*dot(shaft,shaft))*(.62+.38*smoothstep(-1.,1.,ripple.y));
       float gleam=smoothstep(.35,1.1,dot(swell+chop,vec2(.59)))*smoothstep(.85,1.9,ripple.y);
       reflection*=.89+.15*chop.r;
       reflection+=gleam*vec3(.5,.62,.56);
       vec3 tint=mix(vec3(.006,.041,.032)+windowLight*vec3(.004,.085,.081),reflection,f)+max(crest,0.)*.35;
+      tint+=scatter*vec3(.045,.31,.215);
       float edge=smoothstep(16.,19.4,q.y);
       tint=mix(tint,vec3(.002,.006,.005)+min(reflection,vec3(.08))*.26,tunnel);
       gl_FragColor=vec4(tint*(1.-edge*.93),mix(.27+.73*f,1.,smoothstep(7.,10.,q.y)));
@@ -77,31 +83,33 @@ function mesh(parent,geo,color){
   return m
 }
 
-function vines(group,actions,rand){
+function vines(group,actions,rand,rocks,rimPoint){
   const bark=new T.MeshStandardMaterial({color:0xffce98,map:layers.bark,bumpMap:layers.bark,bumpScale:.044,roughness:.56,vertexColors:true})
   const swing={value:0}
   bark.onBeforeCompile=shader=>{
     shader.uniforms.swing=swing
     shader.vertexShader='uniform float swing;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
-      transformed.x+=swing*sin(clamp((position.y-.65)/7.35,0.,1.)*3.14159);
+      transformed.x+=swing*sin(clamp((position.y-.81)/6.35,0.,1.)*3.14159);
     `)
   }
   const paths=[]
   function root(points,radius,loose){
     const curve=new T.CatmullRomCurve3(points)
-    const tube=new T.TubeGeometry(curve,64,radius,8,false)
+    // Concentrate rings along the curved contact where the root turns.
+    const steps=points.length>10?144:64
+    const tube=new T.TubeGeometry(curve,steps,radius,8,false)
     const {position,uv}=tube.attributes
     const colors=[],hue=.59+rand()*.83
-    for(let j=0;j<=64;j++){
-      const t=j/64,p=curve.getPointAt(t)
-      const width=(1+.14*sin(t*34)+.56*(1-t)**5)*(loose?1-t**3:1-.91*t**6)
+    for(let j=0;j<=steps;j++){
+      const t=j/steps,p=curve.getPointAt(t)
+      const width=(1+.14*sin(t*34)+.56*(1-t)**5)*(loose?1-t**3:1-.88*t**8)
       for(let i=0;i<=8;i++){
         const k=j*9+i
         const q=v().fromBufferAttribute(position,k).sub(p)
         q.multiplyScalar(width*(1+.11*sin(i*PI*.75+t*6))).add(p)
         position.setXYZ(k,q.x,q.y,q.z)
-        const c=hue*(.88+.12*cos(i*PI*.75+t*6))
+        const c=hue*(.88+.12*cos(i*PI*.75+t*6))*(1-.59*T.MathUtils.smoothstep(p.y,5.6,7.8))
         colors.push(c,c,c)
         uv.setXY(k,i*.045,t*4)
       }
@@ -111,23 +119,22 @@ function vines(group,actions,rand){
   }
   // Several families share a supporting limb. Fine tips hang free, heavier
   // roots splay near the waterline and follow the shoulders of the boulders.
-  const ends=rootStones.map(([x,y,z,,height])=>[x,y+height,z])
   for(let i=0;i<34;i++){
     const a=[.62,2.4,4.92,5.48,3.8][i%5]+rand()*.44
-    const x=sin(a),z=cos(a),base=v(...ends[i%3])
+    const x=sin(a),z=cos(a)
     const dx=rand()-.5,dz=rand()-.5
     const loose=i>=20
-    const anchor=v(1.95*x,8.35,1.95*z)
-    const path=[anchor,v(1.33*x,7.88,1.33*z),v(.96*x+.15,6.45,.95*z),
+    const anchor=rimPoint(a)
+    const path=[anchor,v(1.63*x+.26*dz,8.48+.38*dx,1.67*z+.25*dx),
+      v(.98*x+.41*dz,7.85+.5*dx,1.08*z+.36*dx),v(.68*x+.15,6.45,.71*z),
       v(.49*x+dx+.14,4.3,.52*z+dz*.66)]
     if(loose){
-      path.push(v(.51*x+dx+.2,.44+rand()*2.9,.51*z+dz*.68))
+      path.push(v(1.09*x+dx+.18,.025+rand()**3*2.7,1.18*z+dz*.68))
     }else{
-      path.push(v(.16+dx*.53,1.25+rand()*.52,dz*.59),
-        v(base.x*.67+dx*.41,base.y+.19,base.z*.64+dz*.4),
-        v(base.x*.89+dx*.8,base.y+.015,base.z*.89+dz*.84),
-        v(base.x+dx*1.06,base.y*.56,base.z+dz*1.01),
-        v(base.x*1.09+dx*1.21,-.19,base.z*1.12+dz*1.18))
+      const collar=rootCollar(rocks,i%rootStones.length,i*.382+.055*dx)
+      const shoulder=collar[0].clone().multiplyScalar(.77)
+      shoulder.y=collar[0].y+.22
+      path.push(v(.16+dx*.53,1.25+rand()*.52,dz*.59),shoulder,...collar)
     }
     root(path,loose?.009+rand()*.012:.017+.057*rand()**2,loose)
   }
@@ -135,13 +142,13 @@ function vines(group,actions,rand){
   // from these same curves and taper freely outside the heavier strands.
   for(let i=0;i<7;i++){
     const a=2.4*i,x=sin(a),z=cos(a)
-    const spine=[v(1.95*x,8.35,1.95*z),v(1.35*x,7.88,1.35*z),
-      v(.74*x,5.9,.8*z),v(.26+.36*z,3.8,.41*x),
+    const spine=[rimPoint(a),v(1.77*x,8.56,1.77*z),v(1.12*x+.2*z,8.08,1.12*z),
+      v(.52*x,5.9,.68*z),v(.26+.36*z,3.8,.41*x),
       v(-.12+.31*x,1.9,.24*z),v(.27*x,.74,.24*z),
-      v(-.08+.16*z,.39,.23*x),v(-.19+.23*z,-.29,.34*x)]
+      v(-.08+.16*z,.39,.23*x),v(-.19+.23*z,-.34,.34*x)]
     root(spine,.024+.021*(1+x),false)
-    root([spine[1],v(1.21*x,6.1,1.32*z),v(1.32*x+.12*z,4.7,1.26*z),
-      v(1.29*x,2.1+1.6*z,1.27*z),v(1.32*x,.97+.89*z,1.3*z)],.014,true)
+    root([spine[2],v(1.21*x,6.1,1.32*z),v(1.32*x+.12*z,4.7,1.26*z),
+      v(1.29*x,2.1+1.6*z,1.27*z),v(1.32*x,.34+.34*z,1.3*z)],.014,true)
   }
   group.add(new T.Mesh(mergeGeometries(paths),bark))
   const drops=Array.from({length:42},()=>mesh(group,new T.SphereGeometry(.024,6,4),0xbffff7))
@@ -213,13 +220,13 @@ function wildlife(group,actions){
   const center=local('shoal')
   return time=>fish.forEach((m,i)=>{
     const a=time*.53+i*2.4,r=.51+.05*i+alarm*(1.9+.08*i)
-    m.position.set(center.x+r*cos(a),-.32-.065*(i%6),center.z+r*.56*sin(a))
+    m.position.set(center.x+r*cos(a),-.32-.065*(i%6),center.z+r*.46*sin(a)+alarm*.86)
     m.rotation.y=Math.atan2(-.56*cos(a),-sin(a))+alarm*1.35
     m.children[0].rotation.y=.24*sin(13*time+i)
   })
 }
 
-export function waterAndWildlife(group,actions,rand,shore){
+export function waterAndWildlife(group,actions,rand,shore,rocks,rimPoint){
   const u=water(group)
   // The same caustics cross the floor and individual submerged cobbles.
   const floor=new T.MeshStandardMaterial({color:0x507765,map:layers.gravel,roughness:.82})
@@ -243,11 +250,11 @@ export function waterAndWildlife(group,actions,rand,shore){
       // Offset the footprint toward the beach and scatter light across
       // the shallows. All receivers share the same moving wave field.
       vec2 offset=(p-vec2(.35,.38))*vec2(.39,.42);
-      float pool=exp(-dot(offset,offset))*(.8+.22*sin(p.x*3.+sin(p.y*4.)));
+      float pool=exp(-1.48*dot(offset,offset))*(.89+.31*sin(p.x*3.+sin(p.y*4.)));
       float fleck=texture2D(map,p*.31).g;
       outgoingLight*=.45+pool*3.;
       outgoingLight+=vec3(.035,.46,.39)*pool*(.13+fleck*3.);
-      outgoingLight+=vec3(1.52,2.68,1.28)*lines*(.009+pool)*(.34+fleck*4.);
+      outgoingLight+=vec3(2.48,3.36,1.37)*lines*(.009+pool)*(.34+fleck*4.);
       outgoingLight=mix(outgoingLight,dry,smoothstep(-.19,0.,bedPoint.y));
       #include <opaque_fragment>
     `)
@@ -255,13 +262,13 @@ export function waterAndWildlife(group,actions,rand,shore){
   const bed=new T.Mesh(new T.CircleGeometry(12,64),floor)
   const uv=bed.geometry.attributes.uv
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*8,uv.getY(i)*8)
-  bed.geometry.rotateX(-PI/2).translate(0,-1.24,0)
+  bed.geometry.rotateX(-PI/2).translate(0,bedLevel,0)
   const stones=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),floor,1800)
   const pose=new T.Object3D()
   for(let i=0;i<stones.count;i++){
-    const a=rand()*2*PI,r=7.6*Math.sqrt(rand()),s=.045+.33*rand()**3
-    pose.position.set(r*cos(a),-1.23,r*sin(a))
-    pose.scale.set(s,s*(.42+.5*rand()),s*1.42)
+    const a=rand()*2*PI,r=7.6*Math.sqrt(rand()),s=.036+.29*rand()**4
+    pose.position.set(r*cos(a),bedLevel+.01,r*sin(a))
+    pose.scale.set(s,s*(.27+.54*rand()),s*1.42)
     pose.rotation.set(.16*rand(),rand()*PI,.2*rand())
     pose.updateMatrix()
     stones.setMatrixAt(i,pose.matrix)
@@ -272,7 +279,7 @@ export function waterAndWildlife(group,actions,rand,shore){
   bedExtension.rotation.x=-PI/2
   bedExtension.material.map=layers.gravel
   group.add(bed,stones)
-  vines(group,actions,rand)
+  vines(group,actions,rand,rocks,rimPoint)
   toss(group,actions,u)
   const swim=wildlife(group,actions)
 
