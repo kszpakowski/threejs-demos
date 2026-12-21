@@ -1,0 +1,4 @@
+interface:
+  display_name: "Map a 3D Scene"
+  short_description: "Trace world structure and identify safe extension points"
+  default_prompt: "Use $map-scene to map the active world and identify where the requested route can continue."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Match 3D Cameras"
+  short_description: "Fit shared landmarks and verify neighboring views"
+  default_prompt: "Use $match-cameras to fit the reference poses to one consistent layout and flag contradictions."

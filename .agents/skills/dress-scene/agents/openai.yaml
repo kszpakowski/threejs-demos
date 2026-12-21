@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dress a 3D Scene"
+  short_description: "Place purposeful detail without blocking usable space"
+  default_prompt: "Use $dress-scene to dress the area with believable clusters while preserving its travel corridor."

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jungle · Detail study</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:3vw;max-width:1380px;background:#101b18;color:#eeeede;font:16px/1.5 system-ui}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font:normal clamp(27px,4vw,48px) Georgia;margin:0}
+nav{margin:23px 0;gap:6px}button,a{color:#c6e2c7;font:inherit}
+button{border:1px solid #456055;border-radius:4px;padding:7px 13px;background:none;cursor:pointer}
+button[aria-pressed=true]{background:#dfefad;color:#14251e;border-color:#dfefad}
+main{display:grid;grid-template-columns:1.55fr 1fr;gap:3vw}
+canvas,img{display:block;width:100%}section{align-self:center}
+h2{font:normal 30px Georgia;margin:0 0 16px}
+small,strong{color:#b4cf94}strong{font:13px monospace;text-transform:uppercase;letter-spacing:1px}
+p{margin:4px 0 16px}footer{justify-content:space-between;margin-top:12px}
+@media(max-width:780px){main{grid-template-columns:1fr}section{padding-top:16px}}
+</style>
+<header><h1>Jungle / Detail study</h1><a href="../../../rebuild/">Camera study</a></header>
+<nav aria-label="Detail"></nav>
+<main><div><canvas aria-label="Reference crop"></canvas><footer><small></small><a id="save">Save crop</a></footer></div>
+<section><h2></h2><strong>Observation</strong><p></p><strong>Change</strong><p></p><strong>Check</strong><p></p><a id="original">Open original frame</a></section></main>
+<script>
+const studies = [
+ ['Landing',4,[85,665,915,570],'The nearest deck board meets packed soil between two thick, worn posts.','Shape both trail surfaces from the deck elevation. Sink posts into the bank, with space for the walking line. See banks.js.','Use views 4 and 5. Follow the centerline from soil to timber without a gap or a branch.'],
+ ['Steps',5,[292,215,565,364],'The path climbs past the far posts. Shallow timber risers interrupt exposed roots.','Vary riser spacing and embed ends in an irregular soil bank. Scatter dry leaves outside the walking strip. See banks.js.','Look down the span from both ends. Steps should continue inland without exposing the underside of the trail.'],
+ ['Ropes',3,[635,590,616,438],'The ropes vary in tension. Rough knots are visible above the mossy deck edge.','Use local sag between ties and model a few short loose ends at the near posts. Keep distant fibers in the texture. See span.js.','Inspect the oblique angle in frame 06. All ties must touch both the rail and the deck.'],
+ ['Planks',5,[321,715,816,464],'Narrow grey boards have irregular gaps, grain and small dark fasteners.','Use a shared curve for plank pitch and rails. Add end grain, damp edges and instanced pins only where visible. See span.js and surfaces.js.','Check both walking views for light leaks, repetition and floating hardware.'],
+ ['Cave',1,[163,540,533,334],'A low angular overhang casts a shadow across the entrance. The ceiling has pointed projections.','Lower the inner arch and break the rim with offset limestone wedges. Blend moss into cracks. See limestone.js and rockTexture.js.','Compare frames 01 and 02. Preserve the dark receding passage at water level.'],
+ ['Cascade',2,[519,620,580,528],'The flow divides across wet rock steps and reunites in a small foam patch.','Replace the free drop with short jets attached to shared rock ledges. Anchor foam at each contact. See cascade.js.','In frames 02 and 06 the flow follows the bank. Verify the same contact points from above.'],
+ ['Canopy',1,[375,5,816,492],'A drooping palm overlaps layered trunks and patches of overcast sky.','Use a curved trunk, uneven frond spans and muted dead leaflets. Reduce direct sun relative to sky fill. See forest.js and botany.js.','Keep the palm recognizable above the crossing in frames 01 and 08. Check for repeated silhouettes.'],
+ ['Pool',8,[163,843,885,395],'Submerged cobbles are visible through muted green water. The cascade reflection breaks up toward the right.','Reduce cyan scattering and caustic contrast. Increase near-bed stone size and add sparse floating leaves. See pool.js.','Check the transition from dark cave water to shallow gravel with reflections on and off.']
+]
+const root='../crossing/supplied/'
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
+let selected
+function show(i){
+ selected=i
+ const [title,n,[x,y,w,h],...notes]=studies[i]
+ const file='frame-0'+n+'.png'
+ document.querySelectorAll('button').forEach((el,k)=>el.setAttribute('aria-pressed',i===k))
+ document.querySelector('h2').textContent=title
+ document.querySelectorAll('p').forEach((el,k)=>el.textContent=notes[k])
+ document.querySelector('header a').href='../../../rebuild/#'+title.toLowerCase()
+ document.querySelector('#original').href=root+file
+ document.querySelector('small').textContent='Restored frame 0'+n+' · '+[x,y,w,h].join(', ')+' px'
+ const image=new Image()
+ image.onload=()=>{
+   if(selected!==i)return
+   canvas.width=w
+   canvas.height=h
+   ctx.drawImage(image,x,y,w,h,0,0,w,h)
+   const save=document.querySelector('#save')
+   save.href=canvas.toDataURL()
+   save.download=title.toLowerCase()+'.png'
+ }
+ image.src=root+'high-res/'+file
+}
+studies.forEach(([title],i)=>{
+ const button=document.createElement('button')
+ button.textContent=title
+ button.onclick=()=>show(i)
+ document.querySelector('nav').append(button)
+})
+show(0)
+</script>
+</html>

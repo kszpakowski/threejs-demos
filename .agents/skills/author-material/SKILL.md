@@ -1,0 +1,20 @@
+---
+name: author-material
+description: Design or repair PBR and procedural materials, coordinated texture maps, projection, wear and shading on existing 3D geometry.
+---
+
+# Author a 3D Material
+
+Use a neutral render to isolate geometry problems first. Gather a material crop, physical scale, expected finish and lighting reference. Inspect existing material families and target renderer conventions before adding maps.
+
+- Choose base color without baked directional lighting, roughness for highlight spread and metalness by surface composition. Check color transforms for color images and linear sampling for data. Record packed channels, tangent handedness, normal orientation, tiling and scale.
+- Use normals for small relief, displacement for geometry changes with sufficient tessellation and opacity masks for cutouts. Validate matching displacement and coverage in shadow, depth and reflection passes. Avoid multiplying the same occlusion twice.
+- If generating a map set, use one registered source for related maps. Check alignment on distinctive features, lighting leakage, borders and mip levels. Label inferred properties. Use a constant value where variation has no supporting evidence.
+- Anchor wear to plausible causes such as exposure, curvature, use or moisture. Use stable local or rest coordinates on moving assets. Reserve world-space masks for effects fixed in the world.
+- Compare a neutral light sweep and final lighting at fixed exposure. Inspect grazing angles, repetition, channel toggles, shimmer and memory. Save settings, map provenance and a lower-cost option when needed.
+
+## Independent check
+
+Ask one reviewer to compare the reference crop and matched final material. Give a technical reviewer isolated channel previews when the cause is ambiguous. Change one channel family per trial and keep the silhouette and exposure fixed.
+
+For delegated work follow the [review protocol](../review-scene/references/protocol.md). If working alone, apply the same check and label it a self-review.

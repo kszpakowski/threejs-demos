@@ -1,0 +1,4 @@
+interface:
+  display_name: "Capture a 3D Scene"
+  short_description: "Create repeatable views and reject misleading captures"
+  default_prompt: "Use $capture-scene to capture the baseline, a close-up and a control view with reproducible settings."

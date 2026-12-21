@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Spatial Effects"
+  short_description: "Bind particles and transparent layers to the scene"
+  default_prompt: "Use $build-spatial-effects to fit the effect to its source and verify depth and motion from both sides."

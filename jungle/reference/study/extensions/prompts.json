@@ -1,0 +1,65 @@
+[
+  {
+    "file": "01-tarasy-a.png",
+    "caption": "Od odpływu w górę strumienia",
+    "input": "jungle/reference/study/crossing/supplied/frame-02.png",
+    "prompt": "Create a single square high-resolution lifelike field photograph, one full-bleed exposure, no collage. This is a new camera position in the SAME world as the supplied jungle bridge photograph. Use it for exact ecology, intimate scale, textures, restrained color balance, overcast diffuse daylight, NOT the same composition. 26mm documentary lens, high real optical detail, honest deep shade, tiny imperfections, no rendered aesthetic, no HDR, no teal-orange, no people, no text, no watermark. Walk upstream beyond the small waterfall to the right of that bridge. Turn away from the bridge which is now entirely behind you. Stand on the east mossy bank at the outlet looking upstream slightly down at two small offset natural pools like Cascadas Magicas de Copalitilla in Oaxaca. Water flows towards camera. Shallow stony foreground spills off frame. Transparent mineral blue-green lower basin 6m across, a low irregular crescent of honey-gray knobbly tufa with three fine white spills, then smaller upper basin and a 1.5m split cascade around a dark mossy wedge rock. Exposed curved tree roots clutch right bank above one rusty ochre boulder, a single pale fallen log spans only the far upper pool diagonally. Densely wooded banks, fine ferns. Show entire layout. No structures.",
+    "source": "https://oaxacatraveltips.com/huatulco-waterfalls-magicas-de-copalita/"
+  },
+  {
+    "file": "01-tarasy-b.png",
+    "caption": "Z poziomu dolnego basenu",
+    "input": "01-tarasy-a.png",
+    "prompt": "Rephotograph the EXACT same physical location in this photograph, same minute, same natural light and exposure, colors and texture. MOVE the camera, show substantial true spatial parallax and new occlusions. Keep fixed all landmarks, object count and dimensions. One single square full frame photorealistic documentary photograph, fine organic detail, no humans, text, watermarks or panels. Move camera 4 metres forward to the far LEFT edge of the lower pool and just 25 cm above water, 35mm lens looking diagonally RIGHT along the three tiny spills. Strong oblique perspective, porous tufa ledge receding from left foreground to right middle ground and exposed tree roots wrapped over that ochre boulder facing us across the water. Glancing view of the upper pool above the ledge to the upper left. Natural surface tension and broken white bubbles.",
+    "source": "https://oaxacatraveltips.com/huatulco-waterfalls-magicas-de-copalita/"
+  },
+  {
+    "file": "01-tarasy-c.png",
+    "caption": "Z brzegu nad górnym basenem",
+    "input": "01-tarasy-a.png",
+    "prompt": "Rephotograph the EXACT same physical location in this photograph, same minute, same natural light and exposure, colors and texture. MOVE the camera, show substantial true spatial parallax and new occlusions. Keep fixed all landmarks, object count and dimensions. One single square full frame photorealistic documentary photograph, fine organic detail, no humans, text, watermarks or panels. Move camera 6m forward, climb the RIGHT bank right beside the exposed roots, at 3m elevation, 24mm lens looking obliquely down and across the UPPER pool towards its head. Root toes frame near right edge. Feature the single pale mottled fallen log, diagonal over the far twin waterfall with the same mossy wedge between its streams. Water flows into the upper pool then out across the scalloped low sill at bottom of picture to a glimpse of lower basin below.",
+    "source": "https://oaxacatraveltips.com/huatulco-waterfalls-magicas-de-copalita/"
+  },
+  {
+    "file": "02-cenota-a.png",
+    "caption": "Od strony tunelu",
+    "input": "jungle/reference/study/crossing/supplied/frame-01.png",
+    "prompt": "Create a single square high-resolution lifelike field photograph, one full-bleed exposure, no collage. This is a new camera position in the SAME world as the supplied jungle bridge photograph. Use it for exact ecology, intimate scale, textures, restrained color balance, overcast diffuse daylight, NOT the same composition. 26mm documentary lens, high real optical detail, honest deep shade, tiny imperfections, no rendered aesthetic, no HDR, no teal-orange, no people, no text, no watermark. Follow the low dark opening left of the bridge through a flooded limestone bend. From just inside that tunnel looking into a sheltered Mexican cenote inspired by Samula and Xkeken. At water height, a low dark arch frames the upper corners only. Entire oval cave chamber about 16m wide, scalloped weathered warm gray limestone ceiling, single ragged small oval skylight high slightly right of center with hanging tangled fig roots reaching a tiny cluster of three chalk rocks directly below in clear dark jade water with a small luminous patch of aquamarine daylight, natural light falloff. Left wall: massive fluted rusty calcite column like a folded curtain with short stalactites. A crescent of pale gravel on right shore, scattered leaves, water ripples cast subdued caustics. Moist, enclosed intimate real karst cavern. No buildings, no bridge, no lights, no fantasy beams.",
+    "source": "https://sds.yucatan.gob.mx/cenotes-grutas/cenote-samula-valladolid-yucatan.php"
+  },
+  {
+    "file": "02-cenota-b.png",
+    "caption": "Spod kolumny w stronę plaży",
+    "input": "02-cenota-a.png",
+    "prompt": "Rephotograph the EXACT same physical location in this photograph, same minute, same natural light and exposure, colors and texture. MOVE the camera, show substantial true spatial parallax and new occlusions. Keep fixed all landmarks, object count and dimensions. One single square full frame photorealistic documentary photograph, fine organic detail, no humans, text, watermarks or panels. Move forward and left 6m to stand beside the orange fluted column, look RIGHT across the chamber towards the pale gravel beach. Rust calcite folds loom large in near left foreground. Root cluster descending from out of frame lands on its same three small rocks now very close in middle, translucent water with pale refracted pattern below, gravel shore now directly opposite. A tight 35mm horizontal line of sight from 0.6m above water, skylight above the frame.",
+    "source": "https://sds.yucatan.gob.mx/cenotes-grutas/cenote-samula-valladolid-yucatan.php"
+  },
+  {
+    "file": "02-cenota-c.png",
+    "caption": "Z plaży ku wejściu",
+    "input": "02-cenota-a.png",
+    "prompt": "Rephotograph the EXACT same physical location in this photograph, same minute, same natural light and exposure, colors and texture. MOVE the camera, show substantial true spatial parallax and new occlusions. Keep fixed all landmarks, object count and dimensions. One single square full frame photorealistic documentary photograph, fine organic detail, no humans, text, watermarks or panels. Reverse angle from the pale gravel shore, 1.6m eye height, 24mm. Camera turned back towards the original entrance. Gravel in lower foreground, across the water the same small dark barely water-height arch leading into blackness of a flooded passage is on LEFT behind the hanging roots, rusty fluted column now on RIGHT. Include skylight and roots touching same three rocks left of centre. Emphasize the full curve of the roof.",
+    "source": "https://sds.yucatan.gob.mx/cenotes-grutas/cenote-samula-valladolid-yucatan.php"
+  },
+  {
+    "file": "04-stacja-a.png",
+    "caption": "Podejście od szlaku",
+    "input": "jungle/reference/study/crossing/supplied/frame-05.png",
+    "prompt": "Create a single square high-resolution lifelike field photograph, one full-bleed exposure, no collage. This is a new camera position in the SAME world as the supplied jungle bridge photograph. Use it for exact ecology, intimate scale, textures, restrained color balance, overcast diffuse daylight, NOT the same composition. 26mm documentary lens, high real optical detail, honest deep shade, tiny imperfections, no rendered aesthetic, no HDR, no teal-orange, no people, no text, no watermark. Walk up the far stairs into forest and around a bend 30m beyond the bridge. Photograph from the muddy path at the last two log steps looking across a small clearing. A very believable abandoned 1970s tropical hydrology radio research outpost inspired by the quiet eerie Dharma stations in LOST. Original utilitarian modest single-story rectangular cabin on short concrete piers, faded pale sage horizontal timber siding, shallow gabled rust streaked corrugated roof with ridge parallel to front, one weathered ivory parabolic dish on left roof edge, THREE wooden steps to covered front porch, central faded mustard yellow metal door flanked by two dark louvered windows. Coiled black cable by door and one battered metal trunk. Tall narrow lattice antenna mast immediately to right of building. Ferns encroach on the clearing, matching rough rope handrail from bridge at path. Show entire building front and a little left wall, intimate looming jungle, understated mystery, no logos or signs, no bridge visible.",
+    "source": "https://www.flickr.com/photos/jetpacmagazine/4619089941"
+  },
+  {
+    "file": "04-stacja-b.png",
+    "caption": "Od strony masztu",
+    "input": "04-stacja-a.png",
+    "prompt": "Rephotograph the EXACT same physical location in this photograph, same minute, same natural light and exposure, colors and texture. MOVE the camera, show substantial true spatial parallax and new occlusions. Keep fixed all landmarks, object count and dimensions. One single square full frame photorealistic documentary photograph, fine organic detail, no humans, text, watermarks or panels. Camera walks around to the RIGHT, past the last rope post, now beside the foot of the lattice mast looking diagonally left at cabin from front right three-quarter view. Concrete mast base and partial steel lattice frame the immediate RIGHT foreground, right side gable wall now visible with one small rectangular vent and external conduit leading into it. Show facade receding to left with the same mustard door, coiled black cable to its right, box to its left, two louvered windows, three steps, ivory dish still on far LEFT end of roof.",
+    "source": "https://www.flickr.com/photos/jetpacmagazine/4619089941"
+  },
+  {
+    "file": "04-stacja-c.png",
+    "caption": "Z progu werandy",
+    "input": "04-stacja-a.png",
+    "prompt": "Rephotograph the EXACT same physical location in this photograph, same minute, same natural light and exposure, colors and texture. MOVE the camera, show substantial true spatial parallax and new occlusions. Keep fixed all landmarks, object count and dimensions. One single square full frame photorealistic documentary photograph, fine organic detail, no humans, text, watermarks or panels. Camera at top of three steps, 1.5m from the same closed yellow door, looking obliquely left along the covered porch towards the metal trunk under the left window. Tight tactile close view: on the right half is the same weathered mustard metal door with its small round knob on right edge and coiled cable hanging beside it on wall, at left the same double brown louvered window and rusted trunk beneath. Left edge beyond porch post glimpses jungle. Flaking paint, rusty hinges, windblown leaves, damp wooden boards. Roof dish and mast out of frame.",
+    "source": "https://www.flickr.com/photos/jetpacmagazine/4619089941"
+  }
+]

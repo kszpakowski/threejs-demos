@@ -1,0 +1,4 @@
+interface:
+  display_name: "Stream a 3D World"
+  short_description: "Load regions and verify seams and resource lifetimes"
+  default_prompt: "Use $stream-world to prototype streaming across one boundary and measure repeated return trips."

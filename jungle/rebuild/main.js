@@ -1,0 +1,237 @@
+import {flight} from './travel.js'
+import {frameLoop,refreshSchedule} from './frameLoop.js'
+import {butterflies} from './butterflies.js'
+import { loadSurfaces } from './surfaceMaps.js'
+import { framing,cameraPoints,frameRate } from './viewer.js'
+import { updateWind } from './wind.js'
+import { studies, cropTransform } from './studies.js'
+import { forest } from './forest.js'
+import { gorge } from './gorge.js'
+import { pool, updateWater } from './pool.js'
+import * as T from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { crossing } from './span.js'
+import { banks } from './banks.js'
+import { lightModels } from './lighting.js'
+import { lighting } from '../bounceLight.js'
+import { shots } from './cameras.js'
+import { blockout } from './layout.js'
+
+const canvas=document.querySelector('canvas'), photo=document.querySelector('img')
+const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
+
+const scene=new T.Scene()
+scene.background=new T.Color(0xe4ebe5)
+scene.fog=new T.FogExp2(0x8aa9ae,0.0102)
+const sun=new T.DirectionalLight(0xffe6c6,3.47)
+scene.add(new T.HemisphereLight(0xc0e2ff,0x728683,1.53),sun)
+const camera=new T.PerspectiveCamera(48,1,0.055,135)
+const orbit=new OrbitControls(camera,canvas)
+const layout=blockout()
+scene.add(layout)
+const mode=document.querySelector('#mode')
+let reflection,effects,current=0,zoomed,travel,viewCrop
+const parameters=new URLSearchParams(location.search)
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)")
+const points=cameraPoints(camera,select)
+const meter=frameRate()
+function resize(){
+  points.resize()
+  const scale=Math.min(devicePixelRatio,1.5,Math.sqrt(1650000/(innerWidth*innerHeight)))
+  renderer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale),false)
+  framing(camera,viewCrop,innerWidth,innerHeight)
+}
+resize()
+const frames=frameLoop(render)
+const draw=frames.invalidate
+let sizeDirty=false
+window.addEventListener('resize',()=>{sizeDirty=true;draw()})
+// A tap starts an orbit gesture but only a camera change takes over the flight.
+orbit.addEventListener('change',()=>{travel=null;draw()})
+function advance(now){
+  const {window,done}=travel.sample(now-travel.start)
+  viewCrop=window
+  framing(camera,viewCrop,innerWidth,innerHeight)
+  if(done){
+    travel=null
+    orbit.update()
+  }else draw()
+}
+const play=document.querySelector('#play')
+let bridgeOffset=0,elapsed=0,schedule=refreshSchedule()
+function render(now,dt,refreshView,playing){
+  if(sizeDirty){
+    resize()
+    sizeDirty=false
+  }
+  if(travel)advance(now)
+  if(refreshView)points.update(current)
+  if(!detail.visible){
+    renderer.render(scene,camera)
+    return
+  }
+  if(playing){
+    elapsed+=dt
+    updateWater(elapsed)
+    flutter(elapsed)
+    updateWind(elapsed)
+    bridge.update(elapsed+bridgeOffset,30)
+  }
+  // Sun shadows depend on moving geometry. A camera move alone only
+  // invalidates screen-space lighting and the planar reflection.
+  const refresh=schedule(elapsed,playing,refreshView,reflection.enabled.value)
+  if(refresh.shadows)renderer.shadowMap.needsUpdate=true
+  if(refresh.reflection)reflection.update(renderer,scene,camera)
+  effects.draw(refresh.lighting)
+  if(playing)meter.frame(now)
+}
+function playback(on){
+  frames.playback(on)
+  play.setAttribute('aria-pressed',String(on))
+  play.setAttribute('aria-label',on?'Pause':'Play')
+  meter.reset(on)
+}
+function reset(){
+  playback(false)
+  elapsed=0
+  schedule=refreshSchedule()
+  bridgeOffset=0
+  flutter(0)
+  bridge.reset()
+  updateWind(0)
+  renderer.shadowMap.needsUpdate=true
+  updateWater(0)
+  select(current,zoomed,false)
+}
+play.onclick=()=>{
+  if(!detail.visible)stage(true)
+  overlay(false)
+  playback(!frames.playing)
+}
+document.addEventListener('visibilitychange',()=>{frames.resetClock();meter.reset(frames.playing)})
+function overlay(on){
+  if(on&&travel)advance(Infinity)
+  if(on && frames.playing)playback(false)
+  photo.hidden=!on
+  document.querySelector('#reference').hidden=!on
+  points.visible(on)
+  document.querySelector('#photo').setAttribute('aria-pressed',on)
+}
+const picker=document.querySelector('#study')
+for(const key of Object.keys(studies)){
+  const study=studies[key]
+  picker.add(new Option(study.label,key))
+}
+picker.onchange=()=>{
+  const key=picker.value
+  select(studies[key]?.frame??current,key||undefined)
+  picker.blur()
+}
+function select(i,crop,animate=true){
+  zoomed=crop
+  picker.value=crop??''
+  const study=studies[crop]
+  photo.style.transform=study?cropTransform(study):''
+  photo.alt=study?study.label+' detail from restored frame':'Original GIF frame'
+  const hash=crop||'view-'+(i+1)
+  if(location.hash!=='#'+hash)history.replaceState(null,'','#'+hash)
+  current=i
+  const [name,eye,target,fov]=shots[i]
+  if(animate&&!parameters.has('still')&&!reducedMotion.matches){
+    travel={start:performance.now(),sample:flight(camera,orbit.target,viewCrop,shots[i],study)}
+    draw()
+  }else{
+    travel=null
+    viewCrop=study
+    camera.position.set(...eye)
+    orbit.target.set(...target)
+    camera.fov=fov
+    framing(camera,study,innerWidth,innerHeight)
+    orbit.update()
+    frames.select()
+  }
+  photo.src='../reference/study/crossing/supplied/'+(crop?'high-res/':'')+'frame-0'+(i+1)+'.png'
+  overlay(false)
+  document.querySelector('#shot').textContent='0'+(i+1)+' · '+(study?.label??name)
+}
+
+const detail=new T.Group()
+scene.add(detail)
+loadSurfaces(draw)
+const bridge=crossing(detail)
+const trails=banks(detail)
+const cliff=gorge(detail)
+forest(detail,()=>{renderer.shadowMap.needsUpdate=true;draw()},cliff,trails)
+const flutter=butterflies(detail)
+reflection=pool(detail)
+
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=T.PCFSoftShadowMap
+sun.castShadow=true
+sun.position.set(-9.8,17,6.6)
+sun.shadow.mapSize.set(2048,2048)
+Object.assign(sun.shadow.camera,{left:-17,right:17,bottom:-17,top:17,near:0.1,far:48})
+sun.shadow.camera.updateProjectionMatrix()
+sun.shadow.normalBias=0.018
+sun.shadow.bias=-0.0003
+effects=lightModels(scene,detail,camera,sun,renderer,draw)
+function stage(detailed){
+  if(!detailed)playback(false)
+  detail.visible=detailed
+  layout.visible=!detailed
+  mode.setAttribute('aria-pressed',!detailed)
+  overlay(false)
+  frames.select()
+}
+function toggleDetail(key){select(studies[key].frame,zoomed===key?undefined:key)}
+function testBridge(){
+  if(!detail.visible)stage(true)
+  overlay(false)
+  bridge.cross()
+  if(!frames.playing)playback(true)
+  document.querySelector('#settings').hidePopover()
+}
+document.querySelector('#load').onclick=testBridge
+mode.onclick=()=>stage(!detail.visible)
+layout.visible=false
+document.querySelector('#photo').onclick=()=>overlay(photo.hidden)
+document.querySelector('#reset').onclick=reset
+window.addEventListener('keydown',e=>{
+  if(e.target===picker||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+  if(e.code==='Space'){
+    if(e.target.closest('button,a,input,select,textarea,[contenteditable]'))return
+    e.preventDefault()
+    overlay(photo.hidden)
+  }
+  const switches={KeyJ:lighting.bounceEnabled,KeyK:lighting.scatterEnabled,KeyP:reflection.enabled}
+  const toggle=switches[e.code]
+  if(toggle){toggle.value=!toggle.value;draw()}
+  if(e.code==='KeyA'){effects.ao.enabled=!effects.ao.enabled;draw()}
+  if(e.code==='KeyH'){effects.mist.enabled=!effects.mist.enabled;draw()}
+  if(e.code==='KeyR')reset()
+  if(e.code==='KeyF')testBridge()
+  if(e.code==='KeyM')play.click()
+  if(e.code==='KeyC')toggleDetail('cascade')
+  if(e.code==='KeyG')toggleDetail('cave')
+  if(e.code==='KeyV')document.querySelector('#points').click()
+  if(e.code==='KeyB')mode.click()
+  if(/^[1-8]$/.test(e.key))select(+e.key-1)
+})
+function openStudy(animate=true){
+  const key=location.hash.slice(1)
+  if(Object.hasOwn(studies,key))select(studies[key].frame,key,animate)
+  else select(/^view-[1-8]$/.test(key)?Number(key.at(-1))-1:0,undefined,animate)
+}
+// Hold the environment at time zero for matched bridge load captures.
+if(parameters.has('still') && parameters.has('load')){
+  const seconds=Number(parameters.get('load'))
+  if(Number.isFinite(seconds)&&seconds>0){
+    bridge.cross()
+    bridgeOffset=Math.min(20,seconds)
+    bridge.update(bridgeOffset)
+  }
+}
+window.addEventListener('hashchange',()=>openStudy())
+openStudy(false)
+
+playback(!parameters.has('still')&&!reducedMotion.matches)

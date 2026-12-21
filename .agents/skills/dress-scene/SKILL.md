@@ -1,0 +1,19 @@
+---
+name: dress-scene
+description: Populate a scene with props, vegetation, surface debris, wear or procedural scatter. Use to address empty areas, repetition and implausible placement.
+---
+
+# Dress a 3D Scene
+
+Read use patterns before filling space. Identify the focal silhouette, negative space, traffic, access, maintenance, environmental exposure and what should remain undisturbed. Distinguish required details from optional storytelling and recorded exclusions.
+
+1. Map density and exclusion zones from actual geometry, slope, reachable surfaces, visible approaches and clearance. Reserve space for moving objects and cameras.
+2. Place defining clusters first. Use minimum-distance sampling for separation, local groups for related objects and sparse outliers. Vary orientation, scale and age within plausible ranges. Choose one coherent object family per anchor. Keep neighboring objects separately supported.
+3. Seed each region and family independently. Preserve stable IDs and unchanged placements when a neighboring area expands. Use instancing and spatial batches where compatible.
+4. Probe contact on the final support. Check local shadows, accidental alignment, obvious repeats, occlusion and pop-in from a moving view. Compare the same shot with dressing disabled. Remove details that obscure the intended read.
+
+## Independent check
+
+Assign one reviewer the task of finding repeated patterns and another the task of tracing the usable path when both matter. Ask for locations and evidence before accepting extra props. Verify the corrected local cluster and the full composition.
+
+For delegated work follow the [review protocol](../review-scene/references/protocol.md). If working alone, apply the same check and label it a self-review.

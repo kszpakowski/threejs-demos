@@ -1,0 +1,19 @@
+---
+name: blockout-scene
+description: Construct or revise an editable 3D proxy layout before detailed asset work. Use for testing composition, spatial continuity and camera clearances.
+---
+
+# Block Out a 3D Scene
+
+Set units, reference landmarks, known dimensions and a provisional camera set. When image-derived, use [match-cameras](../match-cameras/SKILL.md) for uncertain poses.
+
+1. Establish ground levels, voids, major masses, horizon and near occluders. Use named, replaceable groups and neutral materials. Share curves, datums and support transforms between proxy and detailed versions.
+2. Place the same objects in all shots. Measure projected landmark spacing, negative space and depth order. If a mismatch appears in every stage, check layout and lens before editing final assets.
+3. Walk or sample the intended route and reverse it. Verify turning clearance, headroom, grade and contact at joins. Distinguish geometric continuity from actual collision or navigation tests.
+4. Reserve the intended camera envelope. Test the widest viewport and a low oblique inspection near boundaries. Save accepted anchors and residual errors. Keep the proxy available for later comparison.
+
+## Independent check
+
+Give one reviewer the original and proxy frames with no detail pass. Ask for the largest silhouette error and the least credible connection. Give a route reviewer start and destination only. Recheck both after structural corrections before splitting work by asset.
+
+For delegated work follow the [review protocol](../review-scene/references/protocol.md). If working alone, apply the same check and label it a self-review.

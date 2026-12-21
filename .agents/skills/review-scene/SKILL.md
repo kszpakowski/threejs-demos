@@ -1,0 +1,20 @@
+---
+name: review-scene
+description: Inspect rendered images, close-ups or motion against a visual target. Use for independent art reviews, focused audits, prioritized findings and verification of fixes.
+---
+
+# Review a 3D Scene
+
+## Set the scope
+
+Identify the requested lens. A fidelity review compares exact landmarks. A realism audit examines plausibility and detail with framing held as context. A technical review needs tests or profiling. Respect explicit exclusions. For a review-only request report findings without changing the scene.
+
+Read the [review protocol and assignment templates](references/protocol.md) when coordinating independent agents, running a second pass or handling several subjects. If acting as a reviewer, return your own assessment directly. Do not recruit another layer of reviewers.
+
+## Compare actual images
+
+1. Open the source and current render. Match lens, pose, crop, aspect, scale and exposure where known. Identify mismatches in the comparison itself. If one input is missing, narrow the claim to what the available evidence shows.
+2. Read the full frame first. Then inspect matched close-ups at native size, one object or interface at a time. Compare silhouettes, negative space, connection points, material response and detail density in that order. Separate framing drift from a model error using the proxy and a second pose.
+3. Inspect the opposite side or an oblique angle and an unchanged control. Use a short sequence for motion, secondary passes and intermittent clipping. A still cannot establish stability.
+4. For each issue give a file and location, observed difference, confidence, a proposed cause labeled as such, the cheapest discriminating check and a pass condition. Identify user-visible impact and preserve successful areas. Prioritize blocked routes and broken silhouettes before polishing surfaces.
+5. For a repair request, return evidence to the implementer. After the fix reopen the updated files and classify each finding as resolved, improved, unchanged, regressed or unverified. Keep open items in the project backlog. Report uncertainty where references conflict.

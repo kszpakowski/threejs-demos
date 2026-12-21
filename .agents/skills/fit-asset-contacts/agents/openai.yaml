@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fit Asset Contacts"
+  short_description: "Repair gaps, intersections and moving attachments"
+  default_prompt: "Use $fit-asset-contacts to diagnose the visible gap and check the joint at rest and under load."

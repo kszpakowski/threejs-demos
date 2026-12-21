@@ -1,0 +1,19 @@
+---
+name: map-scene
+description: Survey an existing scene before changing its extent or integrating assets. Use to locate boundaries, units, dependencies, supports and camera or traversal constraints.
+---
+
+# Map a 3D Scene
+
+Trace the actual entry point to the running scene, including scene variants, generation seeds and parent transforms. Identify authoritative sources for geometry, placement, collision, lighting and camera definitions. Use existing tools or read-only probes before proposing edits.
+
+- Record axis conventions, world origin, unit assumptions and at least one verifiable dimension. Transform local anchors into the same space before measuring.
+- Trace a route in both directions. Distinguish an open edge, a hidden continuation, a background silhouette and a collision boundary. Inspect oblique views and the space behind occluders.
+- For each candidate join record owner, point, heading, usable width, height, slope, neighboring surfaces, route purpose, visibility and protected views. Include shared dependencies such as baked lighting, visibility cells, random sequences and streaming regions.
+- Return a compact map or table identifying measured, inferred and unknown values. Give a control view and the next diagnostic for any critical unknown. Leave construction to a separate change.
+
+## Independent check
+
+Give a reviewer the route endpoints and the original views. Ask them to trace connections in reverse and identify any claimed passage supported only by a screen-space overlap. Resolve disagreement with a section cut or world-coordinate probe.
+
+For delegated work follow the [review protocol](../review-scene/references/protocol.md). If working alone, apply the same check and label it a self-review.

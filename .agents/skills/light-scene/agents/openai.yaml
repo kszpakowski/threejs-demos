@@ -1,0 +1,4 @@
+interface:
+  display_name: "Light a 3D Scene"
+  short_description: "Balance exposure, sky fill, shadows and atmosphere"
+  default_prompt: "Use $light-scene to match the intended light while preserving bright and dark control areas."

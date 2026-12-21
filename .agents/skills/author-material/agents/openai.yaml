@@ -1,0 +1,4 @@
+interface:
+  display_name: "Author a 3D Material"
+  short_description: "Choose surface maps and calibrate material response"
+  default_prompt: "Use $author-material to calibrate this surface under fixed lighting and verify its maps during motion."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Block Out a 3D Scene"
+  short_description: "Test scale, silhouettes, routes and joins with proxies"
+  default_prompt: "Use $blockout-scene to create a proxy layout and validate it from both directions."

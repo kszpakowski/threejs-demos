@@ -1,0 +1,4 @@
+interface:
+  display_name: "Expand a 3D World"
+  short_description: "Connect new areas and coordinate their visual review"
+  default_prompt: "Use $expand-scene to extend the selected area, preserve existing views and verify the return route."

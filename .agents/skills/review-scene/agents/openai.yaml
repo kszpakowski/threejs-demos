@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review a 3D Scene"
+  short_description: "Compare renders with references and verify corrections"
+  default_prompt: "Use $review-scene to compare these renders with their references and prioritize visible discrepancies."

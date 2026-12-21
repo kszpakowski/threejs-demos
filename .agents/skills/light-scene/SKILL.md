@@ -1,0 +1,19 @@
+---
+name: light-scene
+description: Calibrate illumination, exposure, shadows, fog and indirect light across a 3D location or transition. Use when lighting or depth readability differs from the intended mood.
+---
+
+# Light a 3D Scene
+
+Identify the target time, weather, key direction, shadow softness, ambient tint and depth cues. Choose a bright control, a shaded subject and a transition. Lock camera, time, material settings and exposure for each comparison.
+
+1. Verify output color space, tone mapping and texture decoding. Use neutral surfaces to separate material errors from missing illumination.
+2. Establish key direction and large-scale contrast. Balance direct light against sky visibility and bounce. Check contact shadows for bias, leaks and missing casters before increasing occlusion.
+3. Inspect local exposure in sheltered and open areas. Preserve intentional darkness. Check translucent silhouettes, reflected light and the horizon before adding fog or shafts. Verify the scene with each expensive effect isolated.
+4. Compare the final approach and reverse view with identical camera settings. Check for clipped highlights, lost silhouettes, abrupt lighting boundaries and temporal instability. Report the changed lighting controls and measured cost when available.
+
+## Independent check
+
+Give a reviewer the reference and matched full render, plus crops of a bright and dark material. Ask them to rank contrast and color errors independently. Return a fixed-exposure comparison after the correction, including the protected dark region.
+
+For delegated work follow the [review protocol](../review-scene/references/protocol.md). If working alone, apply the same check and label it a self-review.

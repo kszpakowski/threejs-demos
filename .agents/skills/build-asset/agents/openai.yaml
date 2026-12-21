@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build a 3D Asset"
+  short_description: "Replace a proxy with a fitted and testable model"
+  default_prompt: "Use $build-asset to replace the selected proxy and compare its silhouette from two angles."

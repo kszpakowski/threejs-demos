@@ -1,0 +1,4 @@
+interface:
+  display_name: "Profile a 3D Scene"
+  short_description: "Measure frame pacing and isolate costly render passes"
+  default_prompt: "Use $profile-scene to profile a repeatable camera route and identify costs without lowering visual quality."

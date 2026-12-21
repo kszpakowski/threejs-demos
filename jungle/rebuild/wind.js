@@ -1,0 +1,85 @@
+import * as T from 'three'
+import { mainChannel,sideChannel,trickle } from './cascade.js'
+
+const windTime={value:0}
+export function updateWind(seconds){
+  windTime.value=seconds
+}
+
+// Project each stem onto the closest stream segment once, at planting time.
+// The falling water pushes leaves outward and downstream at the foot of a drop.
+const segments=[mainChannel,sideChannel,trickle].flatMap(path=>
+  path.slice(1).map((row,i)=>{
+    const start=new T.Vector3(...path[i])
+    const delta=new T.Vector3(...row).sub(start)
+    return {start,delta,width:(row[3]+path[i][3])*0.5}
+  }))
+export function sprayAt(root){
+  const offset=new T.Vector3(),result=new T.Vector3()
+  let strongest=0
+  for(const {start,delta,width} of segments){
+    offset.subVectors(root,start)
+    const t=T.MathUtils.clamp(offset.dot(delta)/delta.lengthSq(),0,1)
+    offset.addScaledVector(delta,-t)
+    const strength=1-T.MathUtils.smoothstep(offset.length(),width*0.36,width*0.6+2.35)
+    if(strength<=strongest)continue
+    strongest=strength
+    result.set(offset.x,0.12,offset.z+0.36).normalize().multiplyScalar(strength)
+  }
+  return result
+}
+
+function bend(material,kind){
+  const compile=material.onBeforeCompile
+  const key=material.customProgramCacheKey()
+  material.customProgramCacheKey=()=>key+':wind:'+kind
+  material.onBeforeCompile=function(shader,renderer){
+    compile.call(this,shader,renderer)
+    shader.uniforms.windTime=windTime
+    shader.vertexShader=`
+      uniform float windTime;
+      attribute vec3 sprayDrift;
+    `+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      mat3 axes=mat3(instanceMatrix);
+      vec3 root=instanceMatrix[3].xyz;
+      vec3 site=root+axes*position;
+      float time=windTime;
+      float phase=dot(site.xz,vec2(0.35,0.19))-site.y*0.11;
+      // Identical positions share this displacement across all branch joints.
+      float gust=sin(1.13*time-phase)+0.4*sin(1.97*time-phase*1.63);
+      vec3 drift=vec3(0.076,0.0,0.041)*gust*smoothstep(6.1,14.0,site.y);
+      ${kind==='stem'?'drift*=smoothstep(-0.5,-0.23,position.y);':kind==='bark'?'':`
+        float flex=clamp(${kind==='canopy'?'position.y':'position.z'},0.0,1.0);
+        float size=clamp(length(axes[2]),0.24,4.0);
+        float seed=dot(root,vec3(2.37,1.46,3.11))+axes[2].x;
+        float flutter=sin(4.3*time+seed+flex*1.6)+0.35*sin(7.7*time+phase);
+        float pulse=0.56+0.38*sin(6.1*time+seed)+0.26*sin(9.3*time-phase);
+        vec3 breeze=vec3(0.033,0.009,0.016)*gust+vec3(0.009,0.014,-0.01)*flutter;
+        vec3 spray=0.11*sprayDrift*pulse;
+        spray.y+=0.038*length(sprayDrift)*sin(8.7*time+seed+flex);
+        drift+=flex*flex*size*(breeze+spray);
+      `}
+      // Instance transforms use orthogonal axes with nonuniform scale.
+      transformed+=(drift*axes)/vec3(dot(axes[0],axes[0]),dot(axes[1],axes[1]),dot(axes[2],axes[2]));
+    `)
+  }
+}
+
+export function animatePlant(mesh){
+  if(!mesh.isInstancedMesh)return
+  const m=mesh.material,kind=m.customProgramCacheKey()
+  if(kind!=='leaf' && kind!=='canopy' && !mesh.userData.windWood)return
+  const field=new Float32Array(3*mesh.count)
+  const matrix=new T.Matrix4(),root=new T.Vector3()
+  for(let i=0;i<mesh.count;i++){
+    mesh.getMatrixAt(i,matrix)
+    root.setFromMatrixPosition(matrix)
+    if(root.y<9 && root.x>-1 && root.x<10 && root.z<5 && root.z>-14)
+      sprayAt(root).toArray(field,i*3)
+  }
+  mesh.geometry.setAttribute('sprayDrift',new T.InstancedBufferAttribute(field,3))
+  bend(m,kind)
+  mesh.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})
+  bend(mesh.customDepthMaterial,kind)
+}

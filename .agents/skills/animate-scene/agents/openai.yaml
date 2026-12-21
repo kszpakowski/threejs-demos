@@ -1,0 +1,4 @@
+interface:
+  display_name: "Animate a 3D Scene"
+  short_description: "Coordinate clocks, constraints and moving attachments"
+  default_prompt: "Use $animate-scene to test this motion at several frame rates and fix visible discontinuities."

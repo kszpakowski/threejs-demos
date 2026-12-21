@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Jungle · Camera comparisons</title>
+<style>
+body{background:#101a16;color:#ebf3e7;margin:3vw;font:15px system-ui}
+main{max-width:1500px;margin:auto}h1{font:32px Georgia}a{color:#d4efa3}
+nav,header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav a{border:1px solid #476355;border-radius:4px;padding:6px 10px;text-decoration:none}
+nav a:hover,nav a:focus-visible{background:#294638}
+section{margin:2em 0;scroll-margin-top:16px}
+h2{font:24px Georgia;margin:0 auto 0 0}
+div{display:grid;grid-template-columns:repeat(3,1fr);gap:1vw}
+figure{margin:0;min-width:0}figcaption{margin:10px 0;color:#bdcbbf}
+figure a{display:block;overflow:hidden;aspect-ratio:1}
+img{width:100%;display:block;transform-origin:top left}
+@media(max-width:680px){div{grid-template-columns:1fr 1fr}figure:nth-child(2){order:3}figure:last-child{grid-column:span 2;order:4}body{font-size:13px}}
+</style>
+<main id="top">
+<h1>Jungle · Camera comparisons</h1>
+<nav aria-label="Jump to comparison"></nav>
+<p>Open any image at its original size. The live camera uses Space to toggle its reference.</p>
+</main>
+<script type="module">
+import { studies, cropTransform, previousFolder, reviewFolder as current } from '../studies.js'
+const source='../../reference/study/crossing/supplied/'
+const main=document.querySelector('main')
+function link(parent,label,href){
+  const a=document.createElement('a')
+  a.href=href
+  a.textContent=label
+  parent.append(a)
+  return a
+}
+function comparison(key,title,columns){
+  const section=document.createElement('section')
+  section.id=key
+  const head=document.createElement('header')
+  const h=document.createElement('h2')
+  h.textContent=title
+  head.append(h)
+  link(head,'Live camera','../#'+key)
+  if(key==='landing')link(head,'Midspan load','../?still&load=4.3#landing')
+  if(key.startsWith('view-'))link(head,'Previous view',previousFolder+'/view-0'+key.slice(5)+'.png')
+  if(key==='pool')link(head,'Reflections off',current+'/pool-no-reflections.png')
+  link(head,'Top','#top')
+  const row=document.createElement('div')
+  for(const [caption,url,transform] of columns){
+    const figure=document.createElement('figure')
+    const label=document.createElement('figcaption')
+    label.textContent=caption
+    figure.append(label)
+    const image=new Image()
+    image.alt=title+' · '+caption
+    image.src=url
+    if(transform)image.style.transform=transform
+    link(figure,'',url).append(image)
+    row.append(figure)
+  }
+  section.append(head,row)
+  main.append(section)
+}
+const note=document.querySelector('main > p')
+note.append(' · ')
+link(note,'Capture '+current,current+'/revision.json')
+note.append(' · Previous '+previousFolder)
+const nav=document.querySelector('nav')
+for(const [key,study] of Object.entries(studies)){
+  link(nav,study.label,'#'+key)
+  const frame='0'+(study.frame+1)
+  const transform=cropTransform(study)
+  comparison(key,study.label+' · '+frame,[
+    ['Restored reference',source+'high-res/frame-'+frame+'.png',transform],
+    ['Previous pass',previousFolder+'/'+key+'.png'],
+    ['Current pass',current+'/'+key+'.png']
+  ])
+}
+link(nav,'Full views','#view-1')
+for(let n=1;n<=8;n++){
+  comparison('view-'+n,'Camera 0'+n,[
+    ['GIF frame',source+'frame-0'+n+'.png'],
+    ['Blockout',current+'/block-0'+n+'.png'],
+    ['Current pass',current+'/view-0'+n+'.png']
+  ])
+}
+link(main,'Early cave study','cave-before/cave.png')
+main.append(' · ')
+link(main,'Early cascade study','falls-before/cascade.png')
+</script>
+</html>

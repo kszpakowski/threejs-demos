@@ -1,0 +1,43 @@
+import {strict as assert} from 'node:assert'
+import {Mesh,PerspectiveCamera,Vector3} from 'three'
+import {riverReflections} from '../reflections.js'
+import {shots} from './cameras.js'
+import {studies} from './studies.js'
+import {framing} from './viewer.js'
+
+// Exercise Three's real oblique mirror projection without allocating a GPU target.
+const river=new Mesh()
+const reflection=riverReflections(river,true)
+const camera=new PerspectiveCamera(48,1,0.055,135)
+let draws=0
+const renderer={
+  getRenderTarget(){},setRenderTarget(){},xr:{},shadowMap:{},
+  state:{buffers:{depth:{setMask(){}}}},
+  render(scene,mirror){
+    assert(!river.visible)
+    for(const x of [-4,0,4])for(const z of [-3,0,3]){
+      const point=new Vector3(x,0,z)
+      const image=point.clone().project(camera)
+      const reflected=point.project(mirror)
+      assert(Math.abs(image.x+reflected.x)<1e-6,'Horizontal crop mismatch')
+      assert(Math.abs(image.y-reflected.y)<1e-6,'Vertical crop mismatch')
+    }
+    draws++
+  }
+}
+for(const [i,[,eye,target,fov]] of shots.entries()){
+  camera.fov=fov
+  camera.position.set(...eye)
+  camera.lookAt(...target)
+  for(const study of [undefined,...Object.values(studies).filter(s=>s.frame===i)]){
+    for(const [w,h] of [[800,800],[1280,720],[390,844]]){
+      framing(camera,study,w,h)
+      const before=camera.projectionMatrix.clone()
+      reflection.update(renderer,null,camera)
+      assert(river.visible)
+      assert(before.equals(camera.projectionMatrix))
+    }
+  }
+}
+assert.equal(draws,48)
+console.log('Verified mirror alignment in all camera and crop projections at three aspect ratios.')

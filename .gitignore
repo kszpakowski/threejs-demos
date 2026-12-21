@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.DS_Store
+.playwright-mcp/
+
+# Local configuration, credentials and generated archives
+.env*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.log
+*.zip
+__pycache__/
+*.pyc
+
+# Keep the current comparisons and explicitly documented snapshots.
+/jungle/rebuild/reviews/*/
+!/jungle/rebuild/reviews/audit-03/
+!/jungle/rebuild/reviews/decor-detail/
+!/jungle/rebuild/reviews/cave-before/
+!/jungle/rebuild/reviews/falls-before/

@@ -1,0 +1,47 @@
+## Weathered wood · Generated material study
+
+One square seamless texture map for real-time PBR rendering. Orthographic, flat, high resolution photogrammetry albedo scan, covering exactly 1.5 meters square of the raw surface of a single piece of weathered grey-brown tropical hardwood. Very fine parallel wood grain runs from LEFT to RIGHT, across image horizontally. Heavily aged, desaturated warm ash brown, silvery faded fibres, irregular wet charcoal speckling, small longitudinal checks, rare subtle knots, slight traces of extremely fine pale lichen. Entire frame is continuous wood surface. No seams between boards, no hardware or nails, no edges, no labels, no border, no perspective. Uniform flat soft diffuse lighting without gradients, shadows or specular. No illustration.
+
+## Underside · Inferred visual detail
+
+Input was restored frame 03. The cable route and knot are proposed visual details. This image does not establish how the original bridge was built.
+
+One close detail photograph for a 3D artist. Same damp tropical footbridge as the input, same grey hardwood planks, brown hemp rope and mossy rocks, overcast forest light. Move the camera just below the bridge at the near end and look obliquely upward along the UNDERSIDE, from outside the deck. Show 6-10 planks at close range. The subject is the bottom faces of the transverse planks resting on two thick longitudinal support cables with knots and lashings wrapping around the board ends. Include one near upright hanger going up toward the handrail, nail heads, fine frayed fibers and damp timber. Open slivers of light between boards, moist jungle behind, small glimpse of stream. Natural documentary photograph, restrained colors, square. No text, no diagrams.
+
+## Background forest · Cylindrical texture
+
+One wide 2:1 landscape photograph for a distant background texture in a tropical forest. Straight ahead at eye level deep inside a humid rainforest in southern Thailand under a bright overcast sky. Dense layered forest with many slim dark tree trunks, lianas, some palms and realistic rainforest canopy. Lower third is deep shaded, tangled forest understory rising gently up a slope. Center shows layered vegetation behind slim trees. Top edge small irregular patches of bright overcast sky through the canopy. Restrained soft humid daylight, dark moss greens and cool shadows. Continuous uniform woodland all the way across from left edge to right edge. No clearings, no large foreground objects, no trails, no water, no bridge, no people, no text. Sharp detailed realistic photographic texture, natural exposure, no sunbeams.
+
+## Terminal foliage atlas
+
+Built-in image generation with transparent background enabled. The [1254 px atlas](sprigs.png) uses its native alpha channel in the visible, shadow and occlusion passes. Each quadrant is a separate specimen. The stem pivots were measured from the returned image.
+
+> A square photorealistic foliage texture atlas, isolated on real transparent alpha. A precise 2 by 2 grid with no borders, four different photographed terminal branch sprays of wild tropical rainforest broadleaf trees, one separate specimen centered per equal quadrant, no touching, thin brown cut stem enters at bottom CENTER of each quadrant reaching diagonally up in many forked twigs, irregular small dense groupings of 22-38 glossy oval pointed leaves, each spray fills its quadrant with 4 percent padding, many clear air gaps between leaves, varied angles, curled tips and occasional insect holes, pale secondary veins, tiny brown specks, rich natural muted olive and forest greens with some light yellow-green fresh tips. One specimen with slender lanceolate leaves. True botanical scan realism, high frequency leaf detail. Soft neutral overcast diffuse light for game albedo. No ground, text, lines, shadows, background, checkerboard, illustration or outlines.
+
+## Bark color
+
+Built-in image generation with an opaque background. The [bark texture](bark.png) supplies color. Repeat wrapping, instance-specific vertical origin and metric UV scale break up repetition. The matching maps are baked in [bakeSurfaces.mjs](../bakeSurfaces.mjs).
+
+> Square seamless tileable PBR albedo texture for a real tropical rainforest hardwood trunk, orthographic macro photo scan of bark exactly filling frame from edge to edge, neutral overcast cross-polarized light, no cast shadows. A patch 90cm wide by 90cm high, medium umber warm gray brown finely fractured bark with irregular mostly vertical meandering narrow deep crevices, uneven flaking plates, tiny creases, patches of subtly pale sage and silver lichen and a little muted olive moss, just a few shallow knots. Natural realistic intricate details in all scales. Fine grain, medium contrast. No lighting gradient, perspective, margins, silhouette, borders, soil, foliage or text. Perfectly repeating on all four sides. Single color texture only.
+
+## Karst limestone
+
+Built-in image generation, opaque background. The generated [base color](karst.png) is an artistic approximation of a scan. Run `node jungle/rebuild/bakeKarst.mjs` with FFmpeg on PATH to derive the linear [detail channels](karst-detail.png) and [coarse height samples](karst-height.js). The detail PNG stores normal X and Y in red and green, roughness in blue, and ambient visibility in alpha. The decoder must preserve straight alpha.
+
+> Square seamless tileable rock base color texture. Photogrammetric scan of 1.8 meters of exposed ancient fractured dark grey tropical karst limestone. Orthographic camera perpendicular to sheer outcrop, fully fills frame. Irregular branching hairline black fractures, a few diagonal broken seams, flinty angular faces with weathered chalk-gray rims, small cream calcite blebs, fine veinlets, dark charcoal inclusions, solution pitting and minute granular pores. Medium gray with understated neutral olive taupe mineral variation. Broken coherent bedrock with fractures on multiple scales, no stacked stones or masonry. Uniform soft overcast cross-polarized illumination. No ground or sky, no vegetation, no moss, no water, highlights or shadows, no borders or labels. One continuous highly detailed realistic material swatch, equal detail in every corner. No lighting gradient.
+
+## Cushion moss
+
+Built-in image generation, opaque background. Use the [moss tile](moss.png) as sRGB color. Its green channel modulates the transition between bare and covered limestone and the fine relief of the moss.
+
+> A single perfectly square seamless full-frame overhead macro material scan of a damp tropical forest carpet of very fine creeping cushion moss and tiny leafy liverworts on limestone. Covers entire image. Natural irregular interwoven clumps of velvety miniature fronds with tiny round tips, very deep shaded green through fresh olive with occasional yellow-green highlights on growing tufts. High spatial detail, rich mid greens, visible minute stems at several scales, a few dark irregular branching crevices showing dark decomposing fibers. Scan area about 55 cm. Soft neutral overcast diffuse polarised light for game surface base color. No large leaves, ground, borders, soil edges, objects, text, gradients or cast shadows. Seamless tile texture, realistic macro nature photograph, all in crisp focus, flat perpendicular camera.
+
+## Trail, hemp, river gravel and leaf tissue
+
+Built-in image generation, opaque background. The [four material samples](surfaces.png) share a fixed two-by-two layout.
+
+> Create a perfectly square game texture atlas, exactly 2 by 2 equal square quadrants touching edge-to-edge, no gaps, lines, shadows, text or borders. Each quadrant is a seamless base color tile, flat orthographic photorealistic macro material scan with neutral diffuse cross polarized light and very crisp natural detail, filling its entire square. TOP LEFT: damp compacted umber jungle trail soil, a 65cm patch with embedded tiny gravel, ochre leaf fragments, fine broken twigs, little exposed hair roots. TOP RIGHT: a dense field of weathered tan hemp fibers running perfectly horizontally edge to edge, extreme closeup of parallel natural fiber bundles with occasional loose flyaway filaments and worn dark fibers, no distinct ropes or gaps. BOTTOM LEFT: a 40cm patch of natural alluvial sand with very small rounded river gravel, warm gray olive and rusty flecks, dry ground scan, no water or reflections. BOTTOM RIGHT: extreme close up of a single glossy tropical green leaf tissue filling the square completely with dense pale delicate branching veins radiating from a subtle vertical central midrib, fine cellular structure, occasional tiny brown blemishes. Four different photographic material samples in an exact grid, equal sizes.
+
+Run `node jungle/rebuild/bakeSurfaces.mjs` with FFmpeg on PATH. It crops inside each quadrant and writes [soil](trail.png), [hemp](hemp.png), [sediment](gravel.png) and [blade](blade.png). RGB stores sRGB color and alpha stores a local height estimate. Inspect RGB separately in image tools that assume alpha controls opacity. The leaf outline still uses a separate cutout mask.
+
+The same command bakes tangent normals for [bark](bark-normal.png) and [deck](wood-normal.png) from the existing base colors. The linear [bark](bark-surface.png) and [deck](wood-surface.png) surface maps encode cavity visibility, roughness and height in RGB. The shader reads roughness from green. Use the same UVs for all three textures.

@@ -1,0 +1,102 @@
+import {Vector3,Vector4,MathUtils} from 'three'
+import {shots} from './cameras.js'
+import {resolution} from './studies.js'
+
+// Keep the calibrated square in the center. Extend the frustum on its long
+// axis, including for crops with an off-axis optical center.
+export function framing(camera,study,width,height){
+  const {size,x,y}=study??{size:resolution,x:0,y:0}
+  const scale=size/Math.min(width,height)
+  const w=width*scale,h=height*scale
+  camera.setViewOffset(resolution,resolution,x+(size-w)/2,y+(size-h)/2,w,h)
+}
+
+export function cameraPoints(camera,select){
+  const nav=document.querySelector('nav')
+  const toggle=document.querySelector('#points')
+  const pins=shots.map(([name,eye],i)=>{
+    const button=document.createElement('button')
+    button.dataset.shot=i+1
+    button.setAttribute('aria-label','0'+(i+1)+' · '+name)
+    const dot=document.createElement('b')
+    dot.textContent='0'+(i+1)
+    button.append(dot)
+    button.onclick=()=>select(i)
+    nav.append(button)
+    return {button,eye:new Vector3(...eye)}
+  })
+  let enabled=true
+  function visible(reference){
+    nav.hidden=reference||!enabled
+    toggle.setAttribute('aria-pressed',String(enabled))
+  }
+  toggle.onclick=()=>{
+    enabled=!enabled
+    visible(!document.querySelector('#reference').hidden)
+  }
+  let insetLeft=0,insetRight=0
+  function resize(){
+    const style=getComputedStyle(nav)
+    insetLeft=Math.ceil(parseFloat(style.paddingLeft))
+    insetRight=Math.ceil(parseFloat(style.paddingRight))
+  }
+  const clip=new Vector4()
+  function update(active){
+    camera.updateMatrixWorld()
+    const w=innerWidth,h=innerHeight
+    const leftLimit=w/2-34-insetLeft,rightLimit=w/2-34-insetRight
+    const limitY=Math.max(22,h/2-(h<470?74:104))
+    const occupied=[]
+    pins.forEach(({button,eye},i)=>{
+      if(button.hidden!==(i===active))button.hidden=i===active
+      if(i===active)return
+      clip.set(eye.x,eye.y,eye.z,1).applyMatrix4(camera.matrixWorldInverse)
+      const behind=clip.z>=-camera.near
+      const lateral=clip.x
+      clip.applyMatrix4(camera.projectionMatrix)
+      let x=clip.x*w/2/Math.max(0.001,clip.w),y=-clip.y*h/2/Math.max(0.001,clip.w)
+      // Cameras behind the viewer are reached by turning toward the nearer edge.
+      if(behind){x=Math.sign(lateral||1)*w;y=0.25*h}
+      const fit=Math.max(1,Math.abs(x)/(x<0?leftLimit:rightLimit),Math.abs(y)/limitY)
+      button.toggleAttribute('data-edge',fit>1)
+      if(fit>1)button.style.setProperty('--angle',Math.atan2(y,x)+'rad')
+      x/=fit
+      y/=fit
+      // Separate nearly coincident stations without moving their 3D poses.
+      let px=x,py=y
+      for(let j=0;occupied.some(p=>Math.hypot(p.x-px,p.y-py)<47)&&j<120;j++){
+        const a=j*2.4,r=49+Math.floor(j/10)*26
+        px=MathUtils.clamp(x+Math.cos(a)*r,-leftLimit,rightLimit)
+        py=MathUtils.clamp(y+Math.sin(a)*r,-limitY,limitY)
+      }
+      occupied.push({x:px,y:py})
+      const left=Math.round(w/2+px)-22,top=Math.round(h/2+py)-22
+      button.style.transform=`translate3d(${left}px,${top}px,0)`
+      button.style.setProperty('--tip',22+MathUtils.clamp(px,94-w/2+insetLeft,w/2-94-insetRight)-px+'px')
+    })
+  }
+  return {update,visible,resize}
+}
+
+export function frameRate(){
+  const output=document.querySelector('#fps')
+  let start,frames
+  function reset(playing){
+    frames=0
+    start=undefined
+    output.textContent=playing?'—':'0'
+    output.parentElement.classList.toggle('paused',!playing)
+  }
+  function frame(now){
+    if(start===undefined){start=now;return}
+    frames++
+    const dt=now-start
+    if(dt>=650){
+      const fps=1000*frames/dt
+      output.textContent=fps.toFixed(fps<10?1:0)
+      frames=0
+      start=now
+    }
+  }
+  return {reset,frame}
+}

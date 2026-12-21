@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prepare 3D References"
+  short_description: "Plan missing views, extract GIF frames and review upscales"
+  default_prompt: "Use $prepare-references to derive additional reference views from my camera GIF and flag uncertain details."
