@@ -19,6 +19,14 @@ Każda wdrażana lokalizacja wymaga działającej [nawigacji strefowej i obsług
 2. W [blockout-scene](.agents/skills/blockout-scene/SKILL.md) podłącz strefę do działającego widoku. Wejdź do niej i wróć przez punkty w scenie przed dopracowaniem modeli.
 3. Po integracji użyj [capture-scene](.agents/skills/capture-scene/SKILL.md) i [review-scene](.agents/skills/review-scene/SKILL.md). Oprócz renderów sprawdź interfejs z widocznymi znacznikami. Zapisz trasę, wyniki kontroli i ograniczenia w dokumentacji lokalizacji.
 
+## Chrome na macOS w Codex
+
+Dotyczy głównego agenta i każdego recenzenta, również przy ponownej kontroli. Przekaż tę regułę wprost w każdym zleceniu z czystym kontekstem.
+
+- W środowisku `workspace-write` już przy **pierwszym** poleceniu uruchamiającym zainstalowany Chrome przez Playwright użyj `sandbox_permissions: "require_escalated"` i krótkiego uzasadnienia. Obejmuje to tryb headless, własne skrypty, zrzuty i `npm run qa`. Zwykłe testy bez przeglądarki pozostają w sandboxie.
+- Start w sandboxie może zakończyć się `SIGABRT` w `_RegisterApplication` / `TransformProcessType`, zanim powstanie karta. Nie wykonuj próbnego startu w sandboxie ani ponowień w tych samych warunkach. Nie wyłączaj zabezpieczeń Chrome i nie używaj profilu użytkownika.
+- Po odmowie lub braku dostępu zgłoś ograniczenie koordynatorowi. Użyj dostępnych renderów i oznacz brak niezależnej kontroli na żywo. Jeśli mimo zgody uruchomienie zawiedzie, zapisz PID, sygnał i etap awarii. Odróżnij awarię startu od przekroczenia czasu renderowania już otwartej strony.
+
 ## Kolejne iteracje wizualne
 
 Po pierwszej działającej wersji prowadź poprawki według [iterate-scene](.agents/skills/iterate-scene/SKILL.md). Przy istniejącej scenie zacznij od aktualnego stanu.

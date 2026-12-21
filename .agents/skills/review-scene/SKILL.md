@@ -9,6 +9,8 @@ For accessible extensions the coordinator verifies the approach, seam, reveal an
 
 For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.
 
+On macOS under Codex workspace-write, request sandbox_permissions="require_escalated" with a justification on the first command that launches installed Chrome, including headless Playwright and temporary scripts. Never probe Chrome inside the workspace sandbox or disable browser security. If access is denied or unavailable, report it and use existing captures, marking live inspection unverified.
+
 ## Set the scope
 
 Respect user scope and exclusions. For independent visual reviews start from the assigned region and the full reference. Decide what deserves attention yourself. A targeted recheck may revisit your own earlier observations.
