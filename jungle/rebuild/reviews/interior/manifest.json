@@ -1,0 +1,217 @@
+{
+  "revision": "room-05-v7",
+  "browser": "Chrome, Playwright, requested ANGLE Metal",
+  "seed": 5021,
+  "square": [
+    640,
+    640
+  ],
+  "wide": [
+    1080,
+    670
+  ],
+  "paused": true,
+  "views": [
+    {
+      "label": "Radio room",
+      "id": "interior-a",
+      "eye": [
+        32.00317405448737,
+        13.67,
+        15.05296230030997
+      ],
+      "target": [
+        36.61540746344017,
+        13.725213880990646,
+        16.98279504142655
+      ],
+      "fov": 65,
+      "reference": "../../../reference/study/extensions/05-wnetrze-a.png"
+    },
+    {
+      "label": "Receiver",
+      "id": "interior-b",
+      "eye": [
+        34.778741591116,
+        13.591000000000001,
+        16.2230583859428
+      ],
+      "target": [
+        39.70944742537051,
+        12.81985763219041,
+        15.917314335113485
+      ],
+      "fov": 70,
+      "reference": "../../../reference/study/extensions/05-wnetrze-b.png"
+    },
+    {
+      "label": "Field cot",
+      "id": "interior-c",
+      "eye": [
+        34.77689245831878,
+        13.57,
+        15.571601111282444
+      ],
+      "target": [
+        34.073653032524454,
+        13.275709441484251,
+        20.513144127100173
+      ],
+      "fov": 76,
+      "reference": "../../../reference/study/extensions/05-wnetrze-c.png"
+    }
+  ],
+  "route": {
+    "from": "station-c",
+    "to": "interior-a",
+    "enter": [
+      {
+        "ms": 190,
+        "image": "in0.jpg"
+      },
+      {
+        "ms": 380,
+        "image": "in1.jpg"
+      },
+      {
+        "ms": 570,
+        "image": "in2.jpg"
+      },
+      {
+        "ms": 760,
+        "image": "in3.jpg"
+      },
+      {
+        "ms": 950,
+        "image": "in4.jpg"
+      },
+      {
+        "ms": 1140,
+        "image": "in5.jpg"
+      },
+      {
+        "ms": 1330,
+        "image": "in6.jpg"
+      },
+      {
+        "ms": 1520,
+        "image": "in7.jpg"
+      },
+      {
+        "ms": 1710,
+        "image": "in8.jpg"
+      },
+      {
+        "ms": 1900,
+        "image": "in9.jpg"
+      },
+      {
+        "ms": 2090,
+        "image": "in10.jpg"
+      },
+      {
+        "ms": 2280,
+        "image": "in11.jpg"
+      }
+    ],
+    "returnTo": "station-a",
+    "leave": [
+      {
+        "ms": 220,
+        "image": "out0.jpg"
+      },
+      {
+        "ms": 440,
+        "image": "out1.jpg"
+      },
+      {
+        "ms": 660,
+        "image": "out2.jpg"
+      },
+      {
+        "ms": 880,
+        "image": "out3.jpg"
+      },
+      {
+        "ms": 1100,
+        "image": "out4.jpg"
+      },
+      {
+        "ms": 1320,
+        "image": "out5.jpg"
+      },
+      {
+        "ms": 1540,
+        "image": "out6.jpg"
+      },
+      {
+        "ms": 1760,
+        "image": "out7.jpg"
+      },
+      {
+        "ms": 1980,
+        "image": "out8.jpg"
+      },
+      {
+        "ms": 2200,
+        "image": "out9.jpg"
+      },
+      {
+        "ms": 2420,
+        "image": "out10.jpg"
+      },
+      {
+        "ms": 2640,
+        "image": "out11.jpg"
+      }
+    ]
+  },
+  "controls": [
+    "veranda.jpg",
+    "bridge.jpg"
+  ],
+  "side": "Drag 146 px right at 1080 x 670 in interior-c",
+  "files": [
+    "a.jpg",
+    "b.jpg",
+    "bridge.jpg",
+    "c.jpg",
+    "in0.jpg",
+    "in1.jpg",
+    "in10.jpg",
+    "in11.jpg",
+    "in2.jpg",
+    "in3.jpg",
+    "in4.jpg",
+    "in5.jpg",
+    "in6.jpg",
+    "in7.jpg",
+    "in8.jpg",
+    "in9.jpg",
+    "out0.jpg",
+    "out1.jpg",
+    "out10.jpg",
+    "out11.jpg",
+    "out2.jpg",
+    "out3.jpg",
+    "out4.jpg",
+    "out5.jpg",
+    "out6.jpg",
+    "out7.jpg",
+    "out8.jpg",
+    "out9.jpg",
+    "outside.jpg",
+    "proxy-a.jpg",
+    "proxy-b.jpg",
+    "proxy-c.jpg",
+    "side.jpg",
+    "ui-a.jpg",
+    "ui-b.jpg",
+    "ui-c.jpg",
+    "ui.jpg",
+    "veranda.jpg",
+    "wide-a.jpg",
+    "wide-b.jpg",
+    "wide-c.jpg"
+  ]
+}

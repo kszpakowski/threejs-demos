@@ -1,4 +1,5 @@
 export const origin=[-11,0,-27]
+export const cenoteDistance=(x,z)=>Math.hypot(x-origin[0],z-origin[2])
 export const world=(x,y,z)=>[x+origin[0],y,z+origin[2]]
 export const cenoteShots=[
   ['Cenote',world(2.48,.65,7.95),world(-1.83,2.29,0),88,'cenote-a'],

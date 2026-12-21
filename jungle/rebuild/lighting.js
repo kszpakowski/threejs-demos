@@ -35,7 +35,7 @@ export function lightModels(scene,models,camera,sun,renderer,redraw,addInterior)
     // Plain PBR accents also receive the baked diffuse bounce.
     if(m.onBeforeCompile===T.Material.prototype.onBeforeCompile)applyTexture(m,'accent','')
     forestLight(m,sun)
-    shelter(m)
+    if(!m.userData.openAir)shelter(m)
   })
   bakeBounce(models,sun,bakeSkylight)
   const angle=setupSoftShadows(models,sun)

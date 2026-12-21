@@ -30,7 +30,7 @@ try{
     }
     assert(page.url().endsWith('#'+shot))
     const ids=await page.locator('[data-action]:visible').evaluateAll(nodes=>nodes.map(n=>n.id))
-    assert.deepEqual(ids,shot.startsWith('cenote')?['roots','pebble','shoal','bats']:shot.startsWith('station')?['dish','door']:shot.startsWith('terraces')?['surge','stone']:['load'])
+    assert.deepEqual(ids,shot.startsWith('interior')?['tune', 'tape', 'chart', 'fan', 'shutters']:shot.startsWith('wreck')?['radio']:shot.startsWith('cenote')?['roots','pebble','shoal','bats']:shot.startsWith('station')?['dish','door']:shot.startsWith('terraces')?['surge','stone']:['load'])
     await page.locator('#reference img').evaluate(img=>img.decode())
   }
   const read=()=>page.locator('canvas').evaluate(canvas=>canvas.toDataURL())
@@ -42,8 +42,14 @@ try{
   }
   for(const [id,shot,ms] of [['dish','station-a',[1800,4100]],['door','station-c',[1200,2600,3900]],
     ['surge','terraces-a',[2000,6000,9400]],['stone','terraces-b',[700,1370,2090]],
+    ['fan','interior-a',[770,1830]],['tape','interior-b',[730,1640]],
+    ['tune','interior-b',[1290,2340]],['chart','interior-a',[1300]],
+    ['shutters','interior-c',[1200,2400]],
+    ['radio','wreck-c',[125,700]],
     ['roots','cenote-a',[210,850]],['shoal','cenote-b',[440,1450]],
     ['pebble','cenote-c',[420,1210,1890]],['bats','cenote-a',[700,2100]]]){
+    if(id==='fan')await select('interior-a')
+    if(id==='radio')await select('wreck-a')
     await select(shot)
     await key('r')
     await page.screenshot({path:join(dir,id+'-ui.png')})
@@ -74,7 +80,7 @@ try{
   await select('view-1')
   await page.setViewportSize({width:320,height:568})
   await step(100)
-  for(const shot of ['station-a','station-b','terraces-a','terraces-c','cenote-a','cenote-b','cenote-c','view-1']){
+  for(const shot of ['station-a','station-b','interior-a','interior-b','interior-c','terraces-a','terraces-c','wreck-a','wreck-b','wreck-c','cenote-a','cenote-b','cenote-c','view-1']){
     await select(shot)
     await page.screenshot({path:join(dir,shot+'-narrow.png')})
     await key('v')
@@ -82,6 +88,20 @@ try{
     await key('v')
   }
   await page.clock.resume()
+  await page.goto(new URL('/jungle/rebuild/?still#interior-b',page.url()).href)
+  await page.reload()
+  await waitForAssets(page)
+  await select('interior-b')
+  await key('Space')
+  assert(await page.locator('#reference img').evaluate(i=>i.naturalWidth>0&&i.src.endsWith('05-wnetrze-b.png')))
+  await key('Space')
+  await page.goto(new URL('/jungle/rebuild/?still#wreck-c',page.url()).href)
+  await waitForAssets(page)
+  await select('wreck-c')
+  await key('Space')
+  assert(await page.locator('#reference img').evaluate(i=>i.naturalWidth>0&&i.src.endsWith('wreck-c.png')))
+  await key('Space')
+  await select('terraces-a')
   await page.goto(new URL('/jungle/rebuild/?still#cenote-b',page.url()).href)
   await page.reload()
   await waitForAssets(page)

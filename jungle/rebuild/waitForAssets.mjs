@@ -1,5 +1,5 @@
 const required=['calcite','calcite-normal','calcite-surface','karst','karst-detail','moss','sprigs','trail','hemp','gravel','blade','wood','bark',
-  'wood-normal','wood-surface','bark-normal','bark-surface'].map(name=>name+'.png')
+  'wood-normal','wood-surface','bark-normal','bark-surface'].map(name=>name+'.png').concat('station-finishes.jpg','05-wnetrze-a.png')
 
 export async function waitForAssets(page){
   await page.waitForFunction(names=>{

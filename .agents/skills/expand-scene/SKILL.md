@@ -5,6 +5,10 @@ description: Extend an existing 3D world, propose adjacent locations, plan consi
 
 # Expand a 3D World
 
+## Design every new location first
+
+After surveying the existing boundary, follow [concepts before blockout](../prepare-references/SKILL.md#concepts-before-blockout). Generate and inspect A, B and C before any new geometry or camera blockout. Record the three paths in the scope brief. Keep the concepts independent of destination renders and use them throughout review. If the set is incomplete, finish it before starting construction.
+
 ## Connected locations
 
 Build every accessible extension in the existing world, as with the station and terraces. Use one coordinate system, one live scene and shared depth for the main camera. Separate meshes, local lights, reflection passes and streamed groups are fine. Match adjoining edges and water levels, open the old boundary and keep both sides visible wherever sightlines cross it. Reserve detached scenes, fades, cuts and teleports for explicit user requests. A hidden bend still needs traversable geometry.
@@ -25,7 +29,7 @@ Write a short scope line such as “Region [ID] via [entry], sources [files], pr
 
 - Follow [map-scene](../map-scene/SKILL.md) to identify the active build, scale, landmarks, real mesh boundaries and concealed terrain. Compare fresh views with the strongest sources. Mark archival images. Describe left and right from a named camera.
 - For an open design question, propose distinct numbered directions. For each give the existing view, transition, first visible feature, reveal, endpoint, effect on the original composition and assumptions. Recommend a connected route. When the user reserves selection, wait at that stage. Reuse an existing choice without reopening it.
-- When research is part of the task, search local place names and regional languages for actual photographs, alternative angles, material details and scale cues. Record source links and useful features. Separate descriptions, inspected photos and files actually supplied to the generator. Translate inspirations into compatible spatial and material properties.
+- Before drafting any image prompt, [collect and inspect references](../prepare-references/SKILL.md#references-before-generation). Record the evidence for the composition, scale, materials and light even when the user requests generation directly.
 - Follow [prepare-references](../prepare-references/SKILL.md) for missing views or a camera GIF. Sketch entrances, exits, elevation changes, stable landmarks and light. For generated views anchor each to the approved wide image. Check approach, side and return parallax. Preserve prompts, parent files, camera notes and the gallery. Treat inferred details as provisional.
 
 At a new boundary compare the inherited surfaces with close references and flag material families missing from the existing library. The coordinator can use [author-material](../author-material/SKILL.md) to evaluate reuse, procedural baking or generated texture sources. Reviewers only recommend changes under the [read-only review protocol](../review-scene/references/protocol.md).
@@ -33,7 +37,7 @@ At a new boundary compare the inherited surfaces with close references and flag 
 ## Build the selected extension
 
 1. Freeze old views and capture an unchanged control. Define shared dimensions, position, tangent, elevation, materials, access, visibility and performance constraints at the join. Assign one owner for shared boundaries, seeds, cameras and registration.
-2. Follow [blockout-scene](../blockout-scene/SKILL.md). Add inspection cameras without shifting the baseline. Verify an unbroken route. A distant continuation suffices only for inaccessible scenery. Review the proxy before authoring detail.
+2. Follow [blockout-scene](../blockout-scene/SKILL.md). Add inspection cameras without shifting the baseline. Verify an unbroken route. A distant continuation suffices only for inaccessible scenery. Review the proxy before authoring detail. Before the first detail pass and every revision, the main agent must [generate and verify missing detail views](../prepare-references/SKILL.md#references-before-detail-modeling) before assigning or starting the affected work.
 3. Implement navigation for every new accessible location during blockout. Read the project navigation guide and register one main entry, local views and a return route in the live viewer. For zone navigation expose only the entry of each inactive zone and all other local views in the selected zone. Attach any actions to their objects with distinct, labeled controls. Preserve existing links and shortcuts.
 4. Split independent subjects by asset or region. Use the [assignment and review protocol](../review-scene/references/protocol.md). Give each builder a crop, scale, support points, file ownership, allowed changes and acceptance test. Keep shared systems with the integrator. Only invoke the relevant modeling, contact, material, dressing, lighting or animation procedures.
 5. Merge changes in dependency order. Check shared seams after each integration and the combined build after concurrent work. Capture both directions, the approach in motion, the nearest legal close-up and old views at their original settings. Measure cost when visibility or simulation load changes.

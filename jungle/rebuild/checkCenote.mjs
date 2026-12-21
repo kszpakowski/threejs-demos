@@ -1,7 +1,13 @@
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
 import {rootBoulders} from './cenoteStone.js'
-import {bedLevel,rootStones,cenoteShots,origin} from './cenoteLayout.js'
+import {bedLevel,rootStones,cenoteShots,origin,cenoteDistance} from './cenoteLayout.js'
+import {terraceBanks} from './terraceBanks.js'
+import {canopy} from './wreckForest.js'
+import {layers} from './surfaceMaps.js'
+import {highlands} from './highlands.js'
+import {crownSprays} from './crowns.js'
+import {batch} from '../instances.js'
 
 // Sample actual displaced triangles in chamber coordinates. A central
 // overlap plus nearby bearings rules out a single point of contact.
@@ -37,3 +43,37 @@ for(const [index,u] of [[0,.61],[2,.32]]){
   const p=new T.Vector3(...origin).project(camera)
   assert(Math.abs((p.x+1)/2-u)<.05)
 }
+
+// A turn can bring exterior batches back into the frustum. Check the actual
+// terrain, branches and leaf corners, not just the planting coordinates.
+const exterior=new T.Group()
+const load=T.TextureLoader.prototype.load
+try{
+  T.TextureLoader.prototype.load=()=>new T.Texture()
+  for(const name of ['bark','bark-normal','bark-surface'])layers[name]=new T.Texture()
+  terraceBanks(exterior)
+  canopy(exterior)
+  const sprays=crownSprays(exterior,batch,()=>{})
+  let seed=341
+  highlands(exterior,new T.MeshBasicMaterial(),sprays,()=>{},()=>new T.Color(),
+    ()=> (seed=seed*16807%2147483647)/2147483647)
+  sprays.finish()
+}finally{
+  T.TextureLoader.prototype.load=load
+}
+exterior.updateMatrixWorld(true)
+const instance=new T.Matrix4(),point=new T.Vector3()
+exterior.traverse(mesh=>{
+  if(!mesh.isMesh)return
+  const positions=mesh.geometry.attributes.position
+  for(let k=0;k<(mesh.isInstancedMesh?mesh.count:1);k++){
+    if(mesh.isInstancedMesh)mesh.getMatrixAt(k,instance)
+    for(let i=0;i<positions.count;i++){
+      point.fromBufferAttribute(positions,i)
+      if(mesh.isInstancedMesh)point.applyMatrix4(instance)
+      point.applyMatrix4(mesh.matrixWorld)
+      if(point.y>=-2&&point.y<9&&cenoteDistance(point.x,point.z)<10.5)
+        assert.fail('Exterior geometry inside cenote clearance at '+point.toArray())
+    }
+  }
+})

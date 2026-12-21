@@ -1,3 +1,6 @@
+import {wreck} from './wreck.js'
+import {canopy} from './wreckForest.js'
+import {cabinOrbit,canopyOrbit,wreckProxy} from './wreckLayout.js'
 import {cenote,partitionChamber} from './cenote.js'
 import {actions} from './actions.js'
 import {graphicsSettings} from './graphics.js'
@@ -29,7 +32,8 @@ import { stationGround } from './stationGround.js'
 import { stationForest } from './stationForest.js'
 import { stationHouse } from './stationHouse.js'
 import { stationProps } from './stationProps.js'
-import { site, stationProxy } from './stationLayout.js'
+import {stationInterior} from './stationInterior.js'
+import {local,world,site,stationProxy} from './stationLayout.js'
 import { terraceProxy } from './terraceLayout.js'
 import { shots,shotCode,conceptPath,zones } from './cameras.js'
 import { blockout } from './layout.js'
@@ -48,6 +52,7 @@ const orbit=new OrbitControls(camera,canvas)
 const layout=blockout()
 stationProxy(layout)
 terraceProxy(layout)
+wreckProxy(layout)
 scene.add(layout)
 const mode=document.querySelector('#mode')
 let reflection,effects,current=0,zoomed,travel,viewCrop
@@ -76,7 +81,23 @@ const climate=weather(scene,sun,sky,renderer,draw)
 let sizeDirty=false
 window.addEventListener('resize',()=>{sizeDirty=true;draw()})
 // A tap starts an orbit gesture but only a camera change takes over the flight.
-orbit.addEventListener('change',()=>{travel=null;draw()})
+orbit.addEventListener('change',()=>{
+  if(!travel&&shots[current]===zones.wreck[0])canopyOrbit(camera,orbit.target)
+  if(!travel&&shots[current]===zones.wreck[2])cabinOrbit(camera.position,orbit.target)
+  // Keep the eye in the clear aisle when looking around a small room.
+  // Translate the target equally so the requested heading is preserved.
+  if(!travel&&zones.interior.includes(shots[current])){
+    const p=local(camera.position)
+    const eye=world(T.MathUtils.clamp(p.x,-2.7,2.24),T.MathUtils.clamp(p.y,1.04,2.8),
+      T.MathUtils.clamp(p.z,-3.14-.35*T.MathUtils.smoothstep(p.x,0,.4),-.08))
+    if(eye.distanceToSquared(camera.position)>1e-12){
+      orbit.target.add(eye.clone().sub(camera.position))
+      camera.position.copy(eye)
+    }
+  }
+  travel=null
+  draw()
+})
 function advance(now){
   const {window,done,at}=travel.sample(now-travel.start)
   if(at!==undefined)passage=at
@@ -93,6 +114,7 @@ function advance(now){
 }
 const play=document.querySelector('#play')
 const interactions=actions()
+let updateDoor
 let chamber,landscape
 // A low camera inside the chamber can omit the landscape only if its
 // entire view lies behind the join. Keep both vaults and all lights live.
@@ -114,6 +136,7 @@ function render(now,dt,refreshView,playing){
     sizeDirty=false
   }
   if(travel)advance(now)
+  updateDoor?.(local(camera.position))
   if(refreshView)points.update(current)
   if(!detail.visible){
     renderer.render(scene,camera)
@@ -128,10 +151,11 @@ function render(now,dt,refreshView,playing){
     renderer.shadowMap.needsUpdate=true
   }
   // Shift the shadow volume with the route, preserving sun direction and texel density.
-  const focus=T.MathUtils.smoothstep(camera.position.x,10,23)
+  const focus=T.MathUtils.smoothstep(camera.position.x,10,23)*T.MathUtils.smoothstep(camera.position.z,-22,-12)
   const upstream=T.MathUtils.smoothstep(-camera.position.z,6.6,10.5)*(1-focus)
-  if(sun.target.position.x!==31*focus+7*upstream){
-    sun.target.position.set(31*focus+7*upstream,12*focus+6*upstream,14*focus-16*upstream)
+  const canopy=upstream*T.MathUtils.smoothstep(-camera.position.z,18,28)
+  if(sun.target.position.x!==31*focus+7*upstream+3*canopy){
+    sun.target.position.set(31*focus+7*upstream+3*canopy,12*focus+6*upstream+5*canopy,14*focus-16*upstream-18*canopy)
     sun.target.updateMatrixWorld()
     sun.position.copy(climate.offset).add(sun.target.position)
     renderer.shadowMap.needsUpdate=true
@@ -162,7 +186,10 @@ function render(now,dt,refreshView,playing){
   chamber.update(elapsed,reflection.enabled.value,z< -5&&x<0)
   const facingUpstream=updateTerraces(renderer,camera,reflection.enabled.value,refresh.reflection,refreshView,smallMirror)
   if(refresh.reflection&&!facingUpstream&&!underground)reflection.update(renderer,scene,camera,smallMirror)
+  const density=scene.fog.density
+  scene.fog.density+=canopy*(.028-.017*T.MathUtils.smoothstep(x,13,21))
   effects.draw(refresh.lighting)
+  scene.fog.density=density
   climate.finish(camera,elapsed)
   if(playing)meter.frame(now)
 }
@@ -287,12 +314,15 @@ export async function start(phase){
   layout.add(new T.Mesh(clearing.geometry,new T.MeshLambertMaterial({color:0x735e43})))
   const building=site(extension)
   const house=stationHouse(building)
-  stationProps(building,interactions,house.userData.rattle)
+  stationInterior(building,interactions,house,draw)
+  updateDoor=stationProps(building,interactions,house.userData.rattle)
   stationForest(extension,draw)
   await phase(59,'Building upstream terraces')
   const terraces=new T.Group()
   terraces.name='Upstream terraces 01'
   detail.add(terraces)
+  wreck(terraces,interactions)
+  canopy(terraces)
   terraceBanks(terraces)
   terraceWood(terraces)
   terraceRock(terraces)

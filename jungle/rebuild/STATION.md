@@ -12,7 +12,7 @@ Use only [04A](../reference/study/extensions/04-stacja-a.png), [04B](../referenc
 
 ## Build and repeat
 
-Use the east trail from camera 05. The extension copies all 89 vertices from the positive bank edge, levels the clearing near (32, 11.65, 14.8) and returns under the surrounding forest. The facade uses metres with +Z toward the visitor and +X toward the tower before the common yaw of -1.88 radians. The back wall, rear roof, underground cable path and upper mast are inferred. There is no modeled interior or player collision system.
+Use the east trail from camera 05. The extension copies all 89 vertices from the positive bank edge, levels the clearing near (32, 11.65, 14.8) and returns under the surrounding forest. The facade uses metres with +Z toward the visitor and +X toward the tower before the common yaw of -1.88 radians. The back wall, rear roof, underground cable path and upper mast are inferred. The original exterior trial predates [room 05](INTERIOR.md), which opens the doorway and adds a window on the mast side. There is no general player collision system.
 
 - Open `/jungle/rebuild/?still#station-a`, `#station-b` or `#station-c`. Select the corresponding letter in the scene. Space compares with the concept, B switches geometry and R resets. Remove `?still` for smooth flights and animation.
 - Run `node jungle/rebuild/checkStation.mjs` to verify terrain continuity, the foundation supports, three treads and ground clearance in both directions. The clearance test samples terrain, not plant intersections.

@@ -5,6 +5,8 @@ description: Construct or revise an editable 3D proxy layout before detailed ass
 
 # Block Out a 3D Scene
 
+For a new location, first open the three original concept images and verify their provenance under [concepts before blockout](../prepare-references/SKILL.md#concepts-before-blockout). If absent or derived from the new scene, [collect visual references](../prepare-references/SKILL.md#references-before-generation) before prompting for independent concepts. Do not create a temporary proxy to guide generation. Derive the massing, openings and viewpoints from the checked images. Keep subsequent proxy captures separate.
+
 Open the existing boundary and attach the proxy to the same scene. Test through the real controls both ways. Inspect the seam from the side and measure eye and near-plane clearance before detailing. Resolve blocked passages in geometry or routing. Follow [connected locations](../expand-scene/SKILL.md#connected-locations).
 
 For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.

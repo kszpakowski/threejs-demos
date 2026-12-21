@@ -14,7 +14,7 @@ for(const [start,a] of views)for(const [shot,b] of views){
   const inside=zones.cenote.includes(start)
   const move=inside===enter?flight(camera,target,a,shot,b):caveFlight(camera,target,a,shot,b,enter)
   let previous
-  for(let ms=0;ms<=9400;ms+=10){
+  for(let ms=0;ms<=16000;ms+=10){
     const {window,done}=move(ms)
     framing(camera,window,1280,720)
     assert(camera.position.distanceTo(target)>4)
@@ -28,7 +28,7 @@ for(const [start,a] of views)for(const [shot,b] of views){
       assert.equal(window.size,b?.size??resolution)
       break
     }
-    assert(ms<9400)
+    assert(ms<16000)
   }
 }
 // Reverse under the vault, then skip the remaining stages in a single frame.

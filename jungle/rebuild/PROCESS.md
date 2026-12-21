@@ -9,9 +9,10 @@ Follow the [connected location rules](../../.agents/skills/expand-scene/SKILL.md
 Use the [extension brief](../reference/study/extensions/IMPLEMENTATION.md), [scene skills](../../docs/SCENE-SKILLS.md) and [navigation guide](NAVIGATION.md). Working navigation is required for every new location.
 
 1. Map the zone, main entry, local cameras, return path and any interactive objects. Preserve existing camera links and reference frames.
-2. Register the zone during blockout. Enter and leave through the scene markers before detailing. Check the flight in both directions.
-3. Anchor each available action to its object. After integration verify zone switching, labels, keyboard access and touch targets. Check direct links and reference images in the production build.
-4. Complete the [navigation checks](NAVIGATION.md#odbiór). Record the tested route, screenshots with markers visible and outstanding issues alongside the location review.
+2. [Generate and inspect the three concept images](../../.agents/skills/prepare-references/SKILL.md#concepts-before-blockout) before building the destination. Keep the wide anchor and two complementary views independent of the model.
+3. Register the zone during blockout. Enter and leave through the scene markers before detailing. Check the flight in both directions.
+4. Anchor each available action to its object. After integration verify zone switching, labels, keyboard access and touch targets. Check direct links and reference images in the production build.
+5. Complete the [navigation checks](NAVIGATION.md#odbiór). Record the tested route, screenshots with markers visible and outstanding issues alongside the location review.
 
 ## Establish a shared world
 

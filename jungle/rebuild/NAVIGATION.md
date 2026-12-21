@@ -10,8 +10,10 @@ Aktywną strefę wyznacza wybrana kamera. Wybór celu przełącza strefę już n
 | Stacja | Station approach `#station-a` | `#station-b`, `#station-c` |
 | Tarasy | Terraces `#terraces-a` | `#terraces-b`, `#terraces-c` |
 | [Cenota](CENOTE.md) | Cenote `#cenote-a` | `#cenote-b`, `#cenote-c` |
+| [Wrak](WRECK.md) | Canopy wreck `#wreck-a` | `#wreck-b`, `#wreck-c` |
+| [Wnętrze stacji](INTERIOR.md) | Radio room `#interior-a` | `#interior-b`, `#interior-c` |
 
-W aktywnej strefie widać wszystkie cele poza bieżącą kamerą. Każda pozostała strefa pokazuje dokładnie jedno wejście. Przykładowo po przejściu z Pool do Station approach widać pięć celów – Radio mast, Veranda, Pool, Terraces i Cenote – oraz pierścienie anteny i drzwi. Powrót przez Pool przywraca pozostałe kamery mostu i przycisk jego testu.
+W aktywnej strefie widać wszystkie cele poza bieżącą kamerą. Każda pozostała strefa pokazuje dokładnie jedno wejście. Przykładowo po przejściu z Pool do Station approach widać lokalne cele Radio mast i Veranda, pinezki pozostałych stref oraz pierścienie anteny i drzwi. Powrót przez Pool przywraca pozostałe kamery mostu i przycisk jego testu.
 
 | Znacznik | Wygląd | Działanie |
 | --- | --- | --- |
@@ -24,7 +26,7 @@ Kropki i pierścienie mają średnicę 10 px, a pinezki szerokość 18 px. Każd
 ## Dodawanie lokalizacji
 
 1. W module układu terenu zdefiniuj kamery w formacie `[nazwa, pozycja, cel, pionoweFov, klucz]`. Używaj współrzędnych świata, stopni i unikalnych kluczy w formie `nazwa-a`, `nazwa-b`. Pierwsza kamera jest wejściem. Zobacz [stację](stationLayout.js) i [tarasy](terraceLayout.js).
-2. Dopisz grupę do `zones` w [cameras.js](cameras.js). Zachowaj kolejność istniejących grup i kamer. Lista `shots` powstaje automatycznie. Kamery pomocnicze do inspekcji trzymaj poza nią. Sprawdź `shotCode` i `conceptPath` – obecnie klucze spoza tarasów i cenoty korzystają z oznaczeń i referencji stacji. Dodaj mapowanie nowej lokalizacji i kopiowanie jej obrazów w [vite.config.js](../../vite.config.js).
+2. Dopisz grupę do `zones` w [cameras.js](cameras.js). Zachowaj kolejność istniejących grup i kamer. Lista `shots` powstaje automatycznie. Kamery pomocnicze do inspekcji trzymaj poza nią. Sprawdź `shotCode` i `conceptPath` – nieznane klucze korzystają z oznaczeń i referencji stacji. Dodaj mapowanie nowej lokalizacji i kopiowanie jej obrazów w [vite.config.js](../../vite.config.js).
 3. Użyj wspólnego wyboru `select` i odczytu adresu `openStudy` w [main.js](main.js). Sprawdź przebieg lotu w [travel.js](travel.js) w obu kierunkach. Skoryguj trasę, jeśli kamera przecina teren. Zachowaj obsługę skrótów 1–8, resetu i ograniczenia ruchu.
 4. [viewer.js](viewer.js) tworzy przyciski kamer, filtruje strefy, rzutuje pozycje i rozsuwa cele. Zachowaj wspólne [style](viewer.css), marginesy ekranu i pozycjonowanie etykiet. Sprawdź, czy dodanie kolejnego wejścia pozostawia dostęp do wszystkich przycisków.
 
@@ -59,10 +61,11 @@ npm run build -- --base ./
 - [ ] Rozszerz testy o nowe przypadki. [checkViewer](checkViewer.mjs) sprawdza widoczność i rozstaw, [checkTravel](checkTravel.mjs) obliczenia przejść, [checkTravelBrowser](checkTravelBrowser.mjs) sterowanie w przeglądarce, a [checkBridge](checkBridge.mjs) reakcję mostu. Przy kolejnych akcjach uzupełnij atrapę DOM w teście widoku. Dołącz testy do [qa.mjs](qa.mjs) i zapisz wynik przejścia przez interfejs.
 
 
-## Akcje stacji i tarasów
+## Akcje stacji, tarasów i wraku
 
 | Widok kontrolny | Pierścień | Przebieg |
 | --- | --- | --- |
+| Cockpit | Test radio lamp | Kontrolka miga przez 6 s |
 | Station approach | Rotate dish | Obrót czaszy z zacięciem i powrotem w 7 s |
 | Veranda | Open door | Otwarcie, zamknięcie i drgania żaluzji w 5 s |
 | Terraces | Surge upstream | Fala, poszerzenie przelewów i uspokojenie wody w 15 s |

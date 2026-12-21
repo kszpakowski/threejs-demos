@@ -10,9 +10,13 @@ For Jungle the camera starts in the pool and can approach either end of the cros
 
 Keep one directory per scene. Under reference/ keep immutable inputs, prompts, versioned candidates, the selected set, detail views and matching render captures. Record the source of each derivative. Preserve rejected versions when they illustrate a decision. A prompt alone cannot reproduce a stochastic image pixel for pixel.
 
+## New locations
+
+First [collect and inspect visual references](../../.agents/skills/prepare-references/SKILL.md#references-before-generation). Record the sources and features used to write the prompt. Then [generate and check concepts before blockout](../../.agents/skills/prepare-references/SKILL.md#concepts-before-blockout), using the wide concept to anchor two more views. The low-poly experiment below documents the original Jungle study only.
+
 ## 1. Establish composition
 
-Sketch the scene in plain language. Identify foreground, middle distance and background, the direction of travel, the camera height and the relative positions of major landmarks. Start with a simple massing study. Check at thumbnail size whether a person could follow the intended route. Trace the path on both sides of any crossing. Check where water comes from, where it lands and where it goes.
+Sketch the scene in plain language. Identify foreground, middle distance and background, the direction of travel, the camera height and the relative positions of major landmarks. Describe the major shapes in words. Check at thumbnail size whether a person could follow the intended route. Trace the path on both sides of any crossing. Check where water comes from, where it lands and where it goes.
 
 Jungle began with [this prompt](prompt.txt) and [this low-poly composition](jungle.png). It established the left/right relationship but allowed the bridge to terminate on isolated rock. Add the landing test before committing to a detailed image.
 

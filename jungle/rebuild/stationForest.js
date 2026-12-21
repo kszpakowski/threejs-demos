@@ -8,9 +8,10 @@ import {grove} from './timberline.js'
 import {crownSprays,branchPlan,fork} from './crowns.js'
 import {branchBatches} from './limbs.js'
 import {elevation,trailZ} from './stationGround.js'
-import {world} from './stationLayout.js'
+import {world,origin,yaw} from './stationLayout.js'
 
 export function stationForest(group,redraw){
+  const first=group.children.length
   let seed=41474
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
   const fern=batch(group,frondGeometry(),'leaf',true)
@@ -156,4 +157,25 @@ export function stationForest(group,redraw){
   litter.finish()
   cutoutLeaf(fern.finish(),'fern')
   cutoutLeaf(blade.finish(),'heart')
+  // The rear canopy used to grow through the hidden volume. Cull only
+  // intersecting instances after placement to retain the seed downstream.
+  const frame=new T.Matrix4().makeRotationY(yaw).setPosition(origin).invert()
+  const clear=new T.Box3(new T.Vector3(-3.48,.72,-5.03),new T.Vector3(3.48,3.68,0))
+  const mat=new T.Matrix4(),bounds=new T.Box3()
+  for(const mesh of group.children.slice(first)){
+    if(!mesh.isInstancedMesh)continue
+    mesh.geometry.computeBoundingBox()
+    let count=0
+    for(let i=0;i<mesh.count;i++){
+      mesh.getMatrixAt(i,mat)
+      if(bounds.copy(mesh.geometry.boundingBox).applyMatrix4(mat.premultiply(frame)).intersectsBox(clear))continue
+      if(count!==i){
+        mesh.getMatrixAt(i,mat)
+        mesh.setMatrixAt(count,mat)
+        if(mesh.instanceColor)mesh.instanceColor.copyAt(count,mesh.instanceColor,i)
+      }
+      count++
+    }
+    mesh.count=count
+  }
 }

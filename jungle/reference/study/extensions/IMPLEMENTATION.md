@@ -1,4 +1,4 @@
-# Jungle · Trzy rozszerzenia wąwozu
+# Jungle · Cztery rozszerzenia wąwozu
 
 **Project status** — [Location 01](../../../rebuild/index.html#terraces-a) and [location 04](../../../rebuild/index.html#station-a) are implemented. See the [terrace trial](../../../rebuild/TERRACES.md) and [station trial](../../../rebuild/STATION.md) for evidence and remaining differences. [Location 02](../../../rebuild/CENOTE.md) is implemented with three views and four actions. Location 03 is deferred. Location IDs and numbered cameras are independent.
 
@@ -51,6 +51,14 @@ Pracuj w [jungle/rebuild](../../../rebuild/main.js) pod adresem `/jungle/rebuild
 | [04C · Weranda](04-stacja-c.png) | Na podeście przy drzwiach, wzdłuż fasady w lewo | Odpryski farby, gałka, zwój przewodu, skrzynia, zużycie desek |
 
 **Odbiór.** Ustal rozstaw słupów i okien według 04A, ponieważ w pozostałych obrazach nieznacznie się zmienia. Sprawdź podparcie schodów i konstrukcji na zboczu, ciągłość przewodów i przejście od ostatniego stopnia do drzwi.
+
+## Wrak samolotu w koronach drzew
+
+Z górnego basenu pod pniem na krawędź doliny. [A](wreck-a.png) pokazuje podparcie kadłuba między drzewami, [B](wreck-b.png) wejście przez rozerwaną ładownię, [C](wreck-c.png) przechył kabiny. [Wdrożenie i ograniczenia](../../../rebuild/WRECK.md).
+
+## 05 · Wnętrze stacji
+
+Z werandy przez żółte drzwi. [05A](05-wnetrze-a.png) ustala wyposażenie, [05B](05-wnetrze-b.png) pokazuje odbiornik i magnetofon, [05C](05-wnetrze-c.png) łóżko i żaluzje. [Opis koncepcji](05-wnetrze.json) · [Wdrożenie i ograniczenia](../../../rebuild/INTERIOR.md).
 
 ## Weryfikacja każdej implementacji
 

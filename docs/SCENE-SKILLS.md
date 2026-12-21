@@ -17,6 +17,8 @@ The [camera sequence guide](../.agents/skills/prepare-references/references/came
 
 The [review protocol](../.agents/skills/review-scene/references/protocol.md) includes assignment templates, independent comparison, integration and repeat review.
 
+Every visual review and recheck includes exactly one [photorealism reviewer](../.agents/skills/review-scene/references/protocol.md#photorealism-reviewer) across all frames. Other reviewers keep their open-ended regional briefs and full coverage.
+
 Start with a small workflow that can extend one area, preserve what already works and produce evidence for review. Choose the smallest applicable skill for a local change. Use `expand-scene` when a request crosses several stages or changes how areas connect.
 
 ## Lessons from the first project
@@ -31,7 +33,7 @@ Start with a small workflow that can extend one area, preserve what already work
 
 ## Wave 1 — Build the first extension
 
-Use these five together for a first extension. The workflow below shows how to combine them.
+For every new location, [generate the concept set](../.agents/skills/prepare-references/SKILL.md#concepts-before-blockout) before blockout. The catalogue numbers identify skills. The workflow below shows how to combine them.
 
 | Skill | When to use it | Deliverable and completion check |
 | --- | --- | --- |
@@ -48,9 +50,10 @@ Every new accessible location requires working navigation. For Jungle follow the
 1. Read the scene map or create the missing portion. Identify the existing edge and what the user should be able to see or reach beyond it.
 2. Capture the old side, the future connection and one unrelated control. Preserve the existing cameras. Add inspection poses for surfaces they cannot see.
 3. List the shared constraints at the join. Include position, direction, width, elevation, collision, visible material scale and lighting where relevant. Identify who owns each shared surface.
-4. Block out the destination and a plausible continuation. Cross the join in both directions. Check oblique views, occlusion and the skyline before increasing detail.
-5. Replace the most visible proxies first. Reuse existing assets and material families when suitable. Keep local random placement stable outside the edited area.
-6. Enter through the live controls, select a local view, test object actions and return. Verify the integrated result under the original conditions and in motion. Compare cost against the baseline. Record the next open boundary and any remaining uncertainty.
+4. [Collect and inspect visual references](../.agents/skills/prepare-references/SKILL.md#references-before-generation) and record which observations inform the prompt. Generate and inspect three detailed concepts before creating any proxy. Use A to anchor B and C. Reject blocky images and render-derived targets.
+5. Block out the destination and a plausible continuation. Cross the join in both directions. Check oblique views, occlusion and the skyline before increasing detail.
+6. Replace the most visible proxies first. Reuse existing assets and material families when suitable. Keep local random placement stable outside the edited area.
+7. Enter through the live controls, select a local view, test object actions and return. Verify the integrated result under the original conditions and in motion. Compare cost against the baseline. Record the next open boundary and any remaining uncertainty.
 
 A requested extension should have a useful endpoint. A distant landmark may only need a silhouette. An accessible building needs a route, an entrance and sufficient interior depth for the intended camera.
 
@@ -58,7 +61,7 @@ A requested extension should have a useful endpoint. A distant landmark may only
 
 | Skill | When to use it | Deliverable and completion check |
 | --- | --- | --- |
-| 6. [`prepare-references`](../.agents/skills/prepare-references/SKILL.md) | Work from a concept, photograph, sequence or incomplete set of views. | Preserve source files, select key views, index crops and label inferred surfaces. Request or generate extra evidence only for a named unknown. Reject views that contradict established landmarks. |
+| 6. [`prepare-references`](../.agents/skills/prepare-references/SKILL.md) | Work from a concept, photograph, sequence or incomplete set of views. | Preserve source files, select key views, index crops and label inferred surfaces. Generate the initial concept set for every new location. Seek additional evidence for named unknowns. Reject views that contradict established landmarks. |
 | 7. [`match-cameras`](../.agents/skills/match-cameras/SKILL.md) | Reconstruct a view or diagnose a framing discrepancy. | Fit position, orientation, field of view and framing to shared landmarks. Save uncertainty and check parallax in neighboring views. Lock the accepted cameras during asset work. |
 | 8. [`build-asset`](../.agents/skills/build-asset/SKILL.md) | Replace a proxy with a procedural, imported or hand-modeled asset. | Specify scale, pivot, silhouette, support points, detail distance and collision needs. Validate a neutral model from front, side and the closest allowed view. |
 | 9. [`fit-asset-contacts`](../.agents/skills/fit-asset-contacts/SKILL.md) | Repair gaps, penetrations, floating details or moving joints. | Identify the supporting geometry. Fit anchors, cutouts, clearances or constraints in its local frame. Verify contact at rest, at extremes of motion and from a hidden side. |
@@ -66,7 +69,7 @@ A requested extension should have a useful endpoint. A distant landmark may only
 | 11. [`dress-scene`](../.agents/skills/dress-scene/SKILL.md) | Add objects, wear or variation at scale. | Define placement rules, density, exclusions, clusters and stable seeds. Check support, repetition and navigable space. Verify that adding a region leaves existing placements stable. |
 | 12. [`light-scene`](../.agents/skills/light-scene/SKILL.md) | Establish readability, atmosphere or continuity across a transition. | Balance exposure, key, fill, bounce, shadows and fog. Compare a bright area, a dark area and a transition while holding materials fixed. |
 
-Move 6 and 7 ahead of blockout when starting from new imagery. Skip camera fitting when the design is unconstrained.
+Always run 6 before blockout for a new location. Use 7 for camera fitting when needed. Skip camera fitting when the design is unconstrained.
 
 ## Wave 3 — Motion and world scale
 
@@ -105,8 +108,8 @@ When parallel work is requested, assign separate regions or files, give one owne
 
 | Trial | Skills to exercise | Pass condition |
 | --- | --- | --- |
-| Extend a street around a corner into a courtyard | Map, capture, blockout, review, expand | Street width and grade survive the join. The courtyard is visible on approach and the return view retains the original landmarks. |
-| Add a service room behind a corridor door | Map, capture, blockout, asset, contacts, lighting, review | The door clears the frame throughout its motion. The opening is valid from both rooms and the corridor control view stays consistent. |
+| Extend a street around a corner into a courtyard | Map, capture, concepts, blockout, review, expand | Street width and grade survive the join. The courtyard is visible on approach and the return view retains the original landmarks. |
+| Add a service room behind a corridor door | Map, capture, concepts, blockout, asset, contacts, lighting, review | The door clears the frame throughout its motion. The opening is valid from both rooms and the corridor control view stays consistent. |
 | Reconstruct a workshop from two inconsistent photographs | References, camera fitting, blockout, review | Conflicting evidence is documented. Both views use one physical layout, with inferred details labeled separately. |
 
 Promote a procedure to a standalone skill when its trigger, output and verification step are distinct and it works in a second setting. Keep one-off shader formulas, species presets, keyboard shortcuts and platform-specific commands as supporting recipes.

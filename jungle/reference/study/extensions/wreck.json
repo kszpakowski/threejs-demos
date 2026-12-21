@@ -1,0 +1,17 @@
+[
+  {
+    "image": "wreck-a.png",
+    "parent": null,
+    "prompt": "One square photorealistic documentary photograph from an expedition in humid tropical rainforest. An evocative, precarious discovery high in the canopy. From a high jungle ledge beyond a waterfall, camera eye level with a small abandoned 1960s twin prop high-wing freighter wedged in enormous branching tropical trees 14m above a mist-filled ravine. Mid-distance hero composition, side view slightly from behind, about 9 metres away. Only forward 8 metres of fuselage remain: jagged torn open rear end at LEFT, tilted cockpit and blunt nose at RIGHT. Plane rolled 18 degrees, near stub wing dips toward viewer, its dented red radial engine and broken black propeller near right, opposite wing visible above the roof. Long rectangular row of broken side windows. Aged dirty cream riveted aluminum skin with faded thin gold and wide red-orange horizontal stripe over dark petrol blue belly. Moss streaks, fern colonies on roof, fine dangling vines. Foreground tree trunks and twisting forks cradle fuselage, heavy fallen bough reaches torn rear. Green sun shafts and atmospheric layers reveal real depth BELOW the wreck. Lifelike immense natural detail, slightly imperfect authentic location scouting photo. No people, no text, no watermark."
+  },
+  {
+    "image": "wreck-b.png",
+    "parent": "wreck-a.png",
+    "prompt": "Create one square photorealistic documentary photograph. Same plane, location and sunlight as supplied anchor image. Move photographer to the branch 2m behind the torn open end of the fuselage looking straight along the aisle to the front. Composition framed by jagged ripped aluminum, exposed curved ribs, dangling wire, vines. Round open rear fills most of frame. Wide angle. Cream walls and curved roof, broken rectangular windows, leaf litter across aged floor, two strapped wooden cargo crates on the right, two weathered brown pilot seats with khaki straps at far end. Important: plane is rolled 18 degrees clockwise in the picture, starboard side lower. Jungle outside upright. Dappled sunlight, subtle corrosion, flaking paint, moss and leaf litter. Natural documentary photography, no people, no added text, no watermark."
+  },
+  {
+    "image": "wreck-c.png",
+    "parent": "wreck-a.png",
+    "prompt": "Create one square photorealistic documentary photograph. Same plane, location and sunlight as supplied anchor image. Move photographer inside the cockpit, eye level between two pilot seats looking forward through shattered windscreen at sunlit misty green tropical canopy. A close-up of inclined analog instrument panel filling lower 55% of frame with two rows of round black dials, brass needles, red radio indicator centered, twin control wheels and throttle knobs. Keep gauges legible in shade, fine glass reflections. Important: plane is rolled 18 degrees clockwise in the picture, starboard side lower. Jungle outside upright. Dappled sunlight, subtle corrosion, flaking paint, moss and leaf litter. Natural documentary photography, no people, no added text, no watermark."
+  }
+]

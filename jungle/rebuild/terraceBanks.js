@@ -9,6 +9,8 @@ import { palmFrond } from './botany.js'
 import { grove } from './timberline.js'
 import { branchBatches } from './limbs.js'
 import { branchPlan, crownSprays, fork } from './crowns.js'
+import { wreckShots } from './wreckLayout.js'
+import { cenoteDistance } from './cenoteLayout.js'
 import { terraceShots } from './terraceLayout.js'
 import { limestone } from './limestone.js'
 
@@ -38,8 +40,13 @@ function slope(x,z){
     *(1.28+0.76*Math.sin(0.82*d+x*0.49)+0.6*Math.cos(d*0.36-x))
   const rootShelf=smooth(x,9.14,10.24)*Math.exp(-((d-16.2)**2)/4.3)
   const buttress=smooth(x,9.62,10.42)*Math.exp(-((d-14.86)**2)/1.28)
-  return level+0.93*rootShelf+0.57*buttress+ridge+shoulder+Math.max(-2.2,rise*(rise<0?1.58:0.89))
+  const original=level+0.93*rootShelf+0.57*buttress+ridge+shoulder+Math.max(-2.2,rise*(rise<0?1.58:0.89))
     +folds*(0.39+smooth(rise,0,2.4))-5.8*(1-smooth(d,9.5,10.68))
+  // Keep the western shoulder and its planting above the cenote vault.
+  const cut=smooth(cenoteDistance(x,z),10.5,14)*smooth(d,22,23.5)
+    *(1-smooth(Math.abs(x-8),2.1,5.5)*(1-smooth(d,24,29)))
+  const ledge=8.15+1.84*smooth(d,22,26.8)-14*smooth(d,27,32)
+  return T.MathUtils.lerp(original,ledge+folds*.63,cut)
 }
 
 // PlaneGeometry splits each square along the upper-right to lower-left
@@ -94,11 +101,18 @@ export function terraceBanks(group){
   const rubble=batch(group,new T.DodecahedronGeometry(1,0),'rock')
   const fern=batch(group,frondGeometry(),'leaf',true)
   const heart=batch(group,heartBlade(),'leaf',true)
-  const shoots=crownSprays(group,batch,()=>{})
+  const crown=crownSprays(group,batch,()=>{})
+  const ledge=new T.Line3(new T.Vector3(12.4,12.61,-26.6),new T.Vector3(...wreckShots[0][1]))
+  function shoots(color,x,y,z,sx,sy,sz,...angles){
+    const point=new T.Vector3(x,y,z)
+    const distance=ledge.closestPointToPoint(point,true,new T.Vector3()).distanceTo(point)
+    const scale=z< -22?T.MathUtils.clamp((distance-2.2)/(1.35*sy),.1,1):1
+    crown(color,x,y,z,sx*scale,sy*scale,sz*scale,...angles)
+  }
   const trunks=grove(group)
   const limbs=branchBatches(group,batch)
   const [,low,high]=terraceShots.map(shot=>shot[1])
-  const clear=(x,z,r)=>Math.hypot(x-8.46,z+21.4)>r+0.83 &&
+  const clear=(x,z,r)=> (z> -21.9 || Math.abs(x-8)>r+1.3+(-z-22)*.48) && Math.hypot(x-8.46,z+21.4)>r+0.83 &&
     Math.hypot(x-low[0],z-low[2])>r+0.55 &&
     Math.hypot(x-high[0],z-high[2])>r+0.64 &&
     Math.hypot(x-9.45,z+14.9)>r+0.38 && Math.hypot(x-10.3,z+16.5)>r+0.68
@@ -193,7 +207,7 @@ export function terraceBanks(group){
     const x=2.4+9*cover(),z=-22.25-cover()*2.9
     for(let j=0;j<4;j++){
       const s=.68+cover()*1.34
-      shoots(new T.Color().setHSL(.23+cover()*.05,.48,.12),x,terraceGround(x,z)-.12,z,s,s,s,.22+cover(),j*2.39+i,cover()-.5)
+      if(clear(x,z,s*.6))shoots(new T.Color().setHSL(.23+cover()*.05,.48,.12),x,terraceGround(x,z)-.12,z,s,s,s,.22+cover(),j*2.39+i,cover()-.5)
     }
   }
   for(const [x,z] of [[9.93,-14.64],[10.15,-15.24],[9.76,-17.35],[4.09,-16.9],[4.37,-18.48],[9.64,-13.12],[4.05,-11.89]]){
@@ -217,7 +231,7 @@ export function terraceBanks(group){
   palm.finish()
   trunks.finish()
   limbs.finish()
-  shoots.finish()
+  crown.finish()
   outcrop.finish()
   rubble.finish()
   cutoutLeaf(fern.finish(),'fern')
