@@ -42,9 +42,14 @@ nav{pointer-events:none;padding-inline:var(--safe-left) var(--safe-right)}
 nav button{position:absolute;pointer-events:auto;left:0;top:0;width:44px;height:44px;touch-action:manipulation}
 nav button:hover{background:none}
 nav b{width:10px;height:10px;border-radius:50%;background:white;box-shadow:0 0 0 1px #11201aaa,0 1px 6px #0009,0 0 0 4px #ffffff30;transition:transform .16s}
+nav [data-destination]{--destination:#ffcf74}
+nav [data-destination] b{display:grid;place-items:center;width:18px;height:18px;border-radius:50% 50% 50% 3px;rotate:-45deg;background:var(--destination);box-shadow:0 0 0 1.5px var(--ink),0 2px 6px #0009}
+nav [data-destination] b::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--ink)}
 nav [data-action] b{background:var(--ink);border:3px solid var(--accent)}
 nav button:is(:hover,:focus-visible) b{transform:scale(1.3)}
 nav button[data-edge]::before{content:'';position:absolute;width:0;height:0;border-left:5px solid white;border-top:4px solid transparent;border-bottom:4px solid transparent;transform:rotate(var(--angle)) translateX(12px);filter:drop-shadow(0 1px 2px #000)}
+nav [data-destination][data-edge]::before{border-left-color:var(--destination);transform:rotate(var(--angle)) translateX(18px)}
+nav [data-destination]::after{color:var(--destination)}
 nav [data-action][data-edge]::before{border-left-color:var(--accent)}
 nav button:is(:hover,:focus-visible)::after{pointer-events:none;content:attr(aria-label);position:absolute;bottom:46px;left:var(--tip);transform:translateX(-50%);white-space:nowrap;padding:6px 10px;background:#0b211af5;border-radius:8px;font-size:12px}
 nav button[data-tip-below]::after{bottom:auto;top:46px}

@@ -11,7 +11,7 @@ const pins=[]
 const nav={append:b=>pins.push(b)}
 globalThis.document={
   querySelector:q=>q==='nav'?nav:q==='#load'?bridge:buttons[q]??{},
-  createElement:()=>({dataset:{},style:{setProperty(){}},setAttribute(){},toggleAttribute(){},append(){}})
+  createElement:()=>({dataset:{},style:{setProperty(){}},setAttribute(key,value){this[key]=value},toggleAttribute(key,on){this[key]=on},append(){}})
 }
 const camera=new PerspectiveCamera()
 const points=cameraPoints(camera,()=>{})
@@ -35,6 +35,11 @@ for(const [w,h,left=0,right=0] of [[320,568],[390,844],[800,800],[1152,720],[192
         return i!==index && (entry || key?.split('-')[0]===zone)
       })
       assert.deepEqual(visible.map(b=>b.dataset.shot),expected.map(s=>s[4]??shots.indexOf(s)+1))
+      for(const [i,shot] of expected.entries()){
+        const remote=shot[4]?.split('-')[0]!==zone
+        assert.equal(!!visible[i]['data-destination'],remote)
+        assert.equal(visible[i]['aria-label'],remote?'Go to '+shot[0]:shot[0])
+      }
       assert.equal(bridge.hidden,zone!==undefined)
       if(!bridge.hidden)visible.push(bridge)
       for(const [id,target] of Object.entries(actions)){

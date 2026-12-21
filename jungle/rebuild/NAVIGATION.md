@@ -14,10 +14,11 @@ W aktywnej strefie widać wszystkie cele poza bieżącą kamerą. Każda pozosta
 
 | Znacznik | Wygląd | Działanie |
 | --- | --- | --- |
-| Nawigacja | Pełna biała kropka | Wybiera kamerę i aktualizuje adres |
+| Lokalne ujęcie | Pełna biała kropka | Zmienia kamerę w bieżącej strefie |
+| Inna lokalizacja | Złota pinezka z ciemnym środkiem | Przenosi do głównego widoku innej strefy |
 | Interakcja | Jasnozielony pierścień z ciemnym środkiem | Uruchamia akcję obiektu w aktywnej strefie |
 
-Oba znaczniki mają średnicę 10 px i obszar przycisku 44 × 44 px. Nazwa z `aria-label` pojawia się po najechaniu lub uzyskaniu fokusu klawiaturą. Strzałka wskazuje cel poza kadrem. **V** przełącza widoczność wszystkich znaczników. Podgląd referencji je ukrywa.
+Kropki i pierścienie mają średnicę 10 px, a pinezki szerokość 18 px. Każdy przycisk ma obszar 44 × 44 px. Po wejściu do strefy jej widok główny staje się lokalnym ujęciem. Tylko pinezki mają etykietę „Go to …”. Nazwa z `aria-label` pojawia się po najechaniu lub uzyskaniu fokusu klawiaturą. Strzałka wskazuje cel poza kadrem. **V** przełącza widoczność wszystkich znaczników. Podgląd referencji je ukrywa.
 
 ## Dodawanie lokalizacji
 

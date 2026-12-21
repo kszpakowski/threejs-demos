@@ -53,6 +53,7 @@ export function cameraPoints(camera,select){
     insetRight=Math.ceil(parseFloat(style.paddingRight))
   }
   const clip=new Vector4()
+  let previousZone
   function update(active){
     camera.updateMatrixWorld()
     const w=innerWidth,h=innerHeight
@@ -60,6 +61,16 @@ export function cameraPoints(camera,select){
     const limitY=Math.max(22,h/2-(h<470?74:104))
     const occupied=[]
     const activeZone=pins[active].zone
+    if(activeZone!==previousZone){
+      for(const pin of pins){
+        if(!pin.entry)continue
+        const remote=pin.zone!==activeZone
+        const name=shots[pin.index][0]
+        pin.button.toggleAttribute('data-destination',remote)
+        pin.button.setAttribute('aria-label',remote?'Go to '+name:name)
+      }
+      previousZone=activeZone
+    }
     markers.forEach(({button,eye,index,zone,entry})=>{
       const hidden=index===active || (zone!==activeZone && !entry)
       if(button.hidden!==hidden)button.hidden=hidden
