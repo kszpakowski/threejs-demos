@@ -2,6 +2,7 @@ import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
 import {layers} from './surfaceMaps.js'
 import {waterAndWildlife} from './cenoteLife.js'
 import * as T from 'three'
+import {rootBoulders} from './cenoteStone.js'
 import {origin} from './cenoteLayout.js'
 
 export function proxy(){
@@ -181,9 +182,9 @@ export function cenote(actions,edge,limestone){
     positions.setXYZ(i,p.x,p.y,p.z)
   }
   stone.computeVertexNormals()
-  scatter(stone,3,i=>[
-    [-.48,.09,.04,.68,.61,.66],[.67,.04,.44,.62,.44,.57],[.27,0,-.56,.63,.54,.6]
-  ][i].concat(0xfff4d6)).material.map=limestone
+  group.add(rootBoulders(limestone))
+  // Retain the two former instance samples per rock for downstream families.
+  for(let i=0;i<6;i++)rand()
   // Cluster fluted pendants around seepage points on the displaced roof.
   const clusters=Array.from({length:138},()=>[
     63+Math.floor(rand()*45),Math.floor(rand()*256),.07+.32*rand()**2

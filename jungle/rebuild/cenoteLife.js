@@ -2,7 +2,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {layers} from './surfaceMaps.js'
-import {anchors,origin} from './cenoteLayout.js'
+import {anchors,origin,rootStones} from './cenoteLayout.js'
 const {sin,cos,PI}=Math
 const v=(...p)=>new T.Vector3(...p)
 function water(group){
@@ -91,7 +91,7 @@ function vines(group,actions,rand){
   }
   // Several families share a supporting limb. Fine tips hang free, heavier
   // roots splay near the waterline and follow the shoulders of the boulders.
-  const ends=[[-.48,.61,.04],[.67,.43,.44],[.27,.53,-.56]]
+  const ends=rootStones.map(([x,y,z,,height])=>[x,y+height,z])
   for(let i=0;i<34;i++){
     const a=[.62,2.4,4.92,5.48,3.8][i%5]+rand()*.44
     const x=sin(a),z=cos(a),base=v(...ends[i%3])
