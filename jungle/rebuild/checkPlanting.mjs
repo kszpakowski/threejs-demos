@@ -28,6 +28,28 @@ for(const plan of plans){
 assert.deepEqual(forks,new Set([1,2]))
 assert.equal(directions.size,2)
 
+// A continuous near branch must reach the same crown sockets as the
+// instanced distant branches, for both single and paired shoots.
+for(const a of [0,Math.PI/2]){
+  const ends=limbs=>{
+    const sockets=[]
+    fork(limbs,(_,x,y,z)=>sockets.push(new Vector3(x,y,z)),0x665339,()=>0,
+      new Vector3(),a,.83,2.4,.28)
+    return sockets
+  }
+  const expected=ends([()=>{},()=>{}])
+  let geometry
+  assert.deepEqual(ends({grown:g=>geometry=g}),expected)
+  const p=geometry.attributes.position
+  assert(p.array.every(Number.isFinite))
+  for(const socket of expected){
+    let gap=Infinity
+    for(let i=0;i<p.count;i++)gap=Math.min(gap,socket.distanceTo(new Vector3().fromBufferAttribute(p,i)))
+    assert(gap<.012,'Disconnected shoot')
+  }
+  geometry.dispose()
+}
+
 // Check actual rendered instance origins on both displaced banks.
 const group=new Group(),matrix=new Matrix4(),roots=new Map()
 gorge(group)

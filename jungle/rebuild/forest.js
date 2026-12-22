@@ -115,7 +115,9 @@ export function forest(scene,redraw,cliff,trails) {
       trunkClimber(attach,r,z,leaf,climbers.branch)
     }
     for(const {t,a,tilt,length} of branchPlan(h,rnd)){
-      fork(limbs,shoots,bark,color,attach(t),a,tilt,length,r)
+      const base=attach(t)
+      const near=Math.abs(x)>10&&Math.abs(x)<17&&Math.abs(z)<5&&r>.22&&base.y>10&&base.y<15
+      fork(near?limbs.near:limbs,shoots,bark,color,base,a,tilt,length,r)
     }
     seed=state
     canopyLayers(shoots,color,rnd,x,y,z,h,lean)

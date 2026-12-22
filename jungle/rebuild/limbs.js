@@ -1,3 +1,5 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {batch} from '../instances.js'
 import {limbGeometry} from '@jungle/three-assets/forestGeometry'
 import {woodMaps} from './surfaceMaps.js'
 
@@ -5,7 +7,20 @@ export {limbGeometry}
 
 export function branchBatches(scene,planting){
   const branches=[false,true].map(primary=>planting(scene,limbGeometry(primary),'bark'))
+  // The near canopy uses world-space curves. Keep one instanced draw so
+  // bark and its shadow still use the same wind deformation.
+  const curves=[]
+  branches.near={grown:g=>curves.push(g)}
   branches.finish=()=>{
+    if(curves.length){
+      const add=batch(scene,mergeGeometries(curves),'bark')
+      add(0xffffff,0,0,0)
+      const mesh=add.finish()
+      mesh.material.vertexColors=true
+      Object.assign(mesh.material,woodMaps('bark'))
+      mesh.material.color.setRGB(6.2,7.3,8.2)
+      mesh.userData.windWood=true
+    }
     for(const batch of branches){
       const mesh=batch.finish()
       mesh.userData.windWood=true

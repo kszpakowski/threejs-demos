@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.25.0'
+export const reviewVersion='0.26.0'
 // Unchanged defaults retain earlier reviews. See the 0.17 report for scope.
 export const pendingReviews=[]
 export const reviews={
@@ -14,14 +14,14 @@ export const reviews={
   forestSlope:{photo:77,upper:85,lower:78,note:'The crest sits on broader rock shoulders. Vary repeated rock facets and soften the exposed base.'},
   highlandRidge:{photo:76,upper:85,lower:79,note:'The saddle separates unequal summits. Break up isolated rounded stones on the outer flank.'},
   clearing:{photo:82,upper:82,lower:85,note:'Broken shoulders open into a legible clearing. The center remains evenly graded.'},
-  branchFork:{photo:47,upper:61,lower:65,note:'Thicken the fork junction and vary the straight prongs and blunt ends.'},
+  branchFork:{photo:79,upper:85,lower:85,note:'Offset twigs emerge from a tapered crotch. Growth follows a shared template.'},
   forestBush:{photo:53,upper:69,lower:67,note:'The outer leaves separate well. Spread the compressed central stems across several heights.'},
   climber:{photo:55,upper:66,lower:61,note:'The winding stem reads in profile. Vary node spacing and group leaves along the climb.'},
   barkRosette:{photo:57,upper:71,lower:69,note:'The upright frond and hanging leaves form distinct tiers. Broaden the attachment and vary the cuts.'},
   rockFern:{photo:61,upper:76,lower:74,note:'The drooping fronds read well. Vary the spacing and twist of neighboring leaflets.'},
   heartRosette:{photo:82,upper:82,lower:81,note:'A central crown supports the separated petioles. Some blade ribbing repeats.'},
   rockRoots:{photo:63,upper:70,lower:64,note:'The roots taper well. Spread the bundled tips in depth so they follow separate rock faces.'},
-  caveVines:{photo:53,upper:62,lower:53,note:'Offset the stems in depth and vary the lengths and branch origins of the vines.'},
+  caveVines:{photo:80,upper:85,lower:86,note:'Layered strands and fine loops hang clear of the main stem. Some joins disappear against rock.'},
   caveVault:{photo:76,upper:86,lower:87,note:'An eroded arch frames the first bend. Some radial ridges persist on the crown.'},
   passageShell:{photo:76,upper:76,lower:82,note:'Continuous undercuts frame the opening. Vary the parallel bedding near the base.'},
   chamberShell:{photo:45,upper:74,lower:72,note:'The chamber has a strong layered silhouette. Break up repeated courses with deeper recesses.'},
@@ -38,15 +38,15 @@ export const reviews={
   shutter:{photo:69,upper:79,lower:79,note:'The slats have clear depth. Vary wear along their edges and detail the frame fasteners.'},
   dishLead:{photo:55,upper:67,lower:63,note:'Smooth the abrupt cable turns and add visible fittings at the endpoints.'},
   mastConduit:{photo:68,upper:81,lower:81,note:'The three nested bends stay separate. Add localized wear around the clamp and exits.'},
-  roomWiring:{photo:46,upper:62,lower:62,note:'The wall run reads clearly. Show where the loose desk leads terminate on the equipment.'},
+  roomWiring:{photo:79,upper:87,lower:85,note:'Stepped outlets and saddle clips support the conduit. The desk bend remains angular.'},
   tapeReel:{photo:65,upper:81,lower:78,note:'The open flange and hub screws read well. Vary the rear finish and clarify the spindle attachment.'},
   windowPatch:{photo:51,upper:59,lower:56,note:'Stagger the parallel stalks and fill the sparse lower layer with varied growth.'},
   timberRiser:{photo:63,upper:69,lower:74,note:'The bowed riser fits the trail. Add cut grain and vary wear and burial along the steps.'},
   trailGravel:{photo:54,upper:65,lower:64,note:'The sizes vary well. Mix narrow chips and fine grit into the repeated flattened stones.'},
   bankLedge:{photo:77,upper:84,lower:78,note:'Offset beds and an undercut lip carry the crown. Add cross fractures to the softer edges.'},
   dryLeaf:{photo:58,upper:58,lower:52,note:'The blade curls clearly. Replace the repeated bands with branching veins and soften the angular folds.'},
-  trailStick:{photo:50,upper:61,lower:61,note:'The fork reads well from above. Stagger the pointed tips and add snapped ends and nodes.'},
-  buttressFan:{photo:42,upper:64,lower:66,note:'Broaden the radial roots into uneven vertical webs where they meet the trunk.'},
+  trailStick:{photo:74,upper:82,lower:81,note:'Asymmetric stubs break up the bark. The splinters still look evenly spaced.'},
+  buttressFan:{photo:75,upper:84,lower:84,note:'Tall webs spread into grounded runners. The outer toes end abruptly in isolation.'},
   landingRoot:{photo:76,upper:77,lower:79,note:'Fluted shoulders divide into curling toes. Relax the sharpest turns near the tips.'},
   groveTrunk:{photo:54,upper:57,lower:59,note:'The lean is clear. Widen the basal flare and break up the bare shaft with scars and branch sockets.'},
   canopyTree:{photo:62,upper:70,lower:68,note:'The crown has distinct tiers. Add secondary twigs and fill the sparse center from below.'},

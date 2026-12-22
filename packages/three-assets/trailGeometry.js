@@ -1,9 +1,61 @@
 import {woodAxis} from './woodAxis.js'
 import * as T from 'three'
 
-export function appendVine(vines,path,radius,taperEnd=false,segments=64){
+export function appendVine(vines,path,radius,taperEnd=false,segments=64,cave=false){
   if(path.length<4)return
-  const curve=new T.CatmullRomCurve3(path)
+  // Filter probe jitter without moving buried ends or averaging across gaps.
+  const guide=cave?path.map((p,i)=>{
+    if(i<2||i>=path.length-2)return p
+    return p.clone().lerp(path[i-1].clone().lerp(path[i+1],.5),.62)
+  }):path
+  const curve=new T.CatmullRomCurve3(guide)
+  if(cave){
+    const stem=woodAxis(curve,radius,.58,path[1].x,Math.max(segments,Math.ceil(curve.getLength()*25)),14)
+    const uv=stem.attributes.uv
+    for(let i=0;i<stem.userData.capStart;i++)uv.setY(i,uv.getY(i)*.45)
+    vines.push(stem)
+    if(radius>.04){
+      // A companion root winds across exposed bark, then returns to the
+      // host between the hanging fibres. Both ends are embedded.
+      const cord=[]
+      for(let j=0;j<=36;j++){
+        const t=j/36,a=12*t+path[1].x
+        const reach=radius*Math.sin(Math.PI*t)*1.48
+        cord.push(curve.getPointAt(.14+.69*t).add(new T.Vector3(
+          reach*Math.cos(a),reach*Math.sin(a),reach*(1+.46*Math.cos(a*2)))))
+      }
+      vines.push(woodAxis(new T.CatmullRomCurve3(cord),radius*.39,.42,3,54,9))
+    }
+    // Paired feeder roots bow away from the support and hang under gravity.
+    const count=Math.floor(curve.getLength()*(radius>.04?3:1.55))
+    for(let i=0;i<count;i++){
+      const t=(i+1+.44*Math.sin(i*4.2+path[1].x*11))/(count+1)
+      const start=curve.getPointAt(t)
+      const phase=start.x*7+i*2.3
+      const length=(.78+.49*Math.sin(phase))*Math.sqrt(radius*25)
+      for(let j=0;j<(i%3?1:3);j++){
+        const points=[]
+        for(let k=0;k<=9;k++){
+          const u=k/9,a=phase+j*2
+          points.push(start.clone().add(new T.Vector3(
+            u*.14*Math.sin(a)+.045*Math.sin(u*9+a)*Math.sqrt(u),
+            -length*u*(1-.28*j),(.19+.12*Math.cos(a))*Math.sin(u*2.31)+u*.035*Math.sin(u*12+a))))
+        }
+        const pendant=new T.CatmullRomCurve3(points)
+        vines.push(woodAxis(pendant,radius*(.36-.085*j),.14,phase,17,7))
+        if(length>.57&&j===0){
+          // Fine fibres split below the bend, with occasional reconnecting loops.
+          const split=pendant.getPointAt(.32),tail=pendant.getPointAt(.84)
+          const side=Math.sin(phase)>0?1:-1
+          const fork=[split,split.clone().add(new T.Vector3(side*.072,-.13,.052)),
+            tail.clone().add(new T.Vector3(side*.094,.08,.063)),
+            i%2?tail:tail.clone().add(new T.Vector3(side*.16,-.21,.04))]
+          vines.push(woodAxis(new T.CatmullRomCurve3(fork),radius*.155,.24,i,12,6))
+        }
+      }
+    }
+    return
+  }
   const tube=new T.TubeGeometry(curve,segments,radius,6)
   const {position,uv}=tube.attributes
   for(let i=0;i<position.count;i++){
@@ -17,7 +69,7 @@ export function appendVine(vines,path,radius,taperEnd=false,segments=64){
   vines.push(tube)
 }
 
-export function traceCaveVines(hit,branch){
+export function traceCaveVines(hit,branch,standalone=false){
   // The paths are authored on a vertical guide plane at Z = -2 m.
   // Project them onto the rock with a downward slope, then bury tips and large steps.
   function trace(knots,radius,parent){
@@ -29,6 +81,7 @@ export function traceCaveVines(hit,branch){
       const site=hit(x,y+1.4,3,0,-0.28,-1)
       if(!site)continue
       const p=site.p.addScaledVector(site.n,radius*0.69)
+      if(standalone)p.z+=.23*Math.sin(x*3+y*2)+.09*Math.sin(y*5)
       p.z+=0.014*Math.sin(i*1.63)+0.011
       samples.push(p)
     }
@@ -48,7 +101,7 @@ export function traceCaveVines(hit,branch){
       const sink=new T.Vector3(0,-0.073,-0.26)
       const first=segment[0].clone().add(sink)
       const last=segment.at(-1).clone().add(sink)
-      branch([first,...segment,last],neck,true)
+      branch(standalone?segment:[first,...segment,last],neck,true,64,true)
     }
     for(const point of samples){
       if(segment.length && Math.abs(point.z-segment.at(-1).z)>0.55){
@@ -111,7 +164,42 @@ export function rockRosette(plants,hearts,rnd,i,size,p,broad,count,core){
 
 export function appendRoot(roots,path,radius,stamp,seed,landing=false){
   const curve=new T.CatmullRomCurve3(path)
-  if(landing){
+  if(landing==='stick'){
+    roots.push(woodAxis(curve,radius,.46,seed,32,14))
+    for(const [t,x,y,z,w] of [[.18,-.045,.082,-.042,.016],[.71,.12,.038,.06,.012],[.84,.044,.062,-.026,.009],
+      [0,-.076,.019,.016,.009],[0,-.049,-.016,.031,.011],[1,.041,.013,-.012,.006]]){
+      const start=curve.getPointAt(t),delta=new T.Vector3(x,y,z)
+      const mid=start.clone().addScaledVector(delta,.48)
+      mid.y+=w*.69
+      roots.push(woodAxis(new T.CatmullRomCurve3([start,mid,start.clone().add(delta)]),w,t===0?.19:.54,t*19,7,8))
+    }
+  }else if(landing==='web'){
+    // A broad buried foot folds into a narrow crest. The section follows
+    // terrain independently of the steep incline of the exposed ridge.
+    const pos=[],uv=[],index=[],sides=16
+    path.forEach((q,j)=>{
+      const t=j/(path.length-1)
+      const d=path[Math.min(j+1,path.length-1)].clone().sub(path[Math.max(0,j-1)])
+      d.y=0
+      d.normalize()
+      const h=(.69+radius*5+.42*Math.cos(seed*4))*(1-t)**3.1+.11*(1-t)
+      for(let k=0;k<=sides;k++){
+        const a=k*2*Math.PI/sides,v=.5+.5*Math.sin(a)
+        const width=radius*(1-.91*t)*(1.23-.84*v+.13*Math.sin(3*a+9*t))
+        const b=width*Math.cos(a)+v*h*.071*Math.sin(8*t+seed)
+        pos.push(q.x+d.z*b,q.y-.091+v*(h+.13),q.z-d.x*b)
+        uv.push(k/sides,t*3+v*h)
+        const n=j*(sides+1)+k
+        if(j&&k)index.push(n-sides-2,n-1,n,n-sides-2,n,n-sides-1)
+      }
+    })
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    g.setIndex(index.reverse())
+    g.computeVertexNormals()
+    roots.push(g)
+  }else if(landing){
     roots.push(woodAxis(curve,radius,.045,seed,radius>.11?40:18,radius>.11?20:10,1.31))
     for(let i=0;i<=16;i++){
       const t=i/16,q=curve.getPointAt(t),w=radius*(1-t)*1.84
@@ -119,22 +207,12 @@ export function appendRoot(roots,path,radius,stamp,seed,landing=false){
     }
     return
   }
-  const tube=new T.TubeGeometry(curve,24,radius,9)
-  const {position:p}=tube.attributes
+  else roots.push(woodAxis(curve,radius,.24,seed,16,9,1.14))
   for(let j=0;j<=24;j++){
     const t=j/24,center=curve.getPointAt(t)
-    const w=radius*(1-0.93*t)*(1+0.09*Math.sin(t*21+seed))
-    stamp(center.x,center.z,w*1.94,w*1.94,0,0.78)
-    for(let i=0;i<=9;i++){
-      const k=j*10+i
-      const n=new T.Vector3().fromBufferAttribute(p,k).sub(center).normalize()
-      n.multiplyScalar(w*(1+0.11*Math.cos(i*2*Math.PI/3+6*t)))
-      n.y*=1+0.69*(1-t)
-      p.setXYZ(k,center.x+n.x,center.y+n.y,center.z+n.z)
-    }
+    const w=radius*(1-.88*t)
+    stamp(center.x,center.z,w*1.94,w*1.94,0,.78)
   }
-  tube.computeVertexNormals()
-  roots.push(tube)
 }
 
 export function buttressFan(x,z,r,side,bank,trunk,ground,pathZ,stamp,root){
@@ -142,17 +220,17 @@ export function buttressFan(x,z,r,side,bank,trunk,ground,pathZ,stamp,root){
     const a=i*1.06+x+Math.sin(z+i)*0.28
     const reach=0.93+2.7*r+0.54*Math.cos(i*5+x)
     const sink=0.5+0.5*Math.sin(i*8.15+z*2.7)
-    const path=[trunk(0.28+1.1*r)]
-    for(let j=0;j<=15;j++){
+    const path=[trunk(0)]
+    for(let j=1;j<=15;j++){
       const t=j/15
       const xx=x+reach*Math.sin(a)*t+0.15*Math.sin(t*6)*t
       const zz=z+reach*Math.cos(a)*t+0.088*Math.sin(10*t+a)*t
       const center=pathZ(Math.abs(xx)-6,side)
       const q=ground(xx,center+bank*Math.max(0.77,bank*(zz-center)))
-      q.y+=(0.15+0.95*r)*(1-t)**5+0.042*Math.sin(9*t+i)-0.125*t**7-0.27*sink*t**2
+      q.y+=.038*Math.sin(9*t+i)-.074*t**7-.07*sink*t**2
       path.push(q)
     }
-    root(path,0.073+0.37*r,stamp,i)
+    root(path,0.073+0.37*r,stamp,i,'web')
     if(i%2===0){
       const twig=[path[6]]
       for(let j=1;j<=7;j++){
@@ -217,7 +295,7 @@ export function trailStick(side,ground,stamp,root){
     q.y+=0.026
     stick.push(q)
   }
-  root(stick,0.038,stamp,2)
+  root(stick,0.038,stamp,2,'stick')
   root([stick[4],stick[5].clone().add(new T.Vector3(0,0.053,side*0.14)),ground(side*8,-side*0.74)],0.019,stamp,1)
 }
 

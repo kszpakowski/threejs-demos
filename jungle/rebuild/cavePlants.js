@@ -69,6 +69,8 @@ export function cavePlants(group,surfaces){
   }
   cutoutLeaf(leaf.finish(),'heart')
   cutoutLeaf(fern.finish(),'fern')
-  traceCaveVines(hit,branch)
   finish()
+  const roots=rootNetwork(group)
+  traceCaveVines(hit,roots.branch)
+  roots.finish(true)
 }

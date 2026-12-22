@@ -1,3 +1,5 @@
+import {woodAxis} from './woodAxis.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 
 export const shapes=[
@@ -12,6 +14,48 @@ export function axis(shape,t){
 
 // Cross sections are measured relative to the radius at the branch origin.
 // The two daughters together preserve roughly the parent's area at the fork.
+// Sweep through the elbow into the dominant shoot, preserving the exact
+// leaf sockets. The lesser limb starts inside that continuous axis.
+function grownFork(base,elbow,tips,r,bark){
+  const parts=[]
+  const across=new T.Vector3().subVectors(elbow,base).cross(new T.Vector3(0,1,0)).normalize()
+  const offset=(a,b,t,x,y)=>a.clone().lerp(b,t).addScaledVector(across,x*r).addScaledVector(new T.Vector3(0,1,0),y*r)
+  function grow(points,width,end,steps,sides,seed){
+    const curve=new T.CatmullRomCurve3(points)
+    const g=woodAxis(curve,width*r,end,seed,steps,sides)
+    const {position,uv}=g.attributes
+    const colors=new T.BufferAttribute(new Float32Array(position.count*3),3)
+    const tint=new T.Color(bark)
+    for(let i=0;i<position.count;i++){
+      const u=uv.getX(i),v=uv.getY(i)
+      const l=1.13+.19*Math.cos(23*u+v)+.15*Math.sin(16*u-3*v)
+      const c=tint.clone().multiplyScalar(l)
+      if(i>=g.userData.capStart)c.lerp(new T.Color(0xab7948),.64+.16*Math.sin(u*19+v))
+      colors.setXYZ(i,c.r,c.g,c.b)
+    }
+    parts.push(g.setAttribute('color',colors))
+    return curve
+  }
+  const tip=tips.at(-1)
+  const main=grow([base,offset(base,elbow,.28,-.19,.06),offset(base,elbow,.68,.09,-.13),
+    elbow,offset(elbow,tip,.32,.14,.12),offset(elbow,tip,.73,-.08,-.13),tip],.35,.13,38,16,2)
+  const scar=main.getPointAt(.32)
+  grow([scar,offset(scar,elbow,.2,.39,.2),offset(scar,elbow,.32,.52,.45)],.16,.52,8,11,5)
+  function twig(curve,t,sign){
+    const start=curve.getPointAt(t),end=curve.getPointAt(.95)
+    const middle=offset(start,end,.47,sign*.52,.14)
+    grow([start,middle,offset(start,end,.84,sign*.68,.49),offset(start,end,.92,sign*.91,.72)],.086,.16,10,8,4)
+  }
+  twig(main,.76,1)
+  if(tips.length>1){
+    const other=tips[0]
+    const lesser=grow([offset(base,elbow,.94,0,0),offset(elbow,other,.18,-.07,.06),
+      offset(elbow,other,.49,-.18,.23),offset(elbow,other,.74,.03,.13),other],.175,.24,22,12,7)
+    twig(lesser,.41,-1)
+  }
+  return mergeGeometries(parts)
+}
+
 export function limbGeometry(primary){
   const sections=primary
     ?[[0,1.17],[0.07,1.14],[0.24,0.96],[0.53,0.87],[0.79,0.78],[0.94,0.79],[1,0.72]]
@@ -71,11 +115,12 @@ export function branchPlan(h,rnd){
 }
 
 export function fork(limbs,shoots,bark,color,base,a,tilt,length,r){
+  const tips=[]
   const segment=(from,azimuth,angle,len,radius,primary=false)=>{
     const delta=new T.Vector3(Math.cos(azimuth)*Math.sin(angle),Math.cos(angle),-Math.sin(azimuth)*Math.sin(angle)).multiplyScalar(len)
     const mid=from.clone().addScaledVector(delta,0.5)
     const pad=Math.min(radius*0.52,len*0.12)
-    limbs[Number(primary)](bark,mid.x,mid.y,mid.z,radius,len+pad,radius,0,azimuth,-angle)
+    if(!limbs.grown)limbs[Number(primary)](bark,mid.x,mid.y,mid.z,radius,len+pad,radius,0,azimuth,-angle)
     return from.clone().add(delta)
   }
   const bend=Math.sin(base.x*4.73+base.y*2.35+a)
@@ -84,11 +129,13 @@ export function fork(limbs,shoots,bark,color,base,a,tilt,length,r){
   for(const s of sides){
     const yaw=a+0.28*bend+s*(0.52+0.24*Math.sin(base.y*1.77+a))
     const tip=segment(elbow,yaw,tilt*0.76+s*0.23+0.15*Math.sin(2*a+base.y),length*(0.46+s*0.12*bend),r*(sides.length===1?0.25:0.192+0.016*s))
+    tips.push(tip)
     for(const side of [-1,1]){
       const size=0.82+0.46*(1+Math.sin(6.6*base.x+s*2+side))
       shoots(color(),tip.x,tip.y,tip.z,size,size,size,tilt+side*0.42,yaw+side*0.93,0.35*s)
     }
   }
+  if(limbs.grown)limbs.grown(grownFork(base,elbow,tips,r,bark))
 }
 
 export function bushBlades(leaf,fern,color,rnd,x,y,z,l,n){

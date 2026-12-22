@@ -102,10 +102,32 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     for(const y of [1.587,2.914])box(oak,3.37,y,bay.center,.18,.082,bay.width+.16)
   }
   if(!only||only==='roomWiring'){
+    const fitting=(c,x,y,z,r,d,vertical=false)=>{
+      const g=new T.CylinderGeometry(r,r,d,10)
+      if(!vertical)g.rotateX(pi/2)
+      add(g.translate(x,y,z),c,2)
+    }
+    function saddle(x,y,horizontal=false){
+      const dx=horizontal?0:.039,dy=horizontal?.039:0
+      box(iron,x,y,-4.731,2*dx+.027,2*dy+.027,.042,2)
+      box(brass,x,y,-4.693,2*dx+.021,2*dy+.021,.009,2)
+      for(const s of [-1,1])fitting(nickel,x+s*dx,y+s*dy,-4.704,.008,.039)
+    }
     for(const x of [-1.46,1.33]){
+      for(const y of [2.4,2.94,3.22])saddle(x,y)
+      box(dark,x,2.15,-4.735,.145,.186,.035,1,.006)
+      box(brass,x,2.15,-4.66,.092,.13,.012,2)
+      fitting(black,x,2.15,-4.646,.042,.022)
+      fitting(nickel,x,2.15,-4.63,.031,.013)
+      for(const sign of [-1,1]){
+        fitting(iron,x+sign*.012,2.15,-4.622,.006,.006)
+        fitting(iron,x,2.15+sign*.052,-4.65,.006,.01)
+        fitting(brass,x,2.15+sign*.079,-4.71,.025,.026,true)
+      }
       pipe(0x857052,.015,[x,2.03,-4.71],[x,3.26,-4.71],[x*.96,3.39,-4.71],[x*.81,3.4,-4.71])
       box(iron,x,2.15,-4.7,.1,.14,.08,2,.009)
     }
+    for(const x of [-1.08,-.42,.25,.94])saddle(x,3.4,true)
     pipe(0x857052,.015,[-1.19,3.4,-4.71],[1.08,3.4,-4.71])
   }
   if(!only||only==='chart'){
@@ -385,7 +407,13 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
   if(!only||only==='roomWiring'){
     // Microphone lead terminates behind the receiver. Lamp cord descends
     // through the gap between desktop and rear wall.
-    pipe(black,.005,[.635,1.531,-4.139],[.698,1.526,-4.151],[.788,1.526,-4.241],[.58,1.526,-4.453],[.39,1.55,-4.50])
+    for(const [x,r,d,c] of [[.396,.026,.014,brass],[.415,.017,.029,black],[.429,.018,.005,nickel],[.44,.01,.019,iron]]){
+      add(new T.CylinderGeometry(r,r,d,12).rotateZ(pi/2).translate(x,1.55,-4.5),c,2)
+    }
+    for(const [x,y,z] of [[.635,1.531,-4.139],[1.06,1.546,-4.265],[1.33,2.03,-4.704]]){
+      add(new T.CylinderGeometry(.013,.009,.021,10).translate(x,y,z),iron,2)
+    }
+    pipe(black,.005,[.635,1.531,-4.139],[.698,1.526,-4.151],[.788,1.526,-4.241],[.58,1.526,-4.453],[.466,1.55,-4.50],[.425,1.55,-4.50])
     pipe(iron,.005,[1.06,1.546,-4.265],[1.098,1.526,-4.46],[1.068,1.528,-4.62],[1.184,1.549,-4.653],[1.253,1.441,-4.683],[1.3,1.61,-4.705],[1.33,2.08,-4.70])
   }
   if(!only||only==='journal'){

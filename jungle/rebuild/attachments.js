@@ -1,3 +1,5 @@
+import {maps} from '@jungle/three-assets/maps'
+import {woodTint} from '@jungle/three-assets/woodAxis'
 import {appendVine} from '@jungle/three-assets/trailGeometry'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -27,9 +29,14 @@ export function surfaceProbe(surfaces){
 export function rootNetwork(group){
   const vines=[]
   const branch=(...args)=>appendVine(vines,...args)
-  function finish(){
+  function finish(tinted=false){
     const bark=new T.MeshStandardMaterial({color:0x6a5034})
-    textureSurface(bark,'bark')
+    if(tinted){
+      for(const g of vines)woodTint(g,0xa77b54)
+      Object.assign(bark,maps('bark'))
+      bark.vertexColors=true
+      bark.color.setHex(0xffffff)
+    }else textureSurface(bark,'bark')
     if(vines.length)group.add(new T.Mesh(mergeGeometries(vines),bark))
   }
   return {branch,finish}

@@ -1,5 +1,5 @@
 import {cordate,rosetteCore} from './canopyLeaves.js'
-import {woodTint} from './woodAxis.js'
+import {woodAxis,woodTint} from './woodAxis.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {frondGeometry,broadBlade} from './botany.js'
@@ -112,7 +112,10 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
   }else if(id==='trailStick')trailStick(1,ground,stamp,root)
   else if(id==='landingRoot')landingRoot(1,(x,z)=>ground(x-6.56,z+1.97),stamp,root)
   else if(id==='buttressFan'){
-    buttressFan(0,0,.22+.1*rnd(),1,1,h=>new T.Vector3(0,h,0),ground,()=>-4,stamp,root)
+    const r=.22+.1*rnd()
+    // Show the trunk collar supplied by the host tree in the forest.
+    tubes.push(woodAxis(new T.LineCurve3(origin,new T.Vector3(.05,2.1,0)),r,.71,2,24,16))
+    buttressFan(0,0,r,1,1,h=>new T.Vector3(0,h,0),ground,()=>-4,stamp,root)
   }else if(id==='rockRoots'||id==='caveVines'){
     // Intersect the actual scene probe directions with the vertical guide plane.
     const hit=(x,y,z,dx,dy,dz)=>({
@@ -120,7 +123,7 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
       n:new T.Vector3(0,0,1)
     })
     const trace=id==='rockRoots'?traceRockRoots:traceCaveVines
-    trace(hit,branch)
+    trace(hit,branch,id==='caveVines')
   }else if(id==='rockFern'||id==='heartRosette'){
     const broad=id==='heartRosette'
     rockRosette(fern,heart,rnd,broad?1:0,.69*(.56+.69*rnd()),origin,broad,10,batch('heart',rosetteCore))
@@ -128,6 +131,7 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
   else if(id==='crownSpray')place('sprigs',sprayGeometry(variant),0xffffff)
   else if(id==='branchFork'){
     const sockets=[]
+    limbs.grown=g=>batches.set('bark',[g])
     fork(limbs,(_,x,y,z)=>sockets.push([x,y,z]),0x665339,color,origin,0,.83,2.4,.28)
     local.userData.spraySockets=sockets.filter((_,i)=>i%2===0)
   }else if(id==='forestBush'){
@@ -158,7 +162,7 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
       }
     }
   }
-  if(id==='landingRoot')batches.set('bark',tubes.map(g=>woodTint(g,0x876144)))
+  if(['landingRoot','trailStick','buttressFan','caveVines'].includes(id))batches.set('bark',tubes.map(g=>woodTint(g,0x876144)))
   else for(const g of tubes)place('bark',g,0x665339)
   for(const [kind,parts] of batches){
     const opts={side:T.DoubleSide,vertexColors:true}

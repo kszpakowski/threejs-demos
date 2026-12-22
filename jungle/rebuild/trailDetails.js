@@ -2,7 +2,6 @@ import {woodTint} from '@jungle/three-assets/woodAxis'
 import {appendRoot,buttressFan,landingRoot,trailStick,barkRosette} from '@jungle/three-assets/trailGeometry'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {textureSurface} from '../surfaces.js'
 import {batch} from '../instances.js'
 import {applyTexture} from '../procedural.js'
 import {createModel} from '@jungle/three-assets'
@@ -53,9 +52,8 @@ export function trailDetails(scene,trails,hosts,fern,leaf){
     }
     trailStick(side,ground,stamp,root)
   }
-  const material=new T.MeshStandardMaterial({color:0x665339})
-  textureSurface(material,'bark')
-  scene.add(new T.Mesh(mergeGeometries(roots),material))
+  scene.add(new T.Mesh(mergeGeometries(roots.map(g=>woodTint(g,0x876144))),bark))
+
 }
 
 // Tiers of thin fruiting bodies and small epiphytes share trunk coordinates.
