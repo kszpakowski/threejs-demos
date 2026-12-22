@@ -87,8 +87,17 @@ for(const a of [...zones.terraces,...zones.wreck])for(const b of [...zones.terra
   c.position.set(...a[1])
   c.fov=a[3]
   const move=flight(c,new T.Vector3(...a[2]),null,b)
+  const transfer=zones.terraces.includes(a)||zones.terraces.includes(b)
+  const cabin=transfer&&a!==zones.wreck[0]&&b!==zones.wreck[0]
+  let length=0
+  const previous=c.position.clone()
   for(let ms=0;;ms+=10){
     const {done}=move(ms)
+    const step=previous.distanceTo(c.position)
+    if(transfer)assert(step<.18,'Excessive camera speed on '+a[0]+' to '+b[0])
+    length+=step
+    previous.copy(c.position)
+    if(cabin)assert(c.position.x<14,'Unexpected detour to the exterior lookout')
     framing(c,null,1920,850)
     c.updateMatrixWorld()
     if(c.position.z< -18){
@@ -100,7 +109,10 @@ for(const a of [...zones.terraces,...zones.wreck])for(const b of [...zones.terra
         for(const p of samples)gap=Math.min(gap,p.distanceTo(tri.closestPointToPoint(p,near)))
       }
     }
-    if(done)break
+    if(done){
+      if(transfer)assert(ms<=3400&&length<42)
+      break
+    }
   }
 }
 console.log('Minimum eye and near corner clearance (m)',gap)

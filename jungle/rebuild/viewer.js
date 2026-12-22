@@ -1,4 +1,4 @@
-import {beacon} from './wreckLayout.js'
+import {airframe,beacon} from './wreckLayout.js'
 import {anchors} from './cenoteLayout.js'
 import {looseStone,spills} from './terraceLayout.js'
 import {Vector3,Vector4,MathUtils} from 'three'
@@ -46,7 +46,15 @@ export function cameraPoints(camera,select){
       button:document.querySelector('#'+id),eye:world(...p),zone:zones.interior
     })),
     ...pins]
-  const caveMouth=new Vector3(-3.55,1.05,-3.5)
+  // Remote pins point to landmarks. The exterior wreck camera sits far
+  // off to one side so that it can frame the whole aircraft.
+  const landmarks=new Map([
+    [zones.cenote,new Vector3(-3.55,1.05,-3.5)],
+    [zones.wreck,airframe(0,0,0)],
+    [zones.terraces,new Vector3(...zones.terraces[0][2])]
+  ])
+  // From the pools the way up is over the upper spillway.
+  const crest=new Vector3(spills[3][0],airframe(0,0,0).y,spills[3][5])
   let enabled=true
   function visible(reference){
     nav.hidden=reference||!enabled
@@ -64,7 +72,7 @@ export function cameraPoints(camera,select){
   }
   const clip=new Vector4()
   let previousZone
-  function update(active){
+  function update(active,moving=false){
     camera.updateMatrixWorld()
     const w=innerWidth,h=innerHeight
     const leftLimit=w/2-34-insetLeft,rightLimit=w/2-34-insetRight
@@ -82,17 +90,24 @@ export function cameraPoints(camera,select){
       previousZone=activeZone
     }
     markers.forEach(({button,eye,index,zone,entry})=>{
-      const hidden=index===active || (zone!==activeZone && !entry)
+      const hidden=(moving&&index===undefined) || index===active || (zone!==activeZone && !entry)
       if(button.hidden!==hidden)button.hidden=hidden
       if(hidden)return
-      if(entry&&zone===zones.cenote&&activeZone!==zone)eye=caveMouth
+      if(entry&&zone!==activeZone){
+        eye=zone===zones.wreck&&activeZone===zones.terraces?crest:landmarks.get(zone)??eye
+      }
       clip.set(eye.x,eye.y,eye.z,1).applyMatrix4(camera.matrixWorldInverse)
       const behind=clip.z>=-camera.near
-      const lateral=clip.x
+      const lateral=clip.x,depth=clip.z
       clip.applyMatrix4(camera.projectionMatrix)
       let x=clip.x*w/2/Math.max(0.001,clip.w),y=-clip.y*h/2/Math.max(0.001,clip.w)
-      // Cameras behind the viewer are reached by turning toward the nearer edge.
-      if(behind){x=Math.sign(lateral||1)*w;y=0.25*h}
+      // A destination directly behind belongs at the bottom, with the
+      // rear quarters leading back towards their respective side edges.
+      if(behind){
+        const scale=Math.max(w,h)/Math.max(.001,Math.hypot(lateral,depth))
+        x=lateral*scale
+        y=Math.max(.001,depth)*scale
+      }
       const fit=Math.max(1,Math.abs(x)/(x<0?leftLimit:rightLimit),Math.abs(y)/limitY)
       button.toggleAttribute('data-edge',fit>1)
       if(fit>1)button.style.setProperty('--angle',Math.atan2(y,x)+'rad')

@@ -51,6 +51,14 @@ for(const [w,h,left=0,right=0] of [[320,568],[390,844],[800,800],[1152,720],[192
         const [,x,y]=b.style.transform.match(/^translate3d\((-?\d+)px,(-?\d+)px,0\)$/)
         return [Number(x)+22,Number(y)+22]
       })
+      if(zone==='terraces'&&!crop){
+        const [x,y]=coords[visible.findIndex(b=>b.dataset.shot==='wreck-a')]
+        assert(y<=h*.34,'Wreck should be above the pools')
+        if(shots[index][4]!=='terraces-b')assert(Math.abs(x-w/2)<w*.26,'Wreck should lead over the falls')
+        points.update(index,true)
+        assert(buttons['#surge'].hidden&&buttons['#stone'].hidden)
+        assert(visible.some(b=>b.dataset.shot==='wreck-a'&&!b.hidden))
+      }
       coords.forEach(([x,y],i)=>{
         assert(x>=left+22 && y>=22 && x<=w-right-22 && y<=h-22)
         for(const [a,b] of coords.slice(i+1))assert(Math.hypot(x-a,y-b)>=44)

@@ -138,7 +138,7 @@ function render(now,dt,refreshView,playing){
   }
   if(travel)advance(now)
   updateDoor?.(local(camera.position))
-  if(refreshView)points.update(current)
+  if(refreshView)points.update(current,!!travel)
   if(!detail.visible){
     renderer.render(scene,camera)
     climate.finish(camera,elapsed)
