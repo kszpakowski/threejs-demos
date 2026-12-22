@@ -1,24 +1,14 @@
-import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
+import {gorgeBlock,cascadeBoulder} from '@jungle/three-assets/riverStone'
 import { colonize } from './riparian.js'
 import * as T from 'three'
 import { batch } from '../instances.js'
-import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js'
 import { cave } from './cave.js'
 import { cascade } from './cascade.js'
 
 export function gorge(group) {
   let seed=1117872085
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
-  const noise=new ImprovedNoise()
-  const geo=new T.IcosahedronGeometry(1,2)
-  const p=geo.attributes.position
-  for(let i=0;i<p.count;i++){
-    const v=new T.Vector3().fromBufferAttribute(p,i)
-    const s=1+0.18*noise.noise(v.x*2,v.y*2,v.z*2)
-    const shape=x=>Math.sign(x)*Math.abs(x)**0.78*s
-    p.setXYZ(i,shape(v.x),shape(v.y),shape(v.z))
-  }
-  geo.computeVertexNormals()
+  const geo=gorgeBlock()
   const rock=batch(group,geo,'rock')
   const grey=()=>new T.Color().setHSL(0.09+rnd()*0.13,0.05+rnd()*0.11,0.24+0.18*rnd())
   // Preserve the established bank and waterfall variations independently of the vault.
@@ -42,20 +32,7 @@ export function gorge(group) {
   rock(0x51534a,0.84,2.38,-9.44,2.68,3.54,2.24,0.09,-0.13,0.06)
   rock(0x54554b,2.66,2.76,-8.19,1.72,3.14,1.58,-0.08,0.21,-0.09)
   const banks=rock.finish()
-  // More subdivisions and smaller fractures on stones that frame the water.
-  const stone=new T.IcosahedronGeometry(1,6)
-  const pos=stone.attributes.position
-  for(let i=0;i<pos.count;i++){
-    const v=new T.Vector3().fromBufferAttribute(pos,i)
-    const h=1+0.22*noise.noise(v.x*1.6,v.y*2.2,v.z*1.9)+0.07*noise.noise(v.x*5,v.y*6,v.z*5)
-    const shape=a=>Math.sign(a)*Math.abs(a)**0.67*h
-    const cut=v.y+0.22*v.x+0.07*v.z
-    const seam=0.5+0.5*Math.tanh(24*(cut-0.22))
-    const y=shape(v.y)-0.18*Math.max(0,cut-0.32)
-    pos.setXYZ(i,shape(v.x)+0.082*seam,y,shape(v.z)*(1-0.092*seam))
-  }
-  // Water-polished faces share smooth normals. Retain sharp edges at larger fractures.
-  const boulder=batch(group,toCreasedNormals(stone,0.62),'rock')
+  const boulder=batch(group,cascadeBoulder(),'rock')
   const blocks=[
     [0.47,0.55,-1.74,1.27,1.02,1.53],[1.61,0.48,-1.76,0.82,1.07,0.83],
     [1.82,0.85,-3.02,0.78,0.96,1.26],[3.14,1.03,-4.77,0.98,1.23,1.34],

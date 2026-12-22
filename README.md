@@ -10,7 +10,9 @@ Use a WebGL 2 browser with hardware acceleration. The [Pages workflow](.github/w
 
 [3D model workflow](docs/3D-MODELS.md) · [Generator API](packages/three-assets/README.md)
 
-Open **Gallery** to browse the nine collections at full width. Select a card to return to the studio, or press Escape to keep the current selection. **Needs work** lists flagged models across collections, lowest scores first. Select **Review** to see findings alongside the cards and step through the filtered results. Open **Quality** for the three reviewers’ findings on the default GLB and technical checks on the current variant. Visual quality and photorealism contribute 80% of the score. See the [score and GLB export guide](docs/3D-MODELS.md#8-export-quality).
+Filter by **Used in Jungle** or **Not used in Jungle**. Open **Pending imports** to search the remaining scene assets. See the [inventory workflow](docs/3D-MODELS.md#jungle-inventory) for the audit skill and import steps.
+
+Open **Gallery** to browse the eleven collections at full width. Select a card to return to the studio, or press Escape to keep the current selection. **Needs work** lists flagged models across collections, lowest scores first. Select **Review** to see findings alongside the cards and step through the filtered results. Open **Quality** for the three reviewers’ findings on the default GLB and technical checks on the current variant. Visual quality and photorealism contribute 80% of the score. See the [score and GLB export guide](docs/3D-MODELS.md#8-export-quality).
 
 Set a seed or use **Randomize**. **Save** stores the complete variant in this browser. Share the catalogue URL or copy the generated code to reproduce it with the same package version.
 
@@ -18,7 +20,7 @@ Open [the catalogue](https://kszpakowski.github.io/threejs-demos/catalog/) or ru
 
 Version 0.7 adds 18 more [independent parts and decorations](docs/3D-MODELS.md#7-inventory-and-materials-in-07) to the 27 [shared Jungle models](docs/3D-MODELS.md#6-shared-jungle-models-in-06), including the bridge, station and furniture, wreck, cenote animals, rocks and terrace trunks. The scene uses the same builders with its own placement, materials and animation hooks. All five living palms in the rebuilt scene use the library. Visit views 1, 4 and 7 or the upper terraces to compare placement. See the [plant inventory](docs/3D-MODELS.md#5-jungle-vegetation).
 
-With Vite running, use `BASE_URL=http://127.0.0.1:5173/ node catalog/check.mjs` to test all 65 models, clipboard, GLB downloads, filtering and mobile layout in installed Chrome. Adjust the port to match Vite. Set `QA_OUTPUT` to an existing directory to save screenshots.
+With Vite running, use `BASE_URL=http://127.0.0.1:5173/ node catalog/check.mjs` to test all registered models, clipboard, GLB downloads, filtering and mobile layout in installed Chrome. Adjust the port to match Vite. Set `QA_OUTPUT` to an existing directory to save screenshots.
 
 ## Jungle reconstruction
 

@@ -100,6 +100,8 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     const bay=sideOpening(1)
     for(const z of [bay.rear-.033,bay.front+.033])box(oak,3.37,2.25,z,.16,1.43,.078)
     for(const y of [1.587,2.914])box(oak,3.37,y,bay.center,.18,.082,bay.width+.16)
+  }
+  if(!only||only==='roomWiring'){
     for(const x of [-1.46,1.33]){
       pipe(0x857052,.015,[x,2.03,-4.71],[x,3.26,-4.71],[x*.96,3.39,-4.71],[x*.81,3.4,-4.71])
       box(iron,x,2.15,-4.7,.1,.14,.08,2,.009)
@@ -236,7 +238,10 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     // Recording deck with separate reel shafts.
     box(black,-.747,1.806,-4.424,.608,.572,.35,2,.016)
     box(nickel,-.747,1.596,-4.24,.597,.107,.027,2)
-    const reels=[-.895,-.599].map(x=>mount('Tape reel',[x,1.936,-4.2],()=>{
+  }
+  if(!only||only==='recorder'||only==='tapeReel'){
+    const shafts=only==='tapeReel'?[-.895]:[-.895,-.599]
+    const reels=shafts.map(x=>mount('Tape reel',[x,1.936,-4.2],()=>{
       disc(iron,0,0,-.025,.138,.05)
       disc(0xd0c8b7,0,0,0,.143,.009)
       disc(iron,0,0,.008,.035,.017)
@@ -246,9 +251,11 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
         box(black,.091*Math.cos(a),.091*Math.sin(a),.005,.074,.042,.005,2,.002,a)
       }
     }))
+    actions.add('tape',5,t=>{for(const r of reels)r.rotation.z=2*pi*(2*t-Math.sin(2*pi*t/5)*5/pi)})
+    if(only==='tapeReel')return room
     for(let i=0;i<6;i++)disc(i%2?nickel:iron,-.965+.087*i,1.59,-4.206,.024,.048)
     pipe(0x583524,.005,[-.895,1.812,-4.22],[-.81,1.72,-4.22],[-.674,1.72,-4.22],[-.599,1.812,-4.22])
-    actions.add('tape',5,t=>{for(const r of reels)r.rotation.z=2*pi*(2*t-Math.sin(2*pi*t/5)*5/pi)})
+
   }
   if(!only||only==='receiver'){
     // Analog receiver, dials with independent pointers.
@@ -342,7 +349,7 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     room.add(bulb)
     add(new T.TorusGeometry(.139,.004,8,48).rotateX(pi/2).rotateZ(-.35).translate(.629,2.018,-4.235),brass,2)
   }
-  if(!only){
+  if(!only||only==='roomWiring'){
     // Microphone lead terminates behind the receiver. Lamp cord descends
     // through the gap between desktop and rear wall.
     pipe(black,.005,[.635,1.531,-4.139],[.698,1.526,-4.151],[.788,1.526,-4.241],[.58,1.526,-4.453],[.39,1.55,-4.50])
@@ -351,6 +358,8 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
   if(!only||only==='journal'){
     box(0xe4c896,.11,1.53,-4.073,.535,.019,.273,1,.005)
     sheet('log',.11,1.542,-4.073,.535,.274,-pi/2)
+  }
+  if(!only||only==='journal'||only==='pencil'){
     // Tangent to the crest of the right-hand page.
     pipe(0x465432,.005,[.16,1.566,-4.121],[.314,1.566,-3.998])
     pipe(0xb9874a,.005,[.314,1.566,-3.998],[.327,1.566,-3.988])
@@ -445,6 +454,8 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     }
     for(const z of [-4.12,-2.125])pipe(nickel,.019,[2.61,1.14,z],[3.32,1.14,z])
     box(0x888052,2.967,1.181,-3.12,.69,.105,2.04,4,.048)
+  }
+  if(!only||only==='cot'||only==='cotPillow'){
     // Pin the piped seam to the canvas and pull the corners outward.
     const pillow=new T.PlaneGeometry(1,1,44,32)
     function cushion(u,v){
@@ -463,6 +474,8 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
       pipe(0x887355,.005,...Array.from({length:15},(_,i)=>cushion(s,i/7-1)))
       pipe(0x887355,.005,...Array.from({length:15},(_,i)=>cushion(i/7-1,s)))
     }
+  }
+  if(!only||only==='cot'||only==='cotBlanket'){
     // One continuous woven surface. Bend around the rails, then gather
     // loose folds towards the uneven, fringed edge.
     const blanket=new T.PlaneGeometry(1,1,96,60)
@@ -487,6 +500,8 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
       const [x,y,z]=drape(-1,2*i/91-1)
       pipe(i%6?0xa69379:0x69543a,.0018,[x,y,z],[x-.012*Math.sin(i),y-.027-.03*rnd(),z+.009*Math.cos(17*i)])
     }
+  }
+  if(!only||only==='cot'){
     for(const z of [-4.126,-2.108]){
       const anchor=z+.34*Math.sign(-3-z)
       pipe(0x897546,.012,[2.615,.81,z],[2.615,1.185,anchor])
@@ -575,6 +590,10 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
   }
   if(!only){
     actions.add('shutters',5,t=>{open.value=pulse(t);house.userData.open(open.value)})
+  }
+  if(!only||only==='windowPatch'){
+    // Advance past the blanket fringe and the five sill vines.
+    if(only)for(let i=0;i<92+5*(2+15*4);i++)rnd()
     // A rooted patch beyond the east sill. Blade normals and ribs follow the
     // same arc. This stays in world space with the rest of the clearing.
     for(let i=0;i<7;i++){
@@ -598,6 +617,8 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
         add(blade,rnd()<.48?0x839d3c:0x3f7129,5)
       }
     }
+  }
+  if(!only){
     // Scattered dry leaflets, confined to the light well.
     for(let i=0;i<38;i++){
       const x=1.12+1.41*rnd(),z=-1.24-2.48*rnd()

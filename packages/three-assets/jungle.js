@@ -1,3 +1,8 @@
+import {buildTerrainImport} from './terrainImports.js'
+import {buildForestImport,foliage} from './forestImports.js'
+import {buildChamberImport} from './chamberImports.js'
+import {buildWreckLandscape} from './wreckImports.js'
+import {brokenGlass} from './wreckInstruments.js'
 import {maps} from './maps.js'
 import {detailMaterial} from './detailMaps.js'
 import * as T from 'three'
@@ -25,14 +30,84 @@ const pose=[0,0,100,1]
 const item=(category,params={},colors=palette)=>({category,colors,params:{scale:[1,.25,3,.05],...params}})
 const room=(params)=>item('Station interior',params)
 const fixture=(params)=>item('Station',params)
+const variant=max=>({variant:[0,0,max,1]})
+const imports={
+  bankTrail:['terrain',item('Crossing and forest',variant(1))],
+  riverBend:['terrain',item('Crossing and forest')],
+  forestSlope:['terrain',item('Crossing and forest',variant(1))],
+  highlandRidge:['terrain',item('Crossing and forest')],
+  poolSurface:['terrain',item('Waterfall and cave')],
+  poolLitter:['terrain',item('Waterfall and cave',variant(1))],
+  cascadeSheet:['terrain',item('Waterfall and cave')],
+  cascadeBed:['terrain',item('Waterfall and cave')],
+  gorgeBlock:['terrain',item('Waterfall and cave')],
+  cascadeBoulder:['terrain',item('Waterfall and cave')],
+  terraceBank:['terrain',item('Terraces')],
+  terraceBasin:['terrain',item('Terraces',variant(1))],
+  terraceSpill:['terrain',item('Terraces',variant(1))],
+  travertine:['terrain',item('Terraces')],
+  terraceCobble:['terrain',item('Terraces')],
+  ironStone:['terrain',item('Terraces')],
+  clearing:['terrain',item('Station')],
+  timberRiser:['forest',item('Crossing and forest')],
+  trailGravel:['forest',item('Crossing and forest')],
+  bankLedge:['forest',item('Crossing and forest')],
+  dryLeaf:['forest',item('Crossing and forest')],
+  trailStick:['forest',item('Crossing and forest')],
+  buttressFan:['forest',item('Crossing and forest')],
+  landingRoot:['forest',item('Crossing and forest')],
+  groveTrunk:['forest',item('Crossing and forest')],
+  canopyTree:['forest',item('Crossing and forest')],
+  crownSpray:['forest',item('Crossing and forest',variant(3))],
+  branchFork:['forest',item('Crossing and forest')],
+  forestBush:['forest',item('Crossing and forest')],
+  climber:['forest',item('Crossing and forest')],
+  barkRosette:['forest',item('Crossing and forest')],
+  rockFern:['forest',item('Waterfall and cave')],
+  heartRosette:['forest',item('Waterfall and cave')],
+  rockRoots:['forest',item('Waterfall and cave')],
+  caveVines:['forest',item('Waterfall and cave')],
+  caveVault:['chamber',item('Waterfall and cave')],
+  passageShell:['chamber',item('Cenote')],
+  chamberShell:['chamber',item('Cenote')],
+  flowstone:['chamber',item('Cenote')],
+  gravelBeach:['chamber',item('Cenote')],
+  rimBranch:['chamber',item('Cenote',variant(1))],
+  wallRosette:['chamber',item('Cenote',variant(1))],
+  rimFern:['chamber',item('Cenote',variant(1))],
+  floatingLeaf:['chamber',item('Cenote',variant(1))],
+  cenotePool:['chamber',item('Cenote')],
+  supportTree:['wreckLandscape',item('Wreck',variant(3))],
+  accessLimb:['wreckLandscape',item('Wreck')],
+  wingLiana:['wreckLandscape',item('Wreck')],
+  wingTuft:['wreckLandscape',item('Wreck')],
+  ravineSpill:['wreckLandscape',item('Wreck')],
+  bridgePlank:['crossing',item('Crossing and forest',variant(1))],
+  bridgePost:['crossing',item('Crossing and forest')],
+  postHitch:['crossing',item('Crossing and forest',variant(1))],
+  hanger:['crossing',item('Crossing and forest',variant(1))],
+  deckFern:['crossing',item('Crossing and forest',variant(1))],
+  shutter:['station',item('Station',{shutters:pose})],
+  dishLead:['station',item('Station')],
+  mastConduit:['station',item('Station')],
+  roomWiring:['station',item('Station')],
+  tapeReel:['station',item('Station',{pose})],
+  windowPatch:['station',item('Station')],
+  fuselage:['aircraft',item('Wreck')],
+  windscreen:['aircraft',item('Wreck')],
+  propeller:['aircraft',item('Wreck',{damaged:[1,0,1,1]})],
+  flightGauge:['aircraft',item('Wreck',variant(11))],
+  beacon:['aircraft',item('Wreck',{pose})]
+}
 export const jungleModels={
+  ...Object.fromEntries(Object.entries(imports).map(([id,[,definition]])=>[id,definition])),
   fish:item('Cenote',{tail:[0,-30,30,1]},['#236357','#ffae38','#447b86']),
   bat:item('Cenote',{angle:[0,-54,54,1]}),
   station:fixture({shutters:pose,equipment:[1,0,2,1]}),
   door:fixture({pose}),chest:fixture(),dish:fixture({pose}),mast:fixture(),
   desk:room(),transmitter:room(),recorder:room({pose}),receiver:room({pose}),
   microphone:room(),lamp:room(),journal:room(),mug:room(),lockers:room(),
-  cot:room(),sillVines:room(),fan:room({pose}),
+  cot:room(),cotPillow:room(),cotBlanket:room(),pencil:room(),sillVines:room(),fan:room({pose}),
   wreck:item('Aircraft wreck',{pose}),cargo:item('Cargo bay'),bridge:item('Crossing'),
   limestone:item('Rocks',{aspect:[1,.3,2,.05]}),stalactite:item('Cave',{aspect:[1.6,.5,4,.05]}),
   chair:room(),toolbox:room(),chart:room({pose:[40,0,100,1]}),
@@ -80,7 +155,7 @@ export function buildJungleModel(root,id,config){
   }
   function fixtures(only){
     const materials=[material('fixtures'),only&&only!=='door'?null:material('door'),
-      standard({roughness:.65}),standard({metalness:.72,roughness:.22}),
+      ['mastConduit','dishLead'].includes(only)?detailMaterial('rubber',{vertexColors:true}):standard({roughness:.65}),standard({metalness:.72,roughness:.22}),
       !only||only==='mast'||only==='chest'?material('atlas'):null]
     stationProps(local,actions,null,materials,only,config.loops)
   }
@@ -90,8 +165,27 @@ export function buildJungleModel(root,id,config){
       paper:kind=>kind==='map'?chartMap():printedPaper(kind)
     },only)
   }
-  const aircraft=['wreck','cargo','pilotSeat','yoke','panel','throttle','wing','engine'].includes(id)
-  if(id==='web'){
+  const family=imports[id]?.[0]
+  const aircraft=family==='aircraft'||['wreck','cargo','pilotSeat','yoke','panel','throttle','wing','engine'].includes(id)
+  if(family==='terrain')buildTerrainImport(local,id,config)
+  else if(family==='forest')buildForestImport(local,id,config)
+  else if(family==='chamber')buildChamberImport(local,id,config)
+  else if(family==='wreckLandscape')buildWreckLandscape(local,id,config,bakedBatch)
+  else if(family==='crossing'){
+    crossing(local,{only:id,variant:config.variant,batch:bakedBatch,timber:material('wood'),
+      cutoutLeaf:mesh=>Object.assign(mesh.material,foliage('fern')),
+      cables:material('hemp',{vertexColors:false,color:0x957554})})
+  }else if(id==='shutter'){
+    const shell=stationHouse(local,()=>material('station'),true)
+    shell.userData.open(config.shutters/100)
+    shell.rotation.y=-Math.PI/2
+  }else if(id==='windscreen'){
+    brokenGlass(local,true)
+    const glass=local.children[0]
+    glass.material.dispose()
+    glass.material=material('station',{vertexColors:false,color:0xa2d7d2,roughness:.16,
+      transparent:true,opacity:.63,depthWrite:false})
+  }else if(id==='web'){
     webModel(local,config)
   }else if(id==='steps'){
     stepsModel(local,config)
@@ -158,7 +252,7 @@ export function buildJungleModel(root,id,config){
     if(config.equipment>1)interior(undefined,shell)
     shell.userData.open(config.shutters/100)
   }else if(aircraft){
-    wreck(local,actions,()=>material('station'),id,config.damaged)
+    wreck(local,actions,()=>material('station'),id,config.damaged,config.variant)
   }else if(id==='limestone'||id==='stalactite'){
     const geometry=limestoneGeometry(config.seed,id==='stalactite')
     geometry.scale(1,config.aspect,1)
@@ -176,7 +270,7 @@ export function buildJungleModel(root,id,config){
     crossing(local,{batch:bakedBatch,timber:material('wood'),cutoutLeaf:fernCutout,
       cables:material('hemp',{vertexColors:false,color:0x957554})})
     webModel(local)
-  }else if(['door','dish','mast','chest','coil'].includes(id)){
+  }else if(['door','dish','mast','chest','coil','dishLead','mastConduit'].includes(id)){
     fixtures(id)
   }else{
     interior(id)
@@ -193,6 +287,11 @@ export function buildJungleModel(root,id,config){
     if(mesh.userData.finish)Object.assign(m,finishMaps(mesh.userData.finish))
     if(mesh.geometry.attributes.finish||mesh.geometry.attributes.surface||aircraft&&m.vertexColors){
       projectAtlas(mesh.geometry,aircraft)
+    }
+    // Retain a uniform tint as vertex colors on standalone parts as well.
+    if(family&&!mesh.geometry.attributes.color){
+      const attr=new T.BufferAttribute(new Float32Array(mesh.geometry.attributes.position.count*3).fill(1),3)
+      mesh.geometry.setAttribute('color',attr)
     }
     if(materials.has(m))return
     materials.add(m)

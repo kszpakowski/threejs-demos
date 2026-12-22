@@ -1,3 +1,4 @@
+import {jungleUsage,jungleImports} from './jungleInventory.js'
 import {groups,needsWork,tier,rating} from './quality.js'
 import {prepareExport} from './export.js'
 import {modelPreset,generatorVersion,models,createModel,disposeModel} from '@jungle/three-assets'
@@ -25,6 +26,24 @@ for(const el of document.querySelectorAll('[data-icon]')){
   if(el.title)el.setAttribute('aria-label',el.title)
 }
 const names={
+  bridgePlank:'Bridge plank',bridgePost:'Bridge anchor post',postHitch:'Post lashing',hanger:'Rope hanger',
+  deckFern:'Bridge seam fern',bankTrail:'Riverbank trail',riverBend:'Wooded river bend',forestSlope:'Forest approach slope',
+  highlandRidge:'Highland ridge',poolSurface:'River pool surface',poolLitter:'River leaf drift',cascadeSheet:'Waterfall sheet',
+  cenotePool:'Cenote pool and bed',terraceBank:'Terrace bank',terraceBasin:'Terrace basin',terraceSpill:'Terrace spill curtain',
+  clearing:'Station clearing',ravineSpill:'Ravine waterfall',timberRiser:'Trail log step',trailGravel:'Trail gravel',
+  bankLedge:'Bank ledge',dryLeaf:'Folded leaf',trailStick:'Forked stick',buttressFan:'Trail buttress roots',
+  landingRoot:'Bridge landing root',groveTrunk:'Bent forest trunk',canopyTree:'Canopy tree',crownSpray:'Leafy crown spray',
+  branchFork:'Forked branch',forestBush:'Broadleaf bush',climber:'Trunk climber',barkRosette:'Trunk epiphyte cluster',
+  gorgeBlock:'Gorge wall block',cascadeBoulder:'Stratified cascade boulder',cascadeBed:'Cascade channel bed',rockFern:'Rock fern',
+  heartRosette:'Heart-leaf rosette',rockRoots:'Rock-hugging roots',caveVines:'Cave vine curtain',caveVault:'Folded limestone vault',
+  passageShell:'Cenote passage',chamberShell:'Skylight chamber',flowstone:'Flowstone column',gravelBeach:'Gravel beach shelf',
+  rimBranch:'Skylight branch',wallRosette:'Cenote wall rosette',rimFern:'Skylight fern',floatingLeaf:'Floating leaf',
+  travertine:'Travertine lip and twin chutes',terraceCobble:'Pool cobble',ironStone:'Iron-rich stream stone',shutter:'Louvered shutter',
+  dishLead:'Dish feed cable',mastConduit:'Mast conduit bundle',roomWiring:'Radio room wiring',tapeReel:'Tape reel',
+  windowPatch:'Window foliage patch',supportTree:'Aircraft support tree',accessLimb:'Fallen access limb',wingLiana:'Wing liana',
+  wingTuft:'Wing epiphyte',fuselage:'Torn fuselage',windscreen:'Shattered windscreen',propeller:'Damaged propeller',
+  flightGauge:'Flight instrument',beacon:'Cockpit beacon',
+  pencil:'Journal pencil',cotPillow:'Cot pillow',cotBlanket:'Draped blanket',
   beachRock:'Beach rock',pebble:'Pebble',steps:'Steps with handrail',web:'Spider web',chair:'Chair',toolbox:'Toolbox',chart:'River map',coil:'Cable coil',
   pilotSeat:'Pilot seat',yoke:'Control yoke',panel:'Instrument panel',throttle:'Throttle',engine:'Radial engine',wing:'Aircraft wing',
   boulder:'Cenote boulder',outcrop:'Limestone outcrop',pendant:'Cave pendant',cenoteRoots:'Roots on boulders',
@@ -59,6 +78,34 @@ const taxa={...Object.fromEntries(Object.entries(models).map(([id,m])=>[id,m.cat
 let id,options
 const buttons=new Map(),reports=new Map(),sections=new Map()
 const groupSelect=$('#group'),work=$('#work'),search=$('input[type=search]')
+const usage=$('#usage'),backlog=$('#backlog'),findImport=$('#findImport')
+$('#imports small').textContent=jungleImports.length
+if(!jungleImports.length){
+  $('#backlog p').textContent='Every model identified in the latest Jungle inventory is available in the library.'
+  $('#backlog .search').hidden=true
+}
+function listImports(){
+  const query=findImport.value.trim().toLowerCase()
+  const rows=jungleImports.filter(item=>Object.values(item).join(' ').toLowerCase().includes(query))
+  $('#matches').textContent=jungleImports.length?rows.length+' of '+jungleImports.length+' placeholders':''
+  $('#backlog ul').replaceChildren(...rows.map(({area,id,name,source,note})=>{
+    const row=document.createElement('li')
+    row.innerHTML='<small></small><h3></h3><code></code><p></p>'
+    row.querySelector('small').textContent=area
+    row.querySelector('h3').textContent=name
+    row.querySelector('code').textContent=id+' · '+source
+    row.querySelector('p').textContent=note
+    return row
+  }))
+  $('#backlog ul').scrollTop=0
+}
+findImport.oninput=listImports
+$('#imports').onclick=()=>{
+  findImport.value=''
+  listImports()
+  backlog.showModal()
+  if(jungleImports.length)findImport.focus()
+}
 function mark(button,report){
   const badge=button.querySelector('small')
   const metric=['photo','visual','technical'].includes(sort.value)?sort.value:'score'
@@ -82,6 +129,13 @@ for(const [group,keys] of Object.entries(groups)){
     button.dataset.id=key
     button.innerHTML='<img alt="" loading="lazy" decoding="async" width="384" height="384"><span></span><small hidden></small><em></em>'
     button.querySelector('span').textContent=names[key]
+    const {used,note}=jungleUsage[key]
+    const status=document.createElement('i')
+    status.className='usage'
+    status.textContent=used?'Used in Jungle':'Not used in Jungle'
+    status.title=note
+    button.dataset.usage=used?'used':'unused'
+    button.append(status)
     button.onclick=()=>{
       if(key!==id)select(key)
       if(document.body.classList.contains('gallery'))toggleGallery(false)
@@ -154,7 +208,7 @@ function filter(){
       const button=buttons.get(key)
       if(reports.has(key))mark(button,reports.get(key))
       const terms=[names[key],group,taxa[key],key==='palm'?'Cocos nucifera coconut':''].join(' ')
-      const visible=(!groupSelect.value||groupSelect.value===group)&&terms.toLowerCase().includes(query)&&
+      const visible=(!usage.value||usage.value===button.dataset.usage)&&(!groupSelect.value||groupSelect.value===group)&&terms.toLowerCase().includes(query)&&
         (!flagged||needsWork(reports.get(key)))
       button.hidden=!visible
       if(!order&&button.parentNode!==section.lastElementChild)section.lastElementChild.append(button)
@@ -172,12 +226,12 @@ function filter(){
   }
   $('#total').textContent=total
   $('#empty').hidden=total>0
-  $('#clear').hidden=!(query||groupSelect.value||flagged||order)
+  $('#clear').hidden=!(usage.value||query||groupSelect.value||flagged||order)
   nav.scrollTo(0,0)
-  if(!query&&!groupSelect.value&&!order&&!flagged)buttons.get(id)?.scrollIntoView({block:'nearest',inline:'nearest'})
+  if(!usage.value&&!query&&!groupSelect.value&&!order&&!flagged)buttons.get(id)?.scrollIntoView({block:'nearest',inline:'nearest'})
   selectionStatus()
 }
-search.oninput=groupSelect.onchange=sort.onchange=filter
+usage.onchange=search.oninput=groupSelect.onchange=sort.onchange=filter
 work.onclick=()=>{
   const active=work.getAttribute('aria-pressed')!=='true'
   work.setAttribute('aria-pressed',active)
@@ -185,7 +239,7 @@ work.onclick=()=>{
   filter()
 }
 $('#clear').onclick=()=>{
-  search.value=groupSelect.value=sort.value=''
+  usage.value=search.value=groupSelect.value=sort.value=''
   work.setAttribute('aria-pressed',false)
   filter()
   search.focus()
@@ -353,10 +407,10 @@ let saved=[]
 try{saved=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>typeof x==='string')}catch{}
 function decode(hash){
   const preset=JSON.parse(decodeURIComponent(hash))
-  if(![generatorVersion,'0.13.0','0.12.0','0.11.0','0.10.0','0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'].includes(preset.version)||!/^#[0-9a-f]{6}$/i.test(preset.options.color))throw Error('Preset')
+  if(![generatorVersion,'0.15.0','0.14.0','0.13.0','0.12.0','0.11.0','0.10.0','0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'].includes(preset.version)||!/^#[0-9a-f]{6}$/i.test(preset.options.color))throw Error('Preset')
   return modelPreset(preset.id,preset.options)
 }
-for(const version of ['0.13.0','0.12.0','0.11.0','0.10.0','0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'])try{
+for(const version of ['0.15.0','0.14.0','0.13.0','0.12.0','0.11.0','0.10.0','0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'])try{
   const prior=JSON.parse(localStorage.getItem('jungle-presets-'+version)||'[]')
   for(const entry of prior){
     const hash=encodeURIComponent(JSON.stringify(decode(entry)))
@@ -436,7 +490,7 @@ function expandPreview(expanded){
   button.setAttribute('aria-label',button.title)
 }
 $('#full').onclick=()=>expandPreview(!document.body.classList.contains('expanded'))
-document.onkeydown=e=>{if(e.key==='Escape'){
+document.onkeydown=e=>{if(e.key==='Escape'&&!backlog.open){
   if(document.body.classList.contains('gallery'))toggleGallery(false)
   else if(document.body.classList.contains('expanded'))expandPreview(false)
   else if(document.body.classList.contains('reviewing'))review.click()

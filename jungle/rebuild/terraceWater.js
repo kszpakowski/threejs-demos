@@ -1,74 +1,18 @@
+import {terraceCobble} from '@jungle/three-assets/riverStone'
+import {basin,curtain} from '@jungle/three-assets/riverWater'
 import * as T from 'three'
-import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {applyTexture} from '../procedural.js'
 import {batch} from '../instances.js'
 import {addSpray} from '../spray.js'
-import {channel,mainChannel,waterTime} from './cascade.js'
+import {waterTime} from './cascade.js'
 import {rockfall} from './rockfall.js'
-import {impact,spills,lipOffset,chuteDrift} from './terraceLayout.js'
+import {impact,spills} from './terraceLayout.js'
 import {layers} from './surfaceMaps.js'
 import {limestone} from './limestone.js'
 
-const smooth=T.MathUtils.smoothstep,mix=T.MathUtils.lerp
-// Parameter t increases upstream. The last downstream row is a copy of
-// the displaced channel boundary, including the angled underwater apron.
-export function basin(upper,bed){
-  const join=upper?null:channel(mainChannel,0,bed)
-  const cols=upper?56:join.parameters.widthSegments,rows=upper?54:76
-  const g=new T.PlaneGeometry(1,1,cols,rows)
-  const {position:p,uv}=g.attributes
-  for(let i=0;i<p.count;i++){
-    const u=uv.getX(i)-0.5,t=uv.getY(i)
-    let x=7+u*7.16,y=upper?6.72:6,z=upper?mix(-15.72+lipOffset(x),-20.56,t):mix(-9.6,-15.68,t)
-    const s=upper?1:smooth(t,0,.36)
-    const shallow=upper?smooth(t,0,.39):smooth(t,.2,.61)
-    // Gravel accumulates inside the bend below the broad western spill.
-    const shoal=upper?0:(1-smooth(x,4.55,5.88))*(1-smooth(Math.abs(z+13.78),.2,1.14))
-    const depth=(.12+.55*shallow)*(1-.78*smooth(Math.abs(u),.23,.46))*(1-.83*shoal)
-    const grain=.034*Math.sin(6*x+z)*Math.cos(8*z-x)+.012*Math.sin(17*x+10*z)
-    if(bed)y+=grain-depth
-    if(!upper){
-      const k=i%(cols+1),q=join.attributes.position
-      const length=t*6.08
-      const ramp=1-Math.exp(-length*1.94)
-      x=mix(q.getX(k)+.269*length,x,s)
-      z=mix(q.getZ(k)-length,z,s)
-      y=mix(q.getY(k)+.358*ramp,y,s)
-    }
-    p.setXYZ(i,x,y,z)
-    uv.setXY(i,s,depth)
-  }
-  g.computeVertexNormals()
-  join?.dispose()
-  return g
-}
-
-// Water sheets follow the measured scoured profiles. Accelerate the vertical
-// drop past each lip and let the last row penetrate the receiving surface.
-export function curtain([x,y,z,w,top,start],index){
-  const g=new T.PlaneGeometry(1,1,26,38)
-  const {position:p,uv}=g.attributes
-  for(let i=0;i<p.count;i++){
-    const u=uv.getX(i)-.5,t=1-uv.getY(i)
-    const side=2*Math.abs(u),tall=index>2
-    const fall=tall?t**1.35:Math.max(0,(t-.47)/.53)**2
-    // Arc forward through the lip. The toe must not curl back upstream.
-    const run=tall?t:t*(1.62-.62*t)
-    const ribs=.59*Math.sin(24*u+index+6*t)+.44*Math.cos(52*u-7*t)
-    // Let the upper channels open over separate shoulders, then
-    // converge at the original surveyed impact centers.
-    const split=tall?Math.sin(Math.PI*t)*Math.tanh(14*(u+.19))*.085:0
-    const fan=tall?1:(1+.28*smooth(t,.42,.71)*smooth(index,0,1))
-    const lane=split+fan*w*u*(1+.14*Math.sin(9*t+index)+.18*t+.46*(1-smooth(t,0,.42)))+.043*Math.sin(8*t+index)
-    const drift=tall?chuteDrift(t):(.04+.061*index)*Math.sin(Math.PI*t)
-    p.setXYZ(i,x+lane+drift,top+.012-(top-y+.078)*fall+.025*ribs-.034*side**4,
-      mix(start,z,run)+.032*ribs*t+(tall?0:.074*Math.sin(Math.PI*t)))
-    uv.setXY(i,u+.5,(tall?2.36:1.41)*t+index*4)
-  }
-  g.computeVertexNormals()
-  return g
-}
-
+export {basin,curtain}
+const smooth=T.MathUtils.smoothstep
 // A pulse travels from the upper falls through both pools. The downstream
 // channel seam stays pinned by the basin UV mask.
 const floodShader=/* glsl */`
@@ -243,21 +187,7 @@ export function terraceWater(group,actions){
   group.add(new T.Mesh(bed,gravel))
   let seed=814
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
-  const cobble=new T.IcosahedronGeometry(1,2)
-  const vertex=cobble.attributes.position
-  for(let i=0;i<vertex.count;i++){
-    const x=vertex.getX(i),y=vertex.getY(i),z=vertex.getZ(i)
-    const s=1+.14*Math.sin(x*5+y*3)+.08*Math.sin(z*7+x)
-    vertex.setXYZ(i,x*s+y*.21,y*s,z*s)
-    // Keep a continuous rounded normal across duplicated UV vertices.
-    cobble.attributes.normal.setXYZ(i,x,y-.21*x,z)
-  }
-  cobble.normalizeNormals()
-  // The sediment shader uses world coordinates. Weld the unused UV seam
-  // so instancing thousands of pebbles does not repeat the vertex work.
-  cobble.deleteAttribute('uv')
-  const stones=batch(group,mergeVertices(cobble),null)
-  cobble.dispose()
+  const stones=batch(group,terraceCobble(),null)
 
   const {position:p}=bed.attributes
   for(let i=0;i<1870;i++){

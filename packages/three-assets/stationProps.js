@@ -173,7 +173,7 @@ export function stationProps(group,actions,rattle,materials,only,loops=12){
       for(const x of [-3.35,-2.55])rod([x,y+.03,z],[...dish(0,-.1,0)],.026,iron)
     }
   }
-  if(!only){
+  if(!only||only==='dishLead'){
     wire([[...base],[-3.29,4.03,.96],[-3.36,3.54,1.46],[-3.36,3.49,1.71],[-3.4,3.24,1.423],
       [-3.4,2.95,1.423],[-3.4,1.1,1.423],[-3.4,.84,1.423],[-3.4,.77,1.51],[-3.4,-.08,1.59]])
 
@@ -213,6 +213,8 @@ export function stationProps(group,actions,rattle,materials,only,loops=12){
     box(5,1.63,1.209,.451,.542,.028,white,.005)
     box(4.843,1.63,1.231,.026,.097,.022,iron)
     box(5,1.93,1.09,.523,.022,.286,steel)
+  }
+  if(!only||only==='mast'||only==='mastConduit'){
     for(let i=-1;i<=1;i++){
       const x=5+i*.068
       rod([x,1.265,1.121],[x,1.35,1.121],.033,iron)

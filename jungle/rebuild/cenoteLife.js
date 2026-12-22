@@ -4,14 +4,13 @@ import {fish as makeFish,bat as makeBat,flap} from '@jungle/three-assets/wildlif
 import * as T from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {cenoteRoots} from '@jungle/three-assets/cenoteRoots'
-import {waterJoin} from './passage.js'
+import {poolSheet,poolBed,poolExtension} from '@jungle/three-assets/chamberGeometry'
 import {layers} from './surfaceMaps.js'
 import {anchors,bedLevel,origin} from './cenoteLayout.js'
 const {sin,cos,PI}=Math
 const v=(...p)=>new T.Vector3(...p)
 function water(group){
-  const reach=waterJoin-origin[2]
-  const sheet=new T.PlaneGeometry(26,reach+13).translate(0,-(reach-13)/2,0)
+  const sheet=poolSheet()
   const surface=new Reflector(sheet,{textureWidth:640,textureHeight:640,multisample:0})
   surface.rotation.x=-PI/2
   surface.camera.layers.set(3)
@@ -200,10 +199,7 @@ export function waterAndWildlife(group,actions,rand,shore,rocks,rimPoint){
       #include <opaque_fragment>
     `)
   }
-  const bed=new T.Mesh(new T.CircleGeometry(12,64),floor)
-  const uv=bed.geometry.attributes.uv
-  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*8,uv.getY(i)*8)
-  bed.geometry.rotateX(-PI/2).translate(0,bedLevel,0)
+  const bed=new T.Mesh(poolBed(),floor)
   const stones=new T.InstancedMesh(pebble(1,true),floor,1800)
   const pose=new T.Object3D()
   for(let i=0;i<stones.count;i++){
@@ -215,9 +211,8 @@ export function waterAndWildlife(group,actions,rand,shore,rocks,rimPoint){
     stones.setMatrixAt(i,pose.matrix)
     stones.setColorAt(i,new T.Color(0xdde8ca).multiplyScalar(.25+1.64*rand()))
   }
-  const bedExtension=mesh(group,new T.PlaneGeometry(13,11),0x183630)
-  bedExtension.position.set(3,-1.27,14.4)
-  bedExtension.rotation.x=-PI/2
+  const bedExtension=poolExtension(new T.MeshStandardMaterial({color:0x183630,side:T.DoubleSide}))
+  group.add(bedExtension)
   bedExtension.material.map=layers.gravel
   group.add(bed,stones)
   vines(group,actions,rand,rocks,rimPoint)

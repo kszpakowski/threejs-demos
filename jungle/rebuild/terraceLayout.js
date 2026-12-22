@@ -1,3 +1,4 @@
+import {spills,lipOffset,chuteDrift} from '@jungle/three-assets/riverWater'
 import * as T from 'three'
 
 export const terraceShots=[
@@ -5,19 +6,7 @@ export const terraceShots=[
   ['Travertine lip',[4.18,7.02,-13.62],[8.48,5.25,-16.51],83,'terraces-b'],
   ['Upper pool',[10.11,9.63,-13.06],[7.57,6.76,-17.89],68,'terraces-c']
 ]
-// x, receiving water level, impact z, width, source height, source z
-export const spills=[
-  [5.12,6,-14.81,0.69,6.72,-15.62],[7.16,6,-15.23,0.42,6.72,-15.98],
-  [8.69,6,-14.98,0.52,6.72,-15.7],
-  [6.87,6.72,-19.43,0.98,8.25,-21.87],[8.35,6.72,-19.73,0.57,8.25,-21.89]
-]
-// The three lobes erode different distances downstream. The same offset
-// shapes the rock, upper pool perimeter and incident water.
-export function lipOffset(x){
-  const lobe=(c,w)=>Math.exp(-((x-c)**2)/w)
-  return .24*lobe(5.12,.66)-.12*lobe(7.16,.41)+.13*lobe(8.69,.55)
-}
-export const chuteDrift=t=>.48*(1-t)+.112*Math.sin(t*6.28)
+export {spills,lipOffset,chuteDrift}
 export function terraceProxy(group){
   const box=(color,x,y,z,w,h,d)=>{
     const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color}))

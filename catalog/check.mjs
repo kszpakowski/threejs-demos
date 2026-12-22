@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {launchBrowser} from '../jungle/rebuild/browser.mjs'
-import {reviews} from './visualReviews.js'
+import {reviews,pendingReviews} from './visualReviews.js'
 import {groups,groupFor} from './quality.js'
+import {jungleImports,jungleUsage} from './jungleInventory.js'
 import {models} from '@jungle/three-assets'
 
+import './checkInventory.mjs'
 const browser=await launchBrowser()
 try{
   const page=await browser.newPage({viewport:{width:1440,height:900},permissions:['clipboard-read','clipboard-write']})
@@ -24,6 +26,26 @@ try{
   assert.match(await page.textContent('#vertices'),/^\d{1,3}(,\d{3})+$/)
   await page.waitForSelector('nav[aria-busy=false]',{timeout:120000})
   await shot('desktop')
+  for(const [value,label] of [['used','Used in Jungle'],['unused','Not used in Jungle']]){
+    await page.selectOption('#usage',value)
+    const expected=Object.keys(models).filter(id=>jungleUsage[id].used===(value==='used'))
+    const visible=page.locator('nav button:visible')
+    assert.deepEqual((await visible.evaluateAll(rows=>rows.map(row=>row.dataset.id))).sort(),expected.sort())
+    assert((await visible.locator('.usage').allTextContents()).every(text=>text===label))
+  }
+  await page.click('#imports')
+  assert.equal(await page.locator('#backlog li').count(),jungleImports.length)
+  await shot('imports')
+  if(jungleImports.length){
+    await page.fill('#findImport',jungleImports[0].id)
+    assert((await page.textContent('#backlog ul')).includes(jungleImports[0].note))
+  }else{
+    assert(await page.isHidden('#findImport'))
+    assert.match(await page.textContent('#backlog p'),/available in the library/)
+  }
+  await page.keyboard.press('Escape')
+  await page.click('#clear')
+  assert.equal(await page.inputValue('#usage'),'')
   // Scan actual alpha coverage, including cutout leaves and narrow propeller tips.
   const cards=await page.locator('nav img').evaluateAll(async imgs=>{
     const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
@@ -53,7 +75,7 @@ try{
   await page.click('#gallery')
   await page.selectOption('#sort','photo')
   const ratings=await page.locator('nav button small').allTextContents()
-  assert.deepEqual(ratings.map(Number),Object.values(reviews).map(r=>r.photo).sort((a,b)=>a-b))
+  assert.deepEqual(ratings,[...pendingReviews.map(()=>'—'),...Object.values(reviews).map(r=>r.photo).sort((a,b)=>a-b).map(String)])
   await page.fill('input[type=search]','Nephrolepis')
   assert(await page.isVisible('#outside'))
   await page.click('#clear')
@@ -91,8 +113,13 @@ try{
   const scores=await buttons.evaluateAll(rows=>rows.map(row=>[row.dataset.id,Number(row.querySelector('small').textContent)]))
   await page.click('#work')
   const ranked=await page.locator('nav button:visible small').allTextContents()
-  assert.deepEqual(ranked.map(Number),ranked.map(Number).sort((a,b)=>a-b))
+  const rank=text=>text==='—'?-1:Number(text)
+  assert.deepEqual(ranked.map(rank),ranked.map(rank).sort((a,b)=>a-b))
   for(const [id,score] of scores){
+    if(pendingReviews.includes(id)){
+      assert(Number.isNaN(score)&&await page.isVisible('[data-id='+id+']'),id)
+      continue
+    }
     const {photo,upper,lower}=reviews[id]
     assert.equal(await page.isVisible('[data-id='+id+']'),score<70||photo<60||upper+lower<120,id)
   }
@@ -168,10 +195,16 @@ try{
     assert(gltf.meshes.length)
     const {preset,catalog}=gltf.nodes.find(n=>n.extras?.preset).extras
     assert.equal(catalog.group,groupFor[id])
-    assert.equal(catalog.reviewSeed,42)
-    assert.equal(catalog.quality,Math.round((2*catalog.photorealism+2*catalog.visualQuality+catalog.exportQuality)/5))
-    assert.equal(await page.textContent('#ratings'),'Photorealism '+catalog.photorealism+' · Visual '+catalog.visualQuality)
-    assert.equal(catalog.quality,Number(await page.textContent('#score')),id)
+    if(pendingReviews.includes(id)){
+      for(const field of ['reviewSeed','quality','photorealism','visualQuality'])assert.equal(catalog[field],null,id)
+      assert.equal(await page.textContent('#ratings'),'Awaiting visual review')
+      assert.equal(await page.textContent('#score'),'—')
+    }else{
+      assert.equal(catalog.reviewSeed,42)
+      assert.equal(catalog.quality,Math.round((2*catalog.photorealism+2*catalog.visualQuality+catalog.exportQuality)/5))
+      assert.equal(await page.textContent('#ratings'),'Photorealism '+catalog.photorealism+' · Visual '+catalog.visualQuality)
+      assert.equal(catalog.quality,Number(await page.textContent('#score')),id)
+    }
     for(const primitive of gltf.meshes.flatMap(m=>m.primitives)){
       assert(primitive.indices!==undefined,id)
       assert(Object.keys(primitive.attributes).every(k=>!k.startsWith('_')),id)
@@ -224,6 +257,10 @@ try{
   await page.waitForTimeout(300)
   assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth))
   await shot('mobile')
+  await page.click('#imports')
+  await shot('mobile-imports')
+  assert(await page.locator('#backlog').evaluate(d=>d.scrollWidth<=d.clientWidth))
+  await page.click('#backlog button')
   await page.setViewportSize({width:320,height:680})
   await page.click('#gallery')
   assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth))

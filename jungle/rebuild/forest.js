@@ -1,5 +1,7 @@
+import {bushBlades,trunkClimber,canopyLayers} from '@jungle/three-assets/forestGeometry'
+import {riverBend,shoreHeight,forestSlope,approachHeight} from '@jungle/three-assets/riverTerrain'
 import {catalogPalm} from './catalogPlants.js'
-import {trailZ,underClearing} from './stationGround.js'
+import {trailZ} from './stationGround.js'
 import {trailDetails} from './trailDetails.js'
 import {highlands} from './highlands.js'
 import {branchBatches} from './limbs.js'
@@ -58,11 +60,7 @@ export function forest(scene,redraw,cliff,trails) {
   function bush(x,y,z,l,n=10){
     const d=Math.abs(x)-6
     if(d>2&&d<13&&Math.abs(z-pathZ(d,Math.sign(x)))<2.65)l*=0.43
-    for(let i=0;i<n;i++){
-      const s=l*(0.6+rnd()*0.64)
-      const blade=i%3?leaf:fern
-      blade(color(),x,y,z,s*(0.68+0.27*Math.sin(i*4.8)),s,s,rnd()*1.34-0.97,2.4*i,rnd()-0.5)
-    }
+    bushBlades(leaf,fern,color,rnd,x,y,z,l,n)
   }
   function tree(x,y,z,h,r) {
     if (z>5 && z<15 && Math.abs(x)<11) return
@@ -114,31 +112,13 @@ export function forest(scene,redraw,cliff,trails) {
     // Anchor a few climbing vines on the sampled trunk axis. Keep the
     // main tree seed unchanged so the survey cameras retain clear paths.
     if(r>0.17&&Math.abs(x)<17&&Math.abs(z)<9&&Math.sin(x*13+z*4)>0.21){
-      const path=[]
-      for(let k=0;k<=24;k++){
-        const f=k/24,t=0.026+f*0.38,angle=11*f+z
-        const point=attach(t)
-        const radius=r*(0.78-0.18*f)*Math.min(1,6*f,7*(1-f))
-        point.x+=Math.cos(angle)*radius
-        point.z+=Math.sin(angle)*radius
-        path.push(point)
-        if(k%2===0&&k>2&&k<23){
-          const l=0.22+0.21*Math.sin(angle*5)**2
-          leaf(0x56722e,point.x,point.y,point.z,l*0.76,l,l,0.2+0.41*Math.cos(angle),1.57-angle,0.36)
-        }
-      }
-      climbers.branch(path,0.022,true,38)
+      trunkClimber(attach,r,z,leaf,climbers.branch)
     }
     for(const {t,a,tilt,length} of branchPlan(h,rnd)){
       fork(limbs,shoots,bark,color,attach(t),a,tilt,length,r)
     }
     seed=state
-    for(let j=0;j<14;j++){
-      const sz=1.1+rnd()*1.75
-      const angle=2.4*j
-      shoots(color(),x-h*Math.sin(lean)+1.2*Math.sin(angle),y+h-1.6*rnd(),z+1.2*Math.cos(angle),
-        sz,sz,sz,0.22+1.68*rnd(),angle,rnd()-0.5)
-    }
+    canopyLayers(shoots,color,rnd,x,y,z,h,lean)
   }
   for(const s of [-1,1]){
     for(let i=0;i<75;i++){
@@ -157,16 +137,7 @@ export function forest(scene,redraw,cliff,trails) {
     for(let i=0;i<38;i++)tree(s*(6.8+6*rnd()),0.2,12+10*rnd(),10+5*rnd(),0.34)
   }
   const savedSeed=seed
-  // The river bends out of sight behind a low, wooded bank.
-  function shoreHeight(x,z){
-    const edge=10.72+0.006*x*x+0.22*Math.sin(1.7*x)+0.13*Math.cos(x*3)
-    const rise=T.MathUtils.smoothstep(z-edge,-0.65,5.6)
-    return -0.28+3.45*rise+0.26*Math.sin(x*1.23+z)*rise+0.12*Math.cos(x*3-z*2)
-  }
-  const ridge=new T.PlaneGeometry(54,22,180,84).rotateX(-Math.PI/2).translate(0,0,20)
-  const p=ridge.attributes.position
-  for(let i=0;i<p.count;i++)p.setY(i,shoreHeight(p.getX(i),p.getZ(i)))
-  ridge.computeVertexNormals()
+  const ridge=riverBend()
   const shore=new T.Mesh(ridge,new T.MeshStandardMaterial({color:0x39402a}))
   textureSurface(shore.material,'trail')
   scene.add(shore)
@@ -328,22 +299,12 @@ export function forest(scene,redraw,cliff,trails) {
   // Two distant slopes rise behind the approach trails. Let gaps between
   // individual trees reveal terrain with parallax when orbiting.
   for(const side of [-1,1]){
-    const hill=new T.PlaneGeometry(34,40,52,55).rotateX(-Math.PI/2)
-    const points=hill.attributes.position
-    function height(x,z){
-      const rise=T.MathUtils.smoothstep(Math.max((Math.abs(x)-18)*1.48,z-19),0,13)
-      return underClearing(x,-1.5+rise*(10+2*Math.cos(x*0.52)+1.6*Math.sin(z*0.72+x*0.19)),z)
-    }
-    for(let j=0;j<points.count;j++){
-      const x=points.getX(j)+side*17,z=points.getZ(j)+18
-      points.setXYZ(j,x,height(x,z),z)
-    }
-    hill.computeVertexNormals()
+    const hill=forestSlope(side)
     const slope=new T.Mesh(hill,shore.material)
     scene.add(slope)
     for(let i=0;i<62;i++){
       const x=side*(24+7*rnd()),z=17*rnd()-1
-      const y=height(x,z)
+      const y=approachHeight(x,z)
       if(i%4===0)tree(x,y,z,4.2+5*rnd(),0.18)
       for(let j=0;j<5;j++){
         const l=1.5+2.6*rnd()
@@ -352,7 +313,7 @@ export function forest(scene,redraw,cliff,trails) {
     }
     for(let i=0;i<105;i++){
       const x=side*rnd()*31,z=20+13*rnd()
-      const y=height(x,z)
+      const y=approachHeight(x,z)
       if(i%5===0)tree(x,y,z,4.6+rnd()*5.2,0.17)
       for(let k=0;k<6;k++){
         const l=1.6+2.65*rnd()

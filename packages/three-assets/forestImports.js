@@ -1,0 +1,167 @@
+import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {frondGeometry,broadBlade} from './botany.js'
+import {heartBlade,profile} from './leaves.js'
+import {detailMaterial} from './detailMaps.js'
+import {maps} from './maps.js'
+import {sprigs} from './sprigs.js'
+import {trunkGeometry} from './trunkGeometry.js'
+import {litterBlade,timberGeometry} from './riverTerrain.js'
+import {bushBlades,trunkClimber,canopyLayers,crownPlacement,axis,shapes,limbGeometry,branchPlan,fork,sprayGeometry} from './forestGeometry.js'
+import {appendRoot,appendVine,barkRosette,buttressFan,landingRoot,trailStick,
+  traceRockRoots,traceCaveVines,rockRosette} from './trailGeometry.js'
+import {variation} from './variation.js'
+
+// Carry the scene's mask into base-color alpha, including the original
+// four-quadrant crown atlas. Bake leaf tissue into the portable PBR channels.
+const foliagePixels=new Map()
+function bakeFoliage(kind){
+  const crown=kind==='sprigs'
+  const tissue=crown?null:profile(kind)
+  const {width,height,data}=tissue?.mask.image??{width:512,height:512,data:sprigs}
+  const rgba=crown?data:new Uint8Array(data.length)
+  const packed=new Uint8Array(data.length)
+  const normals=crown?new Uint8Array(data.length):tissue.normal.image.data
+  for(let i=0;i<data.length;i+=4){
+    if(crown){
+      const dx=i%2048&&i%2048<2044?data[i-3]-data[i+5]:0
+      const dy=i>=2048&&i<data.length-2048?data[i-2047]-data[i+2049]:0
+      const s=127/Math.hypot(dx,dy,450)
+      normals.set([128+s*dx,128+s*dy,128+s*450,255],i)
+      packed.set([245,194-data[i+1]*.2,0,255],i)
+    }else{
+      const light=Math.min(255,136+.46*data[i+3]+.25*data[i+2])
+      rgba.set([light,light,light,data[i+1]],i)
+      packed.set([216+.15*data[i+3],152+.19*data[i+2],0,255],i)
+    }
+  }
+  return {rgba,packed,normals,width,height}
+}
+
+export function foliage(kind){
+  if(!foliagePixels.has(kind))foliagePixels.set(kind,bakeFoliage(kind))
+  const {rgba,packed,normals,width,height}=foliagePixels.get(kind)
+  function texture(pixels){
+    const t=new T.DataTexture(pixels,width,height)
+    t.generateMipmaps=true
+    t.minFilter=T.LinearMipmapLinearFilter
+    t.magFilter=T.LinearFilter
+    t.needsUpdate=true
+    return t
+  }
+  const map=texture(rgba),orm=texture(packed)
+  map.colorSpace=T.SRGBColorSpace
+  return {map,normalMap:texture(normals),roughnessMap:orm,aoMap:orm,metalnessMap:orm,
+    alphaTest:kind==='sprigs' ? .35 : kind==='fern' ? .39 : .45}
+}
+
+// Bake each instanced transform in exactly the YXZ order used by Jungle.
+// Only merge compatible surfaces. Preserve the buried ends and stem sockets.
+export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
+  const batches=new Map()
+  function place(kind,geometry,tint,x=0,y=0,z=0,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){
+    const g=geometry.scale(sx,sy,sz).applyQuaternion(
+      new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ'))).translate(x,y,z)
+    const rgb=new Float32Array(g.attributes.position.count*3),color=new T.Color(tint)
+    for(let i=0;i<rgb.length;i+=3)color.toArray(rgb,i)
+    g.setAttribute('color',new T.BufferAttribute(rgb,3))
+    if(!batches.has(kind))batches.set(kind,[])
+    batches.get(kind).push(g)
+  }
+  const batch=(kind,build)=>(tint,...args)=>place(kind,build(),tint,...args)
+  const leaf=batch('broad',broadBlade),fern=batch('fern',frondGeometry)
+  const heart=batch('heart',heartBlade)
+  const origin=new T.Vector3()
+  let state=1+Math.floor(variation(seed,0)*2147483645)
+  const rnd=()=> (state=state*16807%2147483647)/2147483647
+  const color=()=>new T.Color().setHSL(.178+.13*rnd(),.34+.39*rnd(),.042+.13*rnd())
+  const tubes=[]
+  const branch=(...args)=>appendVine(tubes,...args)
+  const root=(...args)=>appendRoot(tubes,...args)
+  const ground=(x,z)=>new T.Vector3(x,0,z)
+  const stamp=()=>{}
+  const limbs=[false,true].map(primary=>batch('bark',()=>limbGeometry(primary)))
+  if(id==='timberRiser'){
+    const r=.78+.37*rnd(),length=1.18+.6*rnd()
+    place('bark',timberGeometry(),0x76604d,0,.018,0,r,length,r,Math.PI/2,0,.098*(rnd()-.5))
+  }else if(id==='trailGravel'){
+    // Fit a small patch of the bank scatter to level ground.
+    const sites=[]
+    for(let i=0;i<120&&sites.length<28;i++){
+      const r=.007+rnd()**2*.034,x=.61*rnd(),z=.32*rnd()
+      if(sites.some(q=>Math.hypot(x-q.x,z-q.z)<r+q.r))continue
+      sites.push({x,z,r})
+      place('gravel',new T.DodecahedronGeometry(1),i%2?0x887968:0x665848,x,0,z,r,.52*r,.78*r,0,i)
+    }
+  }else if(id==='bankLedge'){
+    const r=.11+.27*rnd()
+    place('gravel',new T.DodecahedronGeometry(1,1),0x5a5545,0,-.061,0,r*1.42,r*.72,r,.13,seed%165,.3)
+  }else if(id==='dryLeaf'){
+    const r=.031+.059*rnd()
+    const tint=new T.Color().setHSL(.055+rnd()*.06,.21+rnd()*.33,.055+.234*rnd())
+    const g=litterBlade(),uv=g.attributes.uv
+    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getY(i),uv.getX(i))
+    place('litter',g,tint,0,.004,0,r,r,r*(.31+.29*rnd()),rnd()*.17)
+  }else if(id==='trailStick')trailStick(1,ground,stamp,root)
+  else if(id==='landingRoot')landingRoot(1,(x,z)=>ground(x-6.56,z+1.97),stamp,root)
+  else if(id==='buttressFan'){
+    buttressFan(0,0,.22+.1*rnd(),1,1,h=>new T.Vector3(0,h,0),ground,()=>-4,stamp,root)
+  }else if(id==='rockRoots'||id==='caveVines'){
+    // Intersect the actual scene probe directions with the vertical guide plane.
+    const hit=(x,y,z,dx,dy,dz)=>({
+      p:new T.Vector3(x,y,z).addScaledVector(new T.Vector3(dx,dy,dz),(-2-z)/dz),
+      n:new T.Vector3(0,0,1)
+    })
+    const trace=id==='rockRoots'?traceRockRoots:traceCaveVines
+    trace(hit,branch)
+  }else if(id==='rockFern'||id==='heartRosette'){
+    const broad=id==='heartRosette'
+    rockRosette(fern,heart,rnd,broad?1:0,.69*(.56+.69*rnd()),origin,broad,10)
+  }else if(id==='barkRosette')barkRosette(6.28*rnd(),origin,0,leaf,fern)
+  else if(id==='crownSpray')place('sprigs',sprayGeometry(variant),0xffffff)
+  else if(id==='branchFork'){
+    const sockets=[]
+    fork(limbs,(_,x,y,z)=>sockets.push([x,y,z]),0x665339,color,origin,0,.83,2.4,.28)
+    local.userData.spraySockets=sockets.filter((_,i)=>i%2===0)
+  }else if(id==='forestBush'){
+    bushBlades(leaf,fern,color,rnd,0,0,0,1.1,10)
+  }else{
+    if(!['groveTrunk','climber','canopyTree'].includes(id))throw Error('Unknown forest asset '+id)
+    const h=9.8,r=.28,lean=.41*(rnd()-.5),shape=seed%shapes.length
+    const x=-h*.5*Math.sin(lean),y=h*.5-.35,w=r*.68
+    const attach=t=>{
+      const [dx,dz]=axis(shape,t)
+      return new T.Vector3(w*dx,(h+.7)*(t-.5),w*dz)
+        .applyEuler(new T.Euler(0,0,lean,'YXZ')).add(new T.Vector3(x,y,0))
+    }
+    const saved=state
+    const bark=new T.Color().setHSL(.063+rnd()*.076,.24+rnd()*.28,.027+rnd()*.088)
+    if(id==='climber')trunkClimber(attach,r,0,leaf,branch)
+    else{
+      const g=trunkGeometry(shape,axis,true),uv=g.attributes.uv
+      for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*(h+.7)*.82)
+      place('bark',g,bark.clone().lerp(new T.Color(.11,.11,.11),.56),x,y,0,w,h+.7,w,0,0,lean)
+      const plan=branchPlan(h,rnd)
+      local.userData.branchSockets=plan.map(({t})=>attach(t).toArray())
+      if(id==='canopyTree'){
+        const shoots=crownPlacement([0,1,2,3].map(i=>batch('sprigs',()=>sprayGeometry(i))))
+        for(const {t,a,tilt,length} of plan)fork(limbs,shoots,bark,color,attach(t),a,tilt,length,r)
+        state=saved
+        canopyLayers(shoots,color,rnd,0,0,0,h,lean)
+      }
+    }
+  }
+  for(const g of tubes)place('bark',g,0x665339)
+  for(const [kind,parts] of batches){
+    const opts={side:T.DoubleSide,vertexColors:true}
+    const surface=kind==='bark'||kind==='litter'?maps(kind):kind==='gravel'?null:foliage(kind)
+    const m=surface?new T.MeshStandardMaterial({...opts,...surface}):detailMaterial(kind,opts)
+    if(kind==='litter')m.alphaTest=.4
+    const g=mergeGeometries(parts)
+    if(id==='timberRiser'||id==='bankLedge'){
+      g.computeBoundingBox()
+      local.userData.burialDepth=-g.boundingBox.min.y*scale
+    }
+    local.add(new T.Mesh(g,m))
+  }
+}

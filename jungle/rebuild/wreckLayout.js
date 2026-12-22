@@ -1,9 +1,8 @@
 import * as T from 'three'
 
-const rotation=new T.Euler(.155,-.95,-.32,'YXZ')
+import {rotation,origin,airframe,supports} from '@jungle/three-assets/wreckCanopy'
+export {airframe,supports}
 const inverse=new T.Quaternion().setFromEuler(rotation).invert()
-const origin=new T.Vector3(10,11.35,-35)
-export const airframe=(x,y,z)=>new T.Vector3(x,y,z).applyEuler(rotation).add(origin)
 // Translate the orbit target by the same correction as the eye. This
 // preserves the requested heading while looking around the flight deck.
 export function cabinOrbit(eye,target){
@@ -64,4 +63,3 @@ export function wreckProxy(group){
   for(const x of [-3,3])mass(plane,new T.CylinderGeometry(.63,.63,2),0xbc5729,x,-.71,-1.31).rotation.x=Math.PI/2
   for(const [x,z] of supports)mass(group,new T.CylinderGeometry(.52,.92,25),0x534935,x,10,z)
 }
-export const supports=[[5.15,-34],[15.15,-41.28],[26.3,-39.75],[3,-39]]

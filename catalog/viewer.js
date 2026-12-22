@@ -42,8 +42,9 @@ function place(stand,id,options){
   stand.scale.setScalar(1/Math.max(size.x,size.y,size.z))
   model.position.set(-center.x,-bounds.min.y,-center.z)
   stand.add(model)
-  const facing=['engine','wing','wreck'].includes(id)?-1:1
-  const elevation=id==='butterfly'?1.04:id==='palm'?0.18:0.43
+  const facing=['engine','wing','wreck','fuselage','propeller'].includes(id)?-1:1
+  const elevation=['poolSurface','poolLitter','terraceBasin','cenotePool','trailGravel','floatingLeaf','bankTrail','terraceBank','clearing'].includes(id)
+    ?.92:id==='butterfly'?1.04:id==='palm'?.18:.43
   return {model,size,facing,elevation,centerY:size.y*stand.scale.x/2}
 }
 function mount(id,options){

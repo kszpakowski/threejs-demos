@@ -1,3 +1,4 @@
+import {roundIronStone} from '@jungle/three-assets/riverStone'
 import * as T from 'three'
 import {terraceTimber} from '@jungle/three-assets/terraceWood'
 import { textureSurface } from '../surfaces.js'
@@ -14,15 +15,7 @@ export function terraceWood(group){
   rocks(0x645844,9.91,6.09,-14.87,0.38,0.37,0.31)
   rocks(0x71624a,9.46,6.12,-15.47,0.29,0.35,0.32)
   const stone=rocks.finish()
-  // Soften the squared limestone prototype into a stream-worn cobble.
-  const positions=stone.geometry.attributes.position
-  const corner=new T.Vector3()
-  for(let i=0;i<positions.count;i++){
-    corner.fromBufferAttribute(positions,i)
-    corner.multiplyScalar(0.58+0.42/corner.length())
-    positions.setXYZ(i,corner.x,corner.y,corner.z)
-  }
-  stone.geometry.computeVertexNormals()
+  roundIronStone(stone.geometry)
   const weather=stone.material.onBeforeCompile
   stone.material.customProgramCacheKey=()=>'iron-rich-stone'
   stone.material.onBeforeCompile=shader=>{

@@ -1,10 +1,11 @@
+import {seamZ} from '@jungle/three-assets/caveVault'
+import {waterJoin} from '@jungle/three-assets/chamberGeometry'
 import {CatmullRomCurve3,MathUtils,Vector3} from 'three'
 import {shots} from './cameras.js'
 import {cenoteShots} from './cenoteLayout.js'
 
 // The signed join plane and the upstream edge of the exterior water shader.
-export const seamZ=-14
-export const waterJoin=-7.6
+export {seamZ,waterJoin}
 const passagePoints=[
   shots[0][1],[-1.35,2.52,10],[-2.65,1.35,4],
   [-3.34,1.08,-1],[-3.61,1.02,-4.55],[-4.18,.88,-7.24],

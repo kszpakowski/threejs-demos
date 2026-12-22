@@ -1,18 +1,10 @@
+import {shapes,axis} from '@jungle/three-assets/forestGeometry'
 import { trunkGeometry } from './trunkGeometry.js'
 import { woodMaps } from './surfaceMaps.js'
 import * as T from 'three'
 import { batch } from '../instances.js'
 
 
-const shapes=[
-  [1.73,0.82,0.38],[-1.28,1.66,0.54],[0.69,-1.34,-0.83],
-  [-2.26,-0.46,0.31],[1.23,1.97,-0.55],[-0.48,1.53,0.82]
-]
-function axis(shape,t){
-  const [a,b,c]=shapes[shape]
-  const bow=Math.sin(Math.PI*t),bend=Math.sin(2*Math.PI*t)
-  return [a*bow+c*bend, b*bow+0.57*Math.sin(3*Math.PI*t)]
-}
 // Return an attachment function in the same frame used by the bent trunk.
 export function grove(scene){
   const maps=woodMaps('bark')

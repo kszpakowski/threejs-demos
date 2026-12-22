@@ -1,3 +1,4 @@
+import {bankTrail,timberGeometry,litterBlade} from '@jungle/three-assets/riverTerrain'
 import { layers } from './surfaceMaps.js'
 import { cutoutLeaf } from './foliage.js'
 import { aggregateMap,trailContacts } from './trailMaps.js'
@@ -57,28 +58,10 @@ const soil = /* glsl */ `
   roughnessFactor=clamp(0.78+0.18*(0.5-soilTile.a)+0.17*dust+0.1*grain-0.28*wet-0.08*stone,0.43,1.0);
 `
 
-function litterBlade(){
-  const g=new T.PlaneGeometry(1,1,6,2)
-  const p=g.attributes.position
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i)*2,z=p.getY(i)*2
-    p.setXYZ(i,x,0.18*x*x+0.11*Math.abs(z)+0.06*x*z,z*(1-x*x)+0.21*x*x)
-  }
-  g.computeVertexNormals()
-  return g
-}
-
 export function banks(scene) {
   const trails=new Map()
   const aggregate=aggregateMap()
-  const log=new T.CylinderGeometry(0.055,0.047,1,10,14)
-  const vertices=log.attributes.position
-  for(let i=0;i<vertices.count;i++){
-    const t=vertices.getY(i)
-    vertices.setZ(i,vertices.getZ(i)+0.012*Math.sin(t*9)+0.004*Math.cos(t*21))
-    vertices.setX(i,vertices.getX(i)+0.018*Math.cos(t*8)+0.006*Math.sin(t*24))
-  }
-  log.computeVertexNormals()
+  const log=timberGeometry()
   const steps=batch(scene,log,null)
   const pebbles=batch(scene,new T.DodecahedronGeometry(1),null)
   const fallen=batch(scene,litterBlade(),null,true)
@@ -88,46 +71,7 @@ export function banks(scene) {
   let seed=812
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
   for(const side of [-1,1]){
-    // Place a pair of rows around each timber to form a banked tread.
-    const rows=Array.from({length:19},(_,j)=>({d:Math.max(0,j-8)*0.22,rise:0}))
-    const posts=[]
-    for(let i=0;i<23;i++){
-      const d=2.395+i*0.49+(rnd()-0.5)*0.079
-      const skew=0.175*(rnd()-0.5)
-      posts.push({d,skew})
-      rows.push({d:d-0.073,rise:-0.042,skew},{d:d+0.073,rise:0.039,skew},
-        {d:d+0.24,rise:0,skew:0})
-    }
-    for(let d=13.7;d<=17;d+=0.22)rows.push({d,rise:0})
-    const terrain=new T.PlaneGeometry(1,1,88,rows.length-1)
-    const p=terrain.attributes.position
-    for(const [j,row] of rows.entries()){
-      for(let i=0;i<=88;i++){
-        const s=(i-44)*0.21
-        const border=T.MathUtils.smoothstep(Math.abs(s),0.68,1.67)
-        const d=row.d+(row.skew||0)*s*(1-border)
-        const height=pathY(d)+row.rise*(1-border)+border*(0.14+0.09*Math.sin(i*0.81+d)+0.046*rnd())+0.013*(rnd()-0.5)
-        const drop=Math.max(0,8-j)
-        const recess=side<0?1.23*T.MathUtils.smoothstep(drop,0,5):0.98*T.MathUtils.smoothstep(drop,0,3)*T.MathUtils.smoothstep(s,0.8,2.4)
-        // Pull the bank back at the river bend without folding the outer grid.
-        const shoulder=Math.max(0,Math.abs(s)-2.5)
-        const edge=border*(0.14*Math.sin(i)+0.07*Math.sin(i*0.52+d*1.7))+Math.min(3.2,shoulder*0.65)
-        const x=5.99+recess+d-drop*(side>0?0.065:0.17)+edge*Math.exp(-d/5)
-        const fall=0.36*shoulder*Math.exp(-d/2.5)+0.42*T.MathUtils.smoothstep(Math.abs(s),1.85,3.55)*Math.exp(-d/1.26)
-        // Return the exposed west bank into the forest floor beyond the bend.
-        const end=side<0?T.MathUtils.smoothstep(-s,7.36+0.21*Math.sin(d*3),9.24):0
-        p.setXYZ(j*89+i,side*(x+end*(1.46+0.21*Math.sin(j))),height-drop*0.89-fall-end*6.8,side*s+pathZ(d,side))
-      }
-    }
-    // Rows advance along X and columns along Z. Reverse the plane's winding
-    // so the normal bias pushes receivers out of the trail, not into it.
-    const indices=terrain.index.array
-    for(let i=0;i<indices.length;i+=3){
-      const a=indices[i]
-      indices[i]=indices[i+1]
-      indices[i+1]=a
-    }
-    terrain.computeVertexNormals()
+    const {terrain,p,rows,posts}=bankTrail(side,rnd)
     const earth=new T.MeshStandardMaterial({color:0x8d7861,side:T.DoubleSide})
     // Only the underside casts into the shadow map to avoid self-shadow stripes.
     earth.shadowSide=T.BackSide

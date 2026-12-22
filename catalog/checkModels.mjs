@@ -5,13 +5,27 @@ import assert from 'node:assert/strict'
 
 // Full crown, pinnae and curved attachments have different silhouette costs.
 const budgets={
+  // Standalone parts inherit the tessellation of the scene assemblies.
+  bridgePlank:1200,bridgePost:270,postHitch:1800,hanger:1450,deckFern:200,
+  shutter:1550,dishLead:1450,mastConduit:8600,roomWiring:7300,tapeReel:4700,windowPatch:18100,
+  fuselage:201000,windscreen:1250,propeller:5700,flightGauge:5300,beacon:1900,
+  supportTree:16500,accessLimb:2100,wingLiana:900,wingTuft:220,ravineSpill:20100,
+  bankTrail:9300,riverBend:15400,forestSlope:3000,highlandRidge:3050,clearing:13000,
+  poolSurface:53000,poolLitter:1500,cascadeSheet:19000,cascadeBed:11400,
+  gorgeBlock:550,cascadeBoulder:3000,terraceBank:32100,terraceBasin:6300,terraceSpill:1100,
+  travertine:28200,terraceCobble:100,ironStone:610,
+  timberRiser:210,trailGravel:3100,bankLedge:450,dryLeaf:24,trailStick:510,buttressFan:2300,
+  landingRoot:260,groveTrunk:2300,canopyTree:3800,crownSpray:30,branchFork:270,
+  forestBush:360,climber:750,barkRosette:360,rockFern:220,heartRosette:710,rockRoots:3700,caveVines:3200,
+  caveVault:27300,passageShell:9000,chamberShell:29100,flowstone:37500,gravelBeach:18500,
+  cenotePool:80,rimBranch:2200,wallRosette:430,rimFern:110,floatingLeaf:24,
   beachRock:2200,pebble:1450,chair:2600,toolbox:10100,chart:17300,coil:11700,steps:4600,web:12600,
   pilotSeat:5500,yoke:8100,panel:91000,throttle:17500,engine:26000,wing:58000,
   boulder:4800,outcrop:6500,pendant:2350,cenoteRoots:56000,
   cargo:4100,limestone:3200,stalactite:2400,looseRock:2200,bankTree:26500,log:6300,
   fish:4400,bat:5400,station:139000,door:10000,chest:22000,dish:13000,mast:23000,
   desk:13500,transmitter:11000,recorder:14500,receiver:42500,microphone:7000,lamp:7800,
-  journal:1800,mug:2200,lockers:37500,cot:70000,sillVines:32000,fan:5600,wreck:571000,bridge:163000,
+  pencil:220,cotPillow:25000,cotBlanket:40000,journal:1800,mug:2200,lockers:37500,cot:70000,sillVines:32000,fan:5600,wreck:571000,bridge:163000,
   palm:17500,fern:8600,broad:9000,heart:4900,monstera:3700,nest:3000,
   heliconia:3700,ceiba:11400,trunk:2600,
   shrub:6300,forest:7200,vine:3300,roots:6400,groundRoot:3300,epiphyte:4200,moss:12000,shelf:5700,litter:3500,fallen:2400}
@@ -59,6 +73,20 @@ for(const [id,{params}] of Object.entries(models)){
     }
     disposeModel(model)
   }
+}
+// These standalone parts must use the exact parent triangles, including
+// the seeded fringe and piped edges, before catalog centering.
+for(const [parent,ids] of [['journal',['pencil']],['cot',['cotPillow','cotBlanket']]]){
+  const assembly=createModel(parent)
+  const positions=model=>model.getObjectsByProperty('isMesh',true)
+    .map(mesh=>Buffer.from(mesh.geometry.attributes.position.array.buffer))
+  for(const id of ids){
+    const part=createModel(id)
+    const [vertices]=positions(part)
+    assert(vertices.length&&positions(assembly).some(buffer=>buffer.includes(vertices)),id)
+    disposeModel(part)
+  }
+  disposeModel(assembly)
 }
 // A full loop or a deep weld pad can pass through the enamel wall.
 const mug=createModel('mug')

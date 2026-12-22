@@ -65,3 +65,32 @@ The baseline was 9051356, seed 42. Three independent read-only reviewers compare
 | 3 | Flare the near palm foot into the slope in 4 and 7. Remove rings from the moss. Match overlapping pale shelf edges in Trametes101/107/108. | Two oblique views confirmed the broader foot without a visible gap. Shelf margins read clearly. Planar moss UVs removed concentric rings, with parallel streaks still apparent in extreme close-up. Fern axes are better covered at their tips. |
 
 Photographic review found tighter, less regular banana hands, better silhouette continuity on the palm and a wider kapok crown. Oblique views can still reveal masked sprays. Extreme enlargement shows faceted shelf outlines and repeated fibre patterns. A camera orbit can still move into foreground foliage or rock around the terraces and upstream view. No orbit limits or routes changed. No source establishes the exact shape of the hidden root contact, bracket underside, the same kapok from above or the reverse of the dry leaf on the ground. The butterfly was outside this vegetation pass.
+
+## 0.15 standalone radio room imports
+
+The [shape sheet](../../catalog/review/imports-0.15/shape-0.jpg) and [reloaded GLBs](../../catalog/review/imports-0.15/sheet-0.jpg) show the three parts followed by their assembled parents. Check the [room](../../catalog/review/imports-0.15/interior-a.jpg), [desk](../../catalog/review/imports-0.15/interior-b.jpg) and [cot](../../catalog/review/imports-0.15/interior-c.jpg) against the [05 studies](../../jungle/reference/study/extensions/). These imports preserve the source meshes. Checksums of the default cot, journal and fully equipped station matched before and after extraction across transforms, indices and vertex attributes.
+
+Two general reviewers covered full frames with overlapping upper and lower regions (0–55% and 45–100%). One specialist assessed photographic credibility. All inspected additional low angles in the catalog. Disk space prevented the lower reviewer from saving an extra cot frame. The assembled cot is present in both sheets. No numerical ratings were assigned.
+
+| Part | Shape evidence and next acceptance check |
+| --- | --- |
+| Pencil | The lower reviewer accepted the overall silhouette. The upper reviewer and specialist confirmed a blunt end. Retain the shaft proportions and verify a tapered wood cone and graphite point in profile. |
+| Pillow | The seam sits at the base of an open surface. Check for a closed, compressed lower cushion, a soft crown and irregular corner creases. |
+| Blanket | The overall drape is recognizable. Repeated triangular edges and abrupt shading remain visible. Check for a continuous hem, loft at the folds and distinct fringe. |
+
+The specialist also identified strong pillow highlights and limited material separation on the pencil. Close-ups of a lifted pillow, the wall side of the cot and the pencil at page level would resolve hidden surfaces and contact. Keep visual scores pending until the full reference and scoring pass.
+
+## 0.16 Jungle imports
+
+The [contact sheet](../../catalog/review/imports-0.16/sheet.png) covers all 66 [imported IDs](../../catalog/review/imports-0.16/README.md). Two independent reviewers covered overlapping upper and lower areas. A third assessed photorealism across the sheet. This qualitative review leaves numerical ratings pending.
+
+| Finding | Acceptance criterion | Recheck |
+| --- | --- | --- |
+| The ravine ended in open air and scattered leaves were hard to read. | Water meets a basin and leaves remain visible at card size. | The ribbons end 9 cm below a new receiving surface. The default shows a cluster and variant 1 retains the full scatter. |
+| The beacon lamp floated and the rim fern spanned three anchors. | Connect the lamp to the housing and group leaves at one attachment. | In both power states the plate overlaps the housing by 2 mm and lamp by 1.5 mm. Each fern variant uses one roof vertex. |
+| The gorge block stretched its texture near the poles. | Avoid collapsed texture coordinates on the cap. | All 180 faces use per-triangle planar projection. An overhead close-up would help check seams. |
+| The gravel beach occupied too little of the preview. | Frame the visible surface. | Removing unused submerged vertices restored framing. All 66 cards passed the framing check. |
+
+The recheck used the revised sheet and source measurements. A low side view would show the basin rim and lamp clearance more clearly. Installed fern contact needs a skylight close-up. The terrace waterfall still looks smooth, the glass shards repeat and individual floating leaves read as ovals. Wiring and travertine are separated where adjoining parts supply support.
+
+Static exports approximate the scene's moving water and shader-based staining. Flowstone uses a lighter grid, foliage uses a portable atlas and some terrain contacts assume a level support. The Jungle scene keeps the original flowstone resolution. Geometry and transform hashes matched the pre-import bridge, equipped station, mast, recorder, wreck, engine, panel and wing.

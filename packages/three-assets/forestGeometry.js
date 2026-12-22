@@ -1,0 +1,138 @@
+import * as T from 'three'
+
+export const shapes=[
+  [1.73,0.82,0.38],[-1.28,1.66,0.54],[0.69,-1.34,-0.83],
+  [-2.26,-0.46,0.31],[1.23,1.97,-0.55],[-0.48,1.53,0.82]
+]
+export function axis(shape,t){
+  const [a,b,c]=shapes[shape]
+  const bow=Math.sin(Math.PI*t),bend=Math.sin(2*Math.PI*t)
+  return [a*bow+c*bend, b*bow+0.57*Math.sin(3*Math.PI*t)]
+}
+
+// Cross sections are measured relative to the radius at the branch origin.
+// The two daughters together preserve roughly the parent's area at the fork.
+export function limbGeometry(primary){
+  const sections=primary
+    ?[[0,1.17],[0.07,1.14],[0.24,0.96],[0.53,0.87],[0.79,0.78],[0.94,0.79],[1,0.72]]
+    :[[0,1.05],[0.12,1],[0.36,0.86],[0.64,0.75],[0.92,0.58],[1,0.48]]
+  const sides=primary?9:7
+  const g=new T.CylinderGeometry(1,1,1,sides,sections.length-1)
+  const {position:p,uv}=g.attributes
+  for(let i=0;i<p.count;i++){
+    const [t,width]=sections[Math.round((p.getY(i)+0.5)*(sections.length-1))]
+    const x=p.getX(i),z=p.getZ(i),theta=Math.atan2(x,z)
+    const ring=width*(1+0.067*Math.sin(3*theta+2*t)+0.041*Math.sin(5*theta-3*t))
+    const elbow=Math.sin(t*Math.PI)
+    p.setXYZ(i,x*ring+elbow*(0.66-0.8*t),t-0.5,z*ring+0.43*elbow)
+    uv.setY(i,t)
+  }
+  g.computeVertexNormals()
+  const n=g.attributes.normal
+  for(let row=0;row<sections.length;row++){
+    const i=row*(sides+1)
+    const avg=new T.Vector3().fromBufferAttribute(n,i).add(new T.Vector3().fromBufferAttribute(n,i+sides)).normalize()
+    n.setXYZ(i,avg.x,avg.y,avg.z)
+    n.setXYZ(i+sides,avg.x,avg.y,avg.z)
+  }
+  return g
+}
+
+export function sprayGeometry(i){
+  const stem=[298,924,309,922][i]
+  const g=new T.PlaneGeometry(1,1,4,4)
+  const {position,uv}=g.attributes
+  for(let j=0;j<position.count;j++){
+    const u=uv.getX(j),v=uv.getY(j)
+    const x=u+(i%2)-stem/627
+    const curl=0.46*x*x+0.07*Math.sin(5*v+i)*x
+    position.setXYZ(j,x,v-0.08*x*x,v*v*(0.21+0.06*i)-curl)
+    uv.setXY(j,(i%2+0.012+u*0.976)/2,(1-(i>>1)+0.012+v*0.976)/2)
+  }
+  g.computeVertexNormals()
+  return g
+}
+
+// Open-grown trees retain low limbs. Some taller stems have shed all
+// branches below their crown. The caller restores the forest seed.
+export function branchPlan(h,rnd){
+  const count=h>10&&rnd()<0.22?0:1+Math.floor(4*rnd())
+  const first=0.32+0.38*rnd()
+  const step=(0.91-first)/Math.max(1,count)
+  let a=2*Math.PI*rnd()
+  const direction=rnd()<0.5?-1:1
+  const branches=[]
+  for(let j=0;j<count;j++){
+    const t=first+(j+0.45*rnd())*step
+    branches.push({t,a,tilt:0.46+rnd()*0.72,length:h*(0.13+0.16*rnd())})
+    a+=direction*(1.38+1.35*rnd())
+  }
+  return branches
+}
+
+export function fork(limbs,shoots,bark,color,base,a,tilt,length,r){
+  const segment=(from,azimuth,angle,len,radius,primary=false)=>{
+    const delta=new T.Vector3(Math.cos(azimuth)*Math.sin(angle),Math.cos(angle),-Math.sin(azimuth)*Math.sin(angle)).multiplyScalar(len)
+    const mid=from.clone().addScaledVector(delta,0.5)
+    const pad=Math.min(radius*0.52,len*0.12)
+    limbs[Number(primary)](bark,mid.x,mid.y,mid.z,radius,len+pad,radius,0,azimuth,-angle)
+    return from.clone().add(delta)
+  }
+  const bend=Math.sin(base.x*4.73+base.y*2.35+a)
+  const elbow=segment(base,a,tilt*(1.08+0.16*bend),length*(0.57+0.1*bend),r*0.37,true)
+  const sides=Math.abs(bend)>0.81?[Math.sign(bend)]:[-1,1]
+  for(const s of sides){
+    const yaw=a+0.28*bend+s*(0.52+0.24*Math.sin(base.y*1.77+a))
+    const tip=segment(elbow,yaw,tilt*0.76+s*0.23+0.15*Math.sin(2*a+base.y),length*(0.46+s*0.12*bend),r*(sides.length===1?0.25:0.192+0.016*s))
+    for(const side of [-1,1]){
+      const size=0.82+0.46*(1+Math.sin(6.6*base.x+s*2+side))
+      shoots(color(),tip.x,tip.y,tip.z,size,size,size,tilt+side*0.42,yaw+side*0.93,0.35*s)
+    }
+  }
+}
+
+export function bushBlades(leaf,fern,color,rnd,x,y,z,l,n){
+  for(let i=0;i<n;i++){
+    const s=l*(0.6+rnd()*0.64)
+    const blade=i%3?leaf:fern
+    blade(color(),x,y,z,s*(0.68+0.27*Math.sin(i*4.8)),s,s,rnd()*1.34-0.97,2.4*i,rnd()-0.5)
+  }
+}
+
+export function trunkClimber(attach,r,z,leaf,branch){
+  const path=[]
+  for(let k=0;k<=24;k++){
+    const f=k/24,t=0.026+f*0.38,angle=11*f+z
+    const point=attach(t)
+    const radius=r*(0.78-0.18*f)*Math.min(1,6*f,7*(1-f))
+    point.x+=Math.cos(angle)*radius
+    point.z+=Math.sin(angle)*radius
+    path.push(point)
+    if(k%2===0&&k>2&&k<23){
+      const l=0.22+0.21*Math.sin(angle*5)**2
+      leaf(0x56722e,point.x,point.y,point.z,l*0.76,l,l,0.2+0.41*Math.cos(angle),1.57-angle,0.36)
+    }
+  }
+  branch(path,0.022,true,38)
+}
+
+export function canopyLayers(shoots,color,rnd,x,y,z,h,lean){
+  for(let j=0;j<14;j++){
+    const sz=1.1+rnd()*1.75
+    const angle=2.4*j
+    shoots(color(),x-h*Math.sin(lean)+1.2*Math.sin(angle),y+h-1.6*rnd(),z+1.2*Math.cos(angle),
+      sz,sz,sz,0.22+1.68*rnd(),angle,rnd()-0.5)
+  }
+}
+
+export function crownPlacement(variants){
+  let seed=873
+  function place(tint,...args){
+    seed=seed*16807%2147483647
+    const light=0.54+2.6*tint.g
+    const flush=(seed%311)/311
+    const modulation=new T.Color().setRGB(light*(0.47+0.34*flush),light*0.86,light*(1.73-0.58*flush))
+    variants[seed%4](modulation,...args)
+  }
+  return place
+}

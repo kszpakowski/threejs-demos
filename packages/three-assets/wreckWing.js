@@ -13,7 +13,7 @@ export function wingPoint(side,x,t,face=1){
   return v(side*x,-.855+lift+face*thickness+.054*Math.sin(t*Math.PI),z)
 }
 
-export function wing(side,{add,sheet,pipe,box,disc,ring,metal,skin,random,engineOnly=false}){
+export function wing(side,{add,sheet,pipe,box,disc,ring,metal,skin,random,engineOnly=false,propellerOnly=false}){
   const dark=0x302a1f,alloy=0x82725b,paint=0xbcb89f
   if(!engineOnly){
     const end=side>0?5.12:6.76
@@ -83,30 +83,32 @@ export function wing(side,{add,sheet,pipe,box,disc,ring,metal,skin,random,engine
   const radial=(a,r,z)=>v(x+r*Math.sin(a),y+r*Math.cos(a),z)
   const profile=[[-.42,.09],[-.9,.26],[-1.45,.36],[-1.77,.435],[-1.94,.476],[-2.52,.484],[front,.441]]
   const tau=Math.PI*2
-  skin()
-  for(let i=0;i<36;i++){
-    const a=i*tau/36,b=(i+1)*tau/36
-    for(let j=1;j<profile.length;j++){
-      const [z0,r0]=profile[j-1],[z1,r1]=profile[j]
-      const tint=j<4?0x75684e:[0x94361e,0x9f3921,0x853725,0xa24023][Math.floor(i/3)%4]
-      sheet(tint,radial(a,r0,z0),radial(b,r0,z0),radial(b,r1,z1),radial(a,r1,z1))
+  if(!propellerOnly){
+    skin()
+    for(let i=0;i<36;i++){
+      const a=i*tau/36,b=(i+1)*tau/36
+      for(let j=1;j<profile.length;j++){
+        const [z0,r0]=profile[j-1],[z1,r1]=profile[j]
+        const tint=j<4?0x75684e:[0x94361e,0x9f3921,0x853725,0xa24023][Math.floor(i/3)%4]
+        sheet(tint,radial(a,r0,z0),radial(b,r0,z0),radial(b,r1,z1),radial(a,r1,z1))
+      }
+      if(i%2===0){
+        const lift=.48+random()*.048
+        sheet(0x943523,radial(a,lift,-1.69),radial(b+.14,lift,-1.69),radial(b+.14,.478,-1.96),radial(a,.478,-1.96))
+      }
+      if(i%4===0)pipe(alloy,.009,radial(a,.49,-1.94),radial(a,.495,-2.47),radial(a,.45,front))
+      for(const z of [-1.97,-2.47])add(alloy,new T.IcosahedronGeometry(.012),...radial(a,.49,z).toArray())
     }
-    if(i%2===0){
-      const lift=.48+random()*.048
-      sheet(0x943523,radial(a,lift,-1.69),radial(b+.14,lift,-1.69),radial(b+.14,.478,-1.96),radial(a,.478,-1.96))
+    metal()
+    for(const [z,r] of [[-1.95,.484],[-2.49,.487],[front,.44]])ring(alloy,x,y,z,r,.016)
+    disc(0x110e0b,x,y,front+.06,.444,.05)
+    for(let i=0;i<9;i++){
+      const a=i*tau/9
+      box(dark,...radial(a,.29,front),.139,.28,.15,0,0,-a)
+      for(let j=0;j<7;j++)box(alloy,...radial(a,.197+.034*j,front),.156,.009,.166,0,0,-a)
+      for(const d of [-.085,.085])pipe(0x9e927a,.01,radial(a+d,.39,front-.081),radial(a+d,.14,front-.139))
     }
-    if(i%4===0)pipe(alloy,.009,radial(a,.49,-1.94),radial(a,.495,-2.47),radial(a,.45,front))
-    for(const z of [-1.97,-2.47])add(alloy,new T.IcosahedronGeometry(.012),...radial(a,.49,z).toArray())
-  }
-  metal()
-  for(const [z,r] of [[-1.95,.484],[-2.49,.487],[front,.44]])ring(alloy,x,y,z,r,.016)
-  disc(0x110e0b,x,y,front+.06,.444,.05)
-  for(let i=0;i<9;i++){
-    const a=i*tau/9
-    box(dark,...radial(a,.29,front),.139,.28,.15,0,0,-a)
-    for(let j=0;j<7;j++)box(alloy,...radial(a,.197+.034*j,front),.156,.009,.166,0,0,-a)
-    for(const d of [-.085,.085])pipe(0x9e927a,.01,radial(a+d,.39,front-.081),radial(a+d,.14,front-.139))
-  }
+  }else metal()
   disc(alloy,x,y,front-.16,.118,.34)
   for(const z of [front-.12,hub+.06,hub])disc(dark,x,y,z,.139,.043)
   for(let i=0;i<(side>0?2:3);i++){

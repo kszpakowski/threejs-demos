@@ -1,3 +1,4 @@
+import {traceCaveVines} from '@jungle/three-assets/trailGeometry'
 import * as T from 'three'
 import { batch } from '../instances.js'
 import { heartBlade,cutoutLeaf } from './foliage.js'
@@ -68,56 +69,6 @@ export function cavePlants(group,surfaces){
   }
   cutoutLeaf(leaf.finish(),'heart')
   cutoutLeaf(fern.finish(),'fern')
-  // The paths are authored on a vertical guide plane at Z = -2 m.
-  // Project them onto the rock with a downward slope, then bury tips and large steps.
-  function trace(knots,radius,parent){
-    const curve=new T.CatmullRomCurve3(knots.map(([x,y])=>new T.Vector3(x,y,0)))
-    const samples=[]
-    const steps=Math.max(16,Math.ceil(curve.getLength()*13))
-    for(let i=0;i<=steps;i++){
-      const {x,y}=curve.getPointAt(i/steps)
-      const site=hit(x,y+1.4,3,0,-0.28,-1)
-      if(!site)continue
-      const p=site.p.addScaledVector(site.n,radius*0.69)
-      p.z+=0.014*Math.sin(i*1.63)+0.011
-      samples.push(p)
-    }
-    if(!samples.length)return []
-    if(parent?.length){
-      const end=samples.at(-1)
-      const join=parent.reduce((a,b)=>a.distanceTo(end)<b.distanceTo(end)?a:b)
-      if(join.distanceTo(end)<0.4)samples.push(join)
-    }
-    let segment=[]
-    function bury(){
-      if(segment.length<5)return
-      const length=new T.CatmullRomCurve3(segment).getLength()
-      if(length<0.31)return
-      const neck=Math.min(radius,length*0.058)
-      // Continue along the probe direction into both supporting surfaces.
-      const sink=new T.Vector3(0,-0.073,-0.26)
-      const first=segment[0].clone().add(sink)
-      const last=segment.at(-1).clone().add(sink)
-      branch([first,...segment,last],neck,true)
-    }
-    for(const point of samples){
-      if(segment.length && Math.abs(point.z-segment.at(-1).z)>0.55){
-        bury()
-        segment=[]
-      }
-      segment.push(point)
-    }
-    bury()
-    return samples
-  }
-  const main=trace([[-1.8,0.16],[-1.52,0.59],[-1.28,0.98],[-0.92,1.22],
-    [-0.56,1.31],[-0.27,1.48],[0.12,1.54],[0.63,1.98],[1.24,2.74]],0.066)
-  trace([[-1.04,-0.23],[-1.03,0.57],[-0.85,0.96],[-0.58,1.32]],0.028,main)
-  trace([[-0.49,0.46],[-0.49,0.85],[-0.15,1.15],[0.24,1.63]],0.019,main)
-  trace([[-1.7,0.63],[-1.29,1.11],[-1.12,1.12],[-0.81,1.21]],0.019,main)
-  const vertical=trace([[-0.73,1.27],[-0.68,1.61],[-0.72,2.34],
-    [-0.49,2.84],[-0.47,3.41],[-0.13,3.91]],0.054,main)
-  trace([[-0.71,2.16],[-0.19,2.58],[0.19,2.74],[0.58,3.59]],0.023,vertical)
-  trace([[-0.32,1.04],[-0.51,1.37],[-0.66,1.64],[-0.71,2.03]],0.016,vertical)
+  traceCaveVines(hit,branch)
   finish()
 }

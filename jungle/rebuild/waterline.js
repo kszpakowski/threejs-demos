@@ -74,16 +74,7 @@ export const waves=`
   }
 `
 
-export function waterGrid(){
-  const g=new T.PlaneGeometry(2,2,236,222).rotateX(-Math.PI/2)
-  const p=g.attributes.position
-  // Allocate most vertices to the playable pool and keep the far plane covered.
-  function stretch(t,limit){
-    return 10*t+(limit-10)*Math.sign(t)*Math.abs(t)**12
-  }
-  for(let i=0;i<p.count;i++)p.setXYZ(i,stretch(p.getX(i),22.5),0,stretch(p.getZ(i),21))
-  return g
-}
+export {waterGrid} from '@jungle/three-assets/riverWater'
 
 export function displace(material,uniforms,floating=false){
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey()

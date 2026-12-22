@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 // Station views 04A–C. Static shell, metres from the foot of the facade,
 // 7.78 × 4.88 × 7.86 incl. steps. Closest study is on the porch (~1 m).
 // Rear wall and back pitch are inferred. Both side windows open into room 05.
-export function stationHouse(group,finish){
+export function stationHouse(group,finish,shutterOnly=false){
   let seed=4629
   const random=()=> (seed=seed*16807%2147483647)/2147483647
   const parts=[]
@@ -40,45 +40,48 @@ export function stationHouse(group,finish){
     add(new T.CylinderGeometry(r,r,.006,6),iron,0,x,y,z,Math.PI/2)
   }
 
-  const posts=supports
-  for(const z of [-4.9,-2.5,-.1,1.34]){
-    box(timber,boards,0,.565,z,7.04,.18,.19)
+  if(!shutterOnly)foundation()
+  function foundation(){
+    const posts=supports
+    for(const z of [-4.9,-2.5,-.1,1.34]){
+      box(timber,boards,0,.565,z,7.04,.18,.19)
+      for(const x of posts){
+        box(0x807157,stone,x,.048,z,.405,.716,.39)
+        box(timber,boards,x,.445,z,.22,.084,.21)
+      }
+    }
+    box(0x261e14,0,0,.644,-2.5,7,.152,5)
     for(const x of posts){
-      box(0x807157,stone,x,.048,z,.405,.716,.39)
-      box(timber,boards,x,.445,z,.22,.084,.21)
+      box(0x735c47,boards,x,.55,-1.77,.144,.187,6.45)
+      box(ivory,paint,x,1.998,1.34,.138,2.556,.138)
+      for(const s of sides){
+        if(Math.abs(x+s*.43)>3.5) continue
+        box(0xc9c5a5,paint,x+s*.238,3.041,1.34,.09,.63,.094,0,-s*.76)
+        nail(x+s*.075,2.88,1.388)
+      }
+      for(const y of [.79,3.19]) nail(x,y,1.41,.012)
     }
-  }
-  box(0x261e14,0,0,.644,-2.5,7,.152,5)
-  for(const x of posts){
-    box(0x735c47,boards,x,.55,-1.77,.144,.187,6.45)
-    box(ivory,paint,x,1.998,1.34,.138,2.556,.138)
+    box(sage,paint,0,3.36,1.34,7.56,.172,.181)
+    for(let i=0;i<9;i++){
+      const z=(i+.5)*1.48/9
+      box(timber,boards,0,.687,z,7.067,.066,.154)
+      for(const x of posts) for(const offset of sides)
+        add(new T.CylinderGeometry(.008,.008,.003,6),iron,0,x,.72,z+offset*.049)
+    }
     for(const s of sides){
-      if(Math.abs(x+s*.43)>3.5) continue
-      box(0xc9c5a5,paint,x+s*.238,3.041,1.34,.09,.63,.094,0,-s*.76)
-      nail(x+s*.075,2.88,1.388)
+      const x=.24+s*.875
+      box(0x6a543f,boards,x,.312,1.879,.14,.192,1.15,.632)
+      for(let i=0;i<3;i++)
+        box(timber,boards,x,.532-i*.24,1.625+i*.315,.14,.236,.27)
     }
-    for(const y of [.79,3.19]) nail(x,y,1.41,.012)
-  }
-  box(sage,paint,0,3.36,1.34,7.56,.172,.181)
-  for(let i=0;i<9;i++){
-    const z=(i+.5)*1.48/9
-    box(timber,boards,0,.687,z,7.067,.066,.154)
-    for(const x of posts) for(const offset of sides)
-      add(new T.CylinderGeometry(.008,.008,.003,6),iron,0,x,.72,z+offset*.049)
-  }
-  for(const s of sides){
-    const x=.24+s*.875
-    box(0x6a543f,boards,x,.312,1.879,.14,.192,1.15,.632)
-    for(let i=0;i<3;i++)
-      box(timber,boards,x,.532-i*.24,1.625+i*.315,.14,.236,.27)
-  }
-  for(let i=0;i<3;i++){
-    const y=.72-i*.24,z=1.644+i*.315
-    box(0x9a8065,boards,.24,y-.033,z,2.077,.066,.326)
-    for(const s of sides) for(const offset of sides)
-      add(new T.CylinderGeometry(.011,.011,.004,6),iron,0,.24+s*.875,y,z+offset*.09)
-  }
+    for(let i=0;i<3;i++){
+      const y=.72-i*.24,z=1.644+i*.315
+      box(0x9a8065,boards,.24,y-.033,z,2.077,.066,.326)
+      for(const s of sides) for(const offset of sides)
+        add(new T.CylinderGeometry(.011,.011,.004,6),iron,0,.24+s*.875,y,z+offset*.09)
+    }
 
+  }
   const blades=[]
   function shutter(x,y,w,h,panes,rows){
     for(const s of sides){
@@ -108,67 +111,74 @@ export function stationHouse(group,finish){
     box(sage,paint,(left+right)/2,y,-.025,right-left,.171,.053,.085)
     for(const x of [left+.035,right-.035]) nail(x,y-.05,-.001,.005)
   }
-  const pitch=frontPitch
-  for(const s of sides){
-    wall=new T.Matrix4().makeRotationY(s===1?0:Math.PI).setPosition(0,0,s===1?0:-5)
-    const windows=s===1?[-2.07,2.38]:[]
-    for(let i=0;i<(s===1?17:16);i++){
-      const holes=[]
-      if(i>=5 && i<12) for(const x of windows) holes.push([x-.795,x+.795])
-      if(s===1 && i<13) holes.push([-.26,.74])
-      let left=-3.5
-      for(const [a,b] of holes.sort((u,v)=>u[0]-v[0])){
-        siding(left,a,i)
-        left=b
+  if(shutterOnly){
+    wall=new T.Matrix4().makeRotationY(Math.PI/2).setPosition(3.5,0,-2.5)
+    const {center,width}=sideOpening(1)
+    shutter(-center-2.5,2.25,width,1.26,3,8)
+  }else buildShell()
+  function buildShell(){
+    const pitch=frontPitch
+    for(const s of sides){
+      wall=new T.Matrix4().makeRotationY(s===1?0:Math.PI).setPosition(0,0,s===1?0:-5)
+      const windows=s===1?[-2.07,2.38]:[]
+      for(let i=0;i<(s===1?17:16);i++){
+        const holes=[]
+        if(i>=5 && i<12) for(const x of windows) holes.push([x-.795,x+.795])
+        if(s===1 && i<13) holes.push([-.26,.74])
+        let left=-3.5
+        for(const [a,b] of holes.sort((u,v)=>u[0]-v[0])){
+          siding(left,a,i)
+          left=b
+        }
+        siding(left,3.5,i)
       }
-      siding(left,3.5,i)
-    }
-    if(s===1) box(sage,paint,.24,2.989,-.025,1,.138,.043)
-    for(const x of windows) shutter(x,2.25,1.59,1.26,2,8)
-    if(s<0)box(0x3c3828,0,0,2.153,-.164,6.97,2.866,.05)
-    for(const edge of sides) box(0x99987b,paint,edge*3.47,2.19,0,.103,2.94,.114)
+      if(s===1) box(sage,paint,.24,2.989,-.025,1,.138,.043)
+      for(const x of windows) shutter(x,2.25,1.59,1.26,2,8)
+      if(s<0)box(0x3c3828,0,0,2.153,-.164,6.97,2.866,.05)
+      for(const edge of sides) box(0x99987b,paint,edge*3.47,2.19,0,.103,2.94,.114)
 
-    wall=new T.Matrix4().makeRotationY(s*Math.PI/2).setPosition(s*3.5,0,-2.5)
-    const {center,width}=sideOpening(s)
-    const offset=-s*(center+2.5)
-    for(let i=0;i<16;i++){
-      if(i>=5 && i<12){
-        siding(-2.5,offset-width/2,i)
-        siding(offset+width/2,2.5,i)
-      }else siding(-2.5,2.5,i)
+      wall=new T.Matrix4().makeRotationY(s*Math.PI/2).setPosition(s*3.5,0,-2.5)
+      const {center,width}=sideOpening(s)
+      const offset=-s*(center+2.5)
+      for(let i=0;i<16;i++){
+        if(i>=5 && i<12){
+          siding(-2.5,offset-width/2,i)
+          siding(offset+width/2,2.5,i)
+        }else siding(-2.5,2.5,i)
+      }
+      shutter(offset,2.25,width,1.26,s>0?3:2,8)
+      if(s>0) shutter(0,3.97,.62,.48,1,4)
+      for(let i=-24;i<=24;i++){
+        const x=i*.103
+        const top=ridge-.025-Math.abs(x)*(x*s>0?rearPitch:pitch)
+        const bottom=s>0 && Math.abs(i)<=3?4.21:3.60
+        if(bottom>3.6) box(sage,paint,x,3.664,-.017,.1,.132,.047)
+        if(top>bottom) box(sage,paint,x,(bottom+top)/2,-.017,.1,top-bottom,.047)
+      }
     }
-    shutter(offset,2.25,width,1.26,s>0?3:2,8)
-    if(s>0) shutter(0,3.97,.62,.48,1,4)
-    for(let i=-24;i<=24;i++){
-      const x=i*.103
-      const top=ridge-.025-Math.abs(x)*(x*s>0?rearPitch:pitch)
-      const bottom=s>0 && Math.abs(i)<=3?4.21:3.60
-      if(bottom>3.6) box(sage,paint,x,3.664,-.017,.1,.132,.047)
-      if(top>bottom) box(sage,paint,x,(bottom+top)/2,-.017,.1,top-bottom,.047)
-    }
-  }
-  wall.identity()
+    wall.identity()
 
-  // Rolled zinc sheets with real scalloped edges and overlapping ridge.
-  for(const s of sides){
-    const run=s===1?4.1:2.92,grade=s===1?pitch:rearPitch
-    const angle=Math.atan(grade)*s,length=run/Math.cos(angle)
-    const sheet=new T.PlaneGeometry(7.76,length,96*8,1)
-    const p=sheet.attributes.position
-    for(let i=0;i<p.count;i++) p.setZ(i,.016*Math.cos(i%769*Math.PI/4))
-    sheet.computeVertexNormals()
-    add(sheet,0xaaa69a,tin,0,ridge-grade*run/2,-2.5+s*run/2,angle-Math.PI/2)
-    for(let i=-5;i<=5;i++)
-      box(sage,paint,.754*i,ridge-.107-grade*run/2,-2.5+s*run/2,.092,.146,length-.084,angle)
-    box(0xb7af93,paint,0,ridge-.092-grade*(run-.122),-2.5+s*(run-.122),7.64,.15,.091)
-    for(let j=0;j<4;j++){
-      const t=(j+.26)*run/4
-      box(0x8e836a,boards,0,ridge-.045-grade*t,-2.5+s*t,7.68,.051,.075,angle)
-      for(let i=-45;i<=45;i+=3)
-        add(new T.CylinderGeometry(.015,.018,.021,6),iron,0,i*7.76/96,ridge+.02-grade*t,-2.5+s*t,angle)
+    // Rolled zinc sheets with real scalloped edges and overlapping ridge.
+    for(const s of sides){
+      const run=s===1?4.1:2.92,grade=s===1?pitch:rearPitch
+      const angle=Math.atan(grade)*s,length=run/Math.cos(angle)
+      const sheet=new T.PlaneGeometry(7.76,length,96*8,1)
+      const p=sheet.attributes.position
+      for(let i=0;i<p.count;i++) p.setZ(i,.016*Math.cos(i%769*Math.PI/4))
+      sheet.computeVertexNormals()
+      add(sheet,0xaaa69a,tin,0,ridge-grade*run/2,-2.5+s*run/2,angle-Math.PI/2)
+      for(let i=-5;i<=5;i++)
+        box(sage,paint,.754*i,ridge-.107-grade*run/2,-2.5+s*run/2,.092,.146,length-.084,angle)
+      box(0xb7af93,paint,0,ridge-.092-grade*(run-.122),-2.5+s*(run-.122),7.64,.15,.091)
+      for(let j=0;j<4;j++){
+        const t=(j+.26)*run/4
+        box(0x8e836a,boards,0,ridge-.045-grade*t,-2.5+s*t,7.68,.051,.075,angle)
+        for(let i=-45;i<=45;i+=3)
+          add(new T.CylinderGeometry(.015,.018,.021,6),iron,0,i*7.76/96,ridge+.02-grade*t,-2.5+s*t,angle)
+      }
     }
+    add(new T.CylinderGeometry(.045,.045,7.78,12),0x926850,boards,0,ridge,-2.5,0,Math.PI/2)
   }
-  add(new T.CylinderGeometry(.045,.045,7.78,12),0x926850,boards,0,ridge,-2.5,0,Math.PI/2)
   const mesh=new T.Mesh(mergeGeometries(parts),finish(random))
   mesh.name='Station | weatherboards, louvres and corrugated iron'
   mesh.castShadow=mesh.receiveShadow=true

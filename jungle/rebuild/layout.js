@@ -1,8 +1,8 @@
+import {pathY,pathZ} from '@jungle/three-assets/riverTerrain'
 import * as T from 'three'
 import {deck} from '@jungle/three-assets/lashings'
 export {deck}
-export const pathY = d => 5.2+Math.max(0,d-2.2)*0.32
-export const pathZ = (d,side) => side*0.095*Math.max(d-2,0)**1.55
+export {pathY,pathZ}
 export function box(group,color,x,y,z,w,h,d) {
   const mesh = new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshLambertMaterial({color}))
   mesh.position.set(x,y,z)

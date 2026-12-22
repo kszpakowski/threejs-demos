@@ -32,6 +32,14 @@
         </select>
         <button id="clear" hidden>Clear filters</button>
       </div>
+      <div class="inventory">
+        <select id="usage" aria-label="Jungle usage">
+          <option value="">All models</option>
+          <option value="used">Used in Jungle</option>
+          <option value="unused">Not used in Jungle</option>
+        </select>
+        <button id="imports" aria-haspopup="dialog">Pending imports <small></small></button>
+      </div>
       <div id="outside" role="status" hidden></div>
     </div>
     <p id="empty" hidden>No matching models</p>
@@ -115,5 +123,12 @@
 </main>
 <output role="status" hidden></output>
 <dialog><form method="dialog"><button>Close</button></form><pre></pre></dialog>
+<dialog id="backlog" aria-labelledby="importsTitle">
+  <form method="dialog"><h2 id="importsTitle">Pending Jungle imports</h2><button>Close</button></form>
+  <p>These placeholders cover scene models and parts without standalone library entries. Each note describes the next import step. Preview and export become available after registration.</p>
+  <label class="search" data-icon="search"><input id="findImport" placeholder="Search by model, area or source…" aria-label="Search pending imports"></label>
+  <div id="matches" role="status"></div>
+  <ul></ul>
+</dialog>
 <script type="module" src="./main.js"></script>
 </html>

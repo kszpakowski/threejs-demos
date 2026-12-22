@@ -2,15 +2,17 @@ import {reviews,reviewVersion} from './visualReviews.js'
 
 // Stable IDs let the catalog, downloads and automated checks share one inventory.
 export const groups={
-  'Foliage':['palm','fern','broad','heart','ceiba','monstera','nest','heliconia','shrub','forest','vine','epiphyte','sillVines'],
-  'Forest floor':['trunk','roots','groundRoot','moss','shelf','litter','fallen','bankTree','log','cenoteRoots'],
-  'Rocks & minerals':['limestone','stalactite','looseRock','beachRock','pebble','boulder','outcrop','pendant'],
+  'Foliage':['palm','fern','broad','heart','ceiba','monstera','nest','heliconia','shrub','forest','vine','epiphyte','sillVines','deckFern','canopyTree','crownSpray','forestBush','climber','barkRosette','rockFern','heartRosette','caveVines','rimBranch','wallRosette','rimFern','windowPatch','wingLiana','wingTuft'],
+  'Forest floor':['trunk','roots','groundRoot','moss','shelf','litter','fallen','bankTree','log','cenoteRoots','dryLeaf','trailStick','buttressFan','landingRoot','groveTrunk','branchFork','rockRoots','supportTree','accessLimb'],
+  'Rocks & minerals':['limestone','stalactite','looseRock','beachRock','pebble','boulder','outcrop','pendant','trailGravel','bankLedge','gorgeBlock','cascadeBoulder','flowstone','travertine','terraceCobble','ironStone'],
   'Wildlife':['butterfly','fish','bat','web'],
-  'Structures':['station','door','bridge','steps','dish','mast'],
+  'Structures':['station','door','bridge','steps','dish','mast','bridgePlank','bridgePost','postHitch','hanger','timberRiser','shutter'],
   'Furniture':['desk','chair','cot','lockers','chest','lamp','fan'],
-  'Radio equipment':['transmitter','recorder','receiver','microphone','coil'],
-  'Props':['journal','mug','chart','toolbox','cargo'],
-  'Aircraft':['wreck','wing','engine','pilotSeat','yoke','panel','throttle']
+  'Radio equipment':['transmitter','recorder','receiver','microphone','coil','dishLead','mastConduit','roomWiring','tapeReel'],
+  'Props':['journal','pencil','cotPillow','cotBlanket','mug','chart','toolbox','cargo'],
+  'Aircraft':['wreck','wing','engine','pilotSeat','yoke','panel','throttle','fuselage','windscreen','propeller','flightGauge','beacon'],
+  'Terrain':['bankTrail','riverBend','forestSlope','highlandRidge','terraceBank','clearing','cascadeBed','caveVault','passageShell','chamberShell','gravelBeach'],
+  'Water':['poolSurface','poolLitter','cascadeSheet','cenotePool','terraceBasin','terraceSpill','ravineSpill','floatingLeaf']
 }
 export const groupFor=Object.fromEntries(Object.entries(groups).flatMap(([group,ids])=>ids.map(id=>[id,group])))
 

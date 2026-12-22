@@ -1,3 +1,4 @@
+import {channel,mainChannel,sideChannel,trickle,outlets} from '@jungle/three-assets/riverWater'
 import { addSpray } from '../spray.js'
 import { textureRock } from '../rockTexture.js'
 import * as T from 'three'
@@ -6,73 +7,7 @@ import { applyTexture } from '../procedural.js'
 
 export const waterTime={value:0}
 
-// Each section gives the center of the water surface and the wetted width in metres.
-// The foot, lip and head of a step have independent tangents.
-export const mainChannel=[
-  [6.45,5.63,-9.6,1.3],[6.02,4.52,-8,1.45],[5.9,3.54,-7,0.87],
-  [5.4,2.52,-6.2,1.05],[5.28,2.38,-5.7,0.99],[4.98,2.21,-5.1,0.82],
-  [4.67,1.76,-4.43,0.78],[4.39,1.59,-3.96,1.08],[4.17,1.56,-3.38,1.54],
-  [3.43,1.52,-2.49,1.07],[3.15,1.38,-2.13,1.05],[2.98,0.83,-1.78,1.12],
-  [2.81,0.82,-1.44,1.17],[2.65,0.61,-1.1,1.12],[2.44,0.59,-0.28,1.17],[2.21,0.44,0.17,1.09],
-  [2.09,-0.11,0.83,1.36]
-]
-export const sideChannel=[
-  [4.57,1.42,-3.42,0.26],[4.54,1.57,-3.07,0.45],[4.49,1.48,-2.67,0.54],[4.48,1.31,-2.4,0.48],
-  [4.34,1.06,-1.95,0.66],[4.08,1.02,-1.37,0.87],[3.86,0.87,-0.86,0.91],
-  [3.66,0.49,-0.31,0.52],[3.63,0.44,0.16,0.34],[3.62,-0.08,0.9,0.47]
-]
-export const trickle=[
-  [4.16,1.04,-1.68,0.38],[4.57,0.94,-0.94,0.26],[4.63,0.43,-0.37,0.11],
-  [4.61,0.29,0.35,0.23],[4.44,-0.06,0.97,0.17]
-]
-export const outlets=[mainChannel,sideChannel].map(path=>{
-  const [x,,z]=path.at(-1)
-  return new T.Vector2(x,z)
-})
-
-export function channel(rows,index,bed){
-  const curve=new T.CatmullRomCurve3(rows.map(([x,y,z])=>new T.Vector3(x,y,z)))
-  const w=new T.CatmullRomCurve3(rows.map(([,,,width],i)=>new T.Vector3(width,i,0)))
-  const g=new T.PlaneGeometry(1,1,bed?26:44,rows.length*13)
-  const {position,uv}=g.attributes
-  for(let i=0;i<position.count;i++){
-    const t=1-uv.getY(i), u=uv.getX(i)-0.5
-    const p=curve.getPoint(t)
-    const width=w.getPoint(t).x
-    const across=2*Math.abs(u)
-    const a=u*(width+(bed?(index===0?0.42:0.19):0))
-    const z=p.z
-    p.x+=a+0.026*Math.sin(13*a+5*z)
-    p.z+=a*0.19
-    p.y+=0.026*Math.cos(17*a+z*2)+0.012*Math.sin(37*a-z*3)
-    // Displace perpendicular to the flow so steep runs retain their relief.
-    const tangent=curve.getTangent(t)
-    const normal=tangent.clone().cross(new T.Vector3(1,0,0.19)).normalize()
-    const bank=across**3
-    // The branch starts beneath the parent surface, follows its tangent and
-    // rises at the outer edge instead of running diagonally over the pool.
-    const blend=index===1?T.MathUtils.smoothstep(z,-3.39,-2.75):1
-    const scale=Math.min(1,width)*blend
-    const twist=Math.sin(3.7*z+index)+0.4*Math.cos(8.9*z+u)
-    if(bed){
-      p.x+=bank*(0.14*twist+0.043*Math.sin(z*16+u*5))
-      const fracture=0.075*Math.sin(13*a+4*z)*Math.cos(6*z-11*a)
-      const lip=0.12*Math.sin(3.2*z+6*a)
-      p.addScaledVector(normal,-0.13+fracture+bank*(lip-0.44*across**6))
-      p.y-=0.24*bank
-    }else{
-      const lane=u+0.035*twist
-      const ribs=Math.sin(19*lane+0.8*Math.sin(2.6*z))
-      const ridge=0.037*ribs+0.019*Math.sin(47*lane+3*z)
-      p.addScaledVector(normal,scale*(0.041+ridge-0.17*bank))
-      p.x+=scale*bank*0.063*twist
-    }
-    position.setXYZ(i,...p.toArray())
-    uv.setXY(i,u+0.5,z+index*17)
-  }
-  g.computeVertexNormals()
-  return g
-}
+export {channel,mainChannel,sideChannel,trickle,outlets}
 
 export function cascade(group){
   const rockMaterial=new T.MeshStandardMaterial({color:0x45473c,side:T.DoubleSide})

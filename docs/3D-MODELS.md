@@ -2,6 +2,38 @@
 
 The [shared library](../packages/three-assets/README.md) builds independent Three.js models without a network connection. Construction works without a DOM. Browser clients also draw instrument faces and journal pages on canvas. The [catalog](../catalog/) previews, saves and exports variants. The scene controls placement, lighting and how many copies to draw.
 
+## Jungle inventory
+
+Run [audit-jungle-inventory](../.agents/skills/audit-jungle-inventory/SKILL.md) for a two-way review. Run `node catalog/checkInventory.mjs` for registry and source checks.
+
+Open **Pending imports** in the [catalog](../catalog/) to search by area, proposed ID, name or source. The **All models** filter separates used and unused models. Hover over a card’s usage label for the source or reason.
+
+The [inventory](../catalog/jungleInventory.js) covers the detailed scene at `/jungle/rebuild/`. A model counts as used if the scene instantiates its preset or builds the same asset with shared geometry, including parts of larger assemblies. A similar silhouette, material or individual leaf does not establish use. For example, the station builds the chair inside the room, while the forest assembles shrubs independently of the catalog shrub.
+
+Placeholders represent distinct reusable scene models, environment meshes and separable parts without a standalone catalog ID. Repeated instances, scatter variants and minor hardware stay with their family. The inventory excludes the original study, loading artwork, blockout proxies, lights, particles and shader-only effects. It is a source review maintained by hand.
+
+1. Find the proposed ID and source in `jungleImports`. Follow the entry’s fitting note and the reference and reproducibility checks below.
+2. Extract or wrap the shared builder as described in section 6. Keep the existing assembly and random sequence intact. Register the model, name, group and thumbnail before exposing preview or export.
+3. Remove the pending row, add the ID to the usage table with a scene entry point or reason for non-use, and run section 4. Update both lists when the scene changes. The catalog check verifies usage coverage, unique pending IDs and source paths.
+
+### Remaining Jungle imports · 0.16.0
+
+The [66 imported models](../catalog/review/imports-0.16/sheet.png) bring the library to 134 IDs. The audit identifies 124 used in Jungle, 10 unused and no remaining placeholders. The [import ledger](../catalog/review/imports-0.16/README.md) retains the original fitting notes. Use the [review](../packages/three-assets/REVIEW.md#016-jungle-imports) to check which parts need adjoining geometry and which surfaces use static materials.
+
+The 69 models imported across 0.15 and 0.16 await numerical visual reviews. Keep their review status separate from inventory coverage.
+
+### First import batch · 0.15.0
+
+See the [import review and captures](../packages/three-assets/REVIEW.md#015-standalone-radio-room-imports) for shape limitations. The [station interior builder](../packages/three-assets/stationInterior.js) now exposes three existing parts as individual props. The [desk](../jungle/reference/study/extensions/05-wnetrze-b.png) and [sleeping area](../jungle/reference/study/extensions/05-wnetrze-c.png) establish the context. The source triangles define each standalone shape. The catalog centers the base at Y = 0 and keeps the original orientation, atlas coordinates, scale and tint controls.
+
+| ID | Parent | Default bounds in meters (X × Y × Z) | Source vertices | Placement |
+| --- | --- | --- | ---: | --- |
+| `pencil` | `journal` | 0.192 × 0.010 × 0.155 | 216 | Retains the diagonal resting angle across the page. |
+| `cotPillow` | `cot` | 0.707 × 0.173 × 0.531 | 24,648 | Rest the piped seam on a mattress. The underside is open. |
+| `cotBlanket` | `cot` | 0.960 × 0.460 × 0.724 | 39,528 | The fringe reaches the base. Allow clearance below the fixed folds on both sides. |
+
+`node catalog/checkModels.mjs` checks each part against its parent’s vertex positions. The 65 previous ratings carry over with unchanged geometry. Leave new IDs in `pendingReviews` until the independent scoring process in section 8 is complete. For unchanged generator versions, pass selected IDs to `node catalog/bakeThumbnails.mjs pencil cotPillow cotBlanket` to refresh only those cards. Omit IDs for a full bake.
+
 ## 1. From references to parameters
 
 1. Identify the species, scale and growth stage. Inspect the silhouette from several sides, leaf undersides, attachment points, the base and details in side light. Record sources and what each view establishes in the [reference log](../packages/three-assets/REFERENCES.md). Label analogies and assumptions. Check the license before including source pixels in the package.
@@ -60,7 +92,7 @@ Version 0.5 brought the library to 20 models. [understory.js](../packages/three-
 
 ### Palms
 
-The [forest](../jungle/rebuild/forest.js) uses seeds 181–184 and the [terraces](../jungle/rebuild/terraceBanks.js) use 2081. [catalogPlants.js](../jungle/rebuild/catalogPlants.js) builds all five palms with `createModel('palm', options)` and no coconuts. The scene supplies coordinates, rock contact and [frond motion](../jungle/rebuild/wind.js). A preset alone does not include these adjustments. Compare the remaining vegetation before removing draws from an earlier random stream. The dry frond fitted to the path remains separate Jungle geometry.
+The [forest](../jungle/rebuild/forest.js) uses seeds 181–184 and the [terraces](../jungle/rebuild/terraceBanks.js) use 2081. [catalogPlants.js](../jungle/rebuild/catalogPlants.js) builds all five palms with `createModel('palm', options)` and no coconuts. The scene supplies coordinates, rock contact and [frond motion](../jungle/rebuild/wind.js). A preset alone does not include these adjustments. Compare the remaining vegetation before removing draws from an earlier random stream. The trail uses the shared `fallen` preset fitted to the local ground.
 
 ### Close-up checks
 
@@ -97,7 +129,7 @@ When migrating another asset, move its generator into the package. Keep placemen
 
 ## 7. Inventory and materials in 0.7
 
-The catalog contains 65 models. These 18 additions already had geometry in `/jungle/rebuild/`. The standalone versions preserve units, orientation and attachment points. The package builds in parent coordinates for the scene. Only `createModel` centers the standalone asset with its base at Y = 0.
+Version 0.7 contained 65 models. These 18 additions already had geometry in `/jungle/rebuild/`. The standalone versions preserve units, orientation and attachment points. The package builds in parent coordinates for the scene. Only `createModel` centers the standalone asset with its base at Y = 0.
 
 | Views and source | New IDs | Assembly and checks |
 | --- | --- | --- |

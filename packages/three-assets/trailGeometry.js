@@ -1,0 +1,182 @@
+import * as T from 'three'
+
+export function appendVine(vines,path,radius,taperEnd=false,segments=64){
+  if(path.length<4)return
+  const curve=new T.CatmullRomCurve3(path)
+  const tube=new T.TubeGeometry(curve,segments,radius,6)
+  const {position,uv}=tube.attributes
+  for(let i=0;i<position.count;i++){
+    const t=uv.getX(i)
+    const point=new T.Vector3().fromBufferAttribute(position,i)
+    const taper=taperEnd?0.86*T.MathUtils.smoothstep(t,0.82,1):0
+    point.lerp(curve.getPointAt(t),taper+0.92*(1-t)**2+0.07*Math.sin(t*46))
+    position.setXYZ(i,point.x,point.y,point.z)
+  }
+  tube.computeVertexNormals()
+  vines.push(tube)
+}
+
+export function traceCaveVines(hit,branch){
+  // The paths are authored on a vertical guide plane at Z = -2 m.
+  // Project them onto the rock with a downward slope, then bury tips and large steps.
+  function trace(knots,radius,parent){
+    const curve=new T.CatmullRomCurve3(knots.map(([x,y])=>new T.Vector3(x,y,0)))
+    const samples=[]
+    const steps=Math.max(16,Math.ceil(curve.getLength()*13))
+    for(let i=0;i<=steps;i++){
+      const {x,y}=curve.getPointAt(i/steps)
+      const site=hit(x,y+1.4,3,0,-0.28,-1)
+      if(!site)continue
+      const p=site.p.addScaledVector(site.n,radius*0.69)
+      p.z+=0.014*Math.sin(i*1.63)+0.011
+      samples.push(p)
+    }
+    if(!samples.length)return []
+    if(parent?.length){
+      const end=samples.at(-1)
+      const join=parent.reduce((a,b)=>a.distanceTo(end)<b.distanceTo(end)?a:b)
+      if(join.distanceTo(end)<0.4)samples.push(join)
+    }
+    let segment=[]
+    function bury(){
+      if(segment.length<5)return
+      const length=new T.CatmullRomCurve3(segment).getLength()
+      if(length<0.31)return
+      const neck=Math.min(radius,length*0.058)
+      // Continue along the probe direction into both supporting surfaces.
+      const sink=new T.Vector3(0,-0.073,-0.26)
+      const first=segment[0].clone().add(sink)
+      const last=segment.at(-1).clone().add(sink)
+      branch([first,...segment,last],neck,true)
+    }
+    for(const point of samples){
+      if(segment.length && Math.abs(point.z-segment.at(-1).z)>0.55){
+        bury()
+        segment=[]
+      }
+      segment.push(point)
+    }
+    bury()
+    return samples
+  }
+  const main=trace([[-1.8,0.16],[-1.52,0.59],[-1.28,0.98],[-0.92,1.22],
+    [-0.56,1.31],[-0.27,1.48],[0.12,1.54],[0.63,1.98],[1.24,2.74]],0.066)
+  trace([[-1.04,-0.23],[-1.03,0.57],[-0.85,0.96],[-0.58,1.32]],0.028,main)
+  trace([[-0.49,0.46],[-0.49,0.85],[-0.15,1.15],[0.24,1.63]],0.019,main)
+  trace([[-1.7,0.63],[-1.29,1.11],[-1.12,1.12],[-0.81,1.21]],0.019,main)
+  const vertical=trace([[-0.73,1.27],[-0.68,1.61],[-0.72,2.34],
+    [-0.49,2.84],[-0.47,3.41],[-0.13,3.91]],0.054,main)
+  trace([[-0.71,2.16],[-0.19,2.58],[0.19,2.74],[0.58,3.59]],0.023,vertical)
+  trace([[-0.32,1.04],[-0.51,1.37],[-0.66,1.64],[-0.71,2.03]],0.016,vertical)
+}
+
+export function traceRockRoots(hit,branch){
+  for(let j=0;j<8;j++){
+    let path=[]
+    for(let k=0;k<=32;k++){
+      const t=k/32
+      const x=-0.52+3.26*t+0.11*Math.sin(t*12)+0.04*Math.sin(t*33)
+      const fork=(j%2?1:-1)*0.18*j*Math.max(0,0.84-t)
+      const y=0.52+3.48*t+0.22*Math.sin(t*6)+fork+0.06*Math.sin(j+t*17)
+      const site=hit(x,y,2,0,0,-1)
+      const radius=j===0?0.054:0.012+0.009*Math.sin(j*3.4)
+      if(!site){
+        branch(path,radius)
+        path=[]
+        continue
+      }
+      const inset=0.29*(1-T.MathUtils.smoothstep(Math.min(t,1-t),0,0.11))
+      path.push(site.p.addScaledVector(site.n,0.021-inset))
+      if(k===32)branch(path,radius)
+    }
+  }
+}
+
+export function rockRosette(plants,hearts,rnd,i,size,p,broad,count){
+  const blade=broad?hearts:plants
+  for(let j=0;j<count;j++){
+    const l=size*(0.6+rnd()*0.64)
+    const tint=new T.Color().setHSL(0.213+rnd()*0.085,0.39+rnd()*0.26,0.077+0.15*rnd())
+    const pitch=(broad?0.59:0.86)-j/(count-1)+0.27*Math.sin(i*3.1)
+    blade(tint,p.x,p.y-0.014,p.z,l*(broad?0.86:1.32+0.26*Math.sin(i)),l,l,pitch,j*2.4+rnd()*0.45+i,0.4-rnd()*0.8)
+  }
+}
+
+export function appendRoot(roots,path,radius,stamp,seed){
+  const curve=new T.CatmullRomCurve3(path)
+  const tube=new T.TubeGeometry(curve,24,radius,9)
+  const {position:p}=tube.attributes
+  for(let j=0;j<=24;j++){
+    const t=j/24,center=curve.getPointAt(t)
+    const w=radius*(1-0.93*t)*(1+0.09*Math.sin(t*21+seed))
+    stamp(center.x,center.z,w*1.94,w*1.94,0,0.78)
+    for(let i=0;i<=9;i++){
+      const k=j*10+i
+      const n=new T.Vector3().fromBufferAttribute(p,k).sub(center).normalize()
+      n.multiplyScalar(w*(1+0.11*Math.cos(i*2*Math.PI/3+6*t)))
+      n.y*=1+0.69*(1-t)
+      p.setXYZ(k,center.x+n.x,center.y+n.y,center.z+n.z)
+    }
+  }
+  tube.computeVertexNormals()
+  roots.push(tube)
+}
+
+export function buttressFan(x,z,r,side,bank,trunk,ground,pathZ,stamp,root){
+  for(let i=0;i<6;i++){
+    const a=i*1.06+x+Math.sin(z+i)*0.28
+    const reach=0.93+2.7*r+0.54*Math.cos(i*5+x)
+    const sink=0.5+0.5*Math.sin(i*8.15+z*2.7)
+    const path=[trunk(0.28+1.1*r)]
+    for(let j=0;j<=15;j++){
+      const t=j/15
+      const xx=x+reach*Math.sin(a)*t+0.15*Math.sin(t*6)*t
+      const zz=z+reach*Math.cos(a)*t+0.088*Math.sin(10*t+a)*t
+      const center=pathZ(Math.abs(xx)-6,side)
+      const q=ground(xx,center+bank*Math.max(0.77,bank*(zz-center)))
+      q.y+=(0.15+0.95*r)*(1-t)**5+0.042*Math.sin(9*t+i)-0.125*t**7-0.27*sink*t**2
+      path.push(q)
+    }
+    root(path,0.073+0.37*r,stamp,i)
+    if(i%2===0){
+      const twig=[path[6]]
+      for(let j=1;j<=7;j++){
+        const q=path[6+j]
+        const tip=ground(q.x+j*0.063*Math.cos(a),q.z-j*0.063*Math.sin(a))
+        tip.y+=0.028-0.107*(j/7)**3-0.058*sink
+        twig.push(tip)
+      }
+      root(twig,0.061,stamp,i+3)
+    }
+  }
+}
+
+export function landingRoot(side,ground,stamp,root){
+  const path=[]
+  for(let i=0;i<=16;i++){
+    const t=i/16
+    const p=ground(side*(6.56-0.43*t+0.12*Math.sin(6*t)),-1.97+1.39*t)
+    p.y+=0.046+0.055*Math.sin(4.3*t)-0.17*(1-t)**8
+    path.push(p)
+  }
+  root(path,0.186,stamp,side)
+}
+
+export function trailStick(side,ground,stamp,root){
+  const stick=[]
+  for(let j=0;j<=10;j++){
+    const q=ground(side*(7.21+j*0.108),-side*(0.67+0.055*j+0.05*Math.sin(j)))
+    q.y+=0.026
+    stick.push(q)
+  }
+  root(stick,0.038,stamp,2)
+  root([stick[4],stick[5].clone().add(new T.Vector3(0,0.053,side*0.14)),ground(side*8,-side*0.74)],0.019,stamp,1)
+}
+
+export function barkRosette(x,o,yaw,leaf,fern){
+  for(let j=0;j<10;j++){
+    const s=0.25+0.19*Math.sin(7*j+x)**2
+    const blade=j%3?leaf:fern
+    blade(j%2?0x597c2d:0x405e21,o.x,o.y,o.z,s,s,s,-0.83+0.16*j,yaw+1.45*Math.sin(j*4),0)
+  }
+}

@@ -29,7 +29,7 @@ function endBoard({width,half,x,offset},angle){
   return g
 }
 
-export function crossing(scene,{model,suspend,batch,cutoutLeaf,timber,cables}) {
+export function crossing(scene,{model,suspend,batch,cutoutLeaf,timber,cables,only,variant=0}) {
   const parts=[]
   function wood(g,x,y,z,angle,seed,post=false) {
     const {position:p,uv}=g.attributes
@@ -69,8 +69,11 @@ export function crossing(scene,{model,suspend,batch,cutoutLeaf,timber,cables}) {
   }
   let seed=381
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
-  const washers=batch(scene,new T.TorusGeometry(0.021,0.005,5,10),null)
-  const bolts=batch(scene,new T.CylinderGeometry(0.018,0.021,0.016,8),null)
+  // Standalone parts retain the same stream and camber as the full span.
+  const boardIndex=variant?0:30
+  const fittings=!only||only==='bridgePlank'
+  const washers=fittings&&batch(scene,new T.TorusGeometry(0.021,0.005,5,10),null)
+  const bolts=fittings&&batch(scene,new T.CylinderGeometry(0.018,0.021,0.016,8),null)
   function camber(seed,z){
     return 0.005*Math.sin(4*z+seed*49)+0.008*z*Math.sin(seed*32)
   }
@@ -85,11 +88,15 @@ export function crossing(scene,{model,suspend,batch,cutoutLeaf,timber,cables}) {
     const offset=0.023*Math.sin(i*4.52)
     boards.push({x,y,width,offset,grain,half:0.76+0.046*Math.cos(i)})
     const end=i===0||i===59,angle=Math.atan(1.1*x/36)
-    const plank=end?endBoard(boards[i],angle):new RoundedBoxGeometry(width,0.083,2*boards[i].half,2,0.007)
-    wood(plank,x,y-0.041,offset,angle,grain)
+    const include=!only||only==='bridgePlank'&&i===boardIndex
+    if(include){
+      const plank=end?endBoard(boards[i],angle):new RoundedBoxGeometry(width,0.083,2*boards[i].half,2,0.007)
+      wood(plank,x,y-0.041,offset,angle,grain)
+    }
     for(const side of [-1,1]){
       const bx=x+0.055*(rnd()-0.5),bz=side*((end?0.49:0.551)+0.05*rnd())
       const by=y+(bx-x)*Math.tan(angle)+camber(grain,bz-offset)
+      if(!include)continue
       bolts(0x423325,bx,by,bz,1,1,1,0,0,angle)
       washers(i%3?0x80563b:0x735a48,bx,by+0.005,bz,1,1,1,Math.PI/2,0,angle)
     }
@@ -101,10 +108,16 @@ export function crossing(scene,{model,suspend,batch,cutoutLeaf,timber,cables}) {
     suspend(mesh,model,'fitting')
     return mesh
   }
-  if(cutoutLeaf){
+  if(only==='bridgePlank'){
+    scene.add(new T.Mesh(parts[0],timber))
+    bolts.finish()
+    washers.finish()
+    return
+  }
+  if(cutoutLeaf&&(!only||only==='deckFern')){
     // The plants share the motion of the seam that supports them.
     const sprouts=batch(scene,frondGeometry(),null,true),seats=[]
-    for(const i of [7,18]){
+    for(const i of only?[variant?18:7]:[7,18]){
       const b=boards[i]
       for(let j=0;j<9;j++){
         const s=(i===7?0.46:0.31)*(0.74+0.31*Math.sin(j*13.9))
@@ -115,9 +128,12 @@ export function crossing(scene,{model,suspend,batch,cutoutLeaf,timber,cables}) {
     }
     cutoutLeaf(mount(sprouts,seats),'fern')
   }
+  if(only==='deckFern')return
   const fasteners=boards.flatMap(b=>[b.x,b.x])
-  mount(bolts,fasteners)
-  mount(washers,fasteners)
+  if(!only){
+    mount(bolts,fasteners)
+    mount(washers,fasteners)
+  }
   const leafAnchors=[]
   const litter=new T.PlaneGeometry(1,1,2,2).rotateX(-Math.PI/2)
   const lp=litter.attributes.position
@@ -126,7 +142,7 @@ export function crossing(scene,{model,suspend,batch,cutoutLeaf,timber,cables}) {
     lp.setXYZ(i,x,0.12*Math.abs(z)+x*x*0.49,z*(1-1.74*Math.abs(x)))
   }
   litter.computeVertexNormals()
-  const leaves=batch(scene,litter,null,true)
+  const leaves=only?()=>{}:batch(scene,litter,null,true)
   for(let i=0;i<217;i++){
     const board=Math.floor(rnd()*60)
     const plank=boards[board]
@@ -137,7 +153,7 @@ export function crossing(scene,{model,suspend,batch,cutoutLeaf,timber,cables}) {
     leaves([0x9a682e,0xd79953,0x71431e,0x766329][i%4],x,plank.y+camber(plank.grain,z-plank.offset)+shift*x*1.1/36+0.006,z,
       length,length,length*0.46,0,rnd()*6,0.03*x)
   }
-  mount(leaves,leafAnchors)
+  if(!only)mount(leaves,leafAnchors)
   const ropeParts=[]
   function rope(points,r,segments,loose=0,board=null){
     const first=ropeParts.length
@@ -185,10 +201,21 @@ export function crossing(scene,{model,suspend,batch,cutoutLeaf,timber,cables}) {
   for(const side of [-1,1]){
     for(const x of [-6,6]){
       const z=side*0.71, dir=Math.sign(x)
-      wood(new T.CylinderGeometry(0.112,0.128,1.68,22).toNonIndexed(),x,5.55,z,0,side*x,true)
+      if(!only||only==='bridgePost')wood(new T.CylinderGeometry(0.112,0.128,1.68,22).toNonIndexed(),x,5.55,z,0,side*x,true)
+      if(only==='bridgePost'){
+        scene.add(new T.Mesh(parts[0],timber))
+        return
+      }
       // Helical lashings wind continuously around each post and lead into a knot.
       for(const h of [0.46,0.98]){
+        // Consume the lower wrap's random stream even for the upper hitch.
+        if(only==='postHitch'&&variant&&h>.5)break
+        if(only==='postHitch')ropeParts.length=0
         rope(postHitch(x,side,h,rnd),h>0.5?0.019:0.014,h>0.5?108:72,32)
+      }
+      if(only==='postHitch'){
+        scene.add(new T.Mesh(mergeGeometries(ropeParts),cables))
+        return
       }
       rope([[x+dir*0.058,6.14,z+side*0.147],[x+dir*0.27,5.99,z+side*0.13],[x+dir*1.19,5.13,z+side*0.54]],0.014,18,14)
     }
@@ -208,7 +235,12 @@ export function crossing(scene,{model,suspend,batch,cutoutLeaf,timber,cables}) {
       const u=side*b.half
       const end=b.half+side*(b.offset+(x-b.x)*0.17*Math.sin(b.grain*37))
       const top=b.y+camber(b.grain,u)+(x-b.x)*1.1*b.x/36
+      if(only==='hanger')ropeParts.length=0
       rope(hanger(x,side,rnd,{end,top}),0.0105,120,5,b)
+      if(only==='hanger'&&i===(variant?-9:0)){
+        scene.add(new T.Mesh(mergeGeometries(ropeParts),cables))
+        return
+      }
     }
   }
   const planks=new T.Mesh(mergeGeometries(parts),timber)

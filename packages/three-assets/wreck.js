@@ -11,7 +11,7 @@ export const finish={metal:0,skin:1,lining:2,plank:3,cloth:4,leather:5,leaf:7,de
 const pi=Math.PI, tau=2*pi
 const paint=0xd6c9a1, oxide=0xae4220, alloy=0x817762, dark=0x202421, brass=0xcb9b53
 const v=(...p)=>new T.Vector3(...p)
-export function wreck(plane,actions,wreckSurface,only,damaged=false){
+export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
   const parts=[]
   let surface=finish.metal,seed=69123
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
@@ -179,16 +179,19 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false){
     }
   }
   function wing(side,engineOnly=false){
-    makeWing(side,{box,pipe,add,sheet,ring,disc,engineOnly,random:wear,
+    makeWing(side,{box,pipe,add,sheet,ring,disc,engineOnly,propellerOnly:only==='propeller',random:wear,
       skin:()=>{surface=finish.skin},metal:()=>{surface=finish.metal}})
   }
-  if(only&&only!=='wreck'){
+  if(only&&only!=='wreck'&&only!=='fuselage'){
     switch(only){
       case 'cargo': cargo(0,0); break
       case 'pilotSeat': pilotSeat(0); break
       case 'yoke': yoke(0); break
       case 'panel': panel(); break
       case 'throttle': throttle(); break
+      case 'flightGauge':
+      case 'beacon': flightInstruments(plane,actions,{box,disc,ring},false,only,variant); break
+      case 'propeller':
       case 'engine': wing(damaged?1:-1,true); break
       case 'wing': wing(damaged?1:-1); break
       default: throw new RangeError(only)
@@ -362,8 +365,9 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false){
     add(dark,new T.CylinderGeometry(.013,.012,.005,8),x,-.799,z)
   }
 
+  const shellOnly=only==='fuselage'
   // Low wing, sheared starboard spar and two radial engines.
-  for(const s of [-1,1]){
+  if(!shellOnly)for(const s of [-1,1]){
     wing(s)
     pilotSeat(s*.59)
     yoke(s*.59)
@@ -375,10 +379,12 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false){
     for(const sign of [-1,1])pipe(dark,.01,a.clone().add(v(.045*sign,0,.025)),b.clone().add(v(.045*sign,0,.025)))
     for(let j=0;j<9;j++)disc(0x473628,...a.clone().lerp(b,j*.117).add(v(0,0,.051)).toArray(),.012,.011)
   }
-  panel()
-  throttle()
-  // Freight secured against the low side, leaving the central aisle free.
-  for(const [z,x] of [[.39,.58],[2.35,.67]])cargo(x,z)
+  if(!shellOnly){
+    panel()
+    throttle()
+    // Freight secured against the low side, leaving the central aisle free.
+    for(const [z,x] of [[.39,.58],[2.35,.67]])cargo(x,z)
+  }
   for(let i=0;i<5;i++){
     const a=.06*rnd(),d=.18*rnd()
     pipe(i%2?dark:0x735136,.008,v(-.79,1,1.66),v(-.94-a,.76,2.4),
@@ -393,7 +399,7 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false){
   }
   // Curled litter collects on the low side, the sill and the top of the wing.
   surface=finish.leaf
-  for(let i=0;i<1120;i++){
+  if(!shellOnly)for(let i=0;i<1120;i++){
     const shelf=i<52,wing=i>=410&&i<620
     const x=shelf?rnd()*1.92-.96:wing?1.26+rnd()*3.63:(rnd()<.63?1:-1)*.92*Math.pow(rnd(),.48)
     const z=shelf?-2.8+.24*rnd():wing?-.05+.84*rnd():-.98+rnd()*4.34

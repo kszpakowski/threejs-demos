@@ -1,3 +1,4 @@
+import {appendVine} from '@jungle/three-assets/trailGeometry'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { textureSurface } from '../surfaces.js'
@@ -25,21 +26,7 @@ export function surfaceProbe(surfaces){
 
 export function rootNetwork(group){
   const vines=[]
-  function branch(path,radius,taperEnd=false,segments=64){
-    if(path.length<4)return
-    const curve=new T.CatmullRomCurve3(path)
-    const tube=new T.TubeGeometry(curve,segments,radius,6)
-    const {position,uv}=tube.attributes
-    for(let i=0;i<position.count;i++){
-      const t=uv.getX(i)
-      const point=new T.Vector3().fromBufferAttribute(position,i)
-      const taper=taperEnd?0.86*T.MathUtils.smoothstep(t,0.82,1):0
-      point.lerp(curve.getPointAt(t),taper+0.92*(1-t)**2+0.07*Math.sin(t*46))
-      position.setXYZ(i,point.x,point.y,point.z)
-    }
-    tube.computeVertexNormals()
-    vines.push(tube)
-  }
+  const branch=(...args)=>appendVine(vines,...args)
   function finish(){
     const bark=new T.MeshStandardMaterial({color:0x6a5034})
     textureSurface(bark,'bark')

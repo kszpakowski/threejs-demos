@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audit Jungle Inventory"
+  short_description: "Match Jungle scene builders to library models"
+  default_prompt: "Use $audit-jungle-inventory to reconcile Jungle usage and missing library assets."

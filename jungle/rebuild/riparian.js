@@ -1,3 +1,4 @@
+import {traceRockRoots,rockRosette} from '@jungle/three-assets/trailGeometry'
 import { heartBlade,cutoutLeaf } from './foliage.js'
 import * as T from 'three'
 import { rootNetwork,surfaceProbe } from './attachments.js'
@@ -19,25 +20,7 @@ export function colonize(group,rocks){
   }
 
   const {branch,finish}=rootNetwork(group)
-  for(let j=0;j<8;j++){
-    let path=[]
-    for(let k=0;k<=32;k++){
-      const t=k/32
-      const x=-0.52+3.26*t+0.11*Math.sin(t*12)+0.04*Math.sin(t*33)
-      const fork=(j%2?1:-1)*0.18*j*Math.max(0,0.84-t)
-      const y=0.52+3.48*t+0.22*Math.sin(t*6)+fork+0.06*Math.sin(j+t*17)
-      const site=hit(x,y,2,0,0,-1)
-      const radius=j===0?0.054:0.012+0.009*Math.sin(j*3.4)
-      if(!site){
-        branch(path,radius)
-        path=[]
-        continue
-      }
-      const inset=0.29*(1-T.MathUtils.smoothstep(Math.min(t,1-t),0,0.11))
-      path.push(site.p.addScaledVector(site.n,0.021-inset))
-      if(k===32)branch(path,radius)
-    }
-  }
+  traceRockRoots(hit,branch)
   finish()
   // Fallen leaves lie tangent to upward faces. Avoid the active channels.
   const leaf=new T.PlaneGeometry(2,2,6,2)
@@ -94,16 +77,7 @@ function plantPatches(hit,plants,hearts,rnd){
     if(!root)continue
     const neighbor=i%7===2&&i%5!==1&&probe(0.31)
     const size=(right?0.8:0.69)*(0.56+0.69*rnd())*(right&&root.z<0.7?0.57:1)
-    function rosette(p,broad,count){
-      const blade=broad?hearts:plants
-      for(let j=0;j<count;j++){
-        const l=size*(0.6+rnd()*0.64)
-        const tint=new T.Color().setHSL(0.213+rnd()*0.085,0.39+rnd()*0.26,0.077+0.15*rnd())
-        const pitch=(broad?0.59:0.86)-j/(count-1)+0.27*Math.sin(i*3.1)
-        blade(tint,p.x,p.y-0.014,p.z,l*(broad?0.86:1.32+0.26*Math.sin(i)),l,l,pitch,j*2.4+rnd()*0.45+i,0.4-rnd()*0.8)
-      }
-    }
-    rosette(root,i%5===1,neighbor?5:10)
-    if(neighbor)rosette(neighbor,true,5)
+    rockRosette(plants,hearts,rnd,i,size,root,i%5===1,neighbor?5:10)
+    if(neighbor)rockRosette(plants,hearts,rnd,i,size,neighbor,true,5)
   }
 }

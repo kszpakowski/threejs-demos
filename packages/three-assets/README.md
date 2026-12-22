@@ -7,7 +7,7 @@ Standalone Three.js model factories. Each call creates an independent group in m
 Run `npm pack ./packages/three-assets` from the demo repository. Copy the resulting archive into your project and run
 
 ```sh
-npm install three@^0.180.0 ./jungle-three-assets-0.14.0.tgz
+npm install three@^0.180.0 ./jungle-three-assets-0.16.0.tgz
 ```
 
 For local development you can also install the folder directly with `npm install /path/to/packages/three-assets`. Keep a single copy of Three.js in the consuming app.
@@ -55,6 +55,16 @@ All models accept a uint32 seed (default 42) and a colour. The catalogue uses si
 Height, length, span and radius are expressed in metres. Length sets the nominal leaf scale. Count refers to leaves unless specified. The palm is a shared approximation with coconut and fruitless variants.
 
 The catalogue imports saved 0.4.0, 0.5.0, 0.6.0, 0.7.0 and 0.8.0 settings without overwriting the old storage keys. Keep the original package for exact historical meshes.
+
+## Jungle parts and landscapes in 0.16
+
+Use `models[id].params` to discover controls. For example, `createModel('poolLitter', { variant: 1 })` restores the full 46-leaf scatter. Variant 0 isolates ten leaves. Choose one of four `supportTree` placements or twelve `flightGauge` variants by index. The shutter uses `shutters`, the reel and beacon use `pose`, and the propeller accepts `damaged`.
+
+Standalone parts use local origins. Fit wires, vines, travertine lips and supports against their parent geometry before placement. Water exports use static surfaces. The ravine includes a compact receiving pool and the beacon includes a mounting plate for standalone use. The scene retains its own assemblies and effects. See the [review](REVIEW.md#016-jungle-imports).
+
+## Radio room props in 0.15
+
+Use `createModel('pencil')`, `createModel('cotPillow')` or `createModel('cotBlanket')` for the individual parts of the journal and field cot. Each accepts `scale`, `seed` and `color`. The pencil lies diagonally. Place the open underside of the pillow against a surface. The blanket retains its draped shape with the lowest fringe at Y = 0. The complete journal and cot already include these parts.
 
 ## Jungle assets in 0.7
 

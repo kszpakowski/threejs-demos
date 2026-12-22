@@ -106,7 +106,7 @@ function dialAtlas(plane,labels){
   plane.add(faces)
 }
 
-function brokenGlass(plane){
+export function brokenGlass(plane,frontOnly=false){
   const shards=[]
   let seed=381
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
@@ -138,6 +138,7 @@ function brokenGlass(plane){
   for(const s of [-1,1]){
     strip(v(0,.15,-3.21),v(s,.15,-3.21),v(0,1,.39),23)
     strip(v(s,.15,-3.21),v(s,1.03,-2.85),v(-s,0,0),15)
+    if(frontOnly)continue
     for(let j=0;j<6;j++){
       const z=-2.38+.84*j
       strip(v(s*1.325,.11,z),v(s*1.325,.11,z+.6),v(-s*.2,1,0),12)
@@ -147,13 +148,20 @@ function brokenGlass(plane){
     color:0x91beb0,specular:0xffffff,shininess:54,transparent:true,opacity:.55,
     side:T.DoubleSide,depthWrite:false,emissive:0x233d36
   }))
+  if(frontOnly){
+    const g=glass.geometry,p=g.attributes.position
+    const uv=new T.BufferAttribute(new Float32Array(p.count*2),2)
+    for(let i=0;i<p.count;i++)uv.setXY(i,.5+.45*p.getX(i),p.getY(i))
+    g.setAttribute('uv',uv)
+  }
   glass.userData.backdrop=true
   plane.add(glass)
 }
 
-export function flightInstruments(plane,actions,{box,disc,ring},includeGlass=true){
+export function flightInstruments(plane,actions,{box,disc,ring},includeGlass=true,part,variant=0){
   const labels=[]
   for(let i=0;i<12;i++){
+    if(part==='beacon'||part==='flightGauge'&&i!==variant)continue
     const j=i%6,x=(j<3?j-3.54:j-1.46)*.226,y=i<6?.008:-.232
     const r=i===1||i===7?.108:.101
     disc(0x171613,x,y,-2.567,r+.012,.05)
@@ -172,6 +180,10 @@ export function flightInstruments(plane,actions,{box,disc,ring},includeGlass=tru
     if(i===7||i===2)box(0xcfb371,x-.024,y+.014,-2.523,.005,.063,.003,0,0,1.04)
     disc(0xaf8143,x,y,-2.522,.011,.014)
   }
+  if(part==='flightGauge'){
+    dialAtlas(plane,labels)
+    return
+  }
   box(0x786040,0,-.076,-2.548,.432,.343,.066)
   box(0x211c16,0,-.079,-2.506,.418,.32,.034)
   const display=new T.PlaneGeometry(.372,.09).translate(0,.018,-2.487)
@@ -185,6 +197,8 @@ export function flightInstruments(plane,actions,{box,disc,ring},includeGlass=tru
   for(let k=-2;k<=2;k++)box(0x705238,.066*k,-.177,-2.48,.051,.035,.041)
   dialAtlas(plane,labels)
   if(includeGlass)brokenGlass(plane)
+  // The standalone receiver is visible edge-on. Seat the lamp on its face.
+  if(part==='beacon')box(0x362a1c,0,-.076,-2.484,.181,.024,.014)
   const glow=new T.MeshBasicMaterial({color:0xb3340d})
   const lamp=new T.Mesh(new T.BoxGeometry(.172,.012,.007),glow)
   lamp.position.set(...beaconLocal)

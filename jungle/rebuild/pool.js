@@ -1,3 +1,4 @@
+import {scatterLitter} from '@jungle/three-assets/riverWater'
 import {raining} from './weather.js'
 import {waterJoin} from './passage.js'
 import {fish,fishLayer,swim} from './shoal.js'
@@ -142,13 +143,7 @@ export function pool(group) {
   group.add(surface)
   foamParticles(group,uniforms)
   const litter=batch(group,new T.SphereGeometry(1,7,3),null)
-  for(let i=0;i<36;i++) {
-    litter(i%3?0xa5742d:0x765030,4.42*Math.sin(i*9.17),0.012,4.5+5*Math.sin(i*4.92),0.079,0.008,0.039,0,i)
-  }
-  for(let i=0;i<10;i++){
-    const x=-1.52+0.29*Math.sin(i*1.52)
-    litter(0xc69b27,x,0.011,1.38+0.19*Math.sin(i*2.7),0.063,0.007,0.032,0,i)
-  }
+  scatterLitter(litter)
   const floating=litter.finish()
   floating.userData.water=true
   applyTexture(floating.material,'floatingLeaf','')

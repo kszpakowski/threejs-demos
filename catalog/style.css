@@ -257,3 +257,38 @@ button:disabled{opacity:.55;cursor:default}
   .reviewing #queue{position:sticky;top:max(310px,48dvh);z-index:1;background:white;padding:6px 0 10px;margin-bottom:8px}
   @media(max-height:540px){.reviewing #queue{top:0}}
 }
+
+.inventory{display:flex;align-items:center;justify-content:space-between;gap:6px;grid-column:1/-1;margin-bottom:12px}
+#usage,#imports{font:500 12px "Helvetica Neue",Arial,sans-serif}
+#usage{border:0;background:white;min-width:0;color:#435249}
+#imports{color:var(--accent);white-space:nowrap;gap:5px;padding:5px 0}
+#imports small{background:#edf5ee;border-radius:5px;padding:2px 5px;font-size:11px}
+.gallery .inventory{justify-content:flex-start;gap:20px;margin:0}
+.usage{color:#256b45;font:500 11px/1.3 "Helvetica Neue",Arial,sans-serif}
+[data-usage=unused] .usage{color:#665b49}
+.reviewing nav button .usage{grid-column:2}
+#backlog{width:780px;padding:22px;color:inherit;max-height:90dvh}
+#backlog[open]{display:flex;flex-direction:column}
+#backlog::backdrop{background:#13271966}
+#backlog form{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#backlog h2{margin:0}
+#backlog button{padding:8px 12px;background:#edf5ee;color:var(--accent)}
+#backlog p{line-height:1.45;color:#526357}
+#backlog .search{margin:0;flex-shrink:0}
+#findImport{flex:1;outline:none}
+#backlog .search:focus-within{border-color:var(--accent)}
+@media(max-height:480px){
+  #backlog>p{display:none}
+  #backlog .search{margin-top:8px}
+}
+#matches,#backlog small{font-size:12px;color:#526357}
+#matches{margin:12px 0}
+#backlog ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;overflow:auto;list-style:none;padding:0;margin:0}
+#backlog li{border:1px dashed #b6c8bb;background:#f7faf7;border-radius:8px;padding:14px;overflow-wrap:anywhere}
+#backlog h3{margin:5px 0;font-size:15px}
+#backlog code{color:var(--accent);font-size:11px}
+#backlog li p{margin:8px 0 0;font-size:13px}
+@media(max-width:760px){
+  .usage{font-size:10px}
+  #backlog{padding:14px;font-size:13px}
+}

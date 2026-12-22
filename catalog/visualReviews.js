@@ -1,6 +1,17 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.14.0'
+export const reviewVersion='0.16.0'
+// The original 65 generators retain their 0.14 votes. Newly isolated parts await review.
+export const pendingReviews=[
+  'pencil','cotPillow','cotBlanket',
+  'bankTrail','riverBend','forestSlope','highlandRidge','poolSurface','poolLitter','cascadeSheet','cascadeBed','gorgeBlock','cascadeBoulder','terraceBank','terraceBasin','terraceSpill','travertine','terraceCobble','ironStone','clearing',
+  'timberRiser','trailGravel','bankLedge','dryLeaf','trailStick','buttressFan','landingRoot','groveTrunk','canopyTree','crownSpray','branchFork','forestBush','climber','barkRosette','rockFern','heartRosette','rockRoots','caveVines',
+  'caveVault','passageShell','chamberShell','flowstone','gravelBeach','rimBranch','wallRosette','rimFern','floatingLeaf','cenotePool',
+  'supportTree','accessLimb','wingLiana','wingTuft','ravineSpill',
+  'bridgePlank','bridgePost','postHitch','hanger','deckFern',
+  'shutter','dishLead','mastConduit','roomWiring','tapeReel','windowPatch',
+  'fuselage','windscreen','propeller','flightGauge','beacon'
+]
 export const reviews={
   palm:{photo:75,upper:81,lower:81,note:'Drooping leaflets and a shaggy crown read well. Taper the blunt trunk base into roots.'},
   fern:{photo:72,upper:77,lower:77,note:'Vary the repeated rounded leaflet pairs along the arching fronds.'},

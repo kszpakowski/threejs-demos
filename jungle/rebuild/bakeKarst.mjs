@@ -46,4 +46,4 @@ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   packed[i+1]=Math.round(128+scale*b)
 }
 execFileSync('ffmpeg',['-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','1024x1024','-i','-','-frames:v','1',asset('karst-detail.png')],{input:packed})
-writeFileSync(asset('karst-height.js'),'export default '+JSON.stringify(coarse)+'\n')
+writeFileSync(new URL('../../packages/three-assets/karst-height.js',import.meta.url),'export default '+JSON.stringify(coarse)+'\n')
