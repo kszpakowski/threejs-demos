@@ -1,4 +1,4 @@
-import {channel,mainChannel,sideChannel,trickle,outlets} from '@jungle/three-assets/riverWater'
+import {cascadeBanks,channel,mainChannel,sideChannel,trickle,outlets} from '@jungle/three-assets/riverWater'
 import { addSpray } from '../spray.js'
 import { textureRock } from '../rockTexture.js'
 import * as T from 'three'
@@ -13,7 +13,7 @@ export function cascade(group){
   const rockMaterial=new T.MeshStandardMaterial({color:0x45473c,side:T.DoubleSide})
   textureRock(rockMaterial)
   const channels=[mainChannel,sideChannel,trickle]
-  const bed=new T.Mesh(mergeGeometries(channels.map((r,i)=>channel(r,i,true))),rockMaterial)
+  const bed=new T.Mesh(cascadeBanks(),rockMaterial)
   group.add(bed)
   const water=new T.MeshStandardMaterial({side:T.DoubleSide,transparent:true,depthWrite:false})
   water.forceSinglePass=true

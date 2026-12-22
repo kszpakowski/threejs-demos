@@ -87,11 +87,11 @@ function foliage(parent,id,variant){
       seed=944348691
       const crowns=[]
       for(let i=0;i<19;i++){
-        const {twig,limb}=rimBranch(i,rand,a=>rimSample(wall,a))
+        const {twig,sites}=rimBranch(i,rand,a=>rimSample(wall,a))
         if(i===variant)add(parent,twig,new T.MeshStandardMaterial({...options,...maps('bark'),color:0x867159}))
-        for(let j=4;j<=10;j++)crowns.push(limb.getPointAt(j/10))
+        crowns.push(...sites)
       }
-      scatter(1840,i=>crownPose(i,rand,crowns),i=>Math.floor(i%crowns.length/7)===variant)
+      scatter(1840,i=>crownPose(i,rand,crowns),i=>Math.floor(i%crowns.length/9)===variant)
     }else if(id==='wallRosette'){
       seed=857271764
       const sockets=wallSockets(rand,wall)

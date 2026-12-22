@@ -71,6 +71,13 @@ export function channel(rows,index,bed,compact=false){
       const lip=0.12*Math.sin(3.2*z+6*a)
       p.addScaledVector(normal,-0.13+fracture+bank*(lip-0.44*across**6))
       p.y-=0.24*bank
+      if(!compact&&t>0){
+        const weather=T.MathUtils.smoothstep(t,0,.09)
+        const pocket=flowNoise.noise(3*u,z*1.3,1+index)
+        const step=Math.tanh(4*Math.sin(z*4.6+1.45*pocket))
+        p.x+=weather*(u*(.29+.48*pocket)+.075*step)
+        p.y+=weather*(.086*step+.13*pocket-.06+.16*bank)
+      }
     }else{
       const lane=u+0.035*twist
       const ribs=Math.sin(19*lane+0.8*Math.sin(2.6*z))
@@ -110,6 +117,51 @@ export function channel(rows,index,bed,compact=false){
   }
   g.computeVertexNormals()
   return g
+}
+
+// Bank blocks overlap the continuous bed. Keep each shelf below the
+// center of the live flow and leave the upstream boundary untouched.
+export function cascadeBanks(){
+  const parts=[mainChannel,sideChannel,trickle].map((rows,i)=>channel(rows,i,true))
+  // Return both banks under the bed, sharing the top perimeter exactly.
+  for(const bed of parts.slice()){
+    const {position,uv}=bed.attributes
+    const n=bed.parameters.widthSegments,m=bed.parameters.heightSegments
+    const base=new T.PlaneGeometry(1,1,n,m+2)
+    const p=base.attributes.position
+    for(let j=0;j<=m+2;j++){
+      const row=Math.min(m,Math.max(0,j-1))*(n+1)
+      for(let i=0;i<=n;i++){
+        const k=row+n-i,at=j*(n+1)+i
+        const depth=j===0||j===m+2||i===0||i===n?0:.32+.24*Math.sin(i*Math.PI/n)
+        p.setXYZ(at,position.getX(k),position.getY(k)-depth,position.getZ(k))
+        base.attributes.uv.setXY(at,uv.getX(k),uv.getY(k)-depth)
+      }
+    }
+    base.computeVertexNormals()
+    parts.push(base)
+  }
+  for(const [index,rows] of [mainChannel,sideChannel,trickle].entries()){
+    for(let i=1;i<rows.length;i++){
+      const [x,y,z,w]=rows[i]
+      for(const side of [-1,1]){
+        const phase=7*i+side+index*4
+        const reach=(.22+.25*Math.sin(phase)**2)*Math.min(1,w+.32)
+        const stone=new T.SphereGeometry(1,13,9)
+        const p=stone.attributes.position
+        for(let k=0;k<p.count;k++){
+          const a=p.getX(k),b=p.getY(k),c=p.getZ(k)
+          const r=1+.22*flowNoise.noise(1.7*a+phase,b*2,1.7*c)
+          p.setXYZ(k,(a+.18*c)*r,Math.tanh(1.6*b)*r-.14*a,c*r)
+        }
+        stone.computeVertexNormals()
+        stone.scale(reach*(1.54+.34*Math.cos(phase)),reach*.88,reach*(1.45+.53*Math.sin(phase))).rotateY(phase*.74)
+        stone.translate(x+side*(w*.5+reach*.34),y-.24+.11*Math.cos(phase),z+.12*side)
+        parts.push(stone)
+      }
+    }
+  }
+  return mergeGeometries(parts)
 }
 
 export function waterGrid(){

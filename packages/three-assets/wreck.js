@@ -190,7 +190,7 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
     }
     pad(0x45473f,0,-.32,-2.71,2.18,1,.27,.11)
     pad(dark,0,.17,-2.69,2.22,.085,.38,.04)
-    flightInstruments(plane,actions,{box,disc,ring},only!=='panel')
+    flightInstruments(plane,actions,{box,disc,ring,add},only!=='panel')
   }
   function throttle(){
     surface=finish.metal
@@ -245,7 +245,7 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
       case 'panel': panel(); break
       case 'throttle': throttle(); break
       case 'flightGauge':
-      case 'beacon': flightInstruments(plane,actions,{box,disc,ring},false,only,variant); break
+      case 'beacon': flightInstruments(plane,actions,{box,disc,ring,add},false,only,variant); break
       case 'propeller':
       case 'engine': wing(damaged?1:-1,true); break
       case 'wing': wing(damaged?1:-1); break

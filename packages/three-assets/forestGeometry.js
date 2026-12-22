@@ -138,11 +138,25 @@ export function fork(limbs,shoots,bark,color,base,a,tilt,length,r){
   if(limbs.grown)limbs.grown(grownFork(base,elbow,tips,r,bark))
 }
 
-export function bushBlades(leaf,fern,color,rnd,x,y,z,l,n){
+export function bushBlades(leaf,fern,color,rnd,x,y,z,l,n,stem){
+  // Three offset crowns share a buried base. Preserve the random stream
+  // used by the rest of the forest, including the tint draws.
+  const base=new T.Vector3(x,y-.13*l,z)
+  const crowns=[0,1,2].map((k)=>{
+    const a=2.4*k+x*.71+z
+    const q=base.clone().add(new T.Vector3(.26*Math.sin(a),[.28,.6,.38][k],.26*Math.cos(a)).multiplyScalar(l))
+    const delta=q.clone().sub(base),mid=base.clone().lerp(q,.5)
+    const rot=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(
+      new T.Vector3(0,1,0),delta.clone().normalize()),'YXZ')
+    stem(0x5a6027,...mid,.023*l,delta.length(),.023*l,rot.x,rot.y,rot.z)
+    return q
+  })
   for(let i=0;i<n;i++){
-    const s=l*(0.6+rnd()*0.64)
+    const s=l*(.61+rnd()*.54),c=color(),pitch=rnd(),roll=rnd()-.5
+    const q=crowns[i%3],yaw=2.4*i
     const blade=i%3?leaf:fern
-    blade(color(),x,y,z,s*(0.68+0.27*Math.sin(i*4.8)),s,s,rnd()*1.34-0.97,2.4*i,rnd()-0.5)
+    blade(c,...q,s*(.78+.22*Math.sin(i*4.8)),s,s,pitch*1.12-.72,yaw,roll)
+    if(i%2===0)leaf(c,...q,s*.64,s*.69,s*.68,.31+pitch*.28,yaw+1.23,-roll)
   }
 }
 

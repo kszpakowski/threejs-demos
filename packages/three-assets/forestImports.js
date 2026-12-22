@@ -137,7 +137,7 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
     fork(limbs,(_,x,y,z)=>sockets.push([x,y,z]),0x665339,color,origin,0,.83,2.4,.28)
     local.userData.spraySockets=sockets.filter((_,i)=>i%2===0)
   }else if(id==='forestBush'){
-    bushBlades(leaf,fern,color,rnd,0,0,0,1.1,10)
+    bushBlades(leaf,fern,color,rnd,0,0,0,1.1,10,batch('bark',()=>new T.CylinderGeometry(.61,1,1,7)))
   }else{
     if(!['groveTrunk','climber','canopyTree'].includes(id))throw Error('Unknown forest asset '+id)
     const h=9.8,r=.28,lean=.41*(rnd()-.5),shape=seed%shapes.length

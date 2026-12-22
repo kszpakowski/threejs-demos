@@ -189,9 +189,9 @@ export function cenote(actions,edge,limestone){
   const crowns=[]
   const branch=new T.MeshStandardMaterial({map:layers.bark,color:0x867159})
   for(let i=0;i<19;i++){
-    const {twig,limb}=rimBranch(i,rand,rimPoint)
+    const {twig,sites}=rimBranch(i,rand,rimPoint)
     group.add(new T.Mesh(twig,branch))
-    for(let j=4;j<=10;j++)crowns.push(limb.getPointAt(j/10))
+    crowns.push(...sites)
   }
   const leaves=scatter(leaf,1840,i=>crownPose(i,rand,crowns))
   leaves.material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:0x182b09})

@@ -10,7 +10,7 @@ import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
 import {bankTrail,clearing,riverBend,forestSlope,highlandRidge} from './riverTerrain.js'
 import {terraceBank} from './terraceTerrain.js'
 import {gorgeBlock,cascadeBoulder,terraceCobble,roundIronStone,travertine} from './riverStone.js'
-import {spillFoam,curtain,spills,mainChannel,sideChannel,trickle,channel,leafDrift} from './riverWater.js'
+import {cascadeBanks,spillFoam,curtain,spills,mainChannel,sideChannel,trickle,channel,leafDrift} from './riverWater.js'
 import {limestoneGeometry} from './stone.js'
 import {detailMaterial} from './detailMaps.js'
 
@@ -155,7 +155,7 @@ export function buildTerrainImport(local,id,{variant=0}){
     case 'cascadeSheet':
     case 'cascadeBed': {
       const bed=id==='cascadeBed'
-      const g=mergeGeometries([mainChannel,sideChannel,trickle].map((rows,i)=>channel(rows,i,bed)))
+      const g=bed?cascadeBanks():mergeGeometries([mainChannel,sideChannel,trickle].map((rows,i)=>channel(rows,i,false)))
       return bed?add(paint(g,0x65675c),'flowstone'):water(g)
     }
     case 'gorgeBlock':return add(weatheredStone(gorgeBlock(),1,false),'riverbed')

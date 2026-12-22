@@ -57,10 +57,11 @@ export function forest(scene,redraw,cliff,trails) {
   const leaf=planting(scene,broadBlade(),'leaf',true)
   const shoots=crownSprays(scene,planting,redraw)
   const color=(shade=1)=>new T.Color().setHSL(0.178+0.13*rnd(),0.34+0.39*rnd(),(0.042+0.13*rnd())*shade)
+  const shrubStems=planting(scene,new T.CylinderGeometry(.61,1,1,7),'bark')
   function bush(x,y,z,l,n=10){
     const d=Math.abs(x)-6
     if(d>2&&d<13&&Math.abs(z-pathZ(d,Math.sign(x)))<2.65)l*=0.43
-    bushBlades(leaf,fern,color,rnd,x,y,z,l,n)
+    bushBlades(leaf,fern,color,rnd,x,y,z,l,n,shrubStems)
   }
   function tree(x,y,z,h,r) {
     if (z>5 && z<15 && Math.abs(x)<11) return
@@ -366,6 +367,7 @@ export function forest(scene,redraw,cliff,trails) {
     bush(-6-d,pathY(d)+0.04,z,1.52)
   }
   trailDetails(scene,trails,hosts,fern,leaf)
+  shrubStems.finish()
   climbers.finish()
   shoots.finish()
   limbs.finish()

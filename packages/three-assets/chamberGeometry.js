@@ -1,3 +1,4 @@
+import {woodAxis} from './woodAxis.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
@@ -104,10 +105,11 @@ export function passageShell(shell,edge){
 
 export function flowstone(width=768,height=192){
   // Flowstone thickens where water fans onto the floor and at the ceiling.
-  return grid(width,height,(i,j)=>{
+  const body=grid(width,height,(i,j)=>{
     const a=tau*i/width,t=j/height,y=10.6*t-1.42
     const foot=Math.exp(-Math.max(0,y)*.97)
-    const phase=a+.022*sin(1.6*y+4*a)+.012*sin(3*y+7*a)
+    const sheet=noise.noise(4*sin(a),.37*y,4*cos(a))
+    const phase=a+.145*sheet+.022*sin(1.6*y+4*a)+.012*sin(3*y+7*a)
     const runnel=(1-Math.abs(sin(phase*17+.35*sin(11*a)+.12*y)))**2
     const crinkle=noise.noise(11*sin(a),y*.71,11*cos(a))
     const grain=noise.noise(36*sin(a),y*6,36*cos(a))
@@ -115,18 +117,44 @@ export function flowstone(width=768,height=192){
     const crown=T.MathUtils.smoothstep(y+.31*sin(9*a),3.75,6.45)
     const seam=Math.abs(sin(phase*39+.65*crinkle+.24*sin(y*2)))
     const ribs=.071*sin(phase*54+crinkle)+.036*cos(phase*93+.37*y)-.048*runnel-.072*(1-seam)**3
-    const r=1.03+(flute+ribs)*(1-.84*crown)+.19*sin(5*a)+.68*foot+
+    // Travertine lips accrete at different heights along the wet face.
+    const level=y+.52*sin(3*a)+.33*sheet
+    const lobe=sin(7*a+.58*y+.8*sheet)
+    const ledge=Math.exp(-((level-1.34)**2)/.26)+.71*Math.exp(-((level-3.63)**2)/.38)
+    const drape=T.MathUtils.smoothstep(level+.63*lobe,1.3,4.2)
+    const fan=.5+.5*cos(13*phase+2*sheet)
+    const deposit=.35*ledge*(.68+.46*lobe)+.28*sheet+.39*drape*fan**3+.19*foot*lobe
+    const r=1.03+deposit+(flute+ribs)*(.67+.34*drape-.5*crown)+.19*sin(5*a)+.68*foot+
       1.04*crown+.082*grain+.14*crown*crinkle
-    const shade=.84+1.98*ribs+flute*1.35+.46*crinkle+.24*grain-.47*runnel
+    const shade=.84+.18*ledge+.12*fan+1.98*ribs+flute*1.35+.46*crinkle+.24*grain-.47*runnel
     // Extend the back into the west wall, leaving the near face clear of B.
     const back=T.MathUtils.smoothstep(-sin(a),.04,.98)
     const apron=T.MathUtils.smoothstep(-cos(a),.05,1)
     const recede=T.MathUtils.smoothstep(y+.11*sin(6*a)+.14*crinkle,4.18,7.36)
     const skirt=apron*(2.33+1.47*foot+.4*crinkle)
     const span=1+.56*apron+.16*cos(3*a)
-    return [-6.15+sin(a)*r*span-3.65*back-2.8*recede,y,cos(a)*r-.34-skirt,18*i/width,6*t,
+    const end=(t**18-(1-t)**18)*(.39*sheet+.18*lobe+.23*fan)
+    return [-6.15+sin(a)*r*span-3.65*back-2.8*recede,y+end,cos(a)*r-.34-skirt,18*i/width,6*t,
       Math.max(.13,shade)*(.56+.44*T.MathUtils.smoothstep(y,0,.32))*(1-.5*crown)]
   })
+  // Close the submerged foot and hidden ceiling end in the portable asset.
+  const parts=[body]
+  for(const top of [false,true]){
+    const {position,color}=body.attributes
+    const start=top?height*(width+1):0
+    // Span opposing folds with short cross sections instead of a polar fan.
+    const cap=grid(width/2,10,(i,j)=>{
+      const k=start+(top?width-i:i),l=start+(top?i:width-i),f=j/10
+      const q=v().fromBufferAttribute(position,k).lerp(v().fromBufferAttribute(position,l),f)
+      const relief=noise.noise(q.x*.92,top?2:5,q.z*.92)
+      const bulge=sin(PI*f)*sin(tau*i/width)**.45
+      q.y+=bulge*(.57+.42*relief+.1*sin(3*q.z))*(top?1:-1)
+      const edge=T.MathUtils.lerp(color.getX(k),color.getX(l),f)
+      return [...q,q.x*.82,q.z*.82,T.MathUtils.lerp(edge,.37+.22*relief,bulge)]
+    })
+    parts.push(cap)
+  }
+  return mergeGeometries(parts)
 }
 
 // Sweep the gravel shelf around the southeast wall. Continue the
@@ -166,19 +194,29 @@ export function rimSample(wall,a){
 export function rimBranch(i,rand,rimPoint){
   const a=i*2.4,r=.15+1.16*rand(),y=8.86+rand()*1.1
   const bend=.34*sin(7*a)
-  const limb=new T.CatmullRomCurve3([rimPoint(a),
-    v(1.65*sin(a+bend),8.47,1.65*cos(a+bend)),
-    v(1.16*sin(a+.41),y-.24,1.16*cos(a+.41)),v(r*sin(a),y,r*cos(a))])
-  const twig=new T.TubeGeometry(limb,12,.022+.045*rand(),6)
-  const points=twig.attributes.position
-  for(let j=0;j<=12;j++){
-    const center=limb.getPointAt(j/12)
-    for(let k=j*7;k<j*7+7;k++){
-      const p=v().fromBufferAttribute(points,k).lerp(center,.97*(j/12)**2)
-      points.setXYZ(k,p.x,p.y,p.z)
-    }
+  const root=rimPoint(a),end=v(r*sin(a),y,r*cos(a))
+  const limb=new T.CubicBezierCurve3(root,
+    v(2.03*sin(a+bend),8.09,2.03*cos(a+bend)),
+    v(1.34*sin(a+.57),y-.43,1.34*cos(a+.57)),end)
+  const radius=.022+.045*rand()
+  const parts=[woodAxis(limb,radius,.14,i,27,12)]
+  const sites=[]
+  for(let k=0;k<4;k++){
+    const t=.24+.16*k+.025*sin(i+k)
+    const p=limb.getPointAt(t),yaw=a+(k%2?1:-1)*(1.08+.31*cos(i+k))
+    const reach=.34+.29*cos(i+4*k)**2
+    const q=p.clone().add(v(reach*sin(yaw),.13+.16*sin(a+k),reach*cos(yaw)))
+    const mid=p.clone().lerp(q,.51).add(v(.059*cos(yaw),.096,-.059*sin(yaw)))
+    const spur=new T.CatmullRomCurve3([p,mid,q])
+    parts.push(woodAxis(spur,radius*(.63-.081*k),.16,i+k,12,8))
+    const joint=spur.getPointAt(.59)
+    const tip=joint.clone().add(v(.19*sin(yaw+.88),.17,.23*cos(yaw+.88)))
+    parts.push(woodAxis(new T.LineCurve3(joint,tip),radius*.22,.19,k,6,6))
+    sites.push(q)
+    sites.push(tip)
   }
-  return {twig,limb}
+  sites.push(limb.getPointAt(.98))
+  return {twig:mergeGeometries(parts),sites}
 }
 
 export function wallSockets(rand,wall){
@@ -200,7 +238,7 @@ export function wallSockets(rand,wall){
 }
 
 export function crownPose(i,rand,crowns){
-  const p=crowns[i%crowns.length],s=.026+.095*rand()**2
+  const p=crowns[i%crowns.length],s=(.041+.105*rand()**2)*(.91+.3*sin(5*(i%crowns.length)))
   return [p.x,p.y,p.z,s,s*(1+.49*sin(i)),s*(.87+.37*cos(i)),i%3?0x47692d:0x769336,rand()*2-1]
 }
 
