@@ -131,4 +131,7 @@ nav button:is(:hover,:focus-visible){z-index:2}
 @media(max-width:355px){.presets button{font-size:12px;padding:0 4px}}
 
 #clock{font:600 14px ui-monospace,monospace;color:var(--accent)}
-#hour{display:block;width:calc(100% - 8px);height:30px;margin:-5px 4px 0;cursor:pointer;accent-color:var(--accent)}
+.time-controls{display:flex;align-items:center;gap:8px;margin:-5px 4px 0}
+#sync-time{width:auto;height:34px;padding:0 9px;font-size:13px;color:var(--accent);border:1px solid #ffffff36}
+#sync-time:disabled{cursor:default;background:#d6ff9a17;border-color:transparent}
+#hour{flex:1;min-width:0;height:30px;margin:0;cursor:pointer;accent-color:var(--accent)}

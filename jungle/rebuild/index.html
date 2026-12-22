@@ -42,7 +42,10 @@
   <aside class="glass" popover id="settings">
     <section id="weather" aria-label="Environment">
       <label for="hour">Time of day <output id="clock" for="hour">12:00</output></label>
-      <input id="hour" type="range" min="0" max="23.5" step="0.5" value="12" autocomplete="off">
+      <div class="time-controls">
+        <input id="hour" type="range" min="0" max="1439" step="1" value="720" autocomplete="off">
+        <button type="button" id="sync-time" title="Sync with browser time">Sync time</button>
+      </div>
       <label>Rain<input id="rain" type="checkbox" autocomplete="off"></label>
     </section>
     <section id="graphics" aria-label="Graphics">

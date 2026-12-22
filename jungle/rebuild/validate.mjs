@@ -12,7 +12,9 @@ const folder=process.env.QA_OUTPUT?pathToFileURL(process.env.QA_OUTPUT+'/views/'
 mkdirSync(folder,{recursive:false})
 const browser = await launchBrowser()
 try {
-  const page = await browser.newPage({viewport:{width:800,height:800}})
+  const page = await browser.newPage({viewport:{width:800,height:800},timezoneId:'Asia/Kathmandu'})
+  // Keep the noon baseline while exercising a non-whole-hour browser offset.
+  await page.clock.setFixedTime(new Date('2026-06-01T06:15:00Z'))
   page.setDefaultTimeout(120000)
   const errors = []
   page.on('pageerror', e => {console.error(e.message);errors.push(e.message)})
@@ -41,6 +43,7 @@ try {
     await page.setViewportSize({width:800,height:800})
   }
   const reference = page.locator('img')
+  assert.equal(await page.locator('#clock').textContent(),'12:00')
   const noon=await pixels()
   await page.click('#more')
   await page.check('#rain')
@@ -54,7 +57,10 @@ try {
   assert(night!==rain,'Time of day did not change lighting')
   await afterPaint(page)
   assert(night===await pixels(),'Paused rain moved')
-  await page.locator('#hour').fill('12')
+  await page.click('#sync-time')
+  assert.equal(await page.locator('#clock').textContent(),'12:00')
+  assert(await page.isDisabled('#sync-time'))
+  assert(await page.isChecked('#rain'))
   await page.uncheck('#rain')
   await afterPaint(page)
   const restored=await pixels()

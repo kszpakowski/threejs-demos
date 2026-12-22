@@ -19,8 +19,9 @@ export function weather(scene,sun,sky,renderer,draw){
   }))
   const mix=T.MathUtils.lerp
   function update(){
-    const h=hour.valueAsNumber
-    const time=String(Math.floor(h)).padStart(2,'0')+(h%1?':30':':00')
+    const minutes=hour.valueAsNumber
+    const h=minutes/60
+    const time=String(Math.floor(h)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')
     clock.value=time
     hour.setAttribute('aria-valuetext',time)
     raining.value=rain.checked
@@ -52,12 +53,39 @@ export function weather(scene,sun,sky,renderer,draw){
     renderer.shadowMap.needsUpdate=true
     draw()
   }
-  hour.oninput=rain.onchange=update
-  update()
+  const sync=document.querySelector('#sync-time')
+  let timer
+  function syncTime(){
+    clearTimeout(timer)
+    const now=new Date()
+    hour.valueAsNumber=now.getHours()*60+now.getMinutes()
+    update()
+    // Read local time again at the next minute boundary, including after sleep.
+    timer=setTimeout(syncTime,60000-now.getSeconds()*1000-now.getMilliseconds())
+  }
+  function resume(){
+    if(!document.hidden)syncTime()
+  }
+  function startSync(){
+    sync.disabled=true
+    sync.textContent='Synced'
+    document.addEventListener('visibilitychange',resume)
+    syncTime()
+  }
+  sync.onclick=startSync
+  hour.oninput=()=>{
+    clearTimeout(timer)
+    sync.disabled=false
+    sync.textContent='Sync time'
+    document.removeEventListener('visibilitychange',resume)
+    update()
+  }
+  rain.onchange=update
+  startSync()
   return {
     offset,
     finish(camera,seconds){
-      if(!raining.value&&hour.valueAsNumber===12)return
+      if(!raining.value&&hour.valueAsNumber===720)return
       const clear=renderer.autoClear
       renderer.autoClear=false
       if(raining.value){
