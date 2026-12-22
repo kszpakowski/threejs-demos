@@ -1,6 +1,6 @@
 import {maps} from './maps.js'
 import * as T from 'three'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {sideOpening,fanZ} from './stationDimensions.js'
 
@@ -133,13 +133,28 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
           pipe(brass,.011,[x-.077,y,-3.93],[x-.06,y-.02,-3.889],[x+.06,y-.02,-3.889],[x+.077,y,-3.93])
         }
       }
-      for(const z of [-3.73,-3.36])pipe(dark,.018,[-.3+s*.21,.74,z],[-.3+s*.16,1.19,z])
     }
-    ball(oak,-.3,1.185,-3.54,.244,.04,.235,1)
-    ball(0xc4995b,-.3,1.213,-3.54,.21,.013,.21,4)
-    for(const r of [.16,.094])pipe(dark,.018,[-.3-r,1.17,-3.36],[-.3-r,1.57,-3.3],[-.3,1.67,-3.3],[-.3+r,1.57,-3.3],[-.3+r,1.17,-3.36])
-    for(const z of [-3.36,-3.73])pipe(oak,.011,[-.5,.9,z],[-.1,.9,z])
-    for(const x of [-.495,-.105])pipe(oak,.011,[x,.9,-3.36],[x,.9,-3.73])
+    // A continuous bent back doubles as the rear pair of legs.
+    const bend=(r,pts,n)=>add(new T.TubeGeometry(new T.CatmullRomCurve3(
+      pts.map(([x,y,z])=>V(x-.3,y,z-3.54))),n,r,8),0x70381c,1)
+    for(const side of [-1,1]){
+      bend(.016,[[side*.142,.74,-.155],[side*.132,.87,-.136],[side*.134,1.176,-.137]],7)
+    }
+    bend(.017,[[-.146,.74,.223],[-.125,1.02,.16],[-.126,1.24,.172],
+      [-.193,1.54,.242],[-.14,1.64,.25],[0,1.678,.25],[.14,1.64,.25],
+      [.193,1.54,.242],[.126,1.24,.172],[.125,1.02,.16],[.146,.74,.223]],68)
+    bend(.011,[[-.106,1.168,.173],[-.12,1.33,.195],[-.142,1.496,.231],
+      [-.094,1.556,.239],[0,1.577,.24],[.094,1.556,.239],[.142,1.496,.231],
+      [.12,1.33,.195],[.106,1.168,.173]],44)
+    const hoop=(r,y,w,h,c)=>add(new T.TorusGeometry(r,w,8,44).scale(1,1,h/w)
+      .rotateX(pi/2).translate(-.3,y,-3.54),c,1)
+    hoop(.196,1.043,.011,.012,0x743c1f)
+    hoop(.203,1.18,.023,.025,0x884522)
+    hoop(.186,1.196,.006,.006,0xc3894b)
+    const cane=new T.CircleGeometry(.194,48).rotateX(-pi/2).translate(-.3,1.192,-3.54)
+    room.add(new T.Mesh(cane,new T.MeshStandardMaterial({
+      ...maps('cane'),side:T.DoubleSide,alphaTest:.43,color:0xe9b776
+    })))
   }
   if(!only||only==='transmitter'){
     // Three stacked transmitter stages.
@@ -212,19 +227,48 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     })
   }
   if(!only||only==='microphone'){
-    // Microphone, jointed enamel lamp, field log and mug.
-    // Separate base lip, neck, yoke and grille ribs catch window reflections.
-    ball(iron,.558,1.529,-4.114,.094,.009,.087)
-    for(const s of [-1,1]){
-      pipe(nickel,.006,[.558,1.696,-4.114],[.558+s*.061,1.725,-4.114],[.558+s*.061,1.813,-4.114])
-      ball(iron,.558+s*.057,1.813,-4.114,.009)
+    // Desk stand and bottom swivel. The post ends below the capsule.
+    const x=.558,z=-4.114,y=1.829
+    const collar=(c,top,bottom,base,h)=>add(new T.CylinderGeometry(top,bottom,h,28)
+      .translate(x,base+h/2,z),c,2)
+    collar(iron,.086,.086,1.52,.006)
+    collar(nickel,.073,.087,1.526,.014)
+    collar(nickel,.022,.035,1.54,.012)
+    collar(iron,.013,.013,1.552,.134)
+    collar(nickel,.016,.016,1.553,.006)
+    collar(nickel,.015,.015,1.669,.004)
+    // Rear cable gland sits in the sloped lip of the desktop base.
+    pipe(iron,.009,[.616,1.531,-4.133],[.641,1.531,-4.141])
+    collar(nickel,.018,.019,1.679,.045)
+    for(const sign of [-1,1])
+      box(nickel,x+.014*sign,1.735,z,.009,.041,.032,2,.004)
+    add(new T.CylinderGeometry(.014,.014,.047,16).rotateZ(pi/2).translate(x,1.743,z),iron,2)
+    box(iron,x,1.758,z,.018,.044,.024,2)
+    // A dark acoustic core behind the wrapping nickel grille.
+    const capsule=new RoundedBoxGeometry(.096,.142,.074,3,.029).translate(x,y,z)
+    room.add(new T.Mesh(capsule,new T.MeshStandardMaterial({
+      ...maps('grille'),roughness:.72,color:0x555859
+    })))
+    const ribs=(points,r,steps)=>add(new T.TubeGeometry(new T.CatmullRomCurve3(
+      points.map(([a,b,c])=>V(x+a,y+b,z+c))),steps,r,6,true),nickel,2)
+    for(let i=-4;i<=4;i++){
+      const b=i*.011
+      ribs([[-.05,b,0],[-.043,b,.028],[-.024,b,.038],[.024,b,.038],[.043,b,.028],
+        [.05,b,0],[.043,b,-.028],[.024,b,-.038],[-.024,b,-.038],[-.043,b,-.028]],.00295,32)
     }
-    ball(nickel,.558,1.539,-4.114,.09,.019,.083)
-    pipe(nickel,.015,[.558,1.54,-4.114],[.558,1.795,-4.114])
-    box(nickel,.558,1.825,-4.114,.098,.172,.089,2,.042)
-    for(let i=-5;i<=5;i++)for(const x of [.538,.578]){
-      box(black,x,1.825+i*.011,-4.07-Math.max(0,Math.abs(i)-3)*.004,.032,.006,.007,2)
+    for(let i=-3;i<=3;i++){
+      const a=i*.013,h=.073-.013*(i/3)**4,d=.038-.012*(i/3)**4
+      for(const sign of [-1,1]){
+        const pts=[-1,-.8,-.4,0,.4,.8,1].map(t=>V(x+a,y+sign*(.044+(h-.044)*Math.sqrt(1-t*t)),z+d*t))
+        add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),10,.0037,6),nickel,2)
+      }
     }
+    for(const sign of [-1,1]){
+      box(nickel,x,y,z+sign*.04,.008,.094,.004,2)
+      box(nickel,x+sign*.049,y,z,.005,.095,.013,2)
+    }
+    disc(iron,x,y,z+.042,.011,.004)
+    disc(nickel,x,y,z+.045,.007,.002)
   }
   if(!only||only==='lamp'){
     const enamel=0x516438
@@ -240,7 +284,7 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
   if(!only){
     // Microphone lead terminates behind the receiver. Lamp cord descends
     // through the gap between desktop and rear wall.
-    pipe(black,.005,[.574,1.545,-4.156],[.698,1.526,-4.151],[.788,1.526,-4.241],[.58,1.526,-4.453],[.39,1.55,-4.50])
+    pipe(black,.005,[.635,1.531,-4.139],[.698,1.526,-4.151],[.788,1.526,-4.241],[.58,1.526,-4.453],[.39,1.55,-4.50])
     pipe(iron,.005,[1.06,1.546,-4.265],[1.098,1.526,-4.46],[1.068,1.528,-4.62],[1.184,1.549,-4.653],[1.253,1.441,-4.683],[1.3,1.61,-4.705],[1.33,2.08,-4.70])
   }
   if(!only||only==='journal'){
@@ -481,7 +525,11 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
       add(new T.OctahedronGeometry(1).scale(.018,.004,.046*rnd()+.017).rotateY(6*rnd()).translate(x,.745,z),i%3?0x765221:0xad8041)
     }
   }
-  const mesh=new T.Mesh(mergeGeometries(fixed),material)
+  const shell=mergeGeometries(fixed)
+  // Reuse vertices along the curved rails and ribs. Finish, normal and
+  // UV boundaries remain split for the portable station atlas.
+  const detailed=!only||['chair','desk','microphone'].includes(only)
+  const mesh=new T.Mesh(detailed?mergeVertices(shell,1e-6):shell,material)
   mesh.name='Station | Room and furniture'
   room.add(mesh)
   return room

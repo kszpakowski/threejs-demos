@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
-import {rootBoulders} from './cenoteStone.js'
+import {rootBoulders,rootCollar} from './cenoteStone.js'
 import {bedLevel,rootStones,cenoteShots,origin,cenoteDistance} from './cenoteLayout.js'
 import {terraceBanks} from './terraceBanks.js'
 import {canopy} from './wreckForest.js'
@@ -11,7 +11,7 @@ import {batch} from '../instances.js'
 
 // Sample actual displaced triangles in chamber coordinates. A central
 // overlap plus nearby bearings rules out a single point of contact.
-const stones=rootBoulders(new T.Texture())
+const stones=rootBoulders()
 const footing=stones.getObjectByName('Submerged limestone footing')
 assert(footing)
 stones.updateMatrixWorld()
@@ -31,6 +31,26 @@ for(const [x,,z] of rootStones){
   }
   assert(overlap>.035,'Unsupported stone at '+[x,z]+', overlap '+overlap)
   console.log('Minimum sampled overlap (m)',x,z,overlap)
+}
+
+// Probe the three merged atlas shells independently. Each root crosses
+// the upper shoulder above the surface before entering the lower face.
+for(const [index,stone] of rootStones.entries()){
+  const center=new T.Vector3(...stone)
+  for(const turn of [.07,.34,.62,.85]){
+    const path=rootCollar(stones,index,turn)
+    assert(path.length>20)
+    const clearance=point=>{
+      const dir=point.clone().sub(center).normalize()
+      ray.set(center.clone().addScaledVector(dir,2),dir.negate())
+      const hit=ray.intersectObject(stones,false).find(h=>
+        Math.floor(h.faceIndex*3*rootStones.length/stones.geometry.index.count)===index)
+      assert(hit)
+      return center.distanceTo(point)-center.distanceTo(hit.point)
+    }
+    for(const point of path.slice(0,-9))assert(clearance(point)>-.001,'Buried root shoulder')
+    assert(clearance(path.at(-1))<0,'Root tip must enter the stone')
+  }
 }
 
 // Keep the composition of the square references across future framing edits.

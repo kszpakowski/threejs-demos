@@ -14,50 +14,29 @@ export const rootStones=[
 const field=new ImprovedNoise()
 const {smoothstep}=T.MathUtils
 
-// Keep the coarse shoreline instances separate. Only the three stones seen
-// through the hanging roots need centimetre-scale displacement.
-const n=144,h=92
+// The three foreground stones share a padded six-face mineral atlas.
+const steps=27
 export function cenoteBoulder(index=0){
   if(!Number.isInteger(index)||index<0||index>=rootStones.length)throw new RangeError('boulder index')
   const [cx,cy,cz,rx,ry,rz]=rootStones[index]
-  const geo=new T.SphereGeometry(1,n,h)
-  const {position,uv}=geo.attributes
-  const color=[]
-  for(let i=0;i<position.count;i++){
-    const x=position.getX(i),y=position.getY(i),z=position.getZ(i)
+  return mineralShell(steps,(x,y,z)=>{
     const noise=(s,stretch=1)=>field.noise(x*s+17*index,y*s*stretch+4,z*s+5)
-    const bulge=noise(1.63)
-    const layer=noise(3.2,1.18)
-    const chip=noise(9,1.3)
-    const pore=noise(27)
-    const vein=Math.abs(noise(3.3)+.19*chip)
-    const fissure=(1-smoothstep(vein,.01,.095))*smoothstep(layer,-.23,.33)
-    const pitted=smoothstep(noise(2.4),-.32,.4)
-    const r=1+.185*bulge+.046*layer+.026*chip+.013*pore*pitted-.036*fissure
-    const px=x*r*rx,py=y*r*ry,pz=z*r*rz
-    const level=cy+py+.055*x-.036*z
-    position.setXYZ(i,cx+px,level,cz+pz)
-    const damp=1-smoothstep(level+.085*chip,.025,.25)
-    const moss=damp*smoothstep(noise(5)+pore*.36,-.67,.22)
-    const value=(1+.34*layer+.26*chip+.25*pore)*(1-.59*fissure)*(1-.32*damp)
-    color.push(value*(1-.53*moss),value*(.96-.21*moss),value*(.86-.75*moss))
-    uv.setXY(i,uv.getX(i)*2,uv.getY(i))
-  }
-  geo.setAttribute('color',new T.Float32BufferAttribute(color,3))
-  geo.computeVertexNormals()
-  return weldSeam(geo,n,h)
-}
-
-// The UV seam duplicates each vertex. Average the two lighting normals.
-function weldSeam(geo,n,h){
-  const normals=geo.attributes.normal,a=new T.Vector3(),b=new T.Vector3()
-  for(let j=0;j<=h;j++){
-    const i=j*(n+1)
-    a.fromBufferAttribute(normals,i).add(b.fromBufferAttribute(normals,i+n)).normalize()
-    normals.setXYZ(i,a.x,a.y,a.z)
-    normals.setXYZ(i+n,a.x,a.y,a.z)
-  }
-  return geo
+    const warp=noise(2.5),chip=noise(8,1.3),pore=noise(21)
+    const plane=Math.max(.77,x+.26*z,-x+.14*y,.96*z-.19*x,-z-.12*x,
+      1.24*y-.24*x+.16*z,-1.23*y-.13*z,.86*x+.79*y-.53*z,-.62*x+.72*y+.77*z)
+    // Intersect a tilted bed with oblique joints and dissolve the shoulders.
+    const fault=Math.min(Math.abs((x+.4*z)/plane+.24+.11*warp),
+      Math.abs((z-.23*x)/plane-.38+.09*chip),Math.abs((y-.24*x)/plane-.15+.12*warp))
+    const joint=Math.exp(-21*fault)
+    const ledge=smoothstep((y-.24*x)/plane+.06*warp,.13,.21)
+    const cavities=smoothstep(noise(13,1.3)+.19*chip,.21,.56)
+    const erosion=.071*cavities+.043*(1-ledge)
+    const r=(.95+.13*warp+.056*chip+.031*pore-.19*joint-erosion)/plane
+    const level=cy+y*r*ry-.115*Math.max(0,-y)**3+.055*x-.036*z
+    const moss=(1-smoothstep(level+.14*chip+.08*warp,.03,.3))*smoothstep(noise(5)+pore*.36,-.49,.18)
+    const value=(1+.32*warp+.28*chip+.19*pore)*(1-.66*joint)*(1-.55*cavities)
+    return [cx+x*r*rx,level,cz+z*r*rz,value*(1-.66*moss),value*(.96-.42*moss),value*(.87-.7*moss)]
+  })
 }
 
 // A continuous, flared limestone footing. The top intersects all three
@@ -88,17 +67,40 @@ function outcrop(cx,cz,rx,rz,top){
 // Read the displaced mesh along a winding meridian, then bury the tip
 // inside the rock. The upper roots remain free to move above this collar.
 export function rootCollar(rocks,index,turn){
-  const {position,normal}=rocks.geometry.attributes
+  // Sample only this stone's triangles, even where adjacent stones overlap.
+  const g=rocks.geometry,p=g.attributes.position
+  const faces=12*steps*steps
+  const [x,y,z,rx,ry,rz]=rootStones[index]
+  const ray=new T.Ray(new T.Vector3(x,y,z)),a=new T.Vector3(),b=a.clone(),c=a.clone(),hit=a.clone()
   const path=[]
-  for(let row=4;row<=52;row+=4){
-    const u=turn+.036*Math.sin(row*.085+turn*11)
-    const col=Math.round((u-Math.floor(u))*n)
-    const k=(index*(h+1)+row)*(n+1)+col
-    const p=new T.Vector3().fromBufferAttribute(position,k)
-    const outward=new T.Vector3().fromBufferAttribute(normal,k)
-    path.push(p.addScaledVector(outward,row<44?.008:-.006*(row-44)))
+  for(let row=4;row<=52;row++){
+    const u=2*Math.PI*(turn+.036*Math.sin(row*.085+turn*11)),v=Math.PI*row/92
+    ray.direction.set(-rx*Math.cos(u)*Math.sin(v),ry*Math.cos(v),rz*Math.sin(u)*Math.sin(v)).normalize()
+    for(let i=index*faces*3;i<(index+1)*faces*3;i+=3){
+      a.fromBufferAttribute(p,g.index.getX(i))
+      b.fromBufferAttribute(p,g.index.getX(i+1))
+      c.fromBufferAttribute(p,g.index.getX(i+2))
+      if(!ray.intersectTriangle(a,b,c,false,hit))continue
+      path.push(hit.clone().sub(ray.origin))
+      break
+    }
   }
-  return path
+  if(path.length!==49)throw Error('Incomplete boulder contact path')
+  // Bridge narrow pits instead of following them below the neighbouring
+  // ridges. Smooth this support profile, then bury the last few rings.
+  const profile=path.map((point,i)=>{
+    const radius=point.length()
+    let support=radius
+    for(let j=Math.max(i-5,0);j<=Math.min(i+5,path.length-1);j++){
+      support=Math.max(support,path[j].length()-.003*(j-i)**2)
+    }
+    return support
+  })
+  return path.map((point,i)=>{
+    const left=profile[i-1]??profile[i],right=profile[i+1]??profile[i]
+    const radius=(left+2*profile[i]+right)/4
+    return point.setLength(radius+.012-.00125*Math.max(0,i-40)**2).add(ray.origin)
+  })
 }
 
 export function cenoteOutcrop(){

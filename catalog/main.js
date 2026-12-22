@@ -208,10 +208,10 @@ let saved=[]
 try{saved=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>typeof x==='string')}catch{}
 function decode(hash){
   const preset=JSON.parse(decodeURIComponent(hash))
-  if(![generatorVersion,'0.11.0','0.10.0','0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'].includes(preset.version)||!/^#[0-9a-f]{6}$/i.test(preset.options.color))throw Error('Preset')
+  if(![generatorVersion,'0.12.0','0.11.0','0.10.0','0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'].includes(preset.version)||!/^#[0-9a-f]{6}$/i.test(preset.options.color))throw Error('Preset')
   return modelPreset(preset.id,preset.options)
 }
-for(const version of ['0.11.0','0.10.0','0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'])try{
+for(const version of ['0.12.0','0.11.0','0.10.0','0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'])try{
   const prior=JSON.parse(localStorage.getItem('jungle-presets-'+version)||'[]')
   for(const entry of prior){
     const hash=encodeURIComponent(JSON.stringify(decode(entry)))

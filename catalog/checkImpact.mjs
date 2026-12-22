@@ -50,6 +50,13 @@ try{
     'terraces-a':[[8.44,9.81,-16.68],[6.9,9.1,-20.3],62],
     'terraces-c':[[9.1,7.77,-13.66],[9.73,7.19,-14.62],46]
   }
+  if(process.env.IMPACT_RADIO)Object.assign(lenses,{
+    'interior-a':[world(.38,1.58,-2.36).toArray(),world(-.3,1.2,-3.54).toArray(),54],
+    'interior-b':[world(.83,1.88,-3.56).toArray(),world(.558,1.72,-4.114).toArray(),43],
+    'cenote-c':[[-12.05,.58,-27.86],[-12.16,.22,-26.44],43],
+    'cenote-a':[[-12.68,1.18,-28.83],[-11.39,.28,-27.75],54],
+    'cenote-b':[[-13.65,1.6,-27.1],[-11,1.65,-27],57]
+  })
   const requested=process.argv.slice(2)
   for(const entry of requested.length?requested:['view-1','view-3','view-4','interior-a','interior-c','terraces-a','terraces-c','terraces-b:stone:700,1370,2090']){
     const [shot,action,times]=entry.split(':')

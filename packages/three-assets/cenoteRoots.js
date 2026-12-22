@@ -10,7 +10,17 @@ export function cenoteRoots(rand,rocks,rimPoint,looseRoots=14){
   function root(points,radius,loose){
     const curve=new T.CatmullRomCurve3(points)
     // Concentrate rings along the curved contact where the root turns.
-    const steps=points.length>10?144:64
+    const attached=points.length>10
+    const steps=attached?144:64
+    if(attached){
+      curve.arcLengthDivisions=720
+      // Allocate about half of the rings to the short final contact arc.
+      // Keep Frenet frames and centre samples on that same parameter.
+      const distance=t=>t*(1.9-.9*t)
+      const point=curve.getPointAt.bind(curve),tangent=curve.getTangentAt.bind(curve)
+      curve.getPointAt=(t,out)=>point(distance(t),out)
+      curve.getTangentAt=(t,out)=>tangent(distance(t),out)
+    }
     const tube=new T.TubeGeometry(curve,steps,radius,8,false)
     const {position,uv}=tube.attributes
     const colors=[],hue=.59+rand()*.83

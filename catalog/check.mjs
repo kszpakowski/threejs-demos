@@ -27,12 +27,21 @@ try{
   assert.equal(await page.locator('nav button').count(),Object.keys(models).length)
   await page.click('#quality summary')
   assert.equal(await page.locator('#breakdown div').count(),5)
-  await page.selectOption('#group','Radio equipment')
+  // The lowest-rated entries change after each review.
+  const buttons=page.locator('nav button[data-id]')
+  const scores=await buttons.evaluateAll(rows=>rows.map(row=>[row.dataset.id,Number(row.querySelector('small').textContent)]))
   await page.click('#work')
-  assert(await page.isHidden('[data-id=coil]'))
-  await page.click('[data-id=microphone]')
-  assert(Number(await page.textContent('#score'))<70)
-  assert.equal(await page.textContent('#finding'),reviews.microphone.note)
+  for(const [id,score] of scores){
+    const {photo,upper,lower}=reviews[id]
+    assert.equal(await page.isVisible('[data-id='+id+']'),score<70||photo<60||upper+lower<120,id)
+  }
+  const flagged=scores.find(([,score])=>score<70)
+  if(flagged){
+    const [id]=flagged
+    await page.selectOption('#group',groupFor[id])
+    await page.click('[data-id='+id+']')
+    assert.equal(await page.textContent('#finding'),reviews[id].note)
+  }
   await shot('quality')
   await page.fill('input[type=search]','fish')
   await page.selectOption('#group','Furniture')

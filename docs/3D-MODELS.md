@@ -123,7 +123,7 @@ Color uses sRGB. Height differences between neighboring pixels produce a linear 
 
 ## 8. Export quality
 
-For project quality work, start with [improve-model-quality](../.agents/skills/improve-model-quality/SKILL.md) and [audit-model-quality](../.agents/skills/audit-model-quality/SKILL.md). The [0.12 review](ASSET-REVIEW-0.12.md) follows [0.11](ASSET-REVIEW-0.11.md), [0.10](ASSET-REVIEW-0.10.md) and [0.9](ASSET-REVIEW-0.9.md) and records the current batch, per-round votes, photo sources and Jungle checks. Recompute the ranking before selecting another batch.
+For project quality work, start with [improve-model-quality](../.agents/skills/improve-model-quality/SKILL.md) and [audit-model-quality](../.agents/skills/audit-model-quality/SKILL.md). The [0.13 review](ASSET-REVIEW-0.13.md) follows [0.12](ASSET-REVIEW-0.12.md), [0.11](ASSET-REVIEW-0.11.md), [0.10](ASSET-REVIEW-0.10.md) and [0.9](ASSET-REVIEW-0.9.md) and records the current batch, per-round votes, photo sources and Jungle checks. Recompute the ranking before selecting another batch.
 
 Choose a collection in **All groups**. Search matches model names, group names and scientific names. **Needs work** lists models with a combined score below 70, photorealism or visual quality below 60, or a pending review. Within each group pending reviews come first, followed by the lowest scores. Card ratings always use the default preset.
 

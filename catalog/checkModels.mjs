@@ -5,16 +5,16 @@ import assert from 'node:assert/strict'
 
 // Full crown, pinnae and curved attachments have different silhouette costs.
 const budgets={
-  beachRock:2200,pebble:1450,chair:6300,toolbox:10100,chart:17300,coil:11700,steps:4600,web:12600,
+  beachRock:2200,pebble:1450,chair:2600,toolbox:10100,chart:17300,coil:11700,steps:4600,web:12600,
   pilotSeat:5500,yoke:8100,panel:91000,throttle:17500,engine:26000,wing:58000,
-  boulder:13500,outcrop:6500,pendant:2350,cenoteRoots:90000,
+  boulder:4800,outcrop:6500,pendant:2350,cenoteRoots:90000,
   cargo:4100,limestone:3200,stalactite:2400,looseRock:2200,bankTree:26500,log:6300,
   fish:4400,bat:5400,station:139000,door:10000,chest:22000,dish:13000,mast:23000,
-  desk:28000,transmitter:14000,recorder:14500,receiver:42500,microphone:9800,lamp:7800,
+  desk:28000,transmitter:14000,recorder:14500,receiver:42500,microphone:7000,lamp:7800,
   journal:1800,mug:5500,lockers:37500,cot:70000,sillVines:32000,fan:5600,wreck:571000,bridge:163000,
   palm:17500,fern:8600,broad:9000,heart:4900,monstera:3700,nest:3000,
   heliconia:3700,ceiba:11400,trunk:2600,
-  shrub:4800,forest:4700,vine:3300,roots:4400,groundRoot:3300,epiphyte:4200,moss:12000,shelf:5700,litter:3500,fallen:2400}
+  shrub:4800,forest:7200,vine:3300,roots:6400,groundRoot:3300,epiphyte:4200,moss:12000,shelf:5700,litter:3500,fallen:2400}
 for(const [id,{params}] of Object.entries(models)){
   const signature=model=>{
     model.updateMatrixWorld(true)
@@ -59,6 +59,22 @@ for(const [id,{params}] of Object.entries(models)){
     }
     disposeModel(model)
   }
+}
+// Silhouette regressions from the default reference poses. These coarse
+// guards complement visual checks of the individual openings and forks.
+for(const id of ['forest','roots','chair','microphone','boulder']){
+  const model=createModel(id)
+  const size=new Box3().setFromObject(model,true).getSize(new Vector3())
+  if(id==='forest')assert(size.x>1.2*size.y&&size.z>size.y,'Crown spread')
+  if(id==='roots')assert(size.z>.17*size.y&&size.x>.42*size.y,'Aerial root depth')
+  if(id==='chair'){
+    assert(size.y>1.9*size.x&&size.y<2.3*size.x,'Bentwood proportions')
+    const seat=model.getObjectsByProperty("isMesh",true).find(part=>part.material.alphaTest)
+    assert(seat&&seat.material.map.image.data.some((v,i)=>i%4===3&&!v),'Open cane')
+  }
+  if(id==='microphone')assert(size.y>2*size.x&&size.y<2.5*size.x,'Desk stand aspect')
+  if(id==='boulder')assert(size.x>1.25*size.y,'Limestone bedding')
+  disposeModel(model)
 }
 assert.throws(()=>createModel('heliconia',{flowers:5.5}),RangeError)
 

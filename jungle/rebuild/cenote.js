@@ -232,7 +232,7 @@ export function cenote(actions,edge,limestone){
   }).material=shoreStone
   // Keep the original roof scatter independent of the beach.
   seed=1073599108
-  const rocks=rootBoulders(limestone)
+  const rocks=rootBoulders()
   group.add(rocks)
   // Retain the two former instance samples per rock for downstream families.
   for(let i=0;i<6;i++)rand()

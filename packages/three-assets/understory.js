@@ -48,63 +48,149 @@ export function grow(group,id,c,mesh){
     m.position.copy(base)
     return m
   }
-  if(id==='forest'||id==='shrub'){
-    const tree=id==='forest'
-    const axis=stem([vec(),vec((c.lean||0)*0.26,h*0.52,0),vec(c.lean||0,h,0)],h*(tree?0.022:0.013),h*0.003,0xa68764,14)
+  if(id==='forest'){
+    // A fluted base supports low scaffold limbs, then finer forks reach
+    // separate islands of foliage. The crown broadens below the apex.
+    const axis=new T.CatmullRomCurve3([vec(),vec(.018*h,.19*h,-.014*h),
+      vec(c.lean*.38,.41*h,.013*h),vec(c.lean,.64*h,0)])
+    const trunk=tube(axis,h*.045,h*.014,18,24)
+    const p=trunk.attributes.position
+    for(let i=0;i<p.count;i++){
+      const t=Math.floor(i/25)/18,a=i%25*PI/12
+      const flare=(1-t)**10*(.21+(1.35+.48*sin(3*a))*Math.max(0,cos(5*a+.6*sin(3*a)+1.4*t))**3)
+      const center=axis.getPointAt(t)
+      const v=vec().fromBufferAttribute(p,i).sub(center).multiplyScalar(1+flare+.053*cos(7*a+4*t)).add(center)
+      p.setXYZ(i,v.x,t?v.y:0,v.z)
+    }
+    // Tile bark along the growth direction rather than around the tube.
+    for(let i=0;i<p.count;i++)trunk.attributes.uv.setXY(i,i%25/24,Math.floor(i/25)/6)
+    trunk.computeVertexNormals()
+    mesh(group,trunk,0x92755a,surface('bark'))
+    for(let i=0;i<branches;i++){
+      const t=i/(branches-1),a=i*2.4+.68*rand(i)
+      const start=axis.getPointAt(.37+.63*t)
+      const reach=h*c.width*(.72-.57*t*t)*(.75+.4*rand(i,1))
+      const tip=radial(a,reach,h*(.66+.26*t+.108*rand(i,2))).add(vec(c.lean,0,0))
+      const limb=stem([start,start.clone().lerp(tip,.29).add(radial(a+1.3,h*.045,h*.065)),
+        start.clone().lerp(tip,.69).add(radial(a-.9,h*.04,h*.014)),tip],h*(.022-.012*t),.003*h,0x92755a,10)
+      for(let j=0;j<6;j++){
+        const k=i*7+j,side=j%2?1:-1
+        const base=limb.getPointAt(.44+.1*j+.05*rand(k,24))
+        const yaw=a+side*(.66+rand(k,6))
+        const end=base.clone().add(radial(yaw,h*c.width*(.13+.1*rand(k,7)),h*(.073+.102*rand(k,9))))
+        stem([base,base.clone().lerp(end,.51).add(radial(a+.4,h*.036,h*.026)),end],
+          .008*h,.0013*h,0x907354,5)
+        // Vary secondary fans while keeping each spray on a real twig.
+        const fans=rand(k,26)>.72?2:3
+        for(let m=0;m<fans;m++){
+          const size=h*(.165+.21*rand(k,m+12))
+          const g=new T.PlaneGeometry(size,size*.86,3,3)
+          const q=g.attributes.position
+          for(let u=0;u<q.count;u++)q.setZ(u,-.91*(q.getX(u)**2+q.getY(u)**2)/size)
+          g.computeVertexNormals()
+          const spray=mesh(group,g,tint(k*3+m),{...surface('sprig'),alphaTest:.42})
+          if(m===2&&j%2){
+            const offset=end.clone().add(radial(yaw+1.6,h*.086,h*(rand(k,32)-.36)*.09))
+            stem([end,end.clone().lerp(offset,.51).add(vec(0,.01*h,0)),offset],h*.002,h*.00041,0x92755a,3)
+            spray.position.copy(offset)
+          }else spray.position.copy(end)
+          spray.rotation.set(-1.27+.54*sin(m*2+i),yaw+2.18*m,.31*cos(k),'YXZ')
+        }
+      }
+    }
+  }else if(id==='shrub'){
+    const axis=stem([vec(),vec(0,h*.52,0),vec(0,h,0)],h*.013,h*.003,0xa68764,14)
     for(let i=0;i<branches;i++){
       const a=i*2.4+rand(i)*0.45,t=i/(branches-1)
-      const base=axis.getPointAt((tree?0.58:0.13)*(1-t)+t)
-      const reach=h*(tree?0.32*c.width:0.42)*(1.07-0.42*t)*(0.8+0.35*rand(i,1))
-      const tip=base.clone().add(radial(a,reach,h*(0.1+(1-t)*(tree?0.13:0.56))))
-      const branch=stem([base,base.clone().lerp(tip,0.5).add(radial(a+1.4,h*0.031,-0.05*h)),tip],h*0.009,h*0.002,0x927c43)
-      if(tree){
-        for(let j=0;j<4;j++){
-          const angle=a+1.54*(j-1.5)
-          const joint=branch.getPointAt(0.43+0.15*j)
-          const end=joint.clone().add(radial(angle,h*0.11,h*(0.05+0.065*rand(i,j+5))))
-          stem([joint,joint.clone().lerp(end,0.6),end],h*0.003,h*0.001,0x9a7354,4)
-          for(let k=0;k<3;k++){
-            const g=new T.PlaneGeometry(h*0.38,h*0.33,4,3)
-            const p=g.attributes.position
-            for(let u=0;u<p.count;u++)p.setZ(u,-1.7*(p.getX(u)**2+p.getY(u)**2)/h)
-            g.computeVertexNormals()
-            const m=mesh(group,g,tint(13*i+j*3+k),{...surface('sprig'),alphaTest:0.42})
-            m.position.copy(end)
-            m.rotation.set(-1.35+0.8*sin(k*2+i),angle+2.18*k,0.29*cos(i+j),'YXZ')
-          }
-        }
-      }else{
-        for(let j=0;j<c.blades;j++){
-          const n=i*15+j
-          blade(branch.getPointAt(0.25+0.74*j/c.blades),a+(j%2?1:-1)*(0.7+rand(n)),h*(0.22+0.16*rand(n,8)),0.34+0.53*rand(n,7),1.46,n)
-        }
+      const base=axis.getPointAt(.13*(1-t)+t)
+      const reach=h*.42*(1.07-.42*t)*(.8+.35*rand(i,1))
+      const tip=base.clone().add(radial(a,reach,h*(.1+(1-t)*.56)))
+      const branch=stem([base,base.clone().lerp(tip,.5).add(radial(a+1.4,h*.031,-.05*h)),tip],h*.009,h*.002,0x927c43)
+      for(let j=0;j<c.blades;j++){
+        const n=i*15+j
+        blade(branch.getPointAt(0.25+0.74*j/c.blades),a+(j%2?1:-1)*(0.7+rand(n)),h*(0.22+0.16*rand(n,8)),0.34+0.53*rand(n,7),1.46,n)
       }
     }
     for(let i=0;i<(c.spikes??0);i++){
       const a=2.4*i,b=axis.getPointAt(1-0.035*i)
       stem([b,b.clone().add(radial(a,h*0.06,h*0.18)),b.clone().add(radial(a,h*0.17,h*0.12))],h*0.008,h*0.003,0xd4c57b,9,'sheath')
     }
-  }else if(id==='roots'||id==='vine'){
-    const vine=id==='vine'
-    for(let i=0;i<(vine?1:c.strands);i++){
-      const a=2.4*i+rand(i),scale=vine?1:0.49+0.51*rand(i,1)
-      const points=Array.from({length:15},(_,j)=>{
-        const t=j/14
-        return radial(a+5*t,l*(vine?c.sway*0.4:0.025*c.tangle)*sin(t*5),
-          -t*l*scale).add(vec(vine?0:l*0.42*(rand(i,2)-0.5),0,0))
+  }else if(id==='roots'){
+    // A few thick leaders and their finer companions share emergence sites.
+    const clusters=Math.ceil(c.strands/3),leaders=[]
+    // A woody parent arches into the mounting plane at both ends.
+    // Sample its centreline for all primary junctions, including low knots.
+    const host=new T.CatmullRomCurve3([
+      vec(-.247*l,0,-.058*l),vec(-.191*l,-.043*l,-.06*l),
+      vec(-.06*l,-.08*l,.022*l),vec(.071*l,-.054*l,.047*l),
+      vec(.21*l,-.034*l,-.026*l),vec(.245*l,0,-.05*l)])
+    const wood=tube(host,.033*l,.019*l,30,10)
+    const hostPoints=wood.attributes.position
+    for(let i=0;i<hostPoints.count;i++){
+      const row=Math.floor(i/11),u=i%11/10,center=host.getPointAt(row/30)
+      const v=vec().fromBufferAttribute(hostPoints,i).sub(center)
+        .multiplyScalar(1+.12*sin(6*PI*u+row*.27)+.085*cos(row*1.78)).add(center)
+      hostPoints.setXYZ(i,v.x,row===0||row===30?0:Math.min(v.y,-.002*l),v.z)
+      wood.attributes.uv.setXY(i,u,row/10)
+    }
+    wood.computeVertexNormals()
+    mesh(group,wood,tint(15),surface('bark'))
+    for(let i=0;i<c.strands;i++){
+      const k=i%clusters,rank=Math.floor(i/clusters)
+      const a=k*2.4+rand(k),phase=rank*2.13+a
+      const anchor=host.getPointAt(.125+.76*(k+.3+.38*rand(k,2))/clusters)
+      const length=l*(rank?.29+.49*rand(i,1):.64+.29*rand(i,1))
+      const radius=l*(rank?.002+.004*rand(i,5):.009+.01*rand(i,5))
+      // Curved emergence from a common knot, with satellites branching
+      // lower on the leader rather than terminating on a horizontal cut.
+      const origin=rank?leaders[k].getPointAt(.035+.23*rand(i,41)):anchor
+      const points=Array.from({length:14},(_,j)=>{
+        const t=j/13
+        const drift=radial(a,l*.066*c.tangle*t,-t*length)
+        const curl=radial(phase+c.tangle*t*6,l*(.012+rank*.006)*(.74+.26*cos(7*t)),0)
+        const spread=c.tangle*(1-Math.exp(-13*t))
+        const bow=radial(phase+.54,l*(.035+.034*rand(i,28))*spread*(1-t),0)
+        return origin.clone().add(drift).addScaledVector(curl,spread).add(bow)
+          .add(radial(phase+2*j,l*.0042*spread,0))
       })
-      const axis=stem(points,l*(vine?0.007:0.003+0.009*rand(i,5)),l*0.001,vine?0x859343:tint(i),22)
-      if(vine)for(let j=0;j<count;j++){
-        const yaw=(j%2?1:-1)*(0.72+rand(j,5))
-        const b=axis.getPointAt((j+0.15)/count)
-        const tip=b.clone().add(radial(yaw,0.069*l,-0.044*l))
-        stem([b,b.clone().lerp(tip,0.45),tip],0.003*l,0.001*l,0x88aa46,3)
-        blade(tip,yaw,l*(0.125+0.12*rand(j)),-0.64,0.9,j,'heart')
+      const axis=new T.CatmullRomCurve3(points)
+      if(!rank)leaders.push(axis)
+      const root=tube(axis,radius,radius*.045,24,7)
+      const {position,uv}=root.attributes
+      for(let j=0;j<=24;j++){
+        const t=j/24,center=axis.getPointAt(t)
+        for(let side=0;side<=7;side++){
+          const n=j*8+side
+          const ripple=1+.096*sin(6*PI*side/7+8*t)+.06*cos(31*t+a)
+          const v=vec().fromBufferAttribute(position,n).sub(center)
+            .multiplyScalar(ripple*(1+.37*(1-t)**9)).add(center)
+          position.setXYZ(n,v.x,Math.min(v.y,0),v.z)
+          uv.setXY(n,side/7*.19,t*3.5)
+        }
       }
-      else for(let j=0;j<4;j++){
-        const b=axis.getPointAt(0.29+0.16*j)
-        stem([b,b.clone().add(radial(a+j,l*0.019,-0.064*l)),b.clone().add(radial(a+j,l*0.032,-0.155*l))],0.0025*l,0.00015*l,tint(i+j),5)
+      root.computeVertexNormals()
+      mesh(group,root,tint(i),surface('bark'))
+      for(let j=0;j<(rank?3:7);j++){
+        const n=i*11+j,t=.05+.69*rand(n,17)
+        const b=axis.getPointAt(t),yaw=a+j*2.4
+        const end=b.clone().add(radial(yaw,l*(.009+.038*rand(n,18)),-length*(.08+.31*rand(n,11))))
+        stem([b,b.clone().lerp(end,.31).add(radial(yaw+.8,l*.012,0)),
+          b.clone().lerp(end,.72).add(radial(yaw-1,l*.009,0)),end],
+          radius*(.15+.18*rand(n,13)),l*.00023,tint(i+j),7)
       }
+    }
+  }else if(id==='vine'){
+    const points=Array.from({length:15},(_,j)=>{
+      const t=j/14
+      return radial(rand(0)+5*t,l*c.sway*.4*sin(t*5),-t*l)
+    })
+    const axis=stem(points,l*.007,l*.001,0x859343,22)
+    for(let j=0;j<count;j++){
+      const yaw=(j%2?1:-1)*(0.72+rand(j,5))
+      const b=axis.getPointAt((j+0.15)/count)
+      const tip=b.clone().add(radial(yaw,0.069*l,-0.044*l))
+      stem([b,b.clone().lerp(tip,0.45),tip],0.003*l,0.001*l,0x88aa46,3)
+      blade(tip,yaw,l*(0.125+0.12*rand(j)),-0.64,0.9,j,'heart')
     }
   }else if(id==='groundRoot'){
     // Sample all forks on their parent curve, including the low feeder roots.

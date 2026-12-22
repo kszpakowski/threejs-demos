@@ -12,6 +12,22 @@ function blade(kind,u,t,windows){
   const x=abs(u),side=Math.sign(u)
   const wave=sin(59*t+3*u)+0.4*sin(127*t+u)
   const grain=sin(173*u+14*cos(98*t))*sin(331*t+sin(76*u))
+  if(kind==='grille'){
+    const warp=sin(PI*(48*u+124*t)),weft=sin(PI*(48*u-124*t))
+    const z=max(warp**6,weft**6)
+    const c=.065+.47*z+.034*grain
+    return [c,c,c,true,z*.75]
+  }
+  if(kind==='cane'){
+    // Crossing cane strips bound octagonal perforations in a single mask.
+    const a=PI*u*15,b=PI*t*30
+    const band=(phase,w)=>max(0,1-(sin(phase)/w)**2)
+    const warp=band(a,.38),weft=band(b,.38)
+    const diagonal=max(band(a+b+PI/2,.32),band(a-b+PI/2,.32))
+    const z=max(warp,weft,diagonal*.74)
+    const c=.48+.32*z+.06*sin(3*a+5*b)+.04*grain
+    return [c,c*.9,c*.76,z>0,z*.8]
+  }
   if(kind==='litter'){
     const vein=bell(61*x)+.7*bell(10*sin(26*t-6*x+.64*u))
     const rot=sin(21*u+6*sin(13*t))*.38+cos(41*t+sin(7*u))*.28+grain*.29

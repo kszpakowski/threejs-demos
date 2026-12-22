@@ -97,7 +97,7 @@ export function buildJungleModel(root,id,config){
   }else if(id==='boulder'||id==='outcrop'||id==='pendant'){
     const geometry=id==='outcrop'?cenoteOutcrop():id==='boulder'?cenoteBoulder(config.variant):
       pendant(config.variant).scale(.25,.25*config.aspect,.25)
-    local.add(new T.Mesh(geometry,id==='outcrop'?detailMaterial('karst',{vertexColors:true}):id==='pendant'?detailMaterial('flowstone',{vertexColors:true,side:T.DoubleSide}):material('calcite')))
+    local.add(new T.Mesh(geometry,id!=='pendant'?detailMaterial('karst',{vertexColors:true}):detailMaterial('flowstone',{vertexColors:true,side:T.DoubleSide})))
   }else if(id==='cenoteRoots'){
     const rocks=new T.Mesh(mergeGeometries(rootStones.map((_,i)=>cenoteBoulder(i))),material('calcite'))
     let i=0

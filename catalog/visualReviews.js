@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.12.0'
+export const reviewVersion='0.13.0'
 export const reviews={
   palm:{photo:75,upper:81,lower:81,note:'Drooping leaflets and a shaggy crown read well. Taper the blunt trunk base into roots.'},
   fern:{photo:72,upper:77,lower:77,note:'Vary the repeated rounded leaflet pairs along the arching fronds.'},
@@ -13,9 +13,9 @@ export const reviews={
   trunk:{photo:57,upper:68,lower:72,note:'Reduce stretched bark streaks and blend the pointed buttress ends into the ground.'},
   butterfly:{photo:86,upper:89,lower:88,note:'Open taper, folded overlap and eyespot order match the photos. Thin the ventral bands and soften the jointed legs.'},
   shrub:{photo:61,upper:61,lower:61,note:'Break up the parallel surface lines across the broad blades.'},
-  forest:{photo:58,upper:61,lower:58,note:'Taper the pole-like trunk and vary the symmetric lower forks.'},
+  forest:{photo:80,upper:85,lower:86,note:'Varied crown lobes reveal the spreading fork structure. Some outer limbs remain straight.'},
   vine:{photo:64,upper:64,lower:68,note:'Vary leaf spacing and the predictable alternating bends of the stem.'},
-  roots:{photo:59,upper:56,lower:70,note:'Add fine branching and surface fibers to the smooth wire-like strands.'},
+  roots:{photo:78,upper:85,lower:85,note:'A shared parent branch supports the hanging clusters. Bury its ends in the host.'},
   groundRoot:{photo:77,upper:89,lower:90,note:'The grounded base and fine forks read well. Vary the taper of the remaining sharp feeder tips.'},
   epiphyte:{photo:68,upper:74,lower:72,note:'Smooth the angular red center and pointed green blade outlines.'},
   moss:{photo:75,upper:88,lower:90,note:'Leaning capsules and lighter shoots resolve the dark gaps. Vary the repeating fan shapes in close-ups.'},
@@ -33,7 +33,7 @@ export const reviews={
   transmitter:{photo:59,upper:60,lower:66,note:'Differentiate the three repeating panels with control markings and varied wear.'},
   recorder:{photo:61,upper:62,lower:65,note:'Offset reel rotation and detail the smooth tape mechanism.'},
   receiver:{photo:79,upper:82,lower:82,note:'Scales and knurled controls hold up close. Reduce oversized bumps on the rear casing.'},
-  microphone:{photo:49,upper:60,lower:68,note:'Recess the projecting grille bars and add fine mesh behind them.'},
+  microphone:{photo:81,upper:86,lower:86,note:'Wrapped mesh grille and pivot hold up. The desk cable now seats at the rim.'},
   lamp:{photo:64,upper:69,lower:72,note:'Detail the solid elbow joint and the attachment to the base.'},
   journal:{photo:65,upper:78,lower:83,note:'Loosen the regular writing and separate the rigid page edges.'},
   mug:{photo:57,upper:61,lower:65,note:'Fix the vertical seam and vary the cloudy finish around the rim.'},
@@ -46,7 +46,7 @@ export const reviews={
   bridge:{photo:70,upper:78,lower:78,note:'The sag and ropes read well. Vary plank spacing and the straight underside supports.'},
   limestone:{photo:80,upper:88,lower:83,note:'Slab split and pits read well. Vary the looping hairline fractures and add depth to cavities.'},
   stalactite:{photo:82,upper:80,lower:82,note:'Rounded shoulders and secondary flows match the profile. Soften the small tips and vary the streaks.'},
-  chair:{photo:53,upper:66,lower:66,note:'Round the faceted seat rim and bring out the weave.'},
+  chair:{photo:83,upper:88,lower:89,note:'Separate bentwood hoops, inset cane and raised ring hold from both sides.'},
   toolbox:{photo:79,upper:91,lower:91,note:'Credible lid ribs and clasp. Refine the soft enamel mottling and vary wear on the pair.'},
   chart:{photo:74,upper:79,lower:80,note:'The river and stains read well. Thin and roughen the perfectly straight paper edges.'},
   coil:{photo:87,upper:87,lower:87,note:'Loose tails and ribbed plugs frame a dense hanging bundle. Inner loops merge at distance.'},
@@ -60,7 +60,7 @@ export const reviews={
   wing:{photo:57,upper:70,lower:67,note:'Shape the blunt end and vary the regular seams on the smooth wing skin.'},
   beachRock:{photo:82,upper:89,lower:84,note:'Rounded water-worn profile. Reduce the cloudy pigment on polished faces.'},
   pebble:{photo:88,upper:91,lower:89,note:'The flattened grain and vein work well. Check the smaller texture pinch underneath.'},
-  boulder:{photo:58,upper:55,lower:61,note:'Reduce texture pinching at the crown and sharpen the lower moss patches.'},
+  boulder:{photo:78,upper:84,lower:85,note:'Chipped sloping beds hold up in profile. The roots follow both ledges. Some edges remain soft.'},
   outcrop:{photo:79,upper:86,lower:82,note:'Basal spikes resolved and pitting reads at scale. Sharpen the rounded crests and deepen the joints.'},
   pendant:{photo:75,upper:87,lower:85,note:'The cap is closed. Soften the angular ceiling rim and texture distortion on the flutes.'},
   cenoteRoots:{photo:60,upper:67,lower:73,note:'Blend the cut root tops into their support and reduce pinching on the stones.'},
