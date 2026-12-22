@@ -109,11 +109,27 @@ export function gravelDrift(){
 
 // Return the open passage onto an outer weathered surface, preserving
 // every inner vertex. In Jungle this face is buried behind the cave wall.
-export function passageBack(inner){
+export function passageBack(inner,depth=36){
   const {position:p}=inner.attributes
-  const outside=grid(240,36,(i,j)=>{
+  const outside=grid(240,depth,(i,j)=>{
     const k=j*241+i,a=PI*i/240
     const x=p.getX(k),y=p.getY(k),z=p.getZ(k)
+    if(depth>36){
+      // Build the exterior along the bend, independently of the inner
+      // runnels. Continuous oblique bedding replaces the radial folds.
+      const t=j/depth
+      const center=-3.64-1.42*t*t
+      const block=v=>Math.sign(v)*abs(v)**.58
+      const u=center-(5.27-1.19*t)*block(cos(a))
+      const v=-1.57+(7.54-1.37*t)*block(sin(a))
+      const w=-3.82-6.46*t+.26*sin(a*3.1)
+      const seam=noise(u*.68+.24*v,w*.72)
+      const level=v+.21*w+.24*seam
+      const bed=noise(u*.55+w*.28,level*1.83)
+      const fault=Math.exp(-10*abs(bed+.05))
+      const r=.62*seam+.22*Math.tanh(7*bed)-.21*fault+.15*noise(4*u+w,3*v)
+      return [u-r*cos(a),v+r*sin(a),w+.18*seam,.61*u,.51*v,.8+.24*seam-.36*fault]
+    }
     const width=.48+.34*noise(x*.87,z)+.15*noise(y*4,z*3)
     return [x-width*cos(a),y+width*sin(a),z,.63*(x+z),.61*(y+.43*z),.67+.34*noise(x,y)]
   })
@@ -121,9 +137,9 @@ export function passageBack(inner){
   outside.computeVertexNormals()
   const edge=[]
   for(let i=0;i<240;i++)edge.push(i)
-  for(let j=0;j<36;j++)edge.push(j*241+240)
-  for(let i=240;i>0;i--)edge.push(36*241+i)
-  for(let j=36;j>0;j--)edge.push(j*241)
+  for(let j=0;j<depth;j++)edge.push(j*241+240)
+  for(let i=240;i>0;i--)edge.push(depth*241+i)
+  for(let j=depth;j>0;j--)edge.push(j*241)
   const rim=grid(edge.length,5,(i,j)=>{
     const k=edge[i%edge.length],t=j/5
     const q=new T.Vector3().fromBufferAttribute(p,k)
@@ -180,4 +196,15 @@ export function mineralUV(geo){
     for(let j=i;j<i+3;j++)uv.setXY(j,.87*position.getComponent(j,(skip+1)%3),.87*position.getComponent(j,(skip+2)%3))
   }
   return mergeVertices(g,1e-6)
+}
+
+// Export the entrance through the first bend. The installed vault continues
+// through the surveyed downstream joint to the separate passage.
+export function vaultMouth(shell){
+  const depth=76,{position:p,color}=shell.attributes
+  const face=grid(240,depth,(i,j)=>{
+    const k=(j+12)*241+i
+    return [p.getX(k),p.getY(k),p.getZ(k),i/40,j/20,color.getY(k)]
+  })
+  return mineralUV(mergeGeometries([face,passageBack(face,depth)]))
 }

@@ -27,7 +27,10 @@ function slope(x,z,cenoteDistance){
     *(1.28+0.76*Math.sin(0.82*d+x*0.49)+0.6*Math.cos(d*0.36-x))
   const rootShelf=smooth(x,9.14,10.24)*Math.exp(-((d-16.2)**2)/4.3)
   const buttress=smooth(x,9.62,10.42)*Math.exp(-((d-14.86)**2)/1.28)
-  const original=level+0.93*rootShelf+0.57*buttress+ridge+shoulder+Math.max(-2.2,rise*(rise<0?1.58:0.89))
+  const bedding=noise.noise(x*.73,d*.42,2.1)
+  const strata=.17*Math.tanh(6*(bedding+.29*folds))+.12*noise.noise(x*2.7,d*2.1,4)
+  const exposed=smooth(rise,.08,1.02)*(1-smooth(rise,3,5))*(1-smooth(rootShelf,.1,.79))
+  const original=strata*exposed+level+0.93*rootShelf+0.57*buttress+ridge+shoulder+Math.max(-2.2,rise*(rise<0?1.58:0.89))
     +folds*(0.39+smooth(rise,0,2.4))-5.8*(1-smooth(d,9.5,10.68))
   // Keep the western shoulder and its planting above the cenote vault.
   const cut=smooth(cenoteDistance(x,z),10.5,14)*smooth(d,22,23.5)

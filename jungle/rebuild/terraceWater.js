@@ -47,7 +47,7 @@ const sheetShader=/* glsl */`
   float stripe=meshUV.x+.06*(churn-.5)+.028*sin(6.*v);
   float split=(1.-smoothstep(.012,.097,abs(stripe-.31)))
     *smoothstep(.17,.61,foot)*step(6.5,level);
-  float grooves=sin(worldPoint.x*31.+.82*churn+1.5*thread+2.*foot);
+  float grooves=sin(worldPoint.x*31.+1.46*churn+2.7*thread+2.*foot+.64*lace);
   float fracture=smoothstep(.35,.91,grooves)*smoothstep(.05,.4,foot)*(1.-step(6.5,level));
   float notch=1.-smoothstep(.035,.18,abs(stripe-.64+.056*churn));
   float part=notch*(1.-smoothstep(.39,.66,abs(worldPoint.x-5.12)))*smoothstep(.02,.23,foot);
@@ -55,6 +55,7 @@ const sheetShader=/* glsl */`
   foam=mix(foam*(1.-.36*smoothstep(.47,.74,foot)*(1.-step(6.5,level))),.63+.42*bead,hit);
   float gaps=smoothstep(.24,.47,thread+.29*(fil-.5));
   foam*=mix(.45,1.,gaps)*(.74+.51*churn);
+  border*=mix(1.,.51+.49*smoothstep(.15,.55,lace+.36*(fil-.5)),feed*(1.-hit));
   float narrow=1.-smoothstep(.18,.58,abs(worldPoint.x-7.16));
   foam*=1.-.47*narrow*(1.-step(6.5,level));
   foam=mix(foam,1.,.52*surge);
@@ -248,11 +249,17 @@ export function terraceWater(group,actions){
   applyTexture(stones.finish().material,'wet-cobbles',`
     float strata=texture(noiseVolume,worldPoint*1.83).r;
     float sand=texture(noiseVolume,worldPoint*6.4).r;
-    vec4 fleck=texture(gravelTile,worldPoint.xz*2.35+worldPoint.y*.62);
+    vec3 weights=pow(abs(inverseTransformDirection(normal,viewMatrix)),vec3(4.));
+    weights/=max(dot(weights,vec3(1.)),.001);
+    vec4 fleck=texture(gravelTile,worldPoint.yz*2.35)*weights.x
+      +texture(gravelTile,worldPoint.xz*2.35)*weights.y
+      +texture(gravelTile,worldPoint.xy*2.35)*weights.z;
     float up=inverseTransformDirection(normal,viewMatrix).y;
     diffuseColor.rgb*=vec3(1.,.96,.81)*(.13+.73*strata+.83*sand)*(.51+.87*fleck.a);
-    diffuseColor.rgb+=fleck.rgb*.09;
-    diffuseColor.rgb*=.57+.43*max(up,0.);
+    float vein=abs(sin(dot(worldPoint,vec3(7.7,22.,-4.1))+1.68*strata+.49*sand));
+    diffuseColor.rgb+=fleck.rgb*.09+vec3(.086,.078,.058)*(1.-smoothstep(.01,.17,vein));
+    diffuseColor.rgb*=.84+.37*smoothstep(.22,.74,strata);
+    diffuseColor.rgb*=.38+.69*smoothstep(-.28,.8,up);
     roughnessFactor=.28+.38*strata;
   `,'uniform sampler2D gravelTile;',sediment)
   const bank=limestone(group,84)
@@ -277,7 +284,8 @@ export function terraceWater(group,actions){
   }
   bank.finish()
   const pools=water(group,pair(false),'terrace-pools',poolShader,1,events)
-  water(group,mergeGeometries(spills.map(curtain)),'terrace-spills',sheetShader,2,events)
+  // The animated shader opens the gaps on a continuous film.
+  water(group,mergeGeometries(spills.map((spill,i)=>curtain(spill,i,true))),'terrace-spills',sheetShader,2,events)
   const sprays=[]
   for(const [x,y,z,w] of spills){
     const cloud=addSpray(group,{center:new T.Vector2(x,z),scale:w*.18,count:120,dropSize:.88,opacity:.28+.69*w,mistAlpha:.65*w})

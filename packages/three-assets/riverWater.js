@@ -187,26 +187,77 @@ export function basin(upper,bed){
 
 // Water sheets follow the measured scoured profiles. Accelerate the vertical
 // drop past each lip and let the last row penetrate the receiving surface.
-export function curtain([x,y,z,w,top,start],index){
-  const g=new T.PlaneGeometry(1,1,26,38)
-  const {position:p,uv}=g.attributes
-  for(let i=0;i<p.count;i++){
-    const u=uv.getX(i)-.5,t=1-uv.getY(i)
-    const side=2*Math.abs(u),tall=index>2
-    const fall=tall?t**1.35:Math.max(0,(t-.47)/.53)**2
-    // Arc forward through the lip. The toe must not curl back upstream.
-    const run=tall?t:t*(1.62-.62*t)
-    const ribs=.59*Math.sin(24*u+index+6*t)+.44*Math.cos(52*u-7*t)
-    // Let the upper channels open over separate shoulders, then
-    // converge at the original surveyed impact centers.
-    const split=tall?Math.sin(Math.PI*t)*Math.tanh(14*(u+.19))*.085:0
-    const fan=tall?1:(1+.28*smooth(t,.42,.71)*smooth(index,0,1))
-    const lane=split+fan*w*u*(1+.14*Math.sin(9*t+index)+.18*t+.46*(1-smooth(t,0,.42)))+.043*Math.sin(8*t+index)
-    const drift=tall?chuteDrift(t):(.04+.061*index)*Math.sin(Math.PI*t)
-    p.setXYZ(i,x+lane+drift,top+.012-(top-y+.078)*fall+.025*ribs-.034*side**4,
-      mix(start,z,run)+.032*ribs*t+(tall?0:.074*Math.sin(Math.PI*t)))
-    uv.setXY(i,u+.5,(tall?2.36:1.41)*t+index*4)
+// The basin and animated shader use a continuous feed. Export sheets
+// share vertices across the roll and separate along free edges below it.
+export function curtain([x,y,z,w,top,start],index,compact=false){
+  const seams=compact?[0,1]:[0,.067,.107,.253,.316,.48,.675,.72,.858,.947,1]
+  const ribbons=[]
+  for(let strip=0;strip<seams.length-1;strip++){
+    const left=seams[strip],right=seams[strip+1]
+    const g=new T.PlaneGeometry(1,1,compact?26:Math.max(3,Math.round((right-left)*68)),compact?38:56)
+    const {position:p,uv}=g.attributes
+    for(let i=0;i<p.count;i++){
+      const t=1-uv.getY(i),f=uv.getX(i)
+      const u=mix(left,right,f)-.5
+      const side=2*Math.abs(u),tall=index>2
+      const fall=tall?t**1.35:Math.max(0,(t-.47)/.53)**2
+      // Arc forward through the lip. The toe must not curl back upstream.
+      const run=tall?t:t*(1.62-.62*t)
+      const ribs=.59*Math.sin(24*u+index+6*t)+.44*Math.cos(52*u-7*t)
+      // Let the upper channels open over separate shoulders, then
+      // converge at the original surveyed impact centers.
+      const split=tall?Math.sin(Math.PI*t)*Math.tanh(14*(u+.19))*.085:0
+      const fan=tall?1:(1+.28*smooth(t,.42,.71)*smooth(index,0,1))
+      const lane=split+fan*w*u*(1+.14*Math.sin(9*t+index)+.18*t+.46*(1-smooth(t,0,.42)))+.043*Math.sin(8*t+index)
+      const drift=tall?chuteDrift(t):(.04+.061*index)*Math.sin(Math.PI*t)
+      const flight=compact?0:smooth(t,tall?.21:.51,.88)
+      const eddy=Math.sin(16*u+index+3*t)+.47*Math.sin(42*u-3*t)
+      const braid=flight*.009*eddy
+      const toe=compact?0:smooth(t,.9,1)*(.037*Math.sin(35*u+index)+.021*Math.cos(77*u))
+      const part=smooth(flight,.04+.21*Math.sin(strip*8)**2,1)
+      const tongue=part*(.42+.24*Math.cos(strip*3.4)+.24*smooth(t,.86,1))
+      const pull=w*(.5-f)*(right-left)*tongue
+      const jet=part*(.014*Math.sin(7*t+strip*3.7)+.019*Math.cos(strip*2.7))
+      p.setXYZ(i,x+lane+drift+braid+pull+jet,top+.012-(top-y+.078)*fall+.025*ribs-.034*side**4-toe,
+        mix(start,z,run)+.061*part*Math.cos(strip*4.6)+flight*(.02*eddy+.008*Math.sin(82*u+index))+.032*ribs*t+(tall?0:.074*Math.sin(Math.PI*t)))
+      uv.setXY(i,u+.5,(tall?2.36:1.41)*t+index*4)
+    }
+    g.computeVertexNormals()
+    ribbons.push(g)
   }
-  g.computeVertexNormals()
-  return g
+  return compact?ribbons[0]:mergeGeometries(ribbons)
+}
+
+// Freeze an impact fan and airborne beads for the static GLB. The scene
+// supplies the receiving pool and time-driven spray separately.
+export function spillFoam([x,y,z,w]){
+  const pieces=[]
+  let seed=846
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647
+  // A low continuous raft of aerated water breaks into a ragged
+  // perimeter. Keep the highest crests directly under the jets.
+  const fan=new T.PlaneGeometry(1,1,112,54)
+  const {position:p,uv}=fan.attributes
+  for(let i=0;i<p.count;i++){
+    const u=uv.getX(i)*2-1,v=uv.getY(i)*2-1
+    const a=12*u+2*Math.sin(6*v)
+    const b=13*v+Math.sin(19*u)
+    const roll=.44*Math.cos(a)+.32*Math.sin(b)+.21*Math.sin(3*a+2*b)
+    const edge=1-.23*u*u+.13*roll
+    const swell=Math.exp(-3.5*v*v)*(1-u**4)
+    const crest=.038*roll+.013*Math.sin(7*a-4*b)+.012*rand()
+    p.setXYZ(i,x+u*(.68*w+.05)*(1-.18*v*v+.061*roll),
+      y-.049+.061*swell+crest*(.29+.97*swell),z+v*edge*.29+.046*roll)
+    uv.setXY(i,.5+.49*u,.5+.49*v)
+  }
+  fan.computeVertexNormals()
+  pieces.push(fan)
+  for(let i=0;i<326;i++){
+    const u=rand()-.5,a=rand()*6.283,speed=.62+rand()*1.76
+    const t=rand()*2*speed/9.81
+    const size=.002+.008*rand()**2
+    pieces.push(new T.SphereGeometry(1,4,3).scale(size,size*1.72,size).rotateZ(.69*Math.cos(a))
+      .translate(x+w*u+.65*t*Math.cos(a),y+speed*t-4.905*t*t,z+.72*t*Math.sin(a)))
+  }
+  return mergeGeometries(pieces)
 }

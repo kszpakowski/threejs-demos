@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.23.0'
+export const reviewVersion='0.24.0'
 // Unchanged defaults retain earlier reviews. See the 0.17 report for scope.
 export const pendingReviews=[]
 export const reviews={
@@ -22,7 +22,7 @@ export const reviews={
   heartRosette:{photo:46,upper:61,lower:59,note:'Deepen the leaf lobes and vary blade droop to break up the star-shaped outline.'},
   rockRoots:{photo:63,upper:70,lower:64,note:'The roots taper well. Spread the bundled tips in depth so they follow separate rock faces.'},
   caveVines:{photo:53,upper:62,lower:53,note:'Offset the stems in depth and vary the lengths and branch origins of the vines.'},
-  caveVault:{photo:43,upper:55,lower:60,note:'The vault forms a clear arch. Interrupt the long radial grooves with irregular fractures.'},
+  caveVault:{photo:76,upper:86,lower:87,note:'An eroded arch frames the first bend. Some radial ridges persist on the crown.'},
   passageShell:{photo:76,upper:76,lower:82,note:'Continuous undercuts frame the opening. Vary the parallel bedding near the base.'},
   chamberShell:{photo:45,upper:74,lower:72,note:'The chamber has a strong layered silhouette. Break up repeated courses with deeper recesses.'},
   flowstone:{photo:57,upper:69,lower:63,note:'The column bends convincingly. Split and merge the parallel flutes toward the base.'},
@@ -53,12 +53,12 @@ export const reviews={
   crownSpray:{photo:57,upper:75,lower:65,note:'The pointed leaves read well face-on. Stagger petiole depth and leaf angles to keep volume in profile.'},
   cascadeSheet:{photo:43,upper:76,lower:74,note:'The split channels read clearly. Break up the repeated ripple grid and taper the parallel tips.'},
   cascadeBed:{photo:51,upper:72,lower:71,note:'The stepped forks support the flow. Soften the tooth-like outlets and vary the long grooves.'},
-  gorgeBlock:{photo:46,upper:52,lower:52,note:'Break up the flat crown and triangular side planes with irregular fractures and smaller ledges.'},
+  gorgeBlock:{photo:81,upper:88,lower:86,note:'An offset shelf interrupts the mossy mass. Some fracture edges remain soft.'},
   cascadeBoulder:{photo:61,upper:71,lower:73,note:'The shoulder and hollow give the rock depth. Vary the blocky back and uniform grain.'},
-  terraceBank:{photo:42,upper:59,lower:64,note:'The saddle reads well. Blend the abrupt skirts into the bank and reduce vertical texture stretching.'},
-  terraceSpill:{photo:36,upper:64,lower:59,note:'The crest rolls over clearly. Vary the flutes and break up the straight lower edge.'},
+  terraceBank:{photo:74,upper:86,lower:85,note:'Grouped ledges and a flared base support the planted saddle. Some rear exposures are sparse.'},
+  terraceSpill:{photo:74,upper:85,lower:86,note:'Uneven streams reach the impact foam. The upper feed still has parallel grooves.'},
   travertine:{photo:55,upper:74,lower:75,note:'The notches separate the chutes. Soften the sawtooth crest and vary sediment color across the ribs.'},
-  terraceCobble:{photo:44,upper:49,lower:57,note:'Round the angular sides and correct the streaks across the flattened stone.'},
+  terraceCobble:{photo:84,upper:91,lower:90,note:'Worn asymmetric shoulders carry mineral veins. The buried underside is inferred.'},
   ironStone:{photo:66,upper:79,lower:78,note:'The chipped crown and rust mottling read well. Vary the smooth underside and carry the staining around the base.'},
   bridgePlank:{photo:64,upper:74,lower:81,note:'The beveled board and paired fasteners read clearly. Add end grain and vary wear around the hardware.'},
   bridgePost:{photo:76,upper:71,lower:83,note:'The taper and stained base fit the crossing. Break up the polygonal rim and add end grain to the cap.'},

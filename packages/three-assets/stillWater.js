@@ -397,7 +397,7 @@ export function buildPool(local,id){
         add('Upper shallows',reach,upstream)
       }
       const first=high?3:0
-      for(let j=first;j<(high?5:3);j++)feeds.push(curtain(spills[j],j))
+      for(let j=first;j<(high?5:3);j++)feeds.push(curtain(spills[j],j,true))
       for(let i=0;i<12;i++){
         const side=i%2?1:-1
         const slab=rock(7+side*(2.9+.43*random()),level+.11,-(high?20.72:15.74)+.86*random(),

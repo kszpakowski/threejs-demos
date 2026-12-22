@@ -9,6 +9,7 @@ const {smoothstep:s,lerp}=T.MathUtils
 // Clip the same height fields used for planting to the local feature.
 // Outside this section Jungle continues beneath the adjoining terrain.
 export function landSection(id,side,source,add,paint){
+  const terrace=id==='terraceBank'
   const river=id==='riverBend',hill=id==='forestSlope',trail=id==='bankTrail',ring=id==='highlandRidge'
   const g=source.terrain??source
   const {position:p,uv}=g.attributes
@@ -28,6 +29,12 @@ export function landSection(id,side,source,add,paint){
       y=shoreHeight(x,z)
       y=lerp(-.52,y,s(min(1-abs(u),1-t),0,.19))
       y+=.16*relief(1.7*x,z)*s(t,0,.24)
+    }else if(terrace){
+      // Keep the planted saddle. Roll the buried edges into talus.
+      const toe=s(min(1-abs(u),2*t,2-2*t),0,.61+.15*relief(x*.2,z*.3))
+      x+=(1-toe)*(.78*relief(x*.4,z*.43)-1.9*u*(2*t-1)**2)
+      z+=(1-toe)*(.93*relief(x*.25,z*.3)-1.35*(2*t-1)*u*u)
+      y=lerp(3.42+1.06*relief(x*.5,z*.5),max(4.24,y),toe)
     }else if(hill){
       x=side*(19.8+u*(13.9-4.2*(2*t-1)**2)+2*relief(2*t,1)+4.2*(1-t))
       z=1+34*t+4.1*relief(2*u,t)
@@ -93,7 +100,7 @@ export function landSection(id,side,source,add,paint){
     if(river)c.lerp(earth,1-s(y,.22,1.42))
     c.multiplyScalar(.94+.33*wet+.21*relief(x,z)+.16*n.getY(k))
   })
-  if(hill||ring){
+  if(hill||ring||terrace){
     // Weathered ribs cross the slope obliquely to the erosion channels.
     for(let i=0;i<p.count;i++){
       const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
@@ -108,7 +115,7 @@ export function landSection(id,side,source,add,paint){
   // Use one orthogonal UV projection per steep triangle and share
   // vertices within each projection. This avoids stretching the soil
   // pattern across nearly vertical exposures without splitting normals.
-  if(ring||hill){
+  if(ring||hill||terrace){
     const skin=g.toNonIndexed()
     const {position,uv}=skin.attributes
     const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3()
@@ -138,9 +145,10 @@ export function landSection(id,side,source,add,paint){
       const dir=ring?new T.Vector3(q.x,0,q.z).normalize().multiplyScalar(outer?1:-1)
         :new T.Vector3(q.x-center.x,0,q.z-center.z).normalize()
       const v=relief(.41*q.x,.4*q.z+t)
-      const extend=trail?max(.48,(q.y-base)*.55):.31
+      const extend=terrace?.67+.49*v:trail?max(.48,(q.y-base)*.55):.31
       const r=extend*(s(t,0,.88)+(.32*v+.13*sin(row*2.7))*sin(t*Math.PI))
-      const y=lerp(q.y,base,t)+min(1,extend)*.47*v*sin(t*Math.PI)
+      const floor=terrace?base+.76*v+.22*sin(q.x+q.z):base
+      const y=lerp(q.y,lerp(floor,base,s(row,8,10)),t)+min(1,extend)*.47*v*sin(t*Math.PI)
       if(row>8){
         if(ring){
           const end=point(border[j]+(outer?h:-h)*stride)
@@ -196,12 +204,13 @@ export function landSection(id,side,source,add,paint){
   for(let j=0;j<(ring?690:hill?448:340);j++){
     const k=idx(1+Math.floor(rnd()*(w-1)),1+Math.floor(rnd()*(h-1)))
     const {x,y,z}=point(k)
+    if(terrace&&abs(n.getY(k))<.61)continue
     if(trail&&abs(z-pathZ(abs(x)-5.99,side))<1.02)continue
     const a=relief(x*.23,z*.23)
-    const r=(trail?.57:river?.93:ring?2.36:1.72)*(.077+1.17*rnd()**2.8)
-    if(!trail&&y>.7&&a>-.14&&j%3){
+    const r=(terrace?.74:trail?.57:river?.93:ring?2.36:1.72)*(.077+1.17*rnd()**2.8)
+    if(!trail&&(!terrace||y>6.8)&&y>.7&&a>-.14&&j%3){
       // A stand of interlocking crowns follows each sheltered drainage.
-      const size=r+.65,H=size*(1.16+1.7*rnd())
+      const size=r+(terrace?1.06:.65),H=size*(1.16+1.7*rnd())
       const trunk=new T.CylinderGeometry(.036*size,.084*size,H+.25,6,1)
         .translate(x,y+H*.5-.25,z)
       rocks.push(paint(trunk,0x725441))
@@ -251,6 +260,7 @@ export function landSection(id,side,source,add,paint){
       const size=(river?.49:ring?1.54:1.04)*(.38+.81*rnd())
       const normal=new T.Vector3().fromBufferAttribute(n,k)
       if(normal.y<0)normal.negate()
+      if(terrace&&normal.y<.59)continue
       if(!river&&normal.y<.85){
         const toe=new T.SphereGeometry(1,5,3).scale(1.24*size,.84*size,size)
           .rotateY(i).translate(q.x,q.y-size*.31,q.z)
@@ -262,6 +272,28 @@ export function landSection(id,side,source,add,paint){
         const fan=sprayGeometry((j+i)%4,2).scale(reach,reach,reach)
           .rotateX(.72+.72*rnd()).rotateY(a).translate(q.x,q.y-.07*size,q.z)
         trees.push(paint(fan,j%2?0x789550:0x688041))
+      }
+    }
+  }
+  if(terrace){
+    // Bedding outcrops grow in overlapping groups along exposed shoulders.
+    for(let j=0;j<57;j++){
+      const i=idx(8+Math.floor(rnd()*(w-16)),8+Math.floor(rnd()*(h-16)))
+      const q=point(i)
+      if(q.y<5.4||Math.abs(n.getY(i))>.86)continue
+      for(let m=0;m<4;m++){
+        const k=i+m*2,q=point(k)
+        const r=.55+.86*rnd()
+        const g=new T.SphereGeometry(1,8,5)
+        const v=g.attributes.position
+        for(let l=0;l<v.count;l++){
+          const a=v.getX(l),b=v.getY(l),d=v.getZ(l)
+          const erode=1+.38*relief(q.x+2*a,q.z+2*d)-.17*Math.exp(-11*abs(b+.18))
+          v.setXYZ(l,a*erode,b+.1*a,d*erode)
+        }
+        g.scale(r,.52*r,r*1.14).rotateY(.31*m).translate(q.x,q.y-.19*r,q.z)
+        g.computeVertexNormals()
+        rocks.push(paint(g,m%3?0x786952:0x646338,(c,k)=>c.multiplyScalar(.81+.24*v.getY(k)/10)))
       }
     }
   }

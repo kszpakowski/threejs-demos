@@ -3,39 +3,45 @@ import {mergeGeometries,mergeVertices,toCreasedNormals} from 'three/addons/utils
 import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
 import {spills,lipOffset,chuteDrift} from './riverWater.js'
 
-export function terraceCobble(){
-  const cobble=new T.IcosahedronGeometry(1,2)
-  const vertex=cobble.attributes.position
-  for(let i=0;i<vertex.count;i++){
-    const x=vertex.getX(i),y=vertex.getY(i),z=vertex.getZ(i)
-    const s=1+.14*Math.sin(x*5+y*3)+.08*Math.sin(z*7+x)
-    vertex.setXYZ(i,x*s+y*.21,y*s,z*s)
-    // Keep a continuous rounded normal across duplicated UV vertices.
-    cobble.attributes.normal.setXYZ(i,x,y-.21*x,z)
+export function terraceCobble(detail=3){
+  // Weld before smoothing. Only the export needs texture islands.
+  const source=new T.IcosahedronGeometry(1,detail)
+  source.deleteAttribute('normal')
+  source.deleteAttribute('uv')
+  const g=mergeVertices(source)
+  const p=g.attributes.position
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+    const weather=.075*noise.noise(2*x,y*2,z*2)+.026*noise.noise(x*6,y*6,z*6)
+    const r=1+weather+.084*x*z-.11*x
+    const cap=y*(1.17-.23*y*y)
+    p.setXYZ(i,r*x+.14*y,cap*r+.068*x-.061*z,z*r*(1-.16*x)+.07*x*x)
   }
-  cobble.normalizeNormals()
-  // The sediment shader uses world coordinates. Weld the unused UV seam
-  // so instancing thousands of pebbles does not repeat the vertex work.
-  cobble.deleteAttribute('uv')
-  const welded=mergeVertices(cobble)
-  cobble.dispose()
-
-  return welded
+  g.computeVertexNormals()
+  return g
 }
 
 export function gorgeBlock(){
-  const geo=new T.IcosahedronGeometry(1,2)
-  const p=geo.attributes.position
+  const source=new T.IcosahedronGeometry(1,14)
+  source.deleteAttribute('normal')
+  source.deleteAttribute('uv')
+  const g=mergeVertices(source)
+  const p=g.attributes.position
   for(let i=0;i<p.count;i++){
-    const v=new T.Vector3().fromBufferAttribute(p,i)
-    const s=1+0.18*noise.noise(v.x*2,v.y*2,v.z*2)
-    const shape=x=>Math.sign(x)*Math.abs(x)**0.78*s
-    p.setXYZ(i,shape(v.x),shape(v.y),shape(v.z))
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+    const fold=noise.noise(x*2,y*2,z*2)
+    const grain=noise.noise(x*8,y*9,z*7)
+    const plane=y+.21*x-.12*z+.13*fold
+    const crack=Math.exp(-21*Math.abs(plane-.18))+.68*Math.exp(-24*Math.abs(plane+.49))
+    const joint=Math.exp(-17*Math.abs(x+.23*z+.21*y+.26+.12*grain))
+    const r=1+.184*fold+.051*grain-.16*crack-.12*joint
+    const edge=a=>Math.sign(a)*Math.abs(a)**.64*r
+    p.setXYZ(i,edge(x)+.096*Math.tanh(14*(plane-.18)),
+      Math.min(edge(y),.91-.17*x+.09*z+.15*grain-.16*joint),edge(z)-.12*x)
   }
-  geo.computeVertexNormals()
-  return geo
+  g.computeVertexNormals()
+  return g
 }
-
 export function cascadeBoulder(){
   // More subdivisions and smaller fractures on stones that frame the water.
   const stone=new T.IcosahedronGeometry(1,6)

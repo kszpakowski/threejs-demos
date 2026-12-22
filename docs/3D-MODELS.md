@@ -179,6 +179,10 @@ The [individual ratings and summarized findings](../catalog/visualReviews.js) ap
 
 The [0.19 aircraft component review](ASSET-REVIEW-0.19-AIRCRAFT.md) covers five of the 66 imports. The [bridge component review](ASSET-REVIEW-0.19-BRIDGE.md) covers five more. The [waterfall and terrace review](ASSET-REVIEW-0.19-FALLS.md) adds ten ratings, leaving 46 pending. The [0.19 equipment and vine review](ASSET-REVIEW-0.19-EQUIPMENT.md) tracks two passes on five previously rated models.
 
+### Terraces and gorge in 0.24.0
+
+The [terraces and gorge review](ASSET-REVIEW-0.24-TERRACES.md) covers the cave vault, terrace bank, terrace cobble, gorge block and terrace spill. It records reloaded exports, independent Jungle votes, the rejected animated spill and geometry costs.
+
 ### Crossing vegetation and limestone in 0.23.0
 
 The [review of the five lowest scores at bd5d1be](ASSET-REVIEW-0.23-CROSSING.md) covers the rim fern, access limb, landing root, gravel beach and passage shell. It records reloaded exports, independent Jungle scores, rejected iterations, material projections and seam checks.

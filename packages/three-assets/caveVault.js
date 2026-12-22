@@ -56,7 +56,7 @@ export function caveVault(){
       const mineral=0.82+frost+0.37*grain+0.21*fracture
       const k=row*(across+1)+i
       minerals.setXYZ(k,mineral*1.03,mineral,mineral*(0.82+0.33*frost))
-      const ridge=0.21*groove+0.14*fracture+0.065*grain
+      const ridge=0.083*groove+0.12*fracture+0.065*grain
       // Raise the notch and narrow the upper shoulders of the opening.
       const peak=0.43*Math.exp(-((u-9.7)**2)/5.8)*Math.exp(-((j-23)**2)/96)
       const side=(x+3.56)*w
@@ -87,6 +87,22 @@ export function caveVault(){
       pos.setXYZ(k,center+T.MathUtils.lerp(width,-r*Math.cos(a),mix),
         T.MathUtils.lerp(height,arch,mix),T.MathUtils.lerp(startZ,seamZ,t))
     }
+  }
+  // Break the longitudinal flutes with oblique bedding and undercuts.
+  // Leave the entire surveyed passage joint untouched.
+  shell.computeVertexNormals()
+  const n=shell.attributes.normal
+  for(let k=0;k<pos.count-241;k++){
+    const x=pos.getX(k),y=pos.getY(k),z=pos.getZ(k)
+    const fold=noise.noise(x*.61,y*.72,z*.63)
+    const bed=noise.noise(x*.56,2.28*(y+.17*z+.19*fold),z*.63)
+    const cut=Math.exp(-11*Math.abs(bed+.06))
+    const grain=noise.noise(4*x,3*y,4*z)
+    const strength=T.MathUtils.smoothstep(y,-.2,.92)
+    const r=strength*(.26*fold+.14*Math.tanh(6*bed)-.09*cut+.083*grain)
+    pos.setXYZ(k,x+n.getX(k)*r,y+n.getY(k)*r,z+n.getZ(k)*r)
+    const v=(1.05+.28*fold+.16*grain-.37*cut)*minerals.getY(k)
+    minerals.setXYZ(k,v*1.07,v,v*.88)
   }
   shell.computeVertexNormals()
   return shell

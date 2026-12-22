@@ -1,3 +1,4 @@
+import {mineralUV} from './caveSections.js'
 import {landSection} from './landSections.js'
 import {foliage} from './forestImports.js'
 import {maps} from './maps.js'
@@ -9,7 +10,7 @@ import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
 import {bankTrail,clearing,riverBend,forestSlope,highlandRidge} from './riverTerrain.js'
 import {terraceBank} from './terraceTerrain.js'
 import {gorgeBlock,cascadeBoulder,terraceCobble,roundIronStone,travertine} from './riverStone.js'
-import {curtain,spills,mainChannel,sideChannel,trickle,channel,leafDrift} from './riverWater.js'
+import {spillFoam,curtain,spills,mainChannel,sideChannel,trickle,channel,leafDrift} from './riverWater.js'
 import {limestoneGeometry} from './stone.js'
 import {detailMaterial} from './detailMaps.js'
 
@@ -43,15 +44,26 @@ function project(g,scale,fall=0){
 
 // The original spherical UVs pinch at the poles. Project each flat
 // triangle onto its widest plane using the same grain scale on all axes.
-function blockUV(g){
-  const {position:p,normal:n,uv}=g.attributes
-  for(let i=0;i<p.count;i++){
-    const x=Math.abs(n.getX(i)),y=Math.abs(n.getY(i)),z=Math.abs(n.getZ(i))
-    const u=x>y&&x>z?p.getZ(i):p.getX(i)
-    const v=y>=x&&y>z?p.getZ(i):p.getY(i)
-    uv.setXY(i,.43*u+.5,.43*v+.5)
-  }
-  return g
+function weatheredStone(g,scale,pebble){
+  const {position:p}=g.attributes
+  g.setAttribute('uv',new T.BufferAttribute(new Float32Array(p.count*2),2))
+  const strata=new ImprovedNoise()
+  const chalk=new T.Color(0xdacdb6),ochre=new T.Color(0x98603f)
+  paint(g,pebble?0x99978c:0x827967,(c,i,x,y,z)=>{
+    const a=x*scale,b=y*scale,d=z*scale
+    const fold=strata.noise(a*2,b*2,d*2)
+    const seam=b+.31*a-.16*d+.14*fold
+    const vein=Math.exp(-Math.abs(seam-.09)*43)
+    c.lerp(ochre,.54*T.MathUtils.smoothstep(fold,.04,.5))
+    c.lerp(chalk,vein*.78)
+    const up=g.attributes.normal.getY(i)
+    if(!pebble)c.lerp(new T.Color(0x657032),T.MathUtils.smoothstep(up+fold,.32,1.29))
+    c.multiplyScalar(.81+.21*up+.27*fold+.16*strata.noise(a*13,b*11,d*13))
+  })
+  const stone=mineralUV(g)
+  const uv=stone.attributes.uv
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*scale,uv.getY(i)*scale)
+  return stone
 }
 
 function ironStone(){
@@ -126,20 +138,25 @@ export function buildTerrainImport(local,id,{variant=0}){
       const g=mergeGeometries([mainChannel,sideChannel,trickle].map((rows,i)=>channel(rows,i,bed)))
       return bed?add(paint(g,0x65675c),'flowstone'):water(g)
     }
-    case 'gorgeBlock':return add(paint(blockUV(gorgeBlock()),0x75786b),'gravel')
+    case 'gorgeBlock':return add(weatheredStone(gorgeBlock(),1,false),'riverbed')
     case 'cascadeBoulder':return add(paint(cascadeBoulder(),0x716e63),'gravel')
-    case 'terraceBank':return add(paint(project(terraceBank(cenoteDistance),.35),0x817557),'soil')
+    case 'terraceBank':return landSection(id,1,terraceBank(cenoteDistance),add,paint)
     case 'terraceBasin':return buildPool(local,variant?'upper':'lower')
     case 'terraceSpill': {
       const i=variant?3:0
-      return water(curtain(spills[i],i))
+      const g=curtain(spills[i],i)
+      const uv=g.attributes.uv
+      add(paint(spillFoam(spills[i]),0xd5eef2),'whitewater',.93)
+      return add(paint(g,0xe5faff,(c,k,x,y,z)=>{
+        const u=uv.getX(k),t=uv.getY(k)-4*i
+        c.lerp(new T.Color(0x5ba9ac),.58*(1-T.MathUtils.smoothstep(t,.12,1.1)))
+        c.multiplyScalar(.91+.19*Math.sin(37*u+2*t)+.09*Math.sin(81*u-t))
+      }),'whitewater',.87)
     }
     case 'travertine':return add(paint(project(travertine(),.55,.7),0xb29974),'flowstone')
     case 'terraceCobble': {
-      const g=terraceCobble().scale(.14,.08,.105)
-      const {position:p}=g.attributes
-      g.setAttribute('uv',new T.BufferAttribute(new Float32Array(p.count*2),2))
-      return add(paint(project(g,2.7),0x685840),'gravel')
+      const g=terraceCobble(15).scale(.14,.08,.105)
+      return add(weatheredStone(g,6,true),'riverbed')
     }
     case 'ironStone':return add(ironStone(),'rootKarst')
     default:throw Error('Unknown terrain model '+id)

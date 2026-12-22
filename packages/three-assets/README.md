@@ -7,7 +7,7 @@ Standalone Three.js model factories. Each call creates an independent group in m
 Run `npm pack ./packages/three-assets` from the demo repository. Copy the resulting archive into your project and run
 
 ```sh
-npm install three@^0.180.0 ./jungle-three-assets-0.23.0.tgz
+npm install three@^0.180.0 ./jungle-three-assets-0.24.0.tgz
 ```
 
 For local development you can also install the folder directly with `npm install /path/to/packages/three-assets`. Keep a single copy of Three.js in the consuming app.

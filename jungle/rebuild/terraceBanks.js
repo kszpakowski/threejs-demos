@@ -31,7 +31,10 @@ function groundMesh(){
     vec3 velvet=vec3(0.084,0.119,0.021)*(0.42+tufts);
     diffuseColor.rgb=mix(diffuseColor.rgb*(0.31+loam.rgb*vec3(4.,6.,8.)),velvet,cover)
       *(0.23+grit+0.62*loam.a);
-    float relief=0.014*loam.a+0.007*grit+0.037*tufts+0.021*cover;
+    float bedding=smoothstep(.18,.63,1.-abs(inverseTransformDirection(normal,viewMatrix).y));
+    float stone=texture(noiseVolume,worldPoint*vec3(.64,3.8,.61)).r;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.131,.094)*(.4+stone+grit*.28),bedding*(1.-cover)*.77);
+    float relief=.04*stone*bedding+0.014*loam.a+0.007*grit+0.037*tufts+0.021*cover;
     vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
     vec3 u=cross(dy,normal),v=cross(normal,dx);
     float det=dot(dx,u);

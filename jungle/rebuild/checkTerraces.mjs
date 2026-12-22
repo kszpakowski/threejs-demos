@@ -43,8 +43,8 @@ for(const [x,y,z,w,top,start] of spills){
 // The feed can clear its entry and still hit a side wall as it bends.
 // Probe the central half of the three sheets up to the free fall. Allow
 // the full 18 mm animated displacement above every solid surface.
-for(const [index,spill] of spills.slice(0,3).entries()){
-  const sheet=curtain(spill,index)
+for(const [index,spill] of spills.slice(0,3).entries())for(const compact of [true,false]){
+  const sheet=curtain(spill,index,compact)
   const {position,uv}=sheet.attributes
   const p=new Vector3()
   let supported=0

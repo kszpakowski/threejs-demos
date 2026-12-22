@@ -1,5 +1,5 @@
 import {rimFern} from './rimFern.js'
-import {shoalSection,gravelDrift,passageBack,passageDeposits,mineralUV} from './caveSections.js'
+import {vaultMouth,shoalSection,gravelDrift,passageBack,passageDeposits,mineralUV} from './caveSections.js'
 import {buildPool} from './stillWater.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -103,9 +103,8 @@ function foliage(parent,id,variant){
 export function buildChamberImport(local,id,{variant=0}={}){
   switch(id){
     case 'caveVault': {
-      const vault=caveVault(),uv=vault.attributes.uv
-      for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*6,uv.getY(i)*5)
-      add(local,vault,rock('flowstone',0x948f80))
+      const vault=caveVault()
+      add(local,vaultMouth(vault),rock('riverbed',0xb7aa94))
       break
     }
     case 'rimFern':
