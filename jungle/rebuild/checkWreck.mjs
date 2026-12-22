@@ -8,7 +8,7 @@ import {zones} from './cameras.js'
 import {flight} from './travel.js'
 import {framing} from './viewer.js'
 import {wreck} from './wreck.js'
-import {cabinOrbit} from './wreckLayout.js'
+import {cabinOrbit,canopyOrbit,cargoOrbit,lookoutBounds,cargoBounds,airframe,wreckProxy} from './wreckLayout.js'
 import {canopy} from './wreckForest.js'
 import {layers} from './surfaceMaps.js'
 import {actions} from './actions.js'
@@ -28,7 +28,10 @@ try{
   T.TextureLoader.prototype.load=load
 }
 const forks=forest.getObjectByName('Canopy forks and lianas')
-group.add(forks)
+group.add(forest)
+const proxy=new T.Group()
+wreckProxy(proxy)
+group.add(proxy)
 const plane=group.getObjectByName('Canopy freighter')
 const branch=forks.geometry.attributes.position
 const vertex=new T.Vector3()
@@ -60,21 +63,43 @@ for(let i=0;i<36;i++){
 const cells=new Map()
 const key=(x,y,z)=>x+128*y+16384*z
 const radius=.51
+const region=new T.Box3(new T.Vector3(4,7,-37),new T.Vector3(25,18,-17))
+const matrix=new T.Matrix4(),bounds=new T.Box3(),face=new T.Triangle()
+const outside=lookoutBounds.clone().expandByScalar(.2)
+const cargo=cargoBounds.clone().expandByScalar(.2)
+const toLocal=plane.matrixWorld.clone().invert()
+const worldCargo=cargo.clone().applyMatrix4(plane.matrixWorld)
 group.traverse(m=>{
   if(!m.isMesh)return
   const g=m.geometry,p=g.attributes.position
-  const v=i=>new T.Vector3().fromBufferAttribute(p,g.index?g.index.getX(i):i).applyMatrix4(m.matrixWorld)
-  for(let i=0;i<(g.index??p).count;i+=3){
-    const tri=new T.Triangle(v(i),v(i+1),v(i+2))
-    const bounds=new T.Box3().setFromPoints([tri.a,tri.b,tri.c])
-    const low=bounds.min.clone().addScalar(-radius).floor()
-    const high=bounds.max.clone().addScalar(radius).floor()
-    const entry={tri,bounds}
-    for(let z=low.z;z<=Math.min(-18,high.z);z++){
-      for(let y=low.y;y<=high.y;y++)for(let x=low.x;x<=high.x;x++){
-        const id=key(x,y,z)
-        if(!cells.has(id))cells.set(id,[])
-        cells.get(id).push(entry)
+  g.computeBoundingBox()
+  for(let k=0;k<(m.isInstancedMesh?m.count:1);k++){
+    if(m.isInstancedMesh)m.getMatrixAt(k,matrix)
+    else matrix.identity()
+    matrix.premultiply(m.matrixWorld)
+    if(!bounds.copy(g.boundingBox).applyMatrix4(matrix).intersectsBox(region))continue
+    const v=(out,i)=>out.fromBufferAttribute(p,g.index?g.index.getX(i):i).applyMatrix4(matrix)
+    for(let i=0;i<(g.index??p).count;i+=3){
+      v(face.a,i)
+      v(face.b,i+1)
+      v(face.c,i+2)
+      bounds.setFromPoints([face.a,face.b,face.c])
+      if(!bounds.intersectsBox(region))continue
+      if(bounds.intersectsBox(outside))assert(!outside.intersectsTriangle(face),'Obstructed lookout')
+      if(bounds.intersectsBox(worldCargo)){
+        const local=face.clone()
+        for(const v of [local.a,local.b,local.c])v.applyMatrix4(toLocal)
+        assert(!cargo.intersectsTriangle(local),'Obstructed cargo orbit')
+      }
+      const low=bounds.min.clone().addScalar(-radius).floor()
+      const high=bounds.max.clone().addScalar(radius).floor()
+      const entry={tri:face.clone(),bounds:bounds.clone(),label:m.name||m.parent.name+' '+g.type}
+      for(let z=low.z;z<=Math.min(-18,high.z);z++){
+        for(let y=low.y;y<=high.y;y++)for(let x=low.x;x<=high.x;x++){
+          const id=key(x,y,z)
+          if(!cells.has(id))cells.set(id,[])
+          cells.get(id).push(entry)
+        }
       }
     }
   }
@@ -82,16 +107,48 @@ group.traverse(m=>{
 const c=new T.PerspectiveCamera(60,1,.055,135)
 let gap=.3
 const near=new T.Vector3()
-const [,eye,look,fov]=zones.wreck[0]
-const aim=new T.Vector3(...look)
-const orbitRadius=new T.Vector3(...eye).distanceTo(aim)
+// Exercise the original lookout sweep through the same limits as dragging.
 const orbits=[]
+const [,eye,look,fov]=zones.wreck[0]
+const focus=new T.Vector3(...look)
+const orbitRadius=new T.Vector3(...eye).distanceTo(focus)
 for(let i=0;i<6;i++)for(let j=0;j<6;j++){
-  const position=new T.Vector3().setFromSphericalCoords(orbitRadius,.72+j*.1534,.985+i*.09).add(aim)
-  orbits.push(['Wreck orbit '+i+'-'+j,position.toArray(),look,fov])
+  const p=new T.Vector3().setFromSphericalCoords(orbitRadius,.72+j*.1534,.985+i*.09).add(focus)
+  const aim=focus.clone()
+  canopyOrbit(p,aim)
+  orbits.push(['Lookout sweep',p.toArray(),aim.toArray(),fov])
 }
+for(const [i,limit,box] of [[0,canopyOrbit,lookoutBounds],[1,cargoOrbit,cargoBounds]]){
+  const [name,eye,look,fov]=zones.wreck[i]
+  const saved=new T.Vector3(...eye),target=new T.Vector3(...look)
+  limit(saved,target)
+  assert.deepEqual(saved.toArray(),eye)
+  assert.deepEqual(target.toArray(),look)
+  for(const x of [-50,50])for(const y of [-50,50])for(const z of [-50,50]){
+    const p=i?airframe(x,y,z):new T.Vector3(x,y,z)
+    const aim=p.clone().add(new T.Vector3(1,2,3))
+    limit(p,aim)
+    assert(aim.clone().sub(p).distanceTo(new T.Vector3(1,2,3))<1e-8)
+    assert(box.distanceToPoint(i?plane.worldToLocal(p.clone()):p)<1e-8)
+    orbits.push([name+' orbit',p.toArray(),aim.toArray(),fov])
+  }
+}
+// Rejoin from both sides of the tail and from the ridge during a turn.
+for(const a of zones.wreck)for(const b of [...zones.wreck,zones.terraces[0]]){
+  if(a===b)continue
+  c.position.set(...a[1])
+  c.fov=a[3]
+  const aim=new T.Vector3(...a[2])
+  const move=flight(c,aim,null,b)
+  const {duration}=move(0)
+  for(const t of [.2,.35,.5,.65,.8]){
+    move(duration*t)
+    if(c.position.z< -17)orbits.push(['Redirect '+a[0]+' to '+b[0],c.position.toArray(),aim.toArray(),c.fov])
+  }
+}
+let closest
 for(const a of [...zones.terraces,...zones.wreck,...orbits])for(const b of [...zones.terraces,...zones.wreck]){
-  if(orbits.includes(a)&&b!==zones.terraces[0])continue
+  if(orbits.includes(a)&&zones.terraces.includes(b)&&b!==zones.terraces[0])continue
   if(a===b||[a,b].every(s=>zones.terraces.includes(s)))continue
   c.position.set(...a[1])
   c.fov=a[3]
@@ -117,9 +174,12 @@ for(const a of [...zones.terraces,...zones.wreck,...orbits])for(const b of [...z
       for(const p of samples){
         if(p.x>=-4&&p.x<=18&&p.z>=-32)gap=Math.min(gap,p.y-terraceGround(p.x,p.z))
       }
-      for(const {tri,bounds} of cells.get(key(...c.position.toArray().map(Math.floor)))??[]){
+      for(const {tri,bounds,label} of cells.get(key(...c.position.toArray().map(Math.floor)))??[]){
         if(bounds.distanceToPoint(c.position)>gap+.19)continue
-        for(const p of samples)gap=Math.min(gap,p.distanceTo(tri.closestPointToPoint(p,near)))
+        for(const p of samples){
+          const d=p.distanceTo(tri.closestPointToPoint(p,near))
+          if(d<gap){gap=d;closest=[a[0],b[0],label,p.toArray(),a[1]]}
+        }
       }
     }
     if(done){
@@ -129,4 +189,4 @@ for(const a of [...zones.terraces,...zones.wreck,...orbits])for(const b of [...z
   }
 }
 console.log('Minimum eye and near corner clearance (m)',gap)
-assert(gap>.09)
+assert(gap>.09,JSON.stringify(closest))

@@ -5,6 +5,8 @@ description: Produce comparable renders, inspection crops or a versioned gallery
 
 # Capture a 3D Scene
 
+For each public camera, verify [camera clearance](../blockout-scene/references/navigation.md#camera-clearance). Capture the extremes of drag and zoom, travel from those positions, the closest approach and a mid-flight reversal. Check the rendered scene actually moves with the controls.
+
 For the first blockout and integrated viewer, run [marker navigation checks](../blockout-scene/references/navigation.md#browser-acceptance) in the normal UI. Capture the initial buttons, changed views and return separately from clean reference comparisons.
 
 For extensions capture a time-ordered sequence through the live controls with motion enabled in both directions. Include the approach, either side of the seam, narrowest point, reveal, return and a prior control. Record timestamps and mode. Follow [connected locations](../expand-scene/SKILL.md#connected-locations).

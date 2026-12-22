@@ -1,14 +1,14 @@
 import {looseRock} from '@jungle/three-assets/stone'
 import {terraceWood} from './terraceWood.js'
 import {strict as assert} from 'node:assert'
-import {Group,Vector3,Raycaster,PerspectiveCamera} from 'three'
+import {Box3,Matrix4,TextureLoader,Texture,Triangle,Group,Vector3,Raycaster,PerspectiveCamera} from 'three'
 import {channel,mainChannel} from './cascade.js'
 import {cenoteShots} from './cenoteLayout.js'
-import {shots,shotCode,conceptPath} from './cameras.js'
-import {looseStone,terraceShots,spills,chuteDrift} from './terraceLayout.js'
+import {zones,shots,shotCode,conceptPath} from './cameras.js'
+import {terraceOrbits,terraceOrbit,looseStone,terraceShots,spills,chuteDrift} from './terraceLayout.js'
 import {basin,curtain} from './terraceWater.js'
 import {terraceRock} from './terraceRock.js'
-import {terraceGround} from './terraceBanks.js'
+import {terraceBanks,terraceGround} from './terraceBanks.js'
 import {flight} from './travel.js'
 
 assert.equal(new Set(shots.map((_,i)=>shotCode(i))).size,shots.length)
@@ -67,7 +67,7 @@ for(const shot of terraceShots)for(const other of shots){
     const c=new PerspectiveCamera(a[3])
     c.position.set(...a[1])
     const move=flight(c,new Vector3(...a[2]),null,b)
-    for(let ms=0;ms<=1900;ms+=10){
+    for(let ms=0;ms<=16000;ms+=10){
       const {done}=move(ms),{x,y,z}=c.position
       if(z< -10)assert(y>Math.max(6,terraceGround(x,z))+.08,a[0]+' to '+b[0]+' below terrain at '+[x,y,z])
       if(done)break
@@ -92,3 +92,93 @@ for(let i=0;i<points.count;i++){
 }
 assert(gap>=-.04&&gap<=.001,'Loose stone support gap in metres '+gap)
 console.log('Loose stone support gap (m)',gap)
+
+// Exercise the real scatter seed without loading browser textures.
+const banks=new Group(),load=TextureLoader.prototype.load
+try{
+  TextureLoader.prototype.load=()=>new Texture()
+  terraceBanks(banks)
+}finally{
+  TextureLoader.prototype.load=load
+}
+// Cover the full near plane (83 degrees, 0.055 m, 1920:850) plus
+// movement between samples. Test instanced trees in world coordinates.
+const radius=.19
+const region=new Box3(new Vector3(3.5,6.45,-14.6),new Vector3(11,11,-7.7))
+const obstacles=new Map()
+const cell=(x,y,z)=>x+32*y+1024*z
+const expanded=terraceOrbits.map(box=>box.clone().expandByScalar(radius))
+for(const group of [rock,banks,supportGroup]){
+  group.updateMatrixWorld()
+  group.traverse(mesh=>{
+    if(!mesh.isMesh)return
+    const g=mesh.geometry,p=g.attributes.position
+    g.computeBoundingBox()
+    for(let i=0;i<(mesh.isInstancedMesh?mesh.count:1);i++){
+      const matrix=new Matrix4()
+      if(mesh.isInstancedMesh)mesh.getMatrixAt(i,matrix)
+      matrix.premultiply(mesh.matrixWorld)
+      if(!g.boundingBox.clone().applyMatrix4(matrix).intersectsBox(region))continue
+      const vertex=j=>new Vector3().fromBufferAttribute(p,g.index?g.index.getX(j):j).applyMatrix4(matrix)
+      for(let j=0;j<(g.index??p).count;j+=3){
+        const tri=new Triangle(vertex(j),vertex(j+1),vertex(j+2))
+        const bounds=new Box3().setFromPoints([tri.a,tri.b,tri.c])
+        if(!bounds.intersectsBox(region))continue
+        for(const box of expanded){
+          if(box.intersectsTriangle(tri))
+            assert.fail('Orbit intersects '+g.type+' near '+tri.a.toArray())
+        }
+        // Index only the cells within reach of the near plane.
+        const {min,max}=bounds.expandByScalar(radius)
+        for(let x=Math.floor(min.x);x<=max.x;x++)
+          for(let y=Math.floor(min.y);y<=max.y;y++)
+            for(let z=Math.floor(min.z);z<=max.z;z++){
+              const id=cell(x,y,z)
+              if(!obstacles.has(id))obstacles.set(id,[])
+              obstacles.get(id).push(tri)
+            }
+      }
+    }
+  })
+}
+const near=new Vector3()
+let waterGap=Infinity
+for(const [i,shot] of terraceShots.entries()){
+  const box=terraceOrbits[i]
+  assert(box.containsPoint(new Vector3(...shot[1])))
+  for(const x of [-50,50])for(const y of [-50,50])for(const z of [-50,50]){
+    const c=new PerspectiveCamera(shot[3],1,.055,135)
+    c.position.set(x,y,z)
+    const target=c.position.clone().add(new Vector3(1,2,3))
+    terraceOrbit(c.position,target,shot)
+    assert(box.containsPoint(c.position))
+    assert(target.clone().sub(c.position).distanceTo(new Vector3(1,2,3))<1e-8)
+    const start=c.position.clone()
+    for(const end of [...terraceShots,shots[0],zones.wreck[0]]){
+      c.position.copy(start)
+      const move=flight(c,target.clone(),null,end)
+
+      const previous=start.clone()
+      for(let ms=0;ms<4000;ms+=3){
+        const {done}=move(ms),eye=c.position
+        if(!region.containsPoint(eye)){
+          assert(!terraceShots.includes(end))
+          break
+        }
+        assert(eye.distanceTo(previous)<.1)
+        previous.copy(eye)
+        // The entire local route stays downstream of the raised spill.
+        assert(eye.z-radius> -15)
+        waterGap=Math.min(waterGap,eye.y-radius-6-.107)
+        const id=cell(Math.floor(eye.x),Math.floor(eye.y),Math.floor(eye.z))
+        for(const tri of obstacles.get(id)??[]){
+          assert(tri.closestPointToPoint(eye,near).distanceTo(eye)>radius,[shot[0],end[0],eye.toArray(),near.toArray()].join(" "))
+        }
+        if(done)break
+      }
+      if(terraceShots.includes(end))assert.deepEqual(c.position.toArray(),end[1])
+    }
+  }
+}
+assert(waterGap>.4)
+console.log('Terrace orbit and travel clearance above animated water (m)',waterGap)

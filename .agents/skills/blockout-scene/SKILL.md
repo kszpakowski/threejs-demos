@@ -5,6 +5,8 @@ description: Construct or revise an editable 3D proxy layout before detailed ass
 
 # Block Out a 3D Scene
 
+Define and enforce [camera clearance](references/navigation.md#camera-clearance) for every public point in the first working viewer. Test manual movement and both directions of travel from the edges of each allowed region.
+
 The first working viewer must include [clickable camera markers and browser tests](references/navigation.md), even for a single static location. Plan these before implementation and build them after the reference checks below.
 
 Before any proxy, mesh or camera rig for a new scene or location, verify the [reference handoff](../prepare-references/SKILL.md#before-handing-off-to-blockout) yourself, including on resume.
