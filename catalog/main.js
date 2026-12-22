@@ -4,6 +4,10 @@ import {modelPreset,generatorVersion,models,createModel,disposeModel} from '@jun
 import * as viewer from './viewer.js'
 const $=s=>document.querySelector(s)
 const icons={
+  review:'M4 3h16v18H4zM8 8h8M8 13l3 3 5-5',
+  camera:'M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  light:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+  gallery:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   code:'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
   download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
@@ -55,11 +59,13 @@ const buttons=new Map(),reports=new Map(),sections=new Map()
 const groupSelect=$('#group'),work=$('#work'),search=$('input[type=search]')
 function mark(button,report){
   const badge=button.querySelector('small')
-  badge.textContent=report.score??'—'
+  const metric=['photo','visual','technical'].includes(sort.value)?sort.value:'score'
+  badge.textContent=report[metric]??'—'
   badge.dataset.tier=tier(report)
   badge.title=report.review
     ? 'Default quality '+report.score+'/100 · Photorealism '+report.photo+' · Visual '+report.visual+' · Technical '+report.technical
     : 'Awaiting visual review'
+  button.querySelector('em').textContent=report.review?.note??'Awaiting visual review'
   badge.setAttribute('aria-label',badge.title)
 }
 for(const [group,keys] of Object.entries(groups)){
@@ -71,48 +77,167 @@ for(const [group,keys] of Object.entries(groups)){
   $('nav').append(section)
   for(const key of keys){
     const button=document.createElement('button')
-    const {url,quality}=viewer.thumbnail(key)
     button.dataset.id=key
-    button.innerHTML='<img alt=""><span></span><small></small>'
-    button.querySelector('img').src=url
+    button.innerHTML='<img alt=""><span></span><small hidden></small><em></em>'
     button.querySelector('span').textContent=names[key]
-    mark(button,quality)
-    reports.set(key,quality)
-    button.onclick=()=>select(key)
+    button.onclick=()=>{
+      if(key!==id)select(key)
+      if(document.body.classList.contains('gallery'))toggleGallery(false)
+    }
     buttons.set(key,button)
     section.querySelector('div').append(button)
   }
 }
-viewer.init()
+const camera=$('#camera')
+viewer.init(()=>{camera.value='custom'})
+const nav=$('nav'),sort=$('#sort'),gallery=$('#gallery')
+function toggleGallery(open){
+  document.body.classList.toggle('gallery',open)
+  gallery.setAttribute('aria-pressed',open)
+  $('#gallery span').textContent=open?'Studio':'Gallery'
+  if(!open){
+    const selected=buttons.get(id)
+    if(!selected.hidden)selected.scrollIntoView({block:'nearest',inline:'nearest'})
+    gallery.focus({preventScroll:true})
+  }
+}
+gallery.onclick=()=>toggleGallery(!document.body.classList.contains('gallery'))
+
+const review=$('#review')
+let queue=[],index=-1
+function updateQueue(){
+  queue=[...nav.querySelectorAll('button:not([hidden])')]
+  index=queue.indexOf(buttons.get(id))
+  $('#position').textContent=queue.length?(index<0?'—':index+1)+' of '+queue.length:'No results'
+  $('#prev').disabled=index<1
+  $('#next').disabled=index+1>=queue.length
+  $('#next').textContent=index<0?'Start →':'Next →'
+}
+function step(delta){
+  const button=queue[index+delta]
+  if(!button)return
+  select(button.dataset.id)
+  $('article').scrollTop=0
+  if(matchMedia('(max-width:780px)').matches)window.scrollBy(0,$('aside').getBoundingClientRect().bottom)
+  else button.scrollIntoView({block:'nearest'})
+}
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+review.onclick=()=>{
+  const active=document.body.classList.toggle('reviewing')
+  review.setAttribute('aria-pressed',active)
+  if(document.body.classList.contains('gallery'))toggleGallery(false)
+  if(active){
+    previousPanel=$('.panels [aria-pressed=true]')
+    $('[aria-controls=quality]').click()
+    if(matchMedia('(max-width:780px)').matches)window.scrollBy(0,$('aside').getBoundingClientRect().bottom)
+  }else previousPanel.click()
+}
+let previousPanel
+function selectionStatus(){
+  updateQueue()
+  $('#outside').hidden=!buttons.get(id)?.hidden
+  $('#outside').textContent=names[id]+' is outside these results.'
+}
 function filter(){
   const query=search.value.trim().toLowerCase()
   const flagged=work.getAttribute('aria-pressed')==='true'
+  const order=sort.value
   let total=0
+  nav.classList.toggle('sorted',!!order)
   for(const [group,keys] of Object.entries(groups)){
     const section=sections.get(group)
     let count=0
     for(const key of keys){
       const button=buttons.get(key)
+      if(reports.has(key))mark(button,reports.get(key))
       const terms=[names[key],group,taxa[key],key==='palm'?'Cocos nucifera coconut':''].join(' ')
       const visible=(!groupSelect.value||groupSelect.value===group)&&terms.toLowerCase().includes(query)&&
         (!flagged||needsWork(reports.get(key)))
       button.hidden=!visible
-      button.style.order=flagged?(reports.get(key).score??-1):''
+      if(!order&&button.parentNode!==section.lastElementChild)section.lastElementChild.append(button)
       if(visible)count++
     }
-    section.hidden=!count
+    section.hidden=!!order||!count
     section.querySelector('h3 small').textContent=count
     total+=count
   }
+  if(order){
+    const keys=[...buttons.keys()].sort((a,b)=>order==='name'
+      ?names[a].localeCompare(names[b],'en')
+      :(reports.get(a)[order]??-1)-(reports.get(b)[order]??-1))
+    nav.append(...keys.map(key=>buttons.get(key)))
+  }
   $('#total').textContent=total
   $('#empty').hidden=total>0
+  $('#clear').hidden=!(query||groupSelect.value||flagged||order)
+  nav.scrollTo(0,0)
+  if(!query&&!groupSelect.value&&!order&&!flagged)buttons.get(id)?.scrollIntoView({block:'nearest',inline:'nearest'})
+  selectionStatus()
 }
-search.oninput=groupSelect.onchange=filter
+search.oninput=groupSelect.onchange=sort.onchange=filter
 work.onclick=()=>{
-  work.setAttribute('aria-pressed',work.getAttribute('aria-pressed')!=='true')
+  const active=work.getAttribute('aria-pressed')!=='true'
+  work.setAttribute('aria-pressed',active)
+  sort.value=active?'score':''
   filter()
 }
+$('#clear').onclick=()=>{
+  search.value=groupSelect.value=sort.value=''
+  work.setAttribute('aria-pressed',false)
+  filter()
+  search.focus()
+}
 filter()
+
+// Build one card per frame, prioritizing visible cards after a search or scroll.
+// Keep the completed images on their buttons across filter and layout changes.
+function loadCards(){
+  const thumbnails=viewer.thumbnailRenderer()
+  const pending=new Set(buttons.values())
+  const visible=new Set()
+  const observer=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(isIntersecting&&pending.has(target))visible.add(target)
+      else visible.delete(target)
+    }
+  })
+  for(const button of pending)observer.observe(button)
+  function next(){
+    const button=visible.values().next().value??pending.values().next().value
+    pending.delete(button)
+    visible.delete(button)
+    observer.unobserve(button)
+    const key=button.dataset.id
+    const {url,quality}=thumbnails.render(key)
+    button.querySelector('img').src=url
+    button.querySelector('small').hidden=false
+    mark(button,quality)
+    reports.set(key,quality)
+    if(pending.size)return requestAnimationFrame(next)
+    observer.disconnect()
+    thumbnails.dispose()
+    work.disabled=false
+    work.textContent='Needs work'
+    for(const option of sort.options)option.disabled=false
+    nav.setAttribute('aria-busy','false')
+  }
+  requestAnimationFrame(next)
+}
+work.disabled=true
+work.textContent='Scoring…'
+nav.setAttribute('aria-busy','true')
+for(const option of sort.options)option.disabled=!!option.value&&option.value!=='name'
+requestAnimationFrame(loadCards)
+
+const panels=document.querySelectorAll('.panels button')
+for(const button of panels)button.onclick=()=>{
+  for(const item of panels){
+    item.setAttribute('aria-pressed',item===button)
+    document.getElementById(item.getAttribute('aria-controls')).hidden=item!==button
+  }
+  $('article').scrollTop=0
+}
 function showQuality(report){
   $('#quality').dataset.tier=tier(report)
   const {review,photo,visual,technical,score}=report
@@ -152,11 +277,15 @@ function update(reset=false,drag=false){
   $('#versions').value=saved.includes(hash)?hash:''
   const stats=viewer.show(id,options,reset)
   showQuality(stats.quality)
+  const custom=JSON.stringify(options)!==JSON.stringify(modelPreset(id).options)
+  $('#variant').hidden=!custom
+  $('#variant').textContent='Custom variant · Seed '+options.seed+'. Only technical checks update for your settings.'
   for(const key of ['triangles','vertices'])$('#'+key).textContent=stats[key].toLocaleString('en-US')
   $('#size').textContent=stats.height.toFixed(2)+' m'
 }
 function select(key,preset={}){
   id=key
+  selectionStatus()
   const {params,colors}=models[id]
   options=modelPreset(key,preset).options
   $('#seed').value=options.seed
@@ -263,12 +392,24 @@ $('#random').onclick=()=>{
   update()
 }
 $('#reset').onclick=()=>select(id)
-$('#home').onclick=viewer.home
+function setView(view){
+  if($('#rotate').getAttribute('aria-pressed')==='true')$('#rotate').click()
+  camera.value=view
+  viewer.setView(view)
+}
+camera.onchange=()=>setView(camera.value)
+$('#home').onclick=()=>setView('home')
+$('#light').onchange=()=>{
+  const outline=$('#light').value==='outline'
+  for(const key of ['grid','wire'])$('#'+key).disabled=outline
+  viewer.lighting($('#light').value)
+}
 for(const key of ['wire','grid','rotate']){
   const b=$('#'+key)
   b.onclick=()=>{
     const on=b.getAttribute('aria-pressed')!=='true'
     b.setAttribute('aria-pressed',on)
+    if(key==='rotate'&&on)camera.value='custom'
     viewer.toggle(key,on)
   }
 }
@@ -279,7 +420,11 @@ function expandPreview(expanded){
   button.setAttribute('aria-label',button.title)
 }
 $('#full').onclick=()=>expandPreview(!document.body.classList.contains('expanded'))
-document.onkeydown=e=>{if(e.key==='Escape')expandPreview(false)}
+document.onkeydown=e=>{if(e.key==='Escape'){
+  if(document.body.classList.contains('gallery'))toggleGallery(false)
+  else if(document.body.classList.contains('expanded'))expandPreview(false)
+  else if(document.body.classList.contains('reviewing'))review.click()
+}}
 let timer
 function notice(message){
   clearTimeout(timer)

@@ -125,9 +125,13 @@ Color uses sRGB. Height differences between neighboring pixels produce a linear 
 
 For project quality work, start with [improve-model-quality](../.agents/skills/improve-model-quality/SKILL.md) and [audit-model-quality](../.agents/skills/audit-model-quality/SKILL.md). The [0.13 review](ASSET-REVIEW-0.13.md) follows [0.12](ASSET-REVIEW-0.12.md), [0.11](ASSET-REVIEW-0.11.md), [0.10](ASSET-REVIEW-0.10.md) and [0.9](ASSET-REVIEW-0.9.md) and records the current batch, per-round votes, photo sources and Jungle checks. Recompute the ranking before selecting another batch.
 
-Choose a collection in **All groups**. Search matches model names, group names and scientific names. **Needs work** lists models with a combined score below 70, photorealism or visual quality below 60, or a pending review. Within each group pending reviews come first, followed by the lowest scores. Card ratings always use the default preset.
+Choose a collection in **All groups**. Search matches model names, group names and scientific names. **Needs work** lists models with a combined score below 70, photorealism or visual quality below 60, or a pending review. Pending reviews come first, followed by the lowest scores across groups. Use **By group** to restore collection order. Sorting by photorealism, visual quality or technical score shows that component on each card. Card ratings always use the default preset. Score filters become available when all thumbnails finish loading. **Clear filters** restores the full list and preserves the current variant.
 
-Expand **Model quality** for the review findings and technical breakdown. [Scoring](../catalog/quality.js) rounds the weighted total once. Each component uses a 0–100 scale.
+Select **Review** to inspect the filtered models in their displayed order. If the selection is outside the results, **Start** opens the first match. **Prev** and **Next** keep the camera preset and lighting. Open **Gallery** during review to compare findings. Close review to restore the previous inspector panel.
+
+Use **Front**, **Side**, **Rear** or **Top** for fixed views along the model axes. **Reset camera** restores the default angle. **Studio** and **Soft** use fixed lights. **Side light** and **Backlight** follow the camera. **Silhouette** hides the floor, grid and wireframe while preserving alpha cutouts. These preview controls leave the preset, ratings and exported GLB unchanged.
+
+Open **Quality** for the review findings and technical breakdown. Use **Geometry** for live triangle and vertex counts and height. [Scoring](../catalog/quality.js) rounds the weighted total once. Each component uses a 0–100 scale.
 
 | Component | Weight | Evidence |
 | --- | ---: | --- |

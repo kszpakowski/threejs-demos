@@ -8,35 +8,85 @@
 <header>
   <strong><svg width="32" height="34" viewBox="0 0 32 34" fill="#227445"><path d="M1 9 16 1l15 8-15 8zM1 12l14 7v14L1 25zM18 19l13-7v6l-13 7zm0 9 13-7v4l-13 8z"/></svg>Jungle</strong>
   <span>3D Model Library</span>
+  <button id="review" aria-pressed="false" aria-label="Quality review" data-icon="review">Review</button>
   <button id="copy" data-icon="code" aria-label="Copy code"><span>Copy code</span></button>
-  <button id="save" data-icon="download">Download GLB</button>
+  <button id="save" data-icon="download" aria-label="Download GLB"><span>Download GLB</span></button>
 </header>
 <main>
   <aside>
-    <h2>Models <small id="total"></small></h2>
-    <label class="search" data-icon="search"><input type="search" placeholder="Search models…" aria-label="Search models"></label>
-    <div class="filters">
-      <select id="group" aria-label="Model group"><option value="">All groups</option></select>
-      <button id="work" aria-pressed="false" title="Show scores below 70, visual or realism ratings below 60 and pending reviews">Needs work</button>
+    <div class="browse">
+      <h2>Models <small id="total"></small><button id="gallery" data-icon="gallery" aria-pressed="false"><span>Gallery</span></button></h2>
+      <label class="search" data-icon="search"><input type="search" placeholder="Search models…" aria-label="Search models"></label>
+      <div class="filters">
+        <select id="group" aria-label="Model group"><option value="">All groups</option></select>
+        <button id="work" aria-pressed="false" title="Show scores below 70, visual or realism ratings below 60 and pending reviews">Needs work</button>
+      </div>
+      <div class="sorting">
+        <select id="sort" aria-label="Sort models">
+          <option value="">By group</option>
+          <option value="name">Name A–Z</option>
+          <option value="score">Lowest score</option>
+          <option value="photo">Lowest realism</option>
+          <option value="visual">Lowest visual quality</option>
+          <option value="technical">Lowest technical score</option>
+        </select>
+        <button id="clear" hidden>Clear filters</button>
+      </div>
+      <div id="outside" role="status" hidden></div>
     </div>
-    <nav aria-label="Model groups"></nav>
     <p id="empty" hidden>No matching models</p>
+    <nav aria-label="Model groups"></nav>
   </aside>
   <section id="stage">
     <canvas title="Double-click a detail to zoom in. Drag with the right mouse button to pan." aria-label="Interactive 3D model"></canvas>
     <div class="title"><small id="category"></small><h1></h1></div>
     <button id="full" data-icon="full" title="Expand preview"></button>
     <div class="tools">
+      <label data-icon="camera" title="Camera preset">
+        <select id="camera" aria-label="Camera preset">
+          <option value="home">Default</option>
+          <option value="front">Front</option>
+          <option value="side">Side</option>
+          <option value="rear">Rear</option>
+          <option value="top">Top</option>
+          <option value="custom" disabled>Orbit</option>
+        </select>
+      </label>
+      <label data-icon="light" title="Preview lighting">
+        <select id="light" aria-label="Preview lighting">
+          <option value="studio">Studio</option>
+          <option value="soft">Soft</option>
+          <option value="raking">Side light</option>
+          <option value="back">Backlight</option>
+          <option value="outline">Silhouette</option>
+        </select>
+      </label>
+      <div class="actions">
       <button id="rotate" data-icon="rotate" title="Auto-rotate" aria-pressed="false"></button>
       <button id="wire" data-icon="box" title="Wireframe" aria-pressed="false"></button>
       <button id="grid" data-icon="grid" title="Ground grid" aria-pressed="true"></button>
       <button id="home" data-icon="home" title="Reset camera"></button>
+      </div>
     </div>
   </section>
   <article>
-    <details id="quality">
-      <summary><span>Model quality<small id="ratings"></small></span><strong><span id="score"></span><small> / 100</small></strong></summary>
+    <div id="queue">
+      <h2>Quality review</h2>
+      <div>
+        <button id="prev" aria-label="Previous model">← Prev</button>
+        <span id="position" role="status"></span>
+        <button id="next" aria-label="Next model">Next →</button>
+      </div>
+    </div>
+    <div class="panels" role="group" aria-label="Inspector">
+      <button aria-pressed="true" aria-controls="settings">Settings</button>
+      <button aria-pressed="false" aria-controls="quality">Quality</button>
+      <button aria-pressed="false" aria-controls="geometry">Geometry</button>
+    </div>
+    <section id="quality" hidden>
+      <div class="summary"><span>Model quality<small id="ratings"></small></span><strong><span id="score"></span><small> / 100</small></strong></div>
       <div class="meter"><div></div></div>
+      <p id="variant" hidden></p>
       <div id="visual">
         <b>Review of default GLB · Seed 42</b>
         <p id="finding"></p>
@@ -48,13 +98,15 @@
       <p id="cost"></p>
       <ul id="advice"></ul>
       <p>Needs work includes default scores below 70, either review category below 60 and pending reviews.</p>
-    </details>
+    </section>
+    <section id="settings">
     <h2>Settings<button id="reset" data-icon="reset">Reset</button></h2>
     <div class="seedline"><label for="seed">Seed</label><input id="seed" type="number" min="0" max="4294967295" step="1" required><button id="random">Randomize</button></div>
     <div class="versions"><select id="versions" aria-label="Saved variants"></select><button id="store">Save</button></div>
     <div id="params"></div>
     <h3>Color</h3><div id="palette"></div>
-    <footer><h3 data-icon="box">Geometry</h3>
+    </section>
+    <footer id="geometry" hidden><h3 data-icon="box">Geometry</h3>
       <div>Triangles <b id="triangles"></b></div>
       <div>Vertices <b id="vertices"></b></div>
       <div>Height <b id="size"></b></div>
