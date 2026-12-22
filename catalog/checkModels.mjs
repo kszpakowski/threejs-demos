@@ -12,16 +12,16 @@ const budgets={
   bridgePlank:1200,bridgePost:270,postHitch:1800,hanger:1450,deckFern:200,
   shutter:1550,dishLead:1450,mastConduit:8600,roomWiring:7300,tapeReel:5200,windowPatch:18100,
   fuselage:201000,windscreen:1250,propeller:5700,flightGauge:5300,beacon:1900,
-  supportTree:16500,accessLimb:2100,wingLiana:900,wingTuft:220,ravineSpill:50000,
+  supportTree:16500,accessLimb:7100,wingLiana:900,wingTuft:220,ravineSpill:50000,
   bankTrail:37000,riverBend:49000,forestSlope:56000,highlandRidge:80500,clearing:13000,
   poolSurface:53000,poolLitter:9300,cascadeSheet:19000,cascadeBed:11400,
   gorgeBlock:550,cascadeBoulder:3000,terraceBank:32100,terraceBasin:35000,terraceSpill:1100,
   travertine:28200,terraceCobble:100,ironStone:610,
   timberRiser:210,trailGravel:3100,bankLedge:10600,dryLeaf:24,trailStick:510,buttressFan:2300,
-  landingRoot:260,groveTrunk:2300,canopyTree:3800,crownSpray:30,branchFork:270,
+  landingRoot:6100,groveTrunk:2300,canopyTree:3800,crownSpray:30,branchFork:270,
   forestBush:360,climber:750,barkRosette:360,rockFern:220,heartRosette:710,rockRoots:3700,caveVines:3200,
-  caveVault:27300,passageShell:9000,chamberShell:29100,flowstone:37500,gravelBeach:18500,
-  cenotePool:41500,rimBranch:2200,wallRosette:430,rimFern:110,floatingLeaf:24,
+  caveVault:27300,passageShell:49000,chamberShell:29100,flowstone:37500,gravelBeach:67000,
+  cenotePool:41500,rimBranch:2200,wallRosette:430,rimFern:12000,floatingLeaf:24,
   beachRock:2200,pebble:1450,chair:2600,toolbox:10100,chart:17300,coil:11700,steps:4600,web:12600,
   pilotSeat:11400,yoke:8100,panel:91000,throttle:17500,engine:26000,wing:22500,
   boulder:4800,outcrop:6500,pendant:2350,cenoteRoots:56000,
@@ -66,7 +66,10 @@ for(const [id,{params}] of Object.entries(models)){
       if(!m.isMesh)return
       vertices+=m.geometry.attributes.position.count
       assert(m.material.isMeshStandardMaterial)
-      for(const a of Object.values(m.geometry.attributes))assert(a.array.every(Number.isFinite))
+      for(const [name,a] of Object.entries(m.geometry.attributes)){
+        assert(a.array.every(Number.isFinite),id+' '+name)
+        if(!a.isInstancedBufferAttribute)assert.equal(a.count,m.geometry.attributes.position.count,id+' '+name)
+      }
     })
     if(!i&&id!=='butterfly'){
       assert(vertices<=budgets[id],id)

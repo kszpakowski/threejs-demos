@@ -1,3 +1,4 @@
+import {woodAxis} from './woodAxis.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -66,8 +67,41 @@ export function canopyBuilders(rnd,green,fern,leaf,shoots){
   }
   function access(ground){
     const ledge=v(8.7,ground,-26)
-    const bridge=stem(.56,ledge,v(7.23,9.25,-28.3),airframe(0,-1.51,3.31))
-    for(let i=0;i<8;i++)tuft(bridge.getPointAt(i/9),.48)
+    const bridge=new T.CatmullRomCurve3([ledge,v(7.23,9.25,-28.3),airframe(0,-1.51,3.31)])
+    wood.push(woodAxis(bridge,.54,.56,4,54,24))
+    // Broken lateral forks diverge below the walking surface. Preserve
+    // both support anchors and the original random stream for the canopy.
+    for(const [t,dx,dy,dz,r] of [[.06,-.8,-1.1,.56,.27],[.12,.71,-1.19,.13,.24],
+      [.31,-1.25,-.54,-1.12,.21],[.41,.84,.16,-.71,.19],[.62,-.91,-.69,-.38,.14],[.78,.53,-.42,-.49,.12]]){
+      const start=bridge.getPointAt(t)
+      const elbow=start.clone().add(v(dx*.59,dy*.36-.13,dz*.32))
+      const end=start.clone().add(v(dx,dy,dz))
+      const fork=new T.CatmullRomCurve3([start,elbow,end])
+      wood.push(woodAxis(fork,r,.3+.29*Math.sin(t*18)**2,t*14,19,12))
+      if(t>.5||t<.1)continue
+      const twig=fork.getPointAt(.47+.25*Math.sin(t*8))
+      wood.push(woodAxis(new T.CatmullRomCurve3([twig,twig.clone().add(v(dx*.16,-.19,.13)),
+        twig.clone().add(v(dx*.43,-.41,.4)),twig.clone().add(v(dx*.53,-.42+.16*Math.cos(t*18),.58))]),r*.43,.08,t*17,12,8))
+    }
+    // Twining aerial roots follow the flank before dropping away.
+    for(let i=0;i<7;i++){
+      const t=.14+.083*i,points=[]
+      for(let j=0;j<=12;j++){
+        const f=j/12,p=bridge.getPointAt(t+.17*f)
+        const a=i*3.1+f*1.72
+        const radius=(.57-.24*t)*(.48+.62*Math.sin(Math.PI*f))
+        p.x+=radius*Math.cos(a)
+        p.y+=radius*Math.sin(a)-(i%3===0?1.26*f**4:0)
+        points.push(p)
+      }
+      wood.push(woodAxis(new T.CatmullRomCurve3(points),.038+.014*Math.sin(i),.13,i,24,7))
+    }
+    for(let i=0;i<8;i++){
+      const p=bridge.getPointAt(i/9)
+      p.y+=.36-.018*i
+      p.x+=.26*Math.sin(i*4)
+      tuft(p,.53+.26*Math.cos(i*2.7))
+    }
   }
   return {tuft,v,wood,stem,vine,support,access}
 }

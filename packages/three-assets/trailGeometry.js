@@ -1,3 +1,4 @@
+import {woodAxis} from './woodAxis.js'
 import * as T from 'three'
 
 export function appendVine(vines,path,radius,taperEnd=false,segments=64){
@@ -102,8 +103,16 @@ export function rockRosette(plants,hearts,rnd,i,size,p,broad,count){
   }
 }
 
-export function appendRoot(roots,path,radius,stamp,seed){
+export function appendRoot(roots,path,radius,stamp,seed,landing=false){
   const curve=new T.CatmullRomCurve3(path)
+  if(landing){
+    roots.push(woodAxis(curve,radius,.045,seed,radius>.11?40:18,radius>.11?20:10,1.31))
+    for(let i=0;i<=16;i++){
+      const t=i/16,q=curve.getPointAt(t),w=radius*(1-t)*1.84
+      if(w>.006)stamp(q.x,q.z,w,w,0,.76)
+    }
+    return
+  }
   const tube=new T.TubeGeometry(curve,24,radius,9)
   const {position:p}=tube.attributes
   for(let j=0;j<=24;j++){
@@ -159,7 +168,40 @@ export function landingRoot(side,ground,stamp,root){
     p.y+=0.046+0.055*Math.sin(4.3*t)-0.17*(1-t)**8
     path.push(p)
   }
-  root(path,0.186,stamp,side)
+  root(path,.174,stamp,side,true)
+  const main=new T.CatmullRomCurve3(path)
+  for(const [t,reach,run,r] of [[.07,.66,-.16,.116],[.14,-.38,.57,.089],[.29,.62,.75,.085],
+    [.42,-.24,.57,.057],[.57,.36,.38,.056],[.73,-.17,.35,.032]]){
+    const from=main.getPointAt(t)
+    const branch=[from]
+    // Sample the trail under each fork in the original ground coordinates.
+    const idx=Math.floor(t*16),u=idx/16
+    const x=side*(6.56-.43*u+.12*Math.sin(6*u)),z=-1.97+1.39*u
+    for(let j=1;j<=9;j++){
+      const f=j/9
+      const p=ground(x+side*reach*(f+.18*Math.sin((3+4*t)*f)),z+f*run+.093*Math.sin(5*f)*Math.cos(34*t))
+      p.y+=r*(.73+.33*Math.sin(9*f))-.08*f**3
+      branch.push(p)
+    }
+    root(branch,r,stamp,t*35,true)
+    const count=r>.09?3:r>.05?2:1
+    for(let n=0;n<count;n++){
+      const i=2+2*n+Math.floor(1.7*Math.abs(Math.sin(t*31+n)))
+      const tip=branch[i],toe=[tip],start=i/9
+      const x0=x+side*reach*(start+.18*Math.sin((3+4*t)*start))
+      const z0=z+start*run+.093*Math.sin(5*start)*Math.cos(34*t)
+      const bearing=1.54*Math.sin(n*2.7+t*23)
+      const length=(.24+2.6*r)*(.87+.32*Math.cos(t*17+n))
+      for(let j=1;j<=9;j++){
+        const f=j/9
+        const a=bearing+.44*Math.sin(4*f+t*11)+.16*Math.sin(8*f+n)
+        const p=ground(x0+side*f*length*Math.sin(a),z0+f*length*Math.cos(a))
+        p.y+=r*.38*(1-f)+.011*Math.sin(7*f+n)-.065*f**3
+        toe.push(p)
+      }
+      root(toe,r*(.44-.061*n),stamp,i+t,true)
+    }
+  }
 }
 
 export function trailStick(side,ground,stamp,root){

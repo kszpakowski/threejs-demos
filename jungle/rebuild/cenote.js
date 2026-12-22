@@ -1,3 +1,5 @@
+import {shingle,passageDeposits,mineralUV} from '@jungle/three-assets/caveSections'
+import {rimFern} from '@jungle/three-assets/rimFern'
 import {detailMaterial} from '@jungle/three-assets/detailMaps'
 import {beachRock,pebble} from '@jungle/three-assets/stone'
 import {pendant} from '@jungle/three-assets/cenoteGrid'
@@ -66,6 +68,13 @@ export function cenote(actions,edge,limestone){
   const shell=chamberShell(),wall=shell.attributes.position
   const passage=new T.Mesh(passageShell(shell,edge),rock)
   passage.name='Cenote passage'
+  const deposits=new T.Mesh(passageDeposits(passage.geometry),rock)
+  // Split texture islands only after sampling the original grid.
+  const grid=passage.geometry
+  passage.geometry=mineralUV(grid)
+  grid.dispose()
+  deposits.name='Passage deposits'
+  group.add(deposits)
   group.add(new T.Mesh(shell,rock),passage)
   const neutral=new T.MeshStandardMaterial({color:0x72695e,side:T.DoubleSide})
   for(const part of group.children.filter(m=>m.isMesh&&m!==opening))simple.add(new T.Mesh(part.geometry,neutral))
@@ -140,6 +149,18 @@ export function cenote(actions,edge,limestone){
     const [x,z]=bankPoint(),r=.043+.27*rand()**4
     return [x,beach(x,z)-.13*r,z,r,r*.75,r*1.36,rand()<.38?0x879353:0xbdb9a2]
   }).material=shoreStone
+  const drift=new T.InstancedMesh(pebble(1,true),detailMaterial('gravel'),860)
+  const pose=new T.Object3D()
+  let pebbleIndex=0
+  shingle(drift.count,(x,y,z,w,h,d,yaw,roll,c)=>{
+    pose.position.set(x,y,z)
+    pose.scale.set(w,h,d)
+    pose.rotation.set(0,yaw,roll,'YXZ')
+    pose.updateMatrix()
+    drift.setMatrixAt(pebbleIndex,pose.matrix)
+    drift.setColorAt(pebbleIndex++,c)
+  })
+  group.add(drift)
   // Keep the original roof scatter independent of the beach.
   seed=1073599108
   const rocks=rootBoulders()
@@ -185,8 +206,22 @@ export function cenote(actions,edge,limestone){
   litter.material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   // Ferns follow the actual rim and stay outside the central light shaft.
   seed=5281
-  const fringe=scatter(leaf,560,i=>fringePose(i,rand,wall))
-  fringe.material=leaves.material
+  const fringe=new T.InstancedMesh(rimFern(0,true),new T.MeshLambertMaterial({
+    vertexColors:true,side:T.DoubleSide,emissive:0x070d02
+  }),40)
+  // Retain the original draws for the wildlife and water layers.
+  for(let i=0;i<560;i++){
+    const [x,y,z,w]=fringePose(i,rand,wall)
+    const yaw=rand()*tau,tone=rand()
+    if(i%14)continue
+    pose.position.set(x*.995,y+.019,z*.995)
+    pose.rotation.set(.26*sin(i),yaw,.25*cos(i))
+    pose.scale.setScalar(.68+4.16*w)
+    pose.updateMatrix()
+    fringe.setMatrixAt(i/14,pose.matrix)
+    fringe.setColorAt(i/14,new T.Color(.29+tone*.24,.34+tone*.24,.21+tone*.21))
+  }
+  group.add(fringe)
   const animate=waterAndWildlife(group,actions,rand,shore,rocks,rimPoint)
   // Register the local mirror and lights on a layer shared with the main
   // camera. The exterior mirrors omit this water to prevent recursive draws.

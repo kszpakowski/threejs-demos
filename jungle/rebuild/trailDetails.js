@@ -1,3 +1,4 @@
+import {woodTint} from '@jungle/three-assets/woodAxis'
 import {appendRoot,buttressFan,landingRoot,trailStick,barkRosette} from '@jungle/three-assets/trailGeometry'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -26,10 +27,13 @@ export function trailDetails(scene,trails,hosts,fern,leaf){
     buttressFan(x,z,r,side,bank,trunk,ground,pathZ,stamp,root)
     host.trunk=trunk
   }
+  const landings=[]
   // One partially buried root runs alongside the post at each landing.
   for(const [side,{ground,stamp}] of trails){
-    landingRoot(side,ground,stamp,root)
+    landingRoot(side,ground,stamp,(...args)=>appendRoot(landings,...args))
   }
+  const bark=new T.MeshStandardMaterial({...maps('bark'),vertexColors:true,roughness:.89})
+  scene.add(new T.Mesh(mergeGeometries(landings.map(g=>woodTint(g,0x805939))),bark))
   understory(scene,selected,fern,leaf)
   for(const [side,{ground,stamp}] of trails){
     const frond=createModel('fallen',{length:1.46,seed:side>0?42:116})

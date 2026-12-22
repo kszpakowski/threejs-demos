@@ -1,3 +1,4 @@
+import {woodTint} from './woodAxis.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {frondGeometry,broadBlade} from './botany.js'
@@ -156,7 +157,8 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
       }
     }
   }
-  for(const g of tubes)place('bark',g,0x665339)
+  if(id==='landingRoot')batches.set('bark',tubes.map(g=>woodTint(g,0x876144)))
+  else for(const g of tubes)place('bark',g,0x665339)
   for(const [kind,parts] of batches){
     const opts={side:T.DoubleSide,vertexColors:true}
     const surface=kind==='bark'||kind==='litter'?maps(kind):kind==='gravel'||kind==='riverbed'?null:foliage(kind)

@@ -52,11 +52,13 @@ assert(!shader.fragmentShader.includes('NUM_SPOT_LIGHTS'))
 assert(shader.fragmentShader.includes('getDirectionalLightInfo'))
 interior.visible=true
 const old=vertices(vault),join=vertices(tunnel),wall=vertices(shell)
-for(let i=1;i<=241;i++)assert(old.at(-i).distanceTo(join.at(-i))<1e-5,'Open cave seam')
+// Projected texture islands duplicate and reorder the installed vertices.
+const meetsTunnel=p=>join.some(q=>p.distanceToSquared(q)<1e-10)
+for(let i=1;i<=241;i++)assert(meetsTunnel(old.at(-i)),'Open cave seam')
 for(let i=0;i<=92;i++){
   const col=i<34?116:i>58?140:116+i-34
   const row=Math.min(i,34,92-i)
-  assert(wall[row*257+col].distanceTo(join[Math.ceil(i*240/92)])<1e-5,'Open chamber seam')
+  assert(meetsTunnel(wall[row*257+col]),'Open chamber seam')
 }
 
 // A sphere through the farthest near-plane corner bounds the whole lens,
@@ -80,7 +82,8 @@ for(const enter of [true,false]){
   }
 }
 const box=new T.Box3(),face=new T.Triangle(),nearest=new T.Vector3()
-for(const [mesh,points] of [[vault,old],[tunnel,join],[shell,wall]]){
+const deposits=room.getObjectByName('Passage deposits')
+for(const [mesh,points] of [[vault,old],[tunnel,join],[shell,wall],[deposits,vertices(deposits)]]){
   const index=mesh.geometry.index.array
   for(let i=0;i<index.length;i+=3){
     face.set(points[index[i]],points[index[i+1]],points[index[i+2]])

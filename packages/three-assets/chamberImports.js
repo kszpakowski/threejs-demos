@@ -1,14 +1,15 @@
+import {rimFern} from './rimFern.js'
+import {shoalSection,gravelDrift,passageBack,passageDeposits,mineralUV} from './caveSections.js'
 import {buildPool} from './stillWater.js'
 import * as T from 'three'
-import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {detailMaterial} from './detailMaps.js'
 import {maps} from './maps.js'
 import {calciteField} from './calcite.js'
 import {caveVault} from './caveVault.js'
-import {bedLevel} from './cenoteStone.js'
 import {
-  chamberShell,passageShell,flowstone,gravelBeach,foldedLeaf,rimSample,rimBranch,
-  wallSockets,crownPose,rosettePose,litterPose,fringePose
+  chamberShell,passageShell,flowstone,foldedLeaf,rimSample,rimBranch,
+  wallSockets,crownPose,rosettePose,litterPose
 } from './chamberGeometry.js'
 
 const options={side:T.DoubleSide,vertexColors:true}
@@ -53,22 +54,6 @@ function calcite(){
     aoMap:orm,metalnessMap:orm,roughnessMap:orm})
 }
 
-// The original shelf dives far below the floor where nobody can see it.
-// Keep all surface samples down to the pool bed, including the wet fringe.
-function shelf(){
-  const geometry=gravelBeach(),p=geometry.attributes.position
-  for(let i=0;i<p.count;i++)p.setY(i,Math.max(bedLevel,p.getY(i)))
-  const indices=[],index=geometry.index.array
-  for(let i=0;i<index.length;i+=3){
-    const a=index[i],b=index[i+1],c=index[i+2]
-    if(Math.max(p.getY(a),p.getY(b),p.getY(c))>bedLevel)indices.push(a,b,c)
-  }
-  geometry.setIndex(indices)
-  geometry.computeVertexNormals()
-  // Drop the submerged vertices orphaned by clipping before framing the model.
-  return mergeVertices(geometry,1e-6)
-}
-
 // Replay the Jungle instance stream from the first draw of each family.
 // Consume yaw and tint even for skipped instances so the chosen socket keeps
 // the same leaf transforms when it is separated from the other plants.
@@ -110,10 +95,6 @@ function foliage(parent,id,variant){
       seed=857271764
       const sockets=wallSockets(rand,wall)
       scatter(1120,i=>rosettePose(i,rand,sockets),i=>i%sockets.length===variant)
-    }else if(id==='rimFern'){
-      seed=5281
-      // A column spans three roof rows. Take one shared attachment point.
-      scatter(560,i=>fringePose(i,rand,wall),i=>Math.floor(i/14)===variant&&i%3===0)
     }else throw new RangeError('Unknown chamber model '+id)
   }
   add(parent,mergeGeometries(leaves),new T.MeshStandardMaterial({...options,...maps('pepper')}))
@@ -127,10 +108,20 @@ export function buildChamberImport(local,id,{variant=0}={}){
       add(local,vault,rock('flowstone',0x948f80))
       break
     }
-    case 'passageShell':add(local,passageShell(chamberShell(),caveVault()),rock('flowstone',0xeee5ce));break
+    case 'rimFern':
+      add(local,rimFern(variant),new T.MeshStandardMaterial({...options,...maps('pinna'),roughness:.63}))
+      break
+    case 'passageShell': {
+      const inner=passageShell(chamberShell(),caveVault())
+      add(local,mineralUV(mergeGeometries([inner,passageBack(inner),passageDeposits(inner)])),rock('riverbed',0xd3c1a8))
+      break
+    }
     case 'chamberShell':add(local,chamberShell(),rock('flowstone',0xeee5ce));break
     case 'flowstone':add(local,flowstone(384,96),calcite());break
-    case 'gravelBeach':add(local,shelf(),rock('gravel',0xe8edeb));break
+    case 'gravelBeach':
+      add(local,mineralUV(shoalSection()),rock('riverbed',0xb7a58d))
+      add(local,gravelDrift(),rock('gravel',0xffffff))
+      break
     case 'cenotePool':return buildPool(local,id)
     default:foliage(local,id,variant)
   }

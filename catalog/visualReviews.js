@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.22.0'
+export const reviewVersion='0.23.0'
 // Unchanged defaults retain earlier reviews. See the 0.17 report for scope.
 export const pendingReviews=[]
 export const reviews={
@@ -23,16 +23,16 @@ export const reviews={
   rockRoots:{photo:63,upper:70,lower:64,note:'The roots taper well. Spread the bundled tips in depth so they follow separate rock faces.'},
   caveVines:{photo:53,upper:62,lower:53,note:'Offset the stems in depth and vary the lengths and branch origins of the vines.'},
   caveVault:{photo:43,upper:55,lower:60,note:'The vault forms a clear arch. Interrupt the long radial grooves with irregular fractures.'},
-  passageShell:{photo:33,upper:59,lower:55,note:'Vary the thickness and depth of the continuous shelves through the bend.'},
+  passageShell:{photo:76,upper:76,lower:82,note:'Continuous undercuts frame the opening. Vary the parallel bedding near the base.'},
   chamberShell:{photo:45,upper:74,lower:72,note:'The chamber has a strong layered silhouette. Break up repeated courses with deeper recesses.'},
   flowstone:{photo:57,upper:69,lower:63,note:'The column bends convincingly. Split and merge the parallel flutes toward the base.'},
-  gravelBeach:{photo:38,upper:55,lower:45,note:'Build up individual pebbles along the smooth shoreline wedge.'},
+  gravelBeach:{photo:79,upper:81,lower:84,note:'Mixed shingle interrupts the shelf edge. The cut underside remains planar.'},
   rimBranch:{photo:53,upper:68,lower:71,note:'The curved limb reads well. Add finer forks and nodes around the leaf cluster.'},
   wallRosette:{photo:47,upper:65,lower:61,note:'Separate the leaf stems and give the central attachment a broader base.'},
-  rimFern:{photo:35,upper:49,lower:43,note:'Divide the three broad blades into distinct fronds and build out the crown.'},
+  rimFern:{photo:78,upper:82,lower:84,note:'Layered fronds taper into individual pinnae. Vary the spacing of the outermost pairs.'},
   floatingLeaf:{photo:48,upper:61,lower:54,note:'Lift an edge of the flat blade and vary wear along the pointed margin.'},
   supportTree:{photo:52,upper:64,lower:65,note:'Vary the long straight shaft and open up the tightly grouped branch tiers.'},
-  accessLimb:{photo:32,upper:49,lower:45,note:'The bent limb reads in profile. Close the exposed polygonal end or seat it inside the support.'},
+  accessLimb:{photo:75,upper:76,lower:78,note:'The closed forks and epiphytes read well. Vary the hanging strands and bark wear.'},
   wingLiana:{photo:44,upper:58,lower:59,note:'Curve the hanging stem under its own weight and vary leaf angles at the nodes.'},
   wingTuft:{photo:58,upper:74,lower:74,note:'The fronds arch apart clearly. Break up the repeated leaflet spacing and vary edge damage.'},
   shutter:{photo:69,upper:79,lower:79,note:'The slats have clear depth. Vary wear along their edges and detail the frame fasteners.'},
@@ -47,7 +47,7 @@ export const reviews={
   dryLeaf:{photo:58,upper:58,lower:52,note:'The blade curls clearly. Replace the repeated bands with branching veins and soften the angular folds.'},
   trailStick:{photo:50,upper:61,lower:61,note:'The fork reads well from above. Stagger the pointed tips and add snapped ends and nodes.'},
   buttressFan:{photo:42,upper:64,lower:66,note:'Broaden the radial roots into uneven vertical webs where they meet the trunk.'},
-  landingRoot:{photo:37,upper:49,lower:47,note:'The arch fits the landing. Branch the taper and blend the exposed polygonal socket into the bank.'},
+  landingRoot:{photo:76,upper:77,lower:79,note:'Fluted shoulders divide into curling toes. Relax the sharpest turns near the tips.'},
   groveTrunk:{photo:54,upper:57,lower:59,note:'The lean is clear. Widen the basal flare and break up the bare shaft with scars and branch sockets.'},
   canopyTree:{photo:62,upper:70,lower:68,note:'The crown has distinct tiers. Add secondary twigs and fill the sparse center from below.'},
   crownSpray:{photo:57,upper:75,lower:65,note:'The pointed leaves read well face-on. Stagger petiole depth and leaf angles to keep volume in profile.'},

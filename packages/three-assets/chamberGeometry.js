@@ -67,7 +67,24 @@ export function passageShell(shell,edge){
     start.lerp(p,t)
     start.x-=1.22*sin(t*PI)
     start.y+=sin(t*PI)*(.24+.17*noise.noise(i*.09,t*6,1))
-    return [...start.toArray(),i/96,j/26,.48*(1-t)**2+.21]
+    // Terminate bedding planes at oblique faults before the two jambs.
+    const a=PI*i/240
+    const fold=noise.noise(start.x*.74,start.y*.61,start.z*.86)
+    const fault=noise.noise(start.x*1.7,start.y*2.7,start.z*1.36)
+    const pocket=Math.exp(-9*Math.abs(fold+.15*fault))
+    const grain=noise.noise(start.x*4,start.y*4,start.z*4)
+    // Warp each bedding contact through the rock, then cut back the
+    // softer stratum below it. The relief fades at both surveyed ends.
+    const level=start.y+.12*start.z+.17*fold+.038*fault
+    const bed=noise.noise(start.x*.45,level*3.1,start.z*.54)
+    const ledge=Math.tanh(5*bed+1.4*fold)
+    const seam=Math.exp(-10*Math.abs(bed+.1))
+    const side=cos(a)**2
+    const d=sin(PI*t)*(.32*fold+.16*fault+.18*pocket+.094*grain+side*(.21*ledge+.12*seam))
+    start.x-=d*cos(a)
+    start.y+=d*sin(a)
+    const light=(.71+.22*(1-t)**2+.25*fold-.21*pocket+.18*fault-.32*side*seam)*(.64+.36*T.MathUtils.smoothstep(start.y,-.2,.6))
+    return [...start.toArray(),i/63+.16*fold,j/14+.07*fault,Math.max(.16,light)]
   })
 }
 

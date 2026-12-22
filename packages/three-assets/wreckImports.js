@@ -1,3 +1,4 @@
+import {woodTint} from './woodAxis.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {airframe,canopyBuilders,spillGeometry,spillSpray} from './wreckCanopy.js'
@@ -76,7 +77,8 @@ export function buildWreckLandscape(local,id,{seed,variant},batch){
   }
   for(const finish of draws)finish()
   if(wood.length){
-    const g=painted(mergeGeometries(wood),0x705238)
+    const g=id==='accessLimb'?mergeGeometries(wood.map(part=>woodTint(part,0x936b47))):
+      painted(mergeGeometries(wood),0x705238)
     local.add(new T.Mesh(g,new T.MeshStandardMaterial({...options,...finishMaps('bark')})))
   }
 }
