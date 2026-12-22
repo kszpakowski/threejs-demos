@@ -1,5 +1,6 @@
+import {cordate,rosetteCore} from '@jungle/three-assets/canopyLeaves'
 import {traceRockRoots,rockRosette} from '@jungle/three-assets/trailGeometry'
-import { heartBlade,cutoutLeaf } from './foliage.js'
+import { cutoutLeaf } from './foliage.js'
 import * as T from 'three'
 import { rootNetwork,surfaceProbe } from './attachments.js'
 import { batch } from '../instances.js'
@@ -11,8 +12,10 @@ export function colonize(group,rocks){
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
   const hit=surfaceProbe([rocks])
   const plants=batch(group,frondGeometry(),'leaf',true)
-  const hearts=batch(group,heartBlade(),'leaf',true)
-  plantPatches(hit,plants,hearts,rnd)
+  const hearts=batch(group,cordate(),'leaf',true)
+  const cores=batch(group,rosetteCore(),null)
+  plantPatches(hit,plants,hearts,rnd,cores)
+  cores.finish().name='Cascade heart crowns'
   for(const [batch,kind] of [[plants,'fern'],[hearts,'heart']]){
     const mesh=batch.finish()
     mesh.name='Cascade '+kind
@@ -57,7 +60,7 @@ export function colonize(group,rocks){
 
 // Each rosette has one growth habit. Probe a second crevice for a
 // neighbouring species, retaining a full single plant when the ray misses.
-function plantPatches(hit,plants,hearts,rnd){
+function plantPatches(hit,plants,hearts,rnd,cores){
   const roots=[]
   for(let i=0;i<165;i++){
     const right=i%2
@@ -77,7 +80,7 @@ function plantPatches(hit,plants,hearts,rnd){
     if(!root)continue
     const neighbor=i%7===2&&i%5!==1&&probe(0.31)
     const size=(right?0.8:0.69)*(0.56+0.69*rnd())*(right&&root.z<0.7?0.57:1)
-    rockRosette(plants,hearts,rnd,i,size,root,i%5===1,neighbor?5:10)
-    if(neighbor)rockRosette(plants,hearts,rnd,i,size,neighbor,true,5)
+    rockRosette(plants,hearts,rnd,i,size,root,i%5===1,neighbor?5:10,cores)
+    if(neighbor)rockRosette(plants,hearts,rnd,i,size,neighbor,true,5,cores)
   }
 }

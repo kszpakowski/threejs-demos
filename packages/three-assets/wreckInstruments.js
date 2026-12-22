@@ -141,12 +141,103 @@ export function brokenGlass(plane,frontOnly=false){
       prev=tip
     }
   }
+  // Shallow prisms give broken laminated glass a polished edge.
+  // Interpolate in the two surveyed pane quadrilaterals so the retained
+  // pieces follow the sill, outer post and angled header.
   const v=(...p)=>new T.Vector3(...p)
   for(const s of [-1,1]){
-    const [a,b,c,d]=windscreen(s)
-    strip(a,b,d.clone().sub(a).normalize(),14)
-    strip(b,c,a.clone().sub(b).normalize(),10)
-    strip(d,c,a.clone().sub(d).normalize(),9)
+    const corners=windscreen(s)
+    const center=corners[0].clone().lerp(corners[2],.5)
+    // Match the recessed channel in wreck.js. Round the glazing inside
+    // the seal instead of extending flat corners over the painted trim.
+    const [a,b,c,d]=corners.map(q=>q.clone().lerp(center,.093))
+    const at=(u,t)=>{
+      const x=Math.min(u,1-u)*.8,y=Math.min(t,1-t)*.64
+      const inset=Math.max(0,.032-x-y)*.5
+      const h=u+Math.sign(.5-u)*inset/.8
+      const v=t+Math.sign(.5-t)*inset/.64
+      return a.clone().lerp(b,h).lerp(d.clone().lerp(c,h),v)
+    }
+    const normal=b.clone().sub(a).cross(d.clone().sub(a)).normalize().multiplyScalar(s)
+    function seam(start,end,r){
+      const g=new T.TubeGeometry(new T.LineCurve3(start,end),1,r,5)
+      g.deleteAttribute('uv')
+      shards.push(g)
+    }
+    function pane(points,hub){
+      const shape=points.map(([u,t])=>new T.Vector2(u,t))
+      const ring=points.map(([u,t])=>at(u,t).addScaledVector(normal,-.0045))
+      const face=ring.map(q=>q.clone().addScaledVector(normal,.009))
+      const g=new T.BufferGeometry().setFromPoints([...ring,...face])
+      const ix=[],n=ring.length
+      for(const [u,v,w] of T.ShapeUtils.triangulateShape(shape,[])){
+        ix.push(u,v,w,n+w,n+v,n+u)
+      }
+      for(let i=0;i<n;i++){
+        const j=(i+1)%n
+        ix.push(i,i+n,j,j,i+n,j+n)
+        seam(face[i],face[j],.0023)
+      }
+      g.setIndex(ix)
+      g.computeVertexNormals()
+      shards.push(g)
+      // Branch across the retained laminate. Stop at the first free edge.
+      const center=new T.Vector2(...hub)
+      const location=q=>at(q.x,q.y).addScaledVector(normal,.0054)
+      for(let k=0;k<11;k++){
+        const angle=k*2.4+.12*Math.sin(k)
+        const ray=new T.Vector2(Math.cos(angle),Math.sin(angle)*1.44)
+        let distance=2
+        for(let i=0;i<n;i++){
+          const a=shape[i],edge=shape[(i+1)%n].clone().sub(a)
+          const gap=a.clone().sub(center),den=ray.cross(edge)
+          if(Math.abs(den)<1e-8)continue
+          const t=gap.cross(edge)/den,u=gap.cross(ray)/den
+          if(t>0&&u>=0&&u<=1)distance=Math.min(distance,t)
+        }
+        let last=center
+        for(let j=1;j<=4;j++){
+          const q=center.clone().addScaledVector(ray,distance*j*.25)
+          if(j<4)q.x+=.008*Math.sin(j*7+k)
+          seam(location(last),location(q),j===1?.0019:.00115)
+          if(j===2){
+            const branch=q.clone().addScaledVector(ray.clone().rotateAround(new T.Vector2(),.58),Math.min(.051,distance*.25))
+            seam(location(q),location(branch),.00086)
+          }
+          last=q
+        }
+      }
+    }
+    // Each side lost different pieces. Leave long bare gaps between
+    // the surviving corner panes to vary the outline.
+    if(s<0){
+      pane([[0,0],[.77,0],[.72,.05],[.58,.11],[.61,.14],[.41,.2],
+        [.26,.44],[.21,.38],[.16,.41],[.07,.75],[0,.8]],[.17,.16])
+      pane([[.21,1],[1,1],[1,.37],[.94,.45],[.8,.69],[.73,.63],
+        [.68,.74],[.52,.83],[.49,.89],[.42,.85]],[.84,.85])
+      pane([[.86,0],[1,0],[1,.18],[.96,.14],[.93,.16]],[.96,.053])
+    }else{
+      pane([[0,1],[.53,1],[.44,.92],[.38,.93],[.27,.83],[.14,.81],
+        [.16,.69],[.07,.6],[0,.32]],[.087,.87])
+      pane([[.29,0],[1,0],[1,.91],[.91,.73],[.87,.76],[.81,.53],
+        [.68,.49],[.74,.35],[.52,.21],[.54,.15],[.4,.16]],[.84,.25])
+      pane([[0,0],[.19,0],[.12,.06],[.08,.04],[0,.13]],[.045,.033])
+    }
+    // Export the rubber support around the two loose panes. In Jungle
+    // the fuselage already supplies this exact surround.
+    if(frontOnly)for(let i=0;i<4;i++){
+      const q=corners[i].clone().lerp(center,.093)
+      function step(k){
+        const h=corners[k%4]
+        return q.clone().lerp(h.clone().lerp(center,.093),.061/corners[i].distanceTo(h))
+      }
+      const curve=new T.QuadraticBezierCurve3(step(i+3),q,step(i+1))
+      const edge=new T.TubeGeometry(curve,5,.008,5)
+      edge.deleteAttribute('uv')
+      shards.push(edge)
+      const next=corners[(i+1)%4].clone().lerp(center,.093)
+      seam(step(i+1),next.lerp(q,.061/corners[i].distanceTo(corners[(i+1)%4])),.008)
+    }
     if(frontOnly)continue
     for(let j=0;j<6;j++){
       const z=-2.38+.84*j
@@ -154,7 +245,7 @@ export function brokenGlass(plane,frontOnly=false){
     }
   }
   const glass=new T.Mesh(mergeGeometries(shards),new T.MeshPhongMaterial({
-    color:0x91beb0,specular:0xffffff,shininess:54,transparent:true,opacity:.39,
+    color:0x91beb0,specular:0xffffff,shininess:74,transparent:true,opacity:.57,
     side:T.DoubleSide,depthWrite:false,emissive:0x233d36
   }))
   if(frontOnly){

@@ -1,3 +1,5 @@
+import {fallenBlade} from '@jungle/three-assets/canopyLeaves'
+import {maps} from '@jungle/three-assets/maps'
 import {shingle,passageDeposits,mineralUV} from '@jungle/three-assets/caveSections'
 import {rimFern} from '@jungle/three-assets/rimFern'
 import {detailMaterial} from '@jungle/three-assets/detailMaps'
@@ -202,8 +204,8 @@ export function cenote(actions,edge,limestone){
     const a=1.98+rand()*3.84,r=7.95+rand()*.45,s=.16+.72*rand()**3
     return [sin(a)*r,rand()*.64-.21,cos(a)*r,s,s*.66,s*1.3,0x848765]
   }).material=shoreStone
-  const litter=scatter(leaf,115,i=>litterPose(i,rand))
-  litter.material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+  const litter=scatter(fallenBlade(),115,i=>litterPose(i,rand))
+  litter.material=new T.MeshStandardMaterial({...maps('pepper'),roughness:.48,vertexColors:true,side:T.DoubleSide})
   // Ferns follow the actual rim and stay outside the central light shaft.
   seed=5281
   const fringe=new T.InstancedMesh(rimFern(0,true),new T.MeshLambertMaterial({

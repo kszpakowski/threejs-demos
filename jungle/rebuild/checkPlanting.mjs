@@ -31,18 +31,43 @@ assert.equal(directions.size,2)
 // Check actual rendered instance origins on both displaced banks.
 const group=new Group(),matrix=new Matrix4(),roots=new Map()
 gorge(group)
+// Each heart petiole starts inside the crown, on a ring at a different
+// height. Recover the shared root from the installed crown transforms.
+const crowns=group.getObjectByName('Cascade heart crowns')
+assert(crowns.count>0)
+const sockets=Array.from({length:crowns.count},(_,i)=>{
+  crowns.getMatrixAt(i,matrix)
+  const origin=new Vector3().setFromMatrixPosition(matrix)
+  return {origin,inverse:matrix.clone().invert(),tiers:[]}
+})
 for(const kind of ['fern','heart']){
   const mesh=group.getObjectByName('Cascade '+kind)
   assert.equal(mesh.geometry.userData.profile,kind)
   assert(mesh.count>0)
   for(let i=0;i<mesh.count;i++){
     mesh.getMatrixAt(i,matrix)
-    const key=new Vector3().setFromMatrixPosition(matrix).toArray().join(',')
+    let origin=new Vector3().setFromMatrixPosition(matrix)
+    if(kind==='heart'){
+      const matches=sockets.filter(({inverse})=>{
+        const local=origin.clone().applyMatrix4(inverse)
+        return Math.abs(Math.hypot(local.x,local.z)-.029)<1e-5&&
+          local.y>=-1e-5&&local.y<=.08301
+      })
+      assert.equal(matches.length,1,'Petiole must meet one crown')
+      const socket=matches[0]
+      socket.tiers.push(origin.clone().applyMatrix4(socket.inverse).y)
+      origin=socket.origin
+    }
+    const key=origin.toArray().join(',')
     const root=roots.get(key)??{kind,count:0}
     assert.equal(root.kind,kind,'Mixed foliage at '+key)
     root.count++
     roots.set(key,root)
   }
+}
+for(const {tiers} of sockets){
+  assert(tiers.length===5||tiers.length===10)
+  tiers.forEach((y,i)=>assert(Math.abs(y-.083*i/(tiers.length-1))<1e-5,'Wrong petiole tier'))
 }
 const counts=[...roots.values()].map(root=>root.count)
 assert(counts.every(count=>count===5||count===10))

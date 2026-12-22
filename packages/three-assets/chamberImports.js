@@ -1,3 +1,4 @@
+import {fallenBlade} from './canopyLeaves.js'
 import {rimFern} from './rimFern.js'
 import {vaultMouth,shoalSection,gravelDrift,passageBack,passageDeposits,mineralUV} from './caveSections.js'
 import {buildPool} from './stillWater.js'
@@ -60,8 +61,8 @@ function calcite(){
 function foliage(parent,id,variant){
   let seed
   const rand=()=> (seed=seed*16807%2147483647)/2147483647
-  const leaf=foldedLeaf(),uv=leaf.attributes.uv
-  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getY(i),uv.getX(i))
+  const leaf=id==='floatingLeaf'?fallenBlade():foldedLeaf(),uv=leaf.attributes.uv
+  if(id!=='floatingLeaf')for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getY(i),uv.getX(i))
   const leaves=[]
   function scatter(count,pose,select){
     for(let i=0;i<count;i++){
@@ -72,7 +73,7 @@ function foliage(parent,id,variant){
       const color=new T.Color(c).multiplyScalar(tint),attr=g.attributes.color
       for(let j=0;j<attr.count;j++){
         const s=attr.getX(j)
-        attr.setXYZ(j,s*color.r,s*color.g,s*color.b)
+        attr.setXYZ(j,s*color.r,attr.getY(j)*color.g,attr.getZ(j)*color.b)
       }
       leaves.push(g)
     }

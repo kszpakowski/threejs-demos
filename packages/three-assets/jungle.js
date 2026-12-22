@@ -183,7 +183,7 @@ export function buildJungleModel(root,id,config){
     brokenGlass(local,true)
     const glass=local.children[0]
     glass.material.dispose()
-    glass.material=material('station',{vertexColors:false,color:0xa2d7d2,roughness:.16,
+    glass.material=material('station',{vertexColors:false,color:0x8bbbb8,roughness:.16,
       transparent:true,opacity:.63,depthWrite:false})
   }else if(id==='web'){
     webModel(local,config)

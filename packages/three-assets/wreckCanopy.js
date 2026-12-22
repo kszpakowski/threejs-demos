@@ -8,7 +8,7 @@ export const origin=new T.Vector3(10,11.35,-35)
 export const airframe=(x,y,z)=>new T.Vector3(x,y,z).applyEuler(rotation).add(origin)
 export const supports=[[5.15,-34],[15.15,-41.28],[26.3,-39.75],[3,-39]]
 
-export function canopyBuilders(rnd,green,fern,leaf,shoots){
+export function canopyBuilders(rnd,green,fern,leaf,shoots,hangingLeaf=leaf){
   function tuft(p,size,n=10,roof=false){
     for(let i=0;i<n;i++){
       const s=size*(.52+.55*rnd())
@@ -33,13 +33,38 @@ export function canopyBuilders(rnd,green,fern,leaf,shoots){
     wood.push(g)
     return curve
   }
-  function vine(p,length){
+  function vine(p,length,hanging=false){
     const end=p.clone().add(v(.72*rnd()-.32,-length,.68*rnd()-.45))
     const mid=p.clone().lerp(end,.52).add(v(-.24+.4*rnd(),.02,.16*rnd()))
-    const path=stem(.019,p,mid,end)
+    let path
+    if(hanging){
+      // A loaded vine bends around the underside of the wing, then
+      // follows gravity. Small secondary shoots leave the main axis.
+      const bend=p.clone().lerp(mid,.36).add(v(.079,0,-.106))
+      const tail=mid.clone().lerp(end,.66).add(v(-.093,0,.052))
+      path=new T.CatmullRomCurve3([p,bend,mid,tail,end])
+      wood.push(woodAxis(path,.012,.22,6,42,9))
+      for(const t of [.18,.52,.79]){
+        const q=path.getPointAt(t),a=t*21
+        const reach=v(.13*Math.sin(a),-.13,.14*Math.cos(a))
+        const shoot=new T.CatmullRomCurve3([q,q.clone().addScaledVector(reach,.72).add(v(0,.066,.032)),
+          q.clone().add(reach).add(v(0,-.16,0))])
+        wood.push(woodAxis(shoot,.005,.14,a,14,5))
+        for(let i=1;i<=3;i++){
+          const node=shoot.getPointAt(.29*i),r=.19-.029*i
+          hangingLeaf(0x50712a,node.x,node.y,node.z,r,r,r,.51+.19*i,a+i*2.38,.19*Math.sin(i))
+        }
+      }
+    }else path=stem(.019,p,mid,end)
     for(let j=0;j<length*6;j++){
       const q=path.getPointAt(j/(length*6)),s=.13+rnd()*.23
-      leaf(green(),q.x,q.y,q.z,s,s,s,1.9+rnd(),j*2.4,.4-rnd())
+      const tint=green(),pitch=rnd(),roll=.4-rnd()
+      if(hanging){
+        const node=path.getPointAt((j+.2+.18*Math.sin(j*7))/(Math.ceil(length*6)+.1))
+        const r=s*(1.12-.43*j/(length*6))
+        hangingLeaf(tint,node.x,node.y,node.z,r,r,r,.26+pitch*.97,j*2.4+.37*Math.sin(j),roll)
+      }else leaf(tint,q.x,q.y,q.z,s,s,s,1.9+pitch,j*2.4,roll)
+
     }
   }
   function support(i){

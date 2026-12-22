@@ -1,3 +1,4 @@
+import {cordate} from './canopyLeaves.js'
 import {woodTint} from './woodAxis.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -59,7 +60,7 @@ export function buildWreckLandscape(local,id,{seed,variant},batch){
     })
     return (...args)=>{used=true;place(...args)}
   }
-  const fern=leaves('fern',frondGeometry()),heart=leaves('heart',heartBlade())
+  const fern=leaves('fern',frondGeometry()),heart=leaves('heart',id==='wingLiana'?cordate(true):heartBlade())
   const crowns=[0,1,2,3].map(i=>leaves('sprigs',sprayGeometry(i)))
   const {wood,support,access,tuft,vine}=canopyBuilders(rnd,green,fern,heart,crownPlacement(crowns))
   if(id==='supportTree'){
@@ -72,7 +73,7 @@ export function buildWreckLandscape(local,id,{seed,variant},batch){
     const hanging=id==='wingLiana'
     const anchor=airframe(...wingPoint(1,hanging?4.87:1.55,.31,hanging?-1:1).toArray())
     local.userData.contact=anchor.toArray()
-    if(hanging)vine(anchor,1.2+3.4*rnd())
+    if(hanging)vine(anchor,1.2+3.4*rnd(),true)
     else tuft(anchor,.38)
   }
   for(const finish of draws)finish()

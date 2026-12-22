@@ -128,7 +128,7 @@ export function buildTerrainImport(local,id,{variant=0}){
     case 'clearing': {
       const p=trail(1).terrain.attributes.position
       const edge=Array.from({length:89},(_,i)=>new T.Vector3().fromBufferAttribute(p,p.count-89+i))
-      return add(paint(clearing(edge),0x997d60),'soil')
+      return landSection(id,1,clearing(edge),add,paint)
     }
     case 'poolSurface':return buildPool(local,id)
     case 'poolLitter':return add(leafDrift(variant),'drift')

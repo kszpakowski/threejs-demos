@@ -93,13 +93,19 @@ export function traceRockRoots(hit,branch){
   }
 }
 
-export function rockRosette(plants,hearts,rnd,i,size,p,broad,count){
+export function rockRosette(plants,hearts,rnd,i,size,p,broad,count,core){
+  if(broad)core(0x756531,p.x,p.y-.014,p.z,size,size,size)
   const blade=broad?hearts:plants
   for(let j=0;j<count;j++){
     const l=size*(0.6+rnd()*0.64)
     const tint=new T.Color().setHSL(0.213+rnd()*0.085,0.39+rnd()*0.26,0.077+0.15*rnd())
     const pitch=(broad?0.59:0.86)-j/(count-1)+0.27*Math.sin(i*3.1)
-    blade(tint,p.x,p.y-0.014,p.z,l*(broad?0.86:1.32+0.26*Math.sin(i)),l,l,pitch,j*2.4+rnd()*0.45+i,0.4-rnd()*0.8)
+    const yaw=j*2.4+rnd()*.45+i,roll=.4-rnd()*.8
+    if(broad){
+      const tier=j/(count-1),r=.029*size
+      blade(tint,p.x+r*Math.sin(yaw),p.y-.014+.083*size*tier,p.z+r*Math.cos(yaw),
+        l*(.81+.16*Math.sin(j*4)),l,l*(1-.23*tier),pitch-.39*tier+.13*Math.cos(j*4.3),yaw,roll)
+    }else blade(tint,p.x,p.y-.014,p.z,l*(1.32+.26*Math.sin(i)),l,l,pitch,yaw,roll)
   }
 }
 

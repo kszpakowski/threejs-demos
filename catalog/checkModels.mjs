@@ -1,9 +1,9 @@
 import {shoreline,shoreHeight,bankShelf,highlandRidge} from '@jungle/three-assets/riverTerrain'
-import {windscreen} from '../packages/three-assets/wreckInstruments.js'
+import {brokenGlass,windscreen} from '../packages/three-assets/wreckInstruments.js'
 import {wingPoint} from '../packages/three-assets/wreckWing.js'
 import {pinnate} from '@jungle/three-assets/fronds'
 import {models,createModel,disposeModel} from '@jungle/three-assets'
-import {Box3,Raycaster,Vector3} from 'three'
+import {Box3,Group,Raycaster,Vector3} from 'three'
 import assert from 'node:assert/strict'
 
 // Full crown, pinnae and curved attachments have different silhouette costs.
@@ -11,17 +11,17 @@ const budgets={
   // Standalone parts inherit the tessellation of the scene assemblies.
   bridgePlank:1200,bridgePost:270,postHitch:1800,hanger:1450,deckFern:200,
   shutter:1550,dishLead:1450,mastConduit:8600,roomWiring:7300,tapeReel:5200,windowPatch:18100,
-  fuselage:201000,windscreen:1250,propeller:5700,flightGauge:5300,beacon:1900,
-  supportTree:16500,accessLimb:7100,wingLiana:900,wingTuft:220,ravineSpill:50000,
-  bankTrail:37000,riverBend:49000,forestSlope:56000,highlandRidge:80500,clearing:13000,
+  fuselage:201000,windscreen:5400,propeller:5700,flightGauge:5300,beacon:1900,
+  supportTree:16500,accessLimb:7100,wingLiana:10000,wingTuft:220,ravineSpill:50000,
+  bankTrail:37000,riverBend:49000,forestSlope:56000,highlandRidge:80500,clearing:36000,
   poolSurface:53000,poolLitter:9300,cascadeSheet:19000,cascadeBed:11400,
   gorgeBlock:4200,cascadeBoulder:3000,terraceBank:83000,terraceBasin:35000,terraceSpill:17800,
   travertine:28200,terraceCobble:3400,ironStone:610,
   timberRiser:210,trailGravel:3100,bankLedge:10600,dryLeaf:24,trailStick:510,buttressFan:2300,
   landingRoot:6100,groveTrunk:2300,canopyTree:3800,crownSpray:30,branchFork:270,
-  forestBush:360,climber:750,barkRosette:360,rockFern:220,heartRosette:710,rockRoots:3700,caveVines:3200,
+  forestBush:360,climber:750,barkRosette:360,rockFern:220,heartRosette:5400,rockRoots:3700,caveVines:3200,
   caveVault:73000,passageShell:49000,chamberShell:29100,flowstone:37500,gravelBeach:67000,
-  cenotePool:41500,rimBranch:2200,wallRosette:430,rimFern:12000,floatingLeaf:24,
+  cenotePool:41500,rimBranch:2200,wallRosette:430,rimFern:12000,floatingLeaf:680,
   beachRock:2200,pebble:1450,chair:2600,toolbox:10100,chart:17300,coil:11700,steps:4600,web:12600,
   pilotSeat:11400,yoke:8100,panel:91000,throttle:17500,engine:26000,wing:22500,
   boulder:4800,outcrop:6500,pendant:2350,cenoteRoots:56000,
@@ -101,6 +101,29 @@ for(const side of [-1,1]){
   assert(a.x===0&&d.x===0&&side*b.x>side*c.x)
   assert(b.z-a.z>.2&&d.z-a.z>.4&&c.z-b.z>.4)
   assert((d.y-a.y)/Math.abs(b.x)<.68)
+}
+// The front glass, crack lines and exported gasket must remain within
+// the installed 9 mm seal. Test all four edges of each swept-back pane.
+{
+  const group=new Group()
+  brokenGlass(group,true)
+  const p=group.children[0].geometry.attributes.position
+  for(const side of [-1,1]){
+    const corners=windscreen(side)
+    const center=corners[0].clone().lerp(corners[2],.5)
+    const seal=corners.map(v=>v.clone().lerp(center,.093))
+    const normal=seal[1].clone().sub(seal[0]).cross(seal[3].clone().sub(seal[0])).normalize()
+    for(let i=0;i<4;i++){
+      const origin=seal[i],edge=seal[(i+1)%4].clone().sub(origin)
+      const inward=normal.clone().cross(edge).normalize()
+      for(let k=0;k<p.count;k++){
+        if(side*p.getX(k)<=0)continue
+        const point=new Vector3().fromBufferAttribute(p,k)
+        assert(point.sub(origin).dot(inward)>=-.0091,'Glass crosses cockpit trim')
+      }
+    }
+  }
+  disposeModel(group)
 }
 const chord=x=>wingPoint(-1,x,1).z-wingPoint(-1,x,0).z
 assert(chord(7)<.55*chord(1.5),'Port wing taper')

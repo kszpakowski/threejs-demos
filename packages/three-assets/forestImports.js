@@ -1,8 +1,9 @@
+import {cordate,rosetteCore} from './canopyLeaves.js'
 import {woodTint} from './woodAxis.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {frondGeometry,broadBlade} from './botany.js'
-import {heartBlade,profile} from './leaves.js'
+import {profile} from './leaves.js'
 import {detailMaterial} from './detailMaps.js'
 import {maps} from './maps.js'
 import {sprigs} from './sprigs.js'
@@ -71,7 +72,7 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
   }
   const batch=(kind,build)=>(tint,...args)=>place(kind,build(),tint,...args)
   const leaf=batch('broad',broadBlade),fern=batch('fern',frondGeometry)
-  const heart=batch('heart',heartBlade)
+  const heart=batch('heart',cordate)
   const origin=new T.Vector3()
   let state=1+Math.floor(variation(seed,0)*2147483645)
   const rnd=()=> (state=state*16807%2147483647)/2147483647
@@ -122,7 +123,7 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
     trace(hit,branch)
   }else if(id==='rockFern'||id==='heartRosette'){
     const broad=id==='heartRosette'
-    rockRosette(fern,heart,rnd,broad?1:0,.69*(.56+.69*rnd()),origin,broad,10)
+    rockRosette(fern,heart,rnd,broad?1:0,.69*(.56+.69*rnd()),origin,broad,10,batch('heart',rosetteCore))
   }else if(id==='barkRosette')barkRosette(6.28*rnd(),origin,0,leaf,fern)
   else if(id==='crownSpray')place('sprigs',sprayGeometry(variant),0xffffff)
   else if(id==='branchFork'){

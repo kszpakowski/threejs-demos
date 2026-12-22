@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {sprayGeometry} from './forestGeometry.js'
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
-import {ridgeRock,ridgeSection,relief,shoreHeight,shoreline,approachHeight,pathZ,pathY,timberGeometry} from './riverTerrain.js'
+import {trailZ,ridgeRock,ridgeSection,relief,shoreHeight,shoreline,approachHeight,pathZ,pathY,timberGeometry} from './riverTerrain.js'
 
 const {sin,cos,abs,max,min}=Math
 const {smoothstep:s,lerp}=T.MathUtils
@@ -9,7 +9,7 @@ const {smoothstep:s,lerp}=T.MathUtils
 // Clip the same height fields used for planting to the local feature.
 // Outside this section Jungle continues beneath the adjoining terrain.
 export function landSection(id,side,source,add,paint){
-  const terrace=id==='terraceBank'
+  const clearing=id==='clearing',terrace=id==='terraceBank'||clearing
   const river=id==='riverBend',hill=id==='forestSlope',trail=id==='bankTrail',ring=id==='highlandRidge'
   const g=source.terrain??source
   const {position:p,uv}=g.attributes
@@ -29,6 +29,14 @@ export function landSection(id,side,source,add,paint){
       y=shoreHeight(x,z)
       y=lerp(-.52,y,s(min(1-abs(u),1-t),0,.19))
       y+=.16*relief(1.7*x,z)*s(t,0,.24)
+    }else if(clearing){
+      // Keep the 89 shared trail samples and the station pad. The sides
+      // return beneath the surrounding forest outside the usable route.
+      const shoulder=s(abs(u),.54,.99)+s(t,.79,1)
+      const fade=min(1,shoulder)*s(t,0,.13)
+      x+=fade*(1.4*relief(z*.21,x*.17)-2.46*u*u)
+      z+=fade*(1.72*relief(x*.21,z*.27)-2.41*u*(2*t-1)**2)
+      y=lerp(y,8.52+.64*relief(.41*x,.32*z),fade)
     }else if(terrace){
       // Keep the planted saddle. Roll the buried edges into talus.
       const toe=s(min(1-abs(u),2*t,2-2*t),0,.61+.15*relief(x*.2,z*.3))
@@ -96,6 +104,10 @@ export function landSection(id,side,source,add,paint){
     }
     c.copy(cut).lerp(green,s(wet+.39-.76*steep,-.31,.37))
     c.lerp(earth,s(steep+.28*wet,.27,.68))
+    if(clearing){
+      const margin=abs(z-trailZ(x))-(1.14+5.9*s(x,23,26.4))
+      c.lerp(earth,1-s(margin+.42*wet,-.44,.68))
+    }
     if(trail)c.lerp(earth,1-s(path+.21*wet,.46,1.22))
     if(river)c.lerp(earth,1-s(y,.22,1.42))
     c.multiplyScalar(.94+.33*wet+.21*relief(x,z)+.16*n.getY(k))
@@ -204,6 +216,7 @@ export function landSection(id,side,source,add,paint){
   for(let j=0;j<(ring?690:hill?448:340);j++){
     const k=idx(1+Math.floor(rnd()*(w-1)),1+Math.floor(rnd()*(h-1)))
     const {x,y,z}=point(k)
+    if(clearing&&abs(z-trailZ(x))<1.53+6.05*s(x,23,26.4))continue
     if(terrace&&abs(n.getY(k))<.61)continue
     if(trail&&abs(z-pathZ(abs(x)-5.99,side))<1.02)continue
     const a=relief(x*.23,z*.23)
@@ -256,6 +269,7 @@ export function landSection(id,side,source,add,paint){
       const col=1+Math.floor((w-1)*rnd())
       const row=river?4+Math.floor(rnd()*24):1+Math.floor((h-1)*rnd())
       const k=idx(col,row),q=point(k)
+      if(clearing&&abs(q.z-trailZ(q.x))<1.46+6.1*s(q.x,23,26.4))continue
       if(q.y<(river?-.01:0))continue
       const size=(river?.49:ring?1.54:1.04)*(.38+.81*rnd())
       const normal=new T.Vector3().fromBufferAttribute(n,k)
@@ -280,6 +294,7 @@ export function landSection(id,side,source,add,paint){
     for(let j=0;j<57;j++){
       const i=idx(8+Math.floor(rnd()*(w-16)),8+Math.floor(rnd()*(h-16)))
       const q=point(i)
+      if(clearing&&abs(q.z-trailZ(q.x))<2.1+6*s(q.x,23,26.4))continue
       if(q.y<5.4||Math.abs(n.getY(i))>.86)continue
       for(let m=0;m<4;m++){
         const k=i+m*2,q=point(k)

@@ -1,5 +1,5 @@
 {
-  "generatorVersion": "0.24.0",
+  "generatorVersion": "0.25.0",
   "technical": {
     "palm": 82,
     "fern": 91,
@@ -85,7 +85,7 @@
     "terraceBank": 81,
     "terraceBasin": 85,
     "terraceSpill": 90,
-    "clearing": 90,
+    "clearing": 86,
     "ravineSpill": 81,
     "timberRiser": 91,
     "trailGravel": 95,
@@ -128,10 +128,10 @@
     "windowPatch": 94,
     "supportTree": 88,
     "accessLimb": 95,
-    "wingLiana": 91,
+    "wingLiana": 87,
     "wingTuft": 93,
     "fuselage": 80,
-    "windscreen": 97,
+    "windscreen": 96,
     "propeller": 98,
     "flightGauge": 90,
     "beacon": 94

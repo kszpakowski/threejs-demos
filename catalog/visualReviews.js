@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.24.0'
+export const reviewVersion='0.25.0'
 // Unchanged defaults retain earlier reviews. See the 0.17 report for scope.
 export const pendingReviews=[]
 export const reviews={
@@ -13,13 +13,13 @@ export const reviews={
   riverBend:{photo:78,upper:85,lower:77,note:'The bend and shoreline vary in width. Soften the steep exposed end and vary the dark upper bank.'},
   forestSlope:{photo:77,upper:85,lower:78,note:'The crest sits on broader rock shoulders. Vary repeated rock facets and soften the exposed base.'},
   highlandRidge:{photo:76,upper:85,lower:79,note:'The saddle separates unequal summits. Break up isolated rounded stones on the outer flank.'},
-  clearing:{photo:44,upper:59,lower:58,note:'The shallow depression fits the station. Soften the parallel ridges and blend the perimeter into the slope.'},
+  clearing:{photo:82,upper:82,lower:85,note:'Broken shoulders open into a legible clearing. The center remains evenly graded.'},
   branchFork:{photo:47,upper:61,lower:65,note:'Thicken the fork junction and vary the straight prongs and blunt ends.'},
   forestBush:{photo:53,upper:69,lower:67,note:'The outer leaves separate well. Spread the compressed central stems across several heights.'},
   climber:{photo:55,upper:66,lower:61,note:'The winding stem reads in profile. Vary node spacing and group leaves along the climb.'},
   barkRosette:{photo:57,upper:71,lower:69,note:'The upright frond and hanging leaves form distinct tiers. Broaden the attachment and vary the cuts.'},
   rockFern:{photo:61,upper:76,lower:74,note:'The drooping fronds read well. Vary the spacing and twist of neighboring leaflets.'},
-  heartRosette:{photo:46,upper:61,lower:59,note:'Deepen the leaf lobes and vary blade droop to break up the star-shaped outline.'},
+  heartRosette:{photo:82,upper:82,lower:81,note:'A central crown supports the separated petioles. Some blade ribbing repeats.'},
   rockRoots:{photo:63,upper:70,lower:64,note:'The roots taper well. Spread the bundled tips in depth so they follow separate rock faces.'},
   caveVines:{photo:53,upper:62,lower:53,note:'Offset the stems in depth and vary the lengths and branch origins of the vines.'},
   caveVault:{photo:76,upper:86,lower:87,note:'An eroded arch frames the first bend. Some radial ridges persist on the crown.'},
@@ -30,10 +30,10 @@ export const reviews={
   rimBranch:{photo:53,upper:68,lower:71,note:'The curved limb reads well. Add finer forks and nodes around the leaf cluster.'},
   wallRosette:{photo:47,upper:65,lower:61,note:'Separate the leaf stems and give the central attachment a broader base.'},
   rimFern:{photo:78,upper:82,lower:84,note:'Layered fronds taper into individual pinnae. Vary the spacing of the outermost pairs.'},
-  floatingLeaf:{photo:48,upper:61,lower:54,note:'Lift an edge of the flat blade and vary wear along the pointed margin.'},
+  floatingLeaf:{photo:84,upper:84,lower:86,note:'The curled margin and petiole read clearly. Waterline contact remains subtle.'},
   supportTree:{photo:52,upper:64,lower:65,note:'Vary the long straight shaft and open up the tightly grouped branch tiers.'},
   accessLimb:{photo:75,upper:76,lower:78,note:'The closed forks and epiphytes read well. Vary the hanging strands and bark wear.'},
-  wingLiana:{photo:44,upper:58,lower:59,note:'Curve the hanging stem under its own weight and vary leaf angles at the nodes.'},
+  wingLiana:{photo:85,upper:84,lower:84,note:'Staggered petioles and secondary shoots arc below the wing. Some upper blades repeat.'},
   wingTuft:{photo:58,upper:74,lower:74,note:'The fronds arch apart clearly. Break up the repeated leaflet spacing and vary edge damage.'},
   shutter:{photo:69,upper:79,lower:79,note:'The slats have clear depth. Vary wear along their edges and detail the frame fasteners.'},
   dishLead:{photo:55,upper:67,lower:63,note:'Smooth the abrupt cable turns and add visible fittings at the endpoints.'},
@@ -66,7 +66,7 @@ export const reviews={
   hanger:{photo:62,upper:76,lower:79,note:'The eyes and lower hook follow the rails and bearer. Smooth the bend at the board edge and show how the tail is secured.'},
   deckFern:{photo:69,upper:72,lower:76,note:'The arch and serrations read clearly. Vary leaflet folds and give the crown depth at the plank seam.'},
   fuselage:{photo:69,upper:78,lower:88,note:'The nose and open ribs read well. Break up the parallel torn edges with folded skin.'},
-  windscreen:{photo:40,upper:54,lower:69,note:'Vary the triangular breaks and give the shards enough thickness to catch light at grazing angles.'},
+  windscreen:{photo:83,upper:83,lower:86,note:'Retained panes follow the recessed seals. The main openings still share a diagonal.'},
   propeller:{photo:52,upper:66,lower:77,note:'The bent blades read clearly. Smooth the angular shoulders and twist the roots into the hub collars.'},
   flightGauge:{photo:61,upper:81,lower:85,note:'The inset dial and raised pointer read well. Separate the label from the scale and recess the fasteners.'},
   beacon:{photo:48,upper:69,lower:78,note:'The paired knobs and display read clearly. Recess the blocky keys and add panel fasteners.'},

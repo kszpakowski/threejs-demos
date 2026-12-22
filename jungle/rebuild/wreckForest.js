@@ -1,3 +1,4 @@
+import {cordate} from '@jungle/three-assets/canopyLeaves'
 import {addSpray} from '../spray.js'
 import {canopyBuilders,spillGeometry,spillPool,spillSpray} from '@jungle/three-assets/wreckCanopy'
 import {wingPoint} from '@jungle/three-assets/wreckWing'
@@ -42,7 +43,8 @@ export function canopy(parent){
   }
   const fern=batch(group,frondGeometry(),'leaf',true)
   const leaf=batch(group,heartBlade(),'leaf',true)
-  const {tuft,v,wood,stem,vine,support,access}=canopyBuilders(rnd,green,fern,leaf,shoots)
+  const hanging=batch(group,cordate(true),'leaf',true)
+  const {tuft,v,wood,stem,vine,support,access}=canopyBuilders(rnd,green,fern,leaf,shoots,hanging)
   for(const i of supports.keys())support(i)
   access(terraceGround(8.7,-26))
   for(let i=0;i<178;i++){
@@ -85,7 +87,7 @@ export function canopy(parent){
     tuft(airframe(x,Math.sqrt(1.34**2-x*x),-1.87+i*.31),size,10,true)
   }
   for(const z of [-1.12,-.89,-.63,.18,.27]){
-    vine(airframe(...wingPoint(1,4.87,(z+1.35)/2.12,-1).toArray()),1.2+3.4*rnd())
+    vine(airframe(...wingPoint(1,4.87,(z+1.35)/2.12,-1).toArray()),1.2+3.4*rnd(),true)
     tuft(airframe(...wingPoint(1,1.35+rnd()*.7,(z+1.6)/2.55).toArray()),.38)
   }
   for(let i=0;i<8;i++){
@@ -205,6 +207,7 @@ export function canopy(parent){
   limbs.finish()
   cutoutLeaf(fern.finish(),'fern')
   cutoutLeaf(leaf.finish(),'heart')
+  cutoutLeaf(hanging.finish(),'heart')
   // Low trunks in the ravine are outdoors even where they share the
   // passage's x/y range. Keep their daylight and atmospheric perspective.
   group.traverse(o=>{if(o.isMesh)o.material.userData.openAir=true})
