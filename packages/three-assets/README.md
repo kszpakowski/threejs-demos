@@ -1,13 +1,13 @@
 # @jungle/three-assets
 
-Standalone Three.js model factories. Each call creates an independent group in metres with Y up. Plants use the stem base as origin. The butterfly pivots at the thorax.
+Standalone Three.js model factories. Each call creates an independent group in metres with Y up. Plants generally use the stem base as origin. Trailing vines and aerial roots hang downward from the upper anchor. The butterfly pivots at the thorax.
 
 ## Install in another project
 
 Run `npm pack ./packages/three-assets` from the demo repository. Copy the resulting archive into your project and run
 
 ```sh
-npm install three@^0.180.0 ./jungle-three-assets-0.4.0.tgz
+npm install three@^0.180.0 ./jungle-three-assets-0.5.0.tgz
 ```
 
 For local development you can also install the folder directly with `npm install /path/to/packages/three-assets`. Keep a single copy of Three.js in the consuming app.
@@ -31,7 +31,7 @@ All models accept a uint32 seed (default 42) and a colour. The catalogue uses si
 
 | ID | Parameters in addition to seed and color |
 | --- | --- |
-| palm | height, bend (tip offset in m), length, count, spread, coconuts, fibres (sheath and fibre density), droop |
+| palm | height, bend (tip offset in m), length, count, spread, coconuts, fibres (sheath and fibre density), droop, dry (damage to old leaflets) |
 | fern | length, count, spread, fiddleheads (unrolling fronds), curl (turns) |
 | broad | height, length, count, spread, bunches, hands (tiers per bunch), ripeness |
 | heart | length, count, spread, internode (m), rootlets (per cluster) |
@@ -41,8 +41,20 @@ All models accept a uint32 seed (default 42) and a colour. The catalogue uses si
 | ceiba | height, radius, bend (relative to radius), count (primary branches), crown, buttress |
 | trunk | height, radius, bend (relative to radius), buttress, flutes (ridge frequency) |
 | butterfly | span, angle (degrees per wing), scallop, spots (brightness) |
+| shrub | height, branches, blades per branch, spikes |
+| forest | height, branches, width (crown factor), lean (tip offset in m) |
+| vine | length, count, sway |
+| roots | length, strands, tangle |
+| groundRoot | length, forks, arch |
+| epiphyte | length, count, spike (relative flowering stem length) |
+| moss | radius, pads, fuzz |
+| shelf | radius, tiers, fan |
+| litter | radius, count, crinkle |
+| fallen | length, curl, wear |
 
 Height, length, span and radius are expressed in metres. Length sets the nominal leaf scale. Count refers to leaves unless specified. The palm is a shared approximation with coconut and fruitless variants.
+
+The catalogue can import saved 0.4.0 settings without overwriting the old storage key. They regenerate with 0.5.0 geometry. Keep the 0.4.0 package for identical old meshes.
 
 The catalogue exports a static GLB in model coordinates. The preview camera, lighting, floor and wireframe are excluded. Copy code to retain editable parameters.
 
@@ -51,22 +63,32 @@ Jungle uses the lower-level geometry modules directly for instancing and its own
 ## Tropical collection
 
 See [photographs and taxonomic sources](REFERENCES.md) and [iteration notes](REVIEW.md).
-The high-level factories use compact plant meshes for the catalogue and export. Jungle uses four seeded specimens near the bridge, alongside specialised lower-level meshes and shading for the forest.
+The high-level factories use compact plant meshes for the catalogue and export. Jungle uses five seeded palms and four seeded specimens near the bridge, alongside specialised lower-level meshes and shading for the forest.
 
 | ID | Species | Default vertices | Static meshes |
 | --- | --- | ---: | ---: |
-| palm | Cocos nucifera / Euterpe precatoria | 16313 | 5 |
-| fern | Nephrolepis biserrata | 8033 | 3 |
-| broad | Musa acuminata | 5309 | 4 |
+| palm | Cocos nucifera / Euterpe precatoria | 15780 | 6 |
+| fern | Nephrolepis biserrata | 8387 | 3 |
+| broad | Musa acuminata | 8780 | 6 |
 | heart | Philodendron hederaceum | 4248 | 2 |
-| ceiba | Ceiba pentandra | 8204 | 2 |
+| ceiba | Ceiba pentandra | 11174 | 3 |
 | monstera | Monstera deliciosa | 3540 | 3 |
 | nest | Asplenium nidus | 2666 | 2 |
 | heliconia | Heliconia rostrata | 3453 | 3 |
+| shrub | Understory shrub | 4725 | 3 |
+| forest | Forest tree | 4605 | 2 |
+| vine | Trailing vine | 3199 | 2 |
+| roots | Hanging roots | 4277 | 1 |
+| groundRoot | Exposed surface root | 553 | 1 |
+| epiphyte | Epiphyte | 4067 | 3 |
+| moss | Cushion moss | 5238 | 2 |
+| shelf | Shelf fungi | 2970 | 1 |
+| litter | Leaf litter | 2280 | 1 |
+| fallen | Fallen palm frond | 610 | 1 |
 
 The trunk fragment remains available separately. Climbing stems are shown without their support. Place them beside a tree in your scene.
 
-All surfaces use MeshStandardMaterial. The procedural bake in maps.js samples pigment, silhouette and relief at the same UV positions. The base colour texture uses sRGB with linear alpha. The tangent-space normal map uses finite differences with +Y along increasing V. The linear packed map contains cavity visibility R, roughness G and zero metalness B. These are artistic estimates. Leaf roughness factors modulate the baked values. The large tree canopy uses a cutout spray with constant roughness. Small rods use constant material factors. Textures range from 128 × 256 for bracts and pinnae to 512 × 512 for broad leaves, bark and foliage clusters. The pixel cache is shared across factory calls. For repeated identical plants reuse a single model's resources by cloning or instancing before disposal.
+All surfaces use MeshStandardMaterial. The procedural bake in maps.js samples pigment, silhouette and relief at the same UV positions. The base colour texture uses sRGB with linear alpha. The tangent-space normal map uses finite differences with +Y along increasing V. The linear packed map contains cavity visibility R, roughness G and zero metalness B. These are artistic estimates. Leaf roughness factors modulate the baked values. Canopies use aligned spray masks, normal and ORM channels, with individually modelled terminal leaflets on the kapok. Small rods use constant material factors. Textures range from 128 × 256 for bracts and pinnae to 512 × 512 for broad leaves, bark and foliage clusters. The pixel cache is shared across factory calls. For repeated identical plants reuse a single model's resources by cloning or instancing before disposal.
 
 
 ## Close inspection in 0.3

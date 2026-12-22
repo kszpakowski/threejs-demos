@@ -73,7 +73,9 @@ try{
     await step(300)
     assert(paused===await read())
     await key('r')
-    assert(rest===await read(),id+' reset')
+    const restored=await read()
+    if(rest!==restored)writeFileSync(join(dir,id+'-reset.png'),Buffer.from(restored.split(',')[1],'base64'))
+    assert(rest===restored,id+' reset')
     console.log(id,'passed')
     if(id==='door')await select('view-1')
   }

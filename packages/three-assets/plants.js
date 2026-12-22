@@ -4,13 +4,13 @@ import {leafLight} from './leafLight.js'
 import {bladeGeometry,pinnate,palmStations,axis as frondAxis} from './fronds.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
-import {maps,spray} from './maps.js'
+import {maps} from './maps.js'
 
 const {sin,cos,PI}=Math
 const vec=(x,y,z)=>new T.Vector3(x,y,z)
 const both=T.DoubleSide
 
-function mesh(group,g,color,props={}){
+export function mesh(group,g,color,props={}){
   const m=new T.Mesh(g,new T.MeshStandardMaterial({color,...props}))
   if(props.alphaTest)leafLight(m.material)
   group.add(m)
@@ -56,10 +56,10 @@ function rod(group,a,b,r,color,end=r*0.68,sides=5,props={}){
   return m
 }
 
-function shaft(group,{height,bend=0,fibres,seed},palm){
+function shaft(group,{height,bend=0,fibres,seed,coconuts},palm){
   const surface=maps(palm?'shaft':'sheath')
   if(palm){
-    for(let i=0;i<23;i++){
+    if(!coconuts)for(let i=0;i<23;i++){
       const a=i*2.4,h=0.69+0.31*cos(i*23),r=0.36+0.12*sin(i*15)
       rod(group,vec(r*sin(a),0,r*cos(a)),vec(0.055*sin(a)+bend*(h/height)**2,h,0.055*cos(a)),0.017,i%5?0x624732:0x9a5432,0.032,4)
     }
@@ -112,7 +112,7 @@ function shaft(group,{height,bend=0,fibres,seed},palm){
         const a=yaw+side*(1.18-0.36*t)
         const y=level*height-0.14*(1-t)-0.073*side*side+0.013*sin(j+i)
         const h=y/height
-        const radius=0.105+0.044*h**9+(0.017+0.057*t*t)*(1-side*side)
+        const radius=0.124+0.044*h**9+(0.017+0.057*t*t)*(1-side*side)
         position.setXYZ(j,bend*h*h+radius*sin(a),y,radius*cos(a))
       }
       lip.computeVertexNormals()
@@ -130,8 +130,9 @@ function shaft(group,{height,bend=0,fibres,seed},palm){
   const p=g.attributes.position
   for(let i=0;i<p.count;i++){
     const t=p.getY(i)+0.5
+    if(palm)g.attributes.uv.setY(i,t*Math.max(1,Math.round(height/1.26)))
     const rim=Math.floor(i/19)%3===1
-    const radius=palm?0.114+0.047*(1-t)**9+0.044*t**9+(rim?0.011:0):0.14-0.049*t
+    const radius=palm?0.139+0.149*(1-t)**8+0.044*t**9+(rim?0.011:0):0.14-0.049*t
     p.setXYZ(i,radius*p.getX(i)+bend*t*t,height*t+(palm?0.016*sin(3*Math.atan2(p.getX(i),p.getZ(i))+17*t)*sin(PI*t):0),radius*p.getZ(i))
   }
   g.computeVertexNormals()
@@ -187,6 +188,7 @@ export function plant(group,id,config){
   const vine=id==='heart'||id==='monstera'
   const kind=claw?'broad':id
   const surface=maps(palm?'pinna':id==='fern'?'leaflet':claw?'heliconia':kind,windows)
+  const dry=palm?maps('dry'):null
   const alternate=id==='monstera'?maps('monsteraB',windows):banana?maps('torn'):surface
   const rosette=id==='nest'||id==='fern'
   if(rosette){
@@ -241,6 +243,7 @@ export function plant(group,id,config){
       base.x=bend*(base.y/height)**2
       start=1.54-1.8*a*spread+0.17*sin(seed)
       curve=0.18+1.25*sin(2.6*a)
+      if(a>0.88)curve+=0.21+0.28*variation(key,i,27)
       const root=base.clone()
       const reach=Math.min(size*0.15,0.37)
       base.add(vec(sin(yaw)*cos(start),sin(start),cos(yaw)*cos(start)).multiplyScalar(reach))
@@ -255,7 +258,7 @@ export function plant(group,id,config){
       }
       const rachis=tube(new T.CatmullRomCurve3(path),0.048,0.003,10,5)
       mesh(group,rachis,a>0.88?0x926936:0x798339)
-      if(a>0.88)tint.lerp(new T.Color(0x996c2c),0.74)
+      if(a>0.88)tint.lerp(new T.Color(0xac733b),0.84)
     }else if(vine){
       base.set(length*0.045*sin(i*0.83),length*(0.52+(id==='heart'?config.internode:0.146)*i),length*0.045*cos(i*0.83))
       rod(group,last,base,length*0.022,0x546a2c,length*0.022)
@@ -305,7 +308,7 @@ export function plant(group,id,config){
         start=Math.min(1.7,Math.max(0.48,1.67-1.08*a*spread+0.13*cos(i*17)+config.cup-1))
       }
     }
-    const g=palm||id==='fern'?pinnate(palm,size,start,curve,seed,config.droop):bladeGeometry(kind,size,start,curve,seed,config.ripple)
+    const g=palm||id==='fern'?pinnate(palm,size,start,curve,seed,config.droop,palm&&a>0.88?config.dry:0):bladeGeometry(kind,size,start,curve,seed,config.ripple)
     // Keep tips above the substrate even at extreme spread settings.
     const pos=g.attributes.position
     for(let j=0;j<pos.count;j++){
@@ -316,7 +319,7 @@ export function plant(group,id,config){
       if(pos.getY(j)<bottom)pos.setY(j,bottom)
     }
     g.computeVertexNormals()
-    const leaf=mesh(group,g,tint,{side:both,...((banana?a<0.44:i%3)?surface:alternate),alphaTest:0.43,roughness:vine?0.5:0.65})
+    const leaf=mesh(group,g,tint,{side:both,...(palm&&a>0.88?dry:(banana?a<0.44:i%3)?surface:alternate),alphaTest:0.43,roughness:vine?0.5:0.65})
     leaf.rotation.y=yaw
     leaf.position.copy(base)
   }
@@ -401,25 +404,43 @@ export function ceiba(group,{height,radius,bend,color,count,seed:key,buttress,fl
     }
     return
   }
-  const map=spray()
+  const canopy=maps('sprig')
+  const leaf=maps('leaflet')
   for(let i=0;i<count;i++){
     const yaw=i*2.4+0.32*sin(i*51+phase),t=i/count
-    const h=0.65+t*0.35
+    const h=0.56+0.41*t
     const start=vec(bend*radius*sin(4*h),height*h,0)
-    const reach=height*reachScale*(0.73-0.57*t+0.12*sin(i*14))
-    const joint=start.clone().add(vec(sin(yaw)*reach*0.53,height*(0.14+0.07*sin(i)),cos(yaw)*reach*0.53))
+    const reach=height*reachScale*(0.61-0.31*t+0.069*sin(i*14))
+    const joint=start.clone().add(vec(sin(yaw)*reach*0.53,height*(0.21-0.11*t+0.037*sin(i)),cos(yaw)*reach*0.53))
     rod(group,start,joint,radius*0.56,tint,radius*0.28,7,bark)
     for(const side of [-1,1]){
       const angle=yaw+side*(0.53+0.23*cos(i*3+side))
-      const tip=joint.clone().add(vec(sin(angle)*reach*0.5,height*(0.16+0.07*sin(i*4+side)),cos(angle)*reach*0.5))
+      const tip=joint.clone().add(vec(sin(angle)*reach*0.5,height*(0.29-0.19*t+0.043*sin(i*4+side)),cos(angle)*reach*0.5))
       rod(group,joint,tip,radius*0.3,tint,radius*0.057,5,bark)
       const fork=tip.clone().add(vec(0.12*side*cos(yaw),0.065,-0.12*side*sin(yaw)).multiplyScalar(height))
       rod(group,joint.clone().lerp(tip,0.69),fork,radius*0.11,tint,radius*0.035,4,bark)
+      const twig=tip.clone().add(vec(0.13*sin(angle),0.042,0.13*cos(angle)).multiplyScalar(height))
+      rod(group,tip,twig,radius*0.068,tint,radius*0.017,4,bark)
       const shade=new T.Color(color).multiplyScalar(0.82+t*0.66+0.18*cos(i*24+side))
-      for(let j=0;j<9;j++){
+      // Seven separate lanceolate leaflets around the last visible node.
+      for(let j=0;j<7;j++){
+        const a=angle+(j-3)*0.76
+        const reach=Math.min(0.31,height*0.017)*(1+0.26*cos(j*2.31+i))
+        const g=new T.PlaneGeometry(1,1,2,3)
+        const {position:p,uv}=g.attributes
+        for(let k=0;k<p.count;k++){
+          const t=uv.getY(k),u=uv.getX(k)*2-1
+          p.setXYZ(k,reach*0.146*u*(0.06+sin(PI*t)),reach*(t*(0.42+0.24*cos(a))-0.46*t*t-0.043*u*u),reach*t)
+        }
+        g.computeVertexNormals()
+        const m=mesh(group,g,shade,{...leaf,side:both,alphaTest:0.38,roughness:0.59})
+        m.position.copy(twig)
+        m.rotation.y=a
+      }
+      for(let j=0;j<8;j++){
         const seed=i*17+j*2.4+side+variation(key,9*i+j,side+28)*2
-        const base=j%3===0?fork:j%3===1?tip:joint.clone().lerp(tip,0.59)
-        const extent=height*(0.267+0.104*sin(seed*7))
+        const base=j===3||j===7?twig:j%3===0?fork:j%3===1?tip:joint.clone().lerp(tip,j===2?0.27:0.68)
+        const extent=height*(0.338+0.082*sin(seed*7))
         const card=new T.PlaneGeometry(extent,extent*(0.75+0.23*cos(seed*23)),3,2)
         const p=card.attributes.position
         for(let k=0;k<p.count;k++){
@@ -428,11 +449,11 @@ export function ceiba(group,{height,radius,bend,color,count,seed:key,buttress,fl
         }
         card.computeVertexNormals()
         const crown=mesh(group,card,shade.clone().multiplyScalar(0.93+0.24*cos(seed)),
-          {side:both,map,alphaTest:0.36,roughness:0.68})
+          {side:both,...canopy,alphaTest:0.36,roughness:0.68})
         // Centre one spray directly on each fork. Offset the others
         // within its radius so their twigs overlap the main spray.
         crown.position.copy(base)
-        if(j>=3)crown.position.add(vec(0.061*sin(seed),0.043*cos(4*seed),0.067*cos(seed)).multiplyScalar(height))
+        if(j>=4)crown.position.add(vec(0.081*sin(seed),0.049*cos(4*seed),0.092*cos(seed)).multiplyScalar(height))
         crown.rotation.set(-1.28+0.64*sin(seed*5),seed,0.45*cos(seed),'YXZ')
       }
     }

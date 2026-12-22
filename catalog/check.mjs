@@ -58,7 +58,7 @@ try{
       assert(gltf.materials.some(m=>m.normalTexture && m.occlusionTexture && m.pbrMetallicRoughness.metallicRoughnessTexture))
       assert(gltf.materials.every(m=>m.pbrMetallicRoughness.metallicFactor===0))
     }
-    if(!['trunk','butterfly'].includes(id)){
+    if(!['trunk','butterfly','moss','shelf','groundRoot','roots'].includes(id)){
       assert(gltf.images[0].bufferView!==undefined)
       assert(gltf.materials.some(m=>m.alphaMode==='MASK'))
     }

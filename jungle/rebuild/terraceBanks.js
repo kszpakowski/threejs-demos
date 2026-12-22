@@ -5,7 +5,7 @@ import { frondGeometry } from '../ferns.js'
 import { applyTexture } from '../procedural.js'
 import { layers } from './surfaceMaps.js'
 import { cutoutLeaf, heartBlade } from './foliage.js'
-import { palmFrond } from './botany.js'
+import { catalogPalm } from './catalogPlants.js'
 import { grove } from './timberline.js'
 import { branchBatches } from './limbs.js'
 import { branchPlan, crownSprays, fork } from './crowns.js'
@@ -217,18 +217,8 @@ export function terraceBanks(group){
     }
   }
   // The small palm above the log in A, rooted clear of the upper spill.
-  const palm=batch(group,palmFrond(),'leaf',true)
   const base=terraceGround(9.58,-21.65)
-  const stem=trunks(0x67583c,9.33,base+1.24,-21.65,0.07,3.04,0.07,0,0,0.166)
-  const head=stem(0.995)
-  const fan=randomStream(2081)
-  for(let i=0;i<13;i++){
-    const length=1.46+0.74*fan()
-    const shade=new T.Color().setHSL(0.22+0.061*fan(),0.45,0.11+0.072*fan())
-    palm(shade,head.x,head.y,head.z,length,length,length,
-      -0.85+0.096*i,2.4*i+0.16*fan(),0.24*fan()-0.12)
-  }
-  palm.finish()
+  catalogPalm(group,9.58,base-0.26,-21.65,3.04,1.87,13,-0.5,2081)
   trunks.finish()
   limbs.finish()
   crown.finish()

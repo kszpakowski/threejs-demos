@@ -37,7 +37,7 @@ export function bladeGeometry(kind,length,start,curve,seed,ripple=1){
 // Individual pinnae have their own hinge, unequal tips and droop.
 // The centre strip and all leaflets share one indexed geometry.
 export const palmStations=34
-export function pinnate(palm,length,start,curve,seed,droop=1){
+export function pinnate(palm,length,start,curve,seed,droop=1,wear=0){
   const positions=[],indices=[],uv=[]
   const n=palm?palmStations:24
   function strip(a,b,v,prev=positions.length/3-2){
@@ -57,20 +57,20 @@ export function pinnate(palm,length,start,curve,seed,droop=1){
     if(j<2||j===n)continue
     for(const side of [-1,1]){
       const phase=seed+17*j+side*2.7+1.7*sin(j*8.01+seed*3)
-      const torn=sin(39*phase)>0.983
+      const torn=palm&&(sin(39*phase)>0.983-0.16*wear||wear>0.4&&cos(j*0.68+seed+side)>0.91)
       if(torn)continue
-      const spread=length*(palm?0.192:0.094)*sin(PI*t)**0.61*(0.94+0.19*sin(phase))
-      const half=length*(0.427+0.085*sin(phase*3.1))/n
-      const fall=palm?droop*(0.75+0.39*sin(phase*4)):0.13+0.32*cos(phase)
-      const sweep=(palm?0.28:0.24)+0.18*cos(phase*7)
+      const spread=(1-wear*(0.29+0.29*sin(phase*6)))*length*(palm?0.192:0.094)*sin(PI*t)**0.61*(0.94+0.19*sin(phase))
+      const half=length*((palm?0.427:0.51)+0.085*sin(phase*3.1))/n
+      const fall=palm?wear*(0.41+0.29*cos(phase*3))+droop*(0.75+0.39*sin(phase*4)):0.13+0.32*cos(phase)
+      const sweep=wear*0.36*sin(phase*4)+(palm?0.28:0.24+0.6*t**6)+0.18*cos(phase*7)
       const root=0.31*side*half+0.46*half*sin(phase)
-      const rows=palm?3:2
+      const rows=wear>0?5:palm?3:2
       for(let k=0;k<=rows;k++){
         const s=k/rows
         const edge=sign=>{
           const offset=sign*half*(1-(palm?0.48:0.27)*s*s)
-          const dz=(root+offset)*(1-0.18*s)+sweep*s*spread+0.21*half*sin(PI*s+phase)
-          const drop=fall*s*s*spread+offset*s*0.63*cos(phase)
+          const dz=wear*0.22*spread*s*s*sin(phase+5*s)+(root+offset)*(1-0.18*s)+sweep*s*spread+0.21*half*sin(PI*s+phase)
+          const drop=(fall*s*s+wear*0.17*sin(phase+s*5)*s)*spread+offset*s*0.63*cos(phase)
           return new T.Vector3(center.x+side*spread*s*(1-0.32*fall*s),
             center.y+dz*sin(pitch)-drop,center.z+dz*cos(pitch)+0.17*drop)
         }

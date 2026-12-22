@@ -83,3 +83,27 @@ export function animatePlant(mesh){
   mesh.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})
   bend(mesh.customDepthMaterial,kind)
 }
+
+// Library fronds are already merged in palm-local space. Keep the hub
+// stationary and apply the same deformation to the shadow caster.
+export function palmWind(part,bend){
+  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,
+    map:part.material.map,alphaTest:part.material.alphaTest,side:T.DoubleSide})
+  part.customDepthMaterial=depth
+  for(const m of [part.material,depth]){
+    const compile=m.onBeforeCompile,key=m.customProgramCacheKey()
+    m.customProgramCacheKey=()=>key+':rachis'
+    m.onBeforeCompile=function(shader,renderer){
+      compile.call(this,shader,renderer)
+      shader.uniforms.windTime=windTime
+      shader.uniforms.hubX={value:bend}
+      shader.vertexShader='uniform float windTime,hubX;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        vec3 site=(modelMatrix*vec4(position,1.)).xyz;
+        float flex=smoothstep(0.35,3.8,length(position.xz-vec2(hubX,0.)));
+        float phase=dot(site.xz,vec2(.35,.19))-.11*site.y;
+        transformed+=flex*(vec3(.13,.027,.077)*sin(1.13*windTime-phase)
+                          +vec3(.018,.035,-.021)*sin(4.3*windTime+3.*phase));`)
+    }
+  }
+}

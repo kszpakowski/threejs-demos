@@ -45,3 +45,28 @@ W scenie zapisuj pełne ustawienia z `group.userData.preset` i transformację os
 3. Przed każdą poprawką i po niej porównaj całość, tył, niski skos i zbliżenie badanego połączenia. Zachowaj seed i kadr. Stosuj [procedurę iteracji](../.agents/skills/iterate-scene/SKILL.md) i zasady niezależnych recenzji z AGENTS.md. Zapisuj braki, kryteria i wynik osobno w [dzienniku](../packages/three-assets/REVIEW.md). Zrzuty kontrolne są w [catalog/review](../catalog/review/).
 4. Przykład wdrożenia zawiera [catalogPlants.js](../jungle/rebuild/catalogPlants.js). Stałe identyfikatory i seedy utrzymują układ niezależnie od kolejności nasadzeń. Pobierz punkt z trójkąta podłoża, dodaj cień kontaktowy, włącz model przed obliczaniem światła. Sprawdź wejścia na most w `/jungle/rebuild/?still#view-4` i `#view-5`, również z przeciwnej strony i w ruchu. Sprawdź odstęp od lin przez `node jungle/rebuild/checkCatalogPlants.mjs`. Przy pełnym odbiorze uruchom `npm run qa`.
 5. Do przeniesienia generatora wykonaj `npm pack ./packages/three-assets`. W innym projekcie zainstaluj archiwum i jedną zgodną wersję Three.js. Podczas aktualizacji odtwórz wcześniej zapisane obiekty przed wymianą wersji w kompozycji.
+
+## 5. Roślinność Jungle
+
+Wersja 0.5 udostępnia 20 modeli. Nowe formy z [understory.js](../packages/three-assets/understory.js) odtwarzają grupy obiektów obecne w scenie. Tam, gdzie Jungle używa materiału powierzchniowego lub instancji pojedynczych liści, katalog tworzy osobny model do oglądania z bliska. Nazwy odnoszą się do pokroju. Zdjęcia z [zestawu porównawczego](../packages/three-assets/REFERENCES.md#jungle-studies-for-05) służą jako analogie, bez przypisywania fikcyjnej lokalizacji oznaczeń gatunkowych.
+
+| ID | Odpowiednik w scenie | Osadzenie i kontrola |
+| --- | --- | --- |
+| `forest`, `shrub` | [Las i krzewy](../jungle/rebuild/forest.js), [korony](../jungle/rebuild/crowns.js) | Podstawa na ziemi. Sprawdź gałęzie i kłosy, rozstaw oraz obrys pod światło. |
+| `vine`, `roots` | [Pnącza jaskini](../jungle/rebuild/cavePlants.js), [zwisy cenoty](../jungle/rebuild/cenoteLife.js) | Umieść początek na górnej krawędzi. Model rośnie w dół. Zostaw interakcje i animację korzeni w scenie. |
+| `groundRoot`, `fallen`, `litter` | [Korzenie i opadłe liście](../jungle/rebuild/trailDetails.js), [ściółka](../jungle/rebuild/banks.js) | Wypoziomuj względem ziemi. Na nierównym terenie próbkuj powierzchnię wzdłuż całej osi. |
+| `epiphyte`, `shelf` | [Narośla na pniach](../jungle/rebuild/trailDetails.js) | Podstawę rozety lub tylną część wachlarza wsuń w korę. Huba jest grzybem. |
+| `moss` | [Pokrycie skał](../jungle/rebuild/karst.js) | Do bliskich ujęć użyj poduszek. Na dużych powierzchniach zachowaj istniejący shader. |
+
+### Palmy
+
+[Las](../jungle/rebuild/forest.js) używa seedów 181–184, [tarasy](../jungle/rebuild/terraceBanks.js) seeda 2081. Każde z pięciu drzew powstaje przez `createModel('palm', options)` w [catalogPlants.js](../jungle/rebuild/catalogPlants.js). Nie mają kokosów. Współrzędne, osadzenie w skale i [ruch liści](../jungle/rebuild/wind.js) należą do sceny. Odtworzenie samego presetu nie przenosi tych modyfikacji. Nie usuwaj pobrań z poprzedniego strumienia losowego bez porównania rozmieszczenia pozostałych roślin. Suchy liść dopasowany do ścieżki pozostaje osobną geometrią w Jungle.
+
+### Co sprawdzać przy zbliżeniu
+
+- Porównaj [kiść](../catalog/review/broad-focus.jpg) z Musa70, odstępy między piętrami i ciemne zakończenia. Profil owocu ma gęstsze pierścienie przy końcu. Nierówności skórki, barwę i połysk tworzą mapy.
+- Obejrzyj [nasadę korony](../catalog/review/palm-focus.jpg) i [suchy liść](../catalog/review/fallen-focus.jpg). Stopień uszkodzenia reguluje ubytki, długość i zagięcia. Zmiana liczby kokosów powinna zostawić ten sam układ liści.
+- [Puchowiec](../catalog/review/ceiba-focus.jpg) łączy przestrzenne grupy siedmiu listków z maskowanymi płatami. Atlas zawiera drobne gałązki i zgodne kanały PBR. Kontroluj światło pod małym kątem oraz prześwity od dołu.
+- Przy mchu sprawdź wspólne pozycje wierzchołków biegunów i szwów. Przy rozgałęzionych korzeniach zbadaj końce wszystkich odgałęzień. Testy są w [checkModels.mjs](../catalog/checkModels.mjs).
+
+Katalog odczytuje także ustawienia 0.4.0 i pozostawia poprzedni zapis. Po zmianie wersji geometria powstaje według nowych reguł. Zachowaj starszy GLB lub paczkę, jeśli kompozycja wymaga dokładnie poprzedniej siatki.

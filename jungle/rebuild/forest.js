@@ -1,9 +1,10 @@
+import {catalogPalm} from './catalogPlants.js'
 import {trailZ,underClearing} from './stationGround.js'
 import {trailDetails} from './trailDetails.js'
 import {highlands} from './highlands.js'
 import {branchBatches} from './limbs.js'
 import { grove } from './timberline.js'
-import { broadBlade,palmFrond } from './botany.js'
+import { broadBlade } from './botany.js'
 import { textureSurface } from '../surfaces.js'
 import * as T from 'three'
 import { batch } from '../instances.js'
@@ -51,7 +52,6 @@ export function forest(scene,redraw,cliff,trails) {
   const climbers=rootNetwork(scene)
   const fern=planting(scene,frondGeometry(),'leaf',true)
   const limbs=branchBatches(scene,planting)
-  const palm=batch(scene,palmFrond(),'leaf',true)
   const leaf=planting(scene,broadBlade(),'leaf',true)
   const shoots=crownSprays(scene,planting,redraw)
   const color=(shade=1)=>new T.Color().setHSL(0.178+0.13*rnd(),0.34+0.39*rnd(),(0.042+0.13*rnd())*shade)
@@ -236,22 +236,12 @@ export function forest(scene,redraw,cliff,trails) {
     bush(x,6.77+0.48*Math.sin(x*6),-5.73+rnd()-(x>0?1.8:0),1.18)
     if(i%2)tree(x,5.75,-7.1,4+rnd()*7,0.12+0.17*rnd())
   }
-  for (const [x,y,z,h] of [[1.32,3.03,-4.32,7.88],[-7.6,5.2,-4.5,6.2],[9.6,5.2,-6.8,5.74]]){
-    trunks(0x655643,x,y+h*0.5,z,0.171,h,0.19)
-    for(let j=0;j<24;j++){
-      const size=(2.63+1.96*rnd())*(x<0?0.57:x>5?0.72:j===18||j===20||j===21?1.15:1)
-      const tint=j>21?0x786040:color(0.92),roll=0.29*rnd()
-      if(x===1.32){
-        // Keep the emerging spears upright and the older outer fronds pendant.
-        if([5,8,13,16,19,22].includes(j))continue
-        const reach=j<4?size*1.12:j===21?4.08:size
-        const pitch=j<4?-1.03+j*0.13:-0.63+j*0.071
-        palm(j===21?0x656137:tint,x,y+h,z,reach*0.88,reach,reach,pitch,2.4*j+0.12*Math.sin(j),roll-0.1)
-        if(j===21)palm(0x364722,x,y+h,z,3.8,4.52,4.43,0.68,-0.26,-0.09)
-      }else palm(tint,x,y+h,z,size,size,size,-0.5+j*0.071,2.4*j,roll)
-
-    }
-  }
+  catalogPalm(scene,1.32,2.52,-4.32,8.39,4,23,0.33,181)
+  catalogPalm(scene,-7.6,4.78,-4.5,6.62,2.4,18,-0.23,182)
+  catalogPalm(scene,9.6,4.52,-6.8,6.42,2.98,19,0.16,183)
+  // Preserve the established scatter sequence beyond the old three crowns
+  // (24 size and roll pairs and 22 RGB samples per palm).
+  for(let i=0;i<3*(24*2+22*3);i++)rnd()
   // Break the exposed rim into alternating clusters of ferns and roots.
   for(const s of [-1,1]) {
     for(let i=0;i<38;i++){
@@ -292,11 +282,8 @@ export function forest(scene,redraw,cliff,trails) {
     }
   }
   // The secondary crown sits behind the waterfall in the clearing.
-  trunks(0x675945,10.52,10.22,-11.2,0.13,8.8,0.14)
-  for(let j=0;j<20;j++){
-    const size=1.9+rnd()*1.47
-    palm(color(1.16),10.52,14.62,-11.2,size,size,size,-0.86+j*0.088,2.4*j,0.3*rnd())
-  }
+  catalogPalm(scene,10.52,5.82,-11.2,8.8,2.86,17,-0.15,184)
+  for(let i=0;i<20*5;i++)rnd()
   // Root the lower tier in the sheltered upper ledge, below the sky gap.
   for(let i=0;i<38;i++){
     const x=0.7+2.86*rnd(),z=-9.44-1.6*rnd()
@@ -385,7 +372,6 @@ export function forest(scene,redraw,cliff,trails) {
   climbers.finish()
   shoots.finish()
   limbs.finish()
-  palm.finish()
   trunks.finish()
   for(const [add,mask] of [[fern,fernMask()],[leaf,leafMask('broad')]]){
     const material=add.finish().material

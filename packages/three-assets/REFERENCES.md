@@ -66,3 +66,27 @@ Musa, banana hands and bud · [Musa31](https://inaturalist-open-data.s3.amazonaw
 Heliconia, bracts and flowers · [Heliconia73](https://inaturalist-open-data.s3.amazonaws.com/photos/709166091/medium.jpg) · [Heliconia76](https://inaturalist-open-data.s3.amazonaws.com/photos/709166119/medium.jpg)
 
 Danaus, wing proportions · [Danaus70](https://inaturalist-open-data.s3.amazonaws.com/photos/227923335/medium.jpeg) · [Danaus76](https://inaturalist-open-data.s3.amazonaws.com/photos/625551566/medium.jpg)
+
+## Jungle studies for 0.5
+
+These iNaturalist photographs guide shape, texture and attachment. The growth forms are inferred from the Jungle scene. The examples below do not establish species at a real site. Images were inspected separately and are not included in the generator.
+
+Kapok crown, forks and leaflets · [Ceiba70](https://inaturalist-open-data.s3.amazonaws.com/photos/32279278/medium.jpg) · [Ceiba72](https://inaturalist-open-data.s3.amazonaws.com/photos/70810724/medium.jpeg) · [Ceiba78](https://inaturalist-open-data.s3.amazonaws.com/photos/220005065/medium.jpeg)
+
+Palm bases, attached and damaged fronds · [Cocos127](https://inaturalist-open-data.s3.amazonaws.com/photos/661839351/medium.jpg) · [Cocos122](https://inaturalist-open-data.s3.amazonaws.com/photos/237428590/medium.jpg) · [Cocos123](https://inaturalist-open-data.s3.amazonaws.com/photos/596873909/medium.jpg) · [Cocos71](https://inaturalist-open-data.s3.amazonaws.com/photos/117245085/medium.jpeg) · [Cocos78](https://inaturalist-open-data.s3.amazonaws.com/photos/171762181/medium.jpeg)
+
+Climber and rootlets · [Epipremnum72](https://inaturalist-open-data.s3.amazonaws.com/photos/173606526/medium.jpg) · [Epipremnum75](https://inaturalist-open-data.s3.amazonaws.com/photos/166225264/medium.jpg)
+
+Forest habit, exposed and hanging roots · [Ficus70](https://inaturalist-open-data.s3.amazonaws.com/photos/7018092/medium.jpeg) · [Ficus78](https://inaturalist-open-data.s3.amazonaws.com/photos/289435724/medium.jpeg) · [Ficus79](https://static.inaturalist.org/photos/28486961/medium.jpg)
+
+Moss cushions and litter · [Leucobryum71](https://inaturalist-open-data.s3.amazonaws.com/photos/244875/medium.jpg) · [Leucobryum77](https://inaturalist-open-data.s3.amazonaws.com/photos/13255643/medium.jpg)
+
+Banana hands, fruit tips and bud · [Musa70](https://inaturalist-open-data.s3.amazonaws.com/photos/3004694/medium.jpg) · [Musa71](https://inaturalist-open-data.s3.amazonaws.com/photos/252053/medium.JPG) · [Musa73](https://inaturalist-open-data.s3.amazonaws.com/photos/97218303/medium.jpeg)
+
+Shrub blades and flower spikes · [Piper70](https://static.inaturalist.org/photos/82970171/medium.jpeg) · [Piper72](https://static.inaturalist.org/photos/60480516/medium.jpeg)
+
+Epiphytic rosettes · [Tillandsia71](https://inaturalist-open-data.s3.amazonaws.com/photos/10310673/medium.jpeg) · [Tillandsia72](https://static.inaturalist.org/photos/7324178/medium.jpg)
+
+Shelf habit and margins · [Trametes101](https://inaturalist-open-data.s3.amazonaws.com/photos/160331967/medium.jpg) · [Trametes107](https://inaturalist-open-data.s3.amazonaws.com/photos/3260126/medium.jpg) · [Trametes108](https://static.inaturalist.org/photos/101376469/medium.jpg) · [Trametes70](https://inaturalist-open-data.s3.amazonaws.com/photos/27005174/medium.jpg)
+
+[USDA Forest Service, Ceiba pentandra](https://www.srs.fs.usda.gov/pubs/gtr/gtr_so027.pdf#page=48) and [World Agroforestry, Ceiba pentandra](https://apps.worldagroforestry.org/usefultrees/pdflib/Ceiba_pentandra_ERI.pdf#page=2) informed the broad crown and palmate leaflet groups.

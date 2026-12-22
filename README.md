@@ -12,9 +12,11 @@ Use a WebGL 2 browser with hardware acceleration. The [Pages workflow](.github/w
 
 Set a seed or use **Losuj**. **Zapisz** stores the complete variant in this browser. Share the catalogue URL or copy the generated code to reproduce it with the same package version.
 
-Open [the catalogue](https://kszpakowski.github.io/threejs-demos/catalog/) or run `npm ci` and `npm run dev` and visit `/catalog/`. See the [botanical references](packages/three-assets/REFERENCES.md) for all eight tropical species. Select a model, drag to orbit, scroll to zoom, double-click a surface to focus, right-drag to pan and adjust its parameters. Copy the Three.js code or download a static GLB. The [shared package](packages/three-assets/README.md) includes installation instructions for other projects.
+Open [the catalogue](https://kszpakowski.github.io/threejs-demos/catalog/) or run `npm ci` and `npm run dev` and visit `/catalog/`. See the [botanical references](packages/three-assets/REFERENCES.md) for the tropical collection and Jungle growth forms. Select a model, drag to orbit, scroll to zoom, double-click a surface to focus, right-drag to pan and adjust its parameters. Copy the Three.js code or download a static GLB. The [shared package](packages/three-assets/README.md) includes installation instructions for other projects.
 
-With Vite running, use `BASE_URL=http://127.0.0.1:5173/ node catalog/check.mjs` to test all ten models, clipboard, GLB downloads, filtering and mobile layout in installed Chrome. Adjust the port to match Vite. Set `QA_OUTPUT` to an existing directory to save screenshots.
+The catalogue includes ten more Jungle growth forms in 0.5. All five living palms in the rebuilt scene use the library. Visit views 1, 4 and 7 or the upper terraces to compare placement. See the [plant inventory](docs/MODELE-3D.md#5-roślinność-jungle).
+
+With Vite running, use `BASE_URL=http://127.0.0.1:5173/ node catalog/check.mjs` to test all 20 models, clipboard, GLB downloads, filtering and mobile layout in installed Chrome. Adjust the port to match Vite. Set `QA_OUTPUT` to an existing directory to save screenshots.
 
 ## Jungle reconstruction
 

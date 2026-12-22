@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {maps} from './maps.js'
 import {variation} from './variation.js'
 const {cos,sin,PI}=Math
 const vec=(x,y,z)=>new T.Vector3(x,y,z)
@@ -44,6 +45,8 @@ export function fruit(group,mesh,origin,{height,bend,coconuts,seed}){
 }
 
 export function bananas(group,mesh,origin,{height,length,bunches,hands,ripeness,seed}){
+  if(!bunches)return
+  const peel=maps('fruit')
   const scale=Math.min(1.25,height/1.4,length/1.2)
   for(let j=0;j<bunches;j++){
     const yaw=1.48+2*PI*j/bunches+0.31*variation(seed,j,2)
@@ -54,32 +57,49 @@ export function bananas(group,mesh,origin,{height,length,bunches,hands,ripeness,
     mesh(group,tube(axis,0.027*scale,0.012*scale,16),0x637439)
     for(let row=0;row<hands;row++){
       const center=base.clone().lerp(end,row/(hands+1.33))
-      for(let f=0;f<8;f++){
-        const a=yaw+f*PI/4+0.4*row+0.12*variation(seed,row,f+40)
-        const reach=scale*(1-0.031*row)*(0.87+0.22*variation(seed,f+8*row,8))
+      for(let f=0;f<12;f++){
+        const a=yaw+f*PI/6+0.27*row+0.096*variation(seed,row,f+40)
+        const reach=scale*(1-0.031*row)*(0.92+0.15*variation(seed,f+12*row,8))
         const pt=(d,h)=>center.clone().add(vec(d*sin(a),h,d*cos(a)).multiplyScalar(reach))
-        const path=new T.CatmullRomCurve3([pt(0,0),pt(0.08,-0.018),pt(0.137,0.028),pt(0.153+0.029*variation(seed,f,row+24),0.14)])
-        const g=tube(path,0.025*scale,0.021*scale,9,7)
-        const tint=new T.Color(0x5c8530).lerp(new T.Color(0xfacd36),ripeness)
+        const path=new T.CatmullRomCurve3([pt(0,0),pt(0.069,-0.013),pt(0.108,0.026),pt(0.12+0.03*variation(seed,f,row+24),0.115+0.044*variation(seed,row,f+51))])
+        const profile=[0.35,0.58,0.83,0.99,1,1,0.99,0.95,0.89,0.76,0.35,0.19,0]
+        const g=tube(path,0.025*scale,0.023*scale,profile.length-1,8)
+        const tint=new T.Color(0x83a63d).lerp(new T.Color(0xfacd36),ripeness)
         tint.multiplyScalar(0.81+0.27*variation(seed,f,row))
         const skin=new T.BufferAttribute(new Float32Array(3*g.attributes.position.count),3)
         const p=g.attributes.position
         for(let i=0;i<p.count;i++){
-          const t=Math.floor(i/8)/9
-          const shade=tint.clone().multiplyScalar(0.75+0.3*sin(PI*t)+0.05*cos(i%8*2*PI/7))
-          if(t===1)shade.set(0x472e18)
+          const ring=Math.floor(i/9),t=ring/(profile.length-1)
+          const shade=tint.clone().multiplyScalar(0.75+0.3*sin(PI*t)+0.05*cos(i%9*PI/4))
+          if(ring>=11)shade.set(0x412c19)
+          if(ring===10)shade.multiplyScalar(0.55)
           skin.setXYZ(i,shade.r,shade.g,shade.b)
           const c=path.getPointAt(t)
-          const v=vec().fromBufferAttribute(p,i).lerp(c,t===0?0.65:t===1?1:t>0.88?0.34:0)
-          if(t>0.88&&t<1)v.addScaledVector(path.getTangentAt(t),0.018*scale)
+          const v=vec().fromBufferAttribute(p,i).lerp(c,1-profile[ring])
+          const u=[0,0.12,0.23,0.32,0.43,0.54,0.65,0.75,0.846,0.90,0.926,0.939,0.973][ring]
+          v.sub(c).add(path.getPointAt(u))
+          g.attributes.uv.setXY(i,i%9/8,u)
           p.setXYZ(i,v.x,v.y,v.z)
         }
         g.computeVertexNormals()
         g.setAttribute('color',skin)
-        mesh(group,g,0xffffff,{vertexColors:true})
+        mesh(group,g,0xffffff,{...peel,roughness:0.68,vertexColors:true})
       }
     }
-    const bud=mesh(group,new T.SphereGeometry(1,9,7),0x843148)
+    for(let i=0;i<6;i++){
+      const scar=mesh(group,new T.TorusGeometry(0.014*scale,0.0028*scale,4,9),0x663e2c)
+      scar.position.copy(end).y+=scale*i*0.022
+      scar.rotation.x=PI/2+0.22*sin(i)
+    }
+    const flower=new T.SphereGeometry(1,14,12)
+    const p=flower.attributes.position
+    for(let k=0;k<p.count;k++){
+      const y=p.getY(k),a=Math.atan2(p.getX(k),p.getZ(k))
+      const w=(1+0.52*y)*(1+0.048*sin(7*a+4*y))
+      p.setXYZ(k,p.getX(k)*w,y,p.getZ(k)*w)
+    }
+    flower.computeVertexNormals()
+    const bud=mesh(group,flower,0xa33455,peel)
     bud.scale.set(0.046,0.092,0.046).multiplyScalar(scale)
     bud.position.copy(end).y-=0.075*scale
   }

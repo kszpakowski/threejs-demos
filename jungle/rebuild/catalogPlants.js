@@ -1,3 +1,4 @@
+import {palmWind} from './wind.js'
 import {createModel} from '@jungle/three-assets'
 import {applyTexture} from '../procedural.js'
 
@@ -24,4 +25,28 @@ export function catalogPlants(detail,trails){
     }
     detail.add(plant)
   }
+}
+
+// Retain the original rooting points and independent seeds. No visible
+// specimen depends on draw order or consumes the forest's random stream.
+export function catalogPalm(group,x,y,z,height,length,count,bend,seed){
+  const palm=createModel('palm',{seed,height,length,count,bend,coconuts:0,
+    fibres:0.54,spread:1.04,dry:0.86,color:'#56762f'})
+  palm.name='Palm '+seed
+  palm.position.set(x,y,z)
+  for(const part of palm.children){
+    // Curve the buried foot away from the crown on the sloping rock.
+    if(seed===181){
+      const p=part.geometry.attributes.position
+      for(let j=0;j<p.count;j++){
+        const f=Math.max(0,1-p.getY(j)/3.2)
+        p.setZ(j,p.getZ(j)+0.44*f*f)
+      }
+      part.geometry.computeVertexNormals()
+    }
+    if(!part.material.alphaTest)continue
+    applyTexture(part.material,'catalog-palm','')
+    palmWind(part,bend)
+  }
+  group.add(palm)
 }

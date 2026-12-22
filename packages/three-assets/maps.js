@@ -12,6 +12,29 @@ function blade(kind,u,t,windows){
   const x=abs(u),side=Math.sign(u)
   const wave=sin(59*t+3*u)+0.4*sin(127*t+u)
   const grain=sin(173*u+14*cos(98*t))*sin(331*t+sin(76*u))
+  if(kind==='shelf'){
+    const band=sin(59*t+wave*0.33+sin(7*u)*0.45+0.33*sin(69*u))
+    const rim=clamp(40*(t-0.936+0.009*wave))
+    const c=0.56+0.22*band+0.08*grain+0.11*sin(t*16)
+    return [c+rim,c+1.23*rim,c+1.61*rim,true,0.28*band+grain*0.09]
+  }
+  if(kind==='tuft'){
+    const n=(u+1)*5+0.32*t*sin(12*u+2*t)
+    const h=0.76+0.22*sin(17*Math.floor(n))
+    const shade=0.52+0.4*t+0.18*cos(Math.floor(n)*13)
+    return [shade,shade,0.8*shade,t<h&&abs(n%1-0.5)<0.39*(1-t*t),grain*0.06]
+  }
+  if(kind==='moss'){
+    const tuft=sin(238*u+3*wave)*cos(394*t+sin(77*u))+0.78*grain
+    const c=0.61+0.21*tuft+0.11*wave
+    return [c,1.14*c,0.82*c,true,tuft*0.53]
+  }
+  if(kind==='fruit'){
+    const freckles=clamp(7*(grain+0.2*wave-0.86))
+    const rib=0.07*sin(5*PI*(u+1)+0.4*wave)
+    const shade=0.99-0.64*freckles+rib
+    return [shade,shade-0.25*freckles,shade,true,rib+0.012*grain-0.07*freckles]
+  }
   if(kind==='bract'){
     const rim=t+0.096*sin(PI*u)+0.014*wave
     const gold=clamp(23*(rim-0.64))
@@ -23,7 +46,12 @@ function blade(kind,u,t,windows){
   let width,cut=false
   let phase=58*(t-0.09*x-0.03*x*x)+0.13*wave
   let vein=bell(5*sin(PI*phase)),rib=0.019,fold=0.2*cos(PI*2*phase)
-  if(kind==='pinna'||kind==='leaflet'){
+  if(kind==='dry'){
+    width=(0.89+0.083*wave)*(1-t**3)
+    cut=x>0.38&&sin(147*t+side*7+grain*0.2)>0.94
+    fold=0.31*sin(24*u+wave*0.4)
+    rib=0.059
+  }else if(kind==='pinna'||kind==='leaflet'){
     width=kind==='pinna'?0.98*(1-t**4):0.96*(1-t**4)**0.45*(0.95+0.048*wave)
     rib=0.083
     vein=bell(3*sin(PI*(kind==='pinna'?x*5:15*t-2*x)))
@@ -79,13 +107,13 @@ function wood(kind,u,t){
   const grit=sin(118*a+sin(257*t))*cos(731*t+17*sin(15*a))
   const patch=sin(4*a+1.6*sin(12*t))+cos(9*a+streak+7*t)+0.6*grit
   const lichen=clamp(2*(sin(a*14+cos(t*35))+cos(t*67+streak*0.9)+0.6*grit-1.42))
-  const ring=bell(8*sin(PI*24*t+0.3*sin(3*a+28*t)+0.08*streak))
+  const ring=bell(6*sin(PI*6*t+0.46*sin(3*a+2*PI*t)+0.13*streak))
   const groove=bell((streak+1.12)*5)
   let c=0.61+0.083*patch+0.24*lichen+0.12*grit-0.24*groove
   if(kind==='shaft'){
     const thread=bell(3.2*sin(85*a+0.39*streak+sin(47*t+3*a)))*clamp(0.56+0.31*patch)
-    c+=0.1-0.34*ring+0.26*thread
-    return [c*(t>0.87?0.55:1),c*1.03,c*0.79,true,grit*0.14-ring+0.08*streak+0.47*thread]
+    c+=0.04-0.31*ring+0.17*thread+0.16*patch
+    return [c*1.04,c*(0.92+0.19*lichen),c*0.72,true,grit*0.14-ring+0.08*streak+0.47*thread]
   }
   if(kind==='sheath'){
     const brown=clamp((0.55-t)*2+0.25*patch)
@@ -95,8 +123,9 @@ function wood(kind,u,t){
 }
 
 function bake(kind,windows){
+  if(kind==='sprig')return bakeSpray()
   const woody=['bark','shaft','sheath','cut'].includes(kind)
-  const narrow=['pinna','leaflet','bract'].includes(kind)
+  const narrow=['pinna','leaflet','bract','dry','tuft','fruit'].includes(kind)
   const w=narrow?128:512,h=narrow?256:512
   const orm=new Uint8Array(w*h*4)
   const color=new Uint8Array(w*h*4),normal=new Uint8Array(w*h*4),height=new Float32Array(w*h)
@@ -135,13 +164,13 @@ function bake(kind,windows){
 export function maps(kind,windows=1){
   const key=kind+windows
   if(!cache.has(key)){
-    if(cache.size>=20)cache.delete(cache.keys().next().value)
+    if(cache.size>=28)cache.delete(cache.keys().next().value)
     cache.set(key,bake(kind,windows))
   }
   const {color,normal,orm,w,h}=cache.get(key)
   function texture(pixels){
     const map=new T.DataTexture(pixels,w,h)
-    if(kind==='bark')map.wrapS=map.wrapT=T.RepeatWrapping
+    if(kind==='bark'||kind==='shaft')map.wrapS=map.wrapT=T.RepeatWrapping
     map.generateMipmaps=true
     map.magFilter=T.LinearFilter
     map.minFilter=T.LinearMipmapLinearFilter
@@ -156,46 +185,47 @@ export function maps(kind,windows=1){
 
 // A spray of palmate leaves. Paint small lance-shaped leaflets into a
 // coverage atlas so that branch ends can use intersecting planes.
-export function spray(){
-  if(!cache.has('spray')){
-    const w=512,pixels=new Uint8Array(w*w*4)
-    // Route each leaf cluster to the nearest earlier node closer to the
-    // branch axis. Bake the twigs into the same mask as the leaflets.
-    const nodes=[[0.5,0.5,0]]
-    for(let i=0;i<440;i++){
-      const radius=0.41*sqrt((i+0.5)/440)*(0.89+0.1*sin(i*8)+0.105*cos(12*i)),theta=i*2.4+0.46*sin(31*i)
-      const x=0.5+radius*cos(theta),y=0.5+radius*sin(theta)
-      if(sin(29*x+sin(34*y))+cos(23*y)>1.05)continue
-      let parent=nodes[0],distance=1
-      for(const node of nodes){
-        if(node[2]>=radius)continue
-        const d=(node[0]-x)**2+(node[1]-y)**2
-        if(d<distance){parent=node;distance=d}
-      }
-      nodes.push([x,y,radius])
-      const steps=Math.ceil(w*sqrt(distance)*1.5)
-      for(let j=0;j<=steps;j++){
-        const u=x+(parent[0]-x)*j/steps,v=y+(parent[1]-y)*j/steps
-        const k=(Math.floor(w*u)+w*Math.floor(w*v))*4
-        if(!pixels[k+3])pixels.set([129,86,52,255],k)
-        if(!pixels[k+7])pixels.set([129,86,52,255],k+4)
-      }
-      const light=0.54+0.24*sin(19*i)+0.18*y+0.15*sin(theta*4)
-      for(let j=0;j<5;j++){
-        const a=theta+(j-2)*0.82,dx=cos(a),dy=sin(a)
-        for(let l=0;l<=15;l++)for(let v=-3;v<=3;v++){
-          const offset=v*sin(PI*l/15)
-          const k=Math.floor(w*x+dx*l+dy*offset)+w*Math.floor(w*y+dy*l-dx*offset)
-          pixels.set([219*light,248*light,161*light,255],k*4)
-        }
+function bakeSpray(){
+  const w=512,pixels=new Uint8ClampedArray(w*w*4)
+  const normal=new Uint8Array(w*w*4),orm=new Uint8Array(w*w*4)
+  for(let i=0;i<w*w;i++){
+    normal.set([128,128,255,255],4*i)
+    orm.set([236,202,0,255],4*i)
+  }
+  // Route each leaf cluster to the nearest earlier node closer to the
+  // branch axis. Bake the twigs into the same mask as the leaflets.
+  const nodes=[[0.5,0.5,0]]
+  for(let i=0;i<290;i++){
+    const radius=0.41*sqrt((i+0.5)/290)*(0.89+0.1*sin(i*8)+0.105*cos(12*i)),theta=i*2.4+0.46*sin(31*i)
+    const x=0.5+radius*cos(theta),y=0.5+radius*sin(theta)
+    if(sin(29*x+sin(34*y))+cos(23*y)>1.05)continue
+    let parent=nodes[0],distance=1
+    for(const node of nodes){
+      if(node[2]>=radius)continue
+      const d=(node[0]-x)**2+(node[1]-y)**2
+      if(d<distance){parent=node;distance=d}
+    }
+    nodes.push([x,y,radius])
+    const steps=Math.ceil(w*sqrt(distance)*1.5)
+    for(let j=0;j<=steps;j++){
+      const u=x+(parent[0]-x)*j/steps,v=y+(parent[1]-y)*j/steps
+      const k=(Math.floor(w*u)+w*Math.floor(w*v))*4
+      if(!pixels[k+3])pixels.set([129,86,52,255],k)
+      if(!pixels[k+7])pixels.set([129,86,52,255],k+4)
+    }
+    const light=0.54+0.24*sin(19*i)+0.18*y+0.15*sin(theta*4)
+    for(let j=0;j<7;j++){
+      const a=theta+(j-3)*0.75,dx=cos(a),dy=sin(a)
+      const length=15+4*cos(j+i*2.7)
+      for(let l=0;l<=length;l++)for(let v=-2;v<=2;v++){
+        const offset=v*sin(PI*l/length)
+        const k=Math.floor(w*x+dx*l+dy*offset)+w*Math.floor(w*y+dy*l-dx*offset)
+        const c=light*(0.9+0.12*sin(j*9+i)+0.19*l/length+(v===0?0.09:0))
+        pixels.set([219*c,248*c,161*c,255],k*4)
+        normal.set([128-18*dy*v,128+18*dx*v,249,255],4*k)
+        orm.set([190+57*l/length,162+16*cos(j+i),0,255],4*k)
       }
     }
-    cache.set('spray',pixels)
   }
-  const map=new T.DataTexture(cache.get('spray'),512,512)
-  map.generateMipmaps=true
-  map.magFilter=T.LinearFilter
-  map.minFilter=T.LinearMipmapLinearFilter
-  map.needsUpdate=true
-  return map
+  return {color:new Uint8Array(pixels.buffer),normal,orm,w,h:w}
 }

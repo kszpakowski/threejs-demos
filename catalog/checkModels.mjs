@@ -4,8 +4,9 @@ import {Box3,Raycaster,Vector3} from 'three'
 import assert from 'node:assert/strict'
 
 // Full crown, pinnae and curved attachments have different silhouette costs.
-const budgets={palm:17500,fern:8600,broad:5400,heart:4900,monstera:3700,nest:3000,
-  heliconia:3700,ceiba:9100,trunk:2600}
+const budgets={palm:17500,fern:8600,broad:9000,heart:4900,monstera:3700,nest:3000,
+  heliconia:3700,ceiba:11400,trunk:2600,
+  shrub:4800,forest:4700,vine:3300,roots:4400,groundRoot:600,epiphyte:4200,moss:5400,shelf:3000,litter:2400,fallen:850}
 for(const [id,{params}] of Object.entries(models)){
   const positions=model=>model.children.map(m=>m.geometry.attributes.position.array)
   const original=createModel(id,{seed:0})
@@ -29,8 +30,9 @@ for(const [id,{params}] of Object.entries(models)){
     })
     if(!i&&id!=='butterfly'){
       assert(vertices<=budgets[id],id)
-      assert(model.children.length<=5,id)
-      assert(Math.abs(box.min.y)<0.001,id)
+      assert(model.children.length<=6,id)
+      if(['vine','roots'].includes(id))assert(box.min.y<0&&Math.abs(box.max.y)<0.025,id)
+      else assert(Math.abs(box.min.y)<0.001,id)
     }
     disposeModel(model)
   }
@@ -47,6 +49,25 @@ for(const [id,param] of Object.entries({palm:'coconuts',broad:'bunches',fern:'fi
   disposeModel(a)
   disposeModel(b)
 }
+
+// Pole duplicates and seam duplicates on each moss cushion must coincide.
+for(const fuzz of [0,1,2]){
+  const m=createModel('moss',{fuzz})
+  const p=m.children.find(c=>!c.material.alphaTest).geometry.attributes.position
+  const gap=(i,j)=>new Vector3().fromBufferAttribute(p,i).distanceTo(new Vector3().fromBufferAttribute(p,j))
+  for(let base=0;base<p.count;base+=150){
+    for(let i=1;i<=14;i++)assert(gap(base,base+i)<1e-6,'moss pole')
+    for(let i=base;i<base+150;i+=15)assert(gap(i,i+14)<1e-6,'moss seam')
+  }
+  disposeModel(m)
+}
+const root=createModel('groundRoot')
+const positions=root.children[0].geometry.attributes.position
+// Last section of the primary stem and every fork touches the substrate.
+for(let end=29*7;end<=positions.count;end+=10*7){
+  assert(Array.from({length:7},(_,i)=>positions.getY(end-i-1)).some(y=>y<0.001))
+}
+disposeModel(root)
 
 // The centre of each antenna must clear either wing throughout its sweep.
 for(const angle of [0,12,24,36,48,60,72,80]){
