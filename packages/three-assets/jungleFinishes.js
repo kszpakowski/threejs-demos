@@ -53,7 +53,20 @@ const cache=new Map()
 function pixels(kind){
   if(cache.has(kind))return cache.get(kind)
   let height={wood,hemp,bark,calcite}[kind],color,w,h
-  if(kind==='station'){
+  if(kind==='linen'){
+    // Alternating over-under weave and yarn variation in one repeating tile.
+    w=h=256
+    color=new Uint8Array(w*h*4)
+    height=new Uint8Array(w*h)
+    for(let i=0;i<w*h;i++){
+      const x=i%w,y=Math.floor(i/w),grain=Math.sin(831*i+4*Math.sin(x*11))
+      const warp=Math.cos(x*Math.PI/2),weft=Math.cos(y*Math.PI/2)
+      const relief=((x>>2)+(y>>2))%2?warp+.35*weft:weft+.35*warp
+      height[i]=123+26*relief+14*grain
+      const value=220+11*relief+10*grain+6*Math.cos(9*y)
+      color.set([value,value,value,255],4*i)
+    }
+  }else if(kind==='station'){
     w=h=512
     color=rgba(station)
     height=new Uint8Array(w*h)
@@ -93,7 +106,7 @@ function pixels(kind){
     normal[j+3]=255
     const metal=kind==='station'&&x<256&&y<256
     orm[j]=220+.13*height[i]
-    orm[j+1]=(metal?162:239)-.27*height[i]
+    orm[j+1]=kind==='linen'?249:(metal?162:239)-.27*height[i]
     orm[j+2]=metal?70:0
     orm[j+3]=255
   }

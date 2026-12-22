@@ -1,3 +1,5 @@
+import {windscreen} from '../packages/three-assets/wreckInstruments.js'
+import {wingPoint} from '../packages/three-assets/wreckWing.js'
 import {pinnate} from '@jungle/three-assets/fronds'
 import {models,createModel,disposeModel} from '@jungle/three-assets'
 import {Box3,Raycaster,Vector3} from 'three'
@@ -6,14 +8,14 @@ import assert from 'node:assert/strict'
 // Full crown, pinnae and curved attachments have different silhouette costs.
 const budgets={
   beachRock:2200,pebble:1450,chair:2600,toolbox:10100,chart:17300,coil:11700,steps:4600,web:12600,
-  pilotSeat:5500,yoke:8100,panel:91000,throttle:17500,engine:26000,wing:58000,
+  pilotSeat:5500,yoke:8100,panel:91000,throttle:17500,engine:26000,wing:22500,
   boulder:4800,outcrop:6500,pendant:2350,cenoteRoots:56000,
   cargo:4100,limestone:3200,stalactite:2400,looseRock:2200,bankTree:26500,log:6300,
   fish:4400,bat:5400,station:139000,door:10000,chest:22000,dish:13000,mast:23000,
   desk:13500,transmitter:11000,recorder:14500,receiver:42500,microphone:7000,lamp:7800,
-  journal:1800,mug:2200,lockers:37500,cot:70000,sillVines:32000,fan:5600,wreck:571000,bridge:163000,
+  pencil:560,cotPillow:3400,cotBlanket:10800,journal:1800,mug:2200,lockers:37500,cot:16000,sillVines:32000,fan:5600,wreck:245000,bridge:163000,
   palm:17500,fern:8600,broad:9000,heart:4900,monstera:3700,nest:3000,
-  heliconia:3700,ceiba:11400,trunk:2600,
+  heliconia:3700,ceiba:11400,trunk:5900,
   shrub:6300,forest:7200,vine:3300,roots:6400,groundRoot:3300,epiphyte:4200,moss:12000,shelf:5700,litter:3500,fallen:2400}
 for(const [id,{params}] of Object.entries(models)){
   const signature=model=>{
@@ -60,6 +62,30 @@ for(const [id,{params}] of Object.entries(models)){
     disposeModel(model)
   }
 }
+// These standalone parts must use the exact parent triangles, including
+// the seeded fringe and piped edges, before catalog centering.
+for(const [parent,ids] of [['journal',['pencil']],['cot',['cotPillow','cotBlanket']]]){
+  const assembly=createModel(parent)
+  const positions=model=>model.getObjectsByProperty('isMesh',true)
+    .map(mesh=>Buffer.from(mesh.geometry.attributes.position.array.buffer))
+  for(const id of ids){
+    const part=createModel(id)
+    const [vertices]=positions(part)
+    assert(vertices.length&&positions(assembly).some(buffer=>buffer.includes(vertices)),id)
+    disposeModel(part)
+  }
+  disposeModel(assembly)
+}
+// The lower corners meet at a projecting keel, and both roof posts rake
+// aft. A flat pair of square panes loses the characteristic forward V.
+for(const side of [-1,1]){
+  const [a,b,c,d]=windscreen(side)
+  assert(a.x===0&&d.x===0&&side*b.x>side*c.x)
+  assert(b.z-a.z>.2&&d.z-a.z>.4&&c.z-b.z>.4)
+  assert((d.y-a.y)/Math.abs(b.x)<.68)
+}
+const chord=x=>wingPoint(-1,x,1).z-wingPoint(-1,x,0).z
+assert(chord(7)<.55*chord(1.5),'Port wing taper')
 // A full loop or a deep weld pad can pass through the enamel wall.
 const mug=createModel('mug')
 const cup=mug.getObjectsByProperty('isMesh',true)[0]

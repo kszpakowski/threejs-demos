@@ -32,7 +32,7 @@ export const jungleModels={
   door:fixture({pose}),chest:fixture(),dish:fixture({pose}),mast:fixture(),
   desk:room(),transmitter:room(),recorder:room({pose}),receiver:room({pose}),
   microphone:room(),lamp:room(),journal:room(),mug:room(),lockers:room(),
-  cot:room(),sillVines:room(),fan:room({pose}),
+  cot:room(),cotPillow:room(),cotBlanket:room(),pencil:room(),sillVines:room(),fan:room({pose}),
   wreck:item('Aircraft wreck',{pose}),cargo:item('Cargo bay'),bridge:item('Crossing'),
   limestone:item('Rocks',{aspect:[1,.3,2,.05]}),stalactite:item('Cave',{aspect:[1.6,.5,4,.05]}),
   chair:room(),toolbox:room(),chart:room({pose:[40,0,100,1]}),
@@ -86,7 +86,7 @@ export function buildJungleModel(root,id,config){
   }
   function interior(only,house){
     stationInterior(local,actions,house,null,{
-      roomFinish:()=>material('station'),
+      roomFinish:()=>material(only==='cotPillow'?'linen':'station'),
       paper:kind=>kind==='map'?chartMap():printedPaper(kind)
     },only)
   }
@@ -192,7 +192,10 @@ export function buildJungleModel(root,id,config){
     const m=mesh.material
     if(mesh.userData.finish)Object.assign(m,finishMaps(mesh.userData.finish))
     if(mesh.geometry.attributes.finish||mesh.geometry.attributes.surface||aircraft&&m.vertexColors){
-      projectAtlas(mesh.geometry,aircraft)
+      if(id==='cotPillow'){
+        const {uv}=mesh.geometry.attributes
+        for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*4,uv.getY(i)*3)
+      }else projectAtlas(mesh.geometry,aircraft)
     }
     if(materials.has(m))return
     materials.add(m)

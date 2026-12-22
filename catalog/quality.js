@@ -9,7 +9,7 @@ export const groups={
   'Structures':['station','door','bridge','steps','dish','mast'],
   'Furniture':['desk','chair','cot','lockers','chest','lamp','fan'],
   'Radio equipment':['transmitter','recorder','receiver','microphone','coil'],
-  'Props':['journal','mug','chart','toolbox','cargo'],
+  'Props':['journal','pencil','cotPillow','cotBlanket','mug','chart','toolbox','cargo'],
   'Aircraft':['wreck','wing','engine','pilotSeat','yoke','panel','throttle']
 }
 export const groupFor=Object.fromEntries(Object.entries(groups).flatMap(([group,ids])=>ids.map(id=>[id,group])))

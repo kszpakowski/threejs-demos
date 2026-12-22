@@ -106,6 +106,13 @@ function dialAtlas(plane,labels){
   plane.add(faces)
 }
 
+// Shared airframe coordinates keep glazing seated inside the raked surround.
+// Order runs from the keel out along the sill and back across the brow.
+export function windscreen(s){
+  const v=(...p)=>new T.Vector3(...p)
+  return [v(0,.391,-3.51),v(.914*s,.337,-3.25),v(.806*s,.865,-2.79),v(0,.935,-3.045)]
+}
+
 function brokenGlass(plane){
   const shards=[]
   let seed=381
@@ -117,7 +124,7 @@ function brokenGlass(plane){
     for(let i=1;i<=n;i++){
       const p=base(i)
       const h=rnd()
-      const tip=p.clone().addScaledVector(inward,h<.25?.001:.012+h**4*.245)
+      const tip=p.clone().addScaledVector(inward,h<.39?.001:.019+h**3*.19)
       if(i%4===0){
         const split=new T.TubeGeometry(new T.LineCurve3(base(i-1),tip),1,.0014,4)
         split.deleteAttribute('uv')
@@ -136,15 +143,17 @@ function brokenGlass(plane){
   }
   const v=(...p)=>new T.Vector3(...p)
   for(const s of [-1,1]){
-    strip(v(0,.15,-3.21),v(s,.15,-3.21),v(0,1,.39),23)
-    strip(v(s,.15,-3.21),v(s,1.03,-2.85),v(-s,0,0),15)
+    const [a,b,c,d]=windscreen(s)
+    strip(a,b,d.clone().sub(a).normalize(),14)
+    strip(b,c,a.clone().sub(b).normalize(),10)
+    strip(d,c,a.clone().sub(d).normalize(),9)
     for(let j=0;j<6;j++){
       const z=-2.38+.84*j
       strip(v(s*1.325,.11,z),v(s*1.325,.11,z+.6),v(-s*.2,1,0),12)
     }
   }
   const glass=new T.Mesh(mergeGeometries(shards),new T.MeshPhongMaterial({
-    color:0x91beb0,specular:0xffffff,shininess:54,transparent:true,opacity:.55,
+    color:0x91beb0,specular:0xffffff,shininess:54,transparent:true,opacity:.39,
     side:T.DoubleSide,depthWrite:false,emissive:0x233d36
   }))
   glass.userData.backdrop=true
