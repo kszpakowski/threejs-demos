@@ -177,6 +177,8 @@ Open **Quality** for the review findings and technical breakdown. Use **Geometry
 
 The [individual ratings and summarized findings](../catalog/visualReviews.js) apply to the **default GLB, seed 42**. Changing settings updates only the technical component. A pending review has no combined score. The ratings are subjective priorities for the next round of work. The [0.8 review record](ASSET-REVIEW-0.8.md) tracks three rounds of scores, photo references and scene checks.
 
+The [0.19 aircraft component review](ASSET-REVIEW-0.19-AIRCRAFT.md) covers five of the 66 imports. The [bridge component review](ASSET-REVIEW-0.19-BRIDGE.md) covers five more, leaving 56 pending.
+
 ### Shape review
 
 Before changing materials, compare the reloaded GLB against real photographs in at least two directions. Save full views, overlapping crops, two solid outlines and a neutral clay view. Use `REVIEW_SHAPES=1 node catalog/reviewExports.mjs id1 id2` with Vite running and the environment in the [audit skill](../.agents/skills/audit-model-quality/SKILL.md). The neutral pass preserves map alpha cutouts. Verify other transparency, deformation and scene lighting separately. A clay image cannot establish ground contact on a sloping site.

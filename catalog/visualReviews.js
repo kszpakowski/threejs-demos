@@ -7,11 +7,19 @@ export const pendingReviews=[
   'timberRiser','trailGravel','bankLedge','dryLeaf','trailStick','buttressFan','landingRoot','groveTrunk','canopyTree','crownSpray','branchFork','forestBush','climber','barkRosette','rockFern','heartRosette','rockRoots','caveVines',
   'caveVault','passageShell','chamberShell','flowstone','gravelBeach','rimBranch','wallRosette','rimFern','floatingLeaf','cenotePool',
   'supportTree','accessLimb','wingLiana','wingTuft','ravineSpill',
-  'bridgePlank','bridgePost','postHitch','hanger','deckFern',
   'shutter','dishLead','mastConduit','roomWiring','tapeReel','windowPatch',
-  'fuselage','windscreen','propeller','flightGauge','beacon'
 ]
 export const reviews={
+  bridgePlank:{photo:64,upper:74,lower:81,note:'The beveled board and paired fasteners read clearly. Add end grain and vary wear around the hardware.'},
+  bridgePost:{photo:76,upper:71,lower:83,note:'The taper and stained base fit the crossing. Break up the polygonal rim and add end grain to the cap.'},
+  postHitch:{photo:58,upper:73,lower:80,note:'Both wraps read well on the post. Round the sharp bends and carry the fiber twist through the knot.'},
+  hanger:{photo:62,upper:76,lower:79,note:'The eyes and lower hook follow the rails and bearer. Smooth the bend at the board edge and show how the tail is secured.'},
+  deckFern:{photo:69,upper:72,lower:76,note:'The arch and serrations read clearly. Vary leaflet folds and give the crown depth at the plank seam.'},
+  fuselage:{photo:69,upper:78,lower:88,note:'The nose and open ribs read well. Break up the parallel torn edges with folded skin.'},
+  windscreen:{photo:40,upper:54,lower:69,note:'Vary the triangular breaks and give the shards enough thickness to catch light at grazing angles.'},
+  propeller:{photo:52,upper:66,lower:77,note:'The bent blades read clearly. Smooth the angular shoulders and twist the roots into the hub collars.'},
+  flightGauge:{photo:61,upper:81,lower:85,note:'The inset dial and raised pointer read well. Separate the label from the scale and recess the fasteners.'},
+  beacon:{photo:48,upper:69,lower:78,note:'The paired knobs and display read clearly. Recess the blocky keys and add panel fasteners.'},
   pencil:{photo:76,upper:83,lower:86,note:'Tapered graphite and a crimped ferrule. Exposed wood remains uniform.'},
   cotBlanket:{photo:75,upper:82,lower:84,note:'Continuous folds and a weighted hem. Uneven fringe clusters.'},
   cotPillow:{photo:76,upper:83,lower:82,note:'Soft loft and matte weave. Edge wrinkles repeat.'},
