@@ -30,7 +30,7 @@ floor.receiveShadow=true
 floor.position.y=-0.001
 const stand=new T.Group()
 scene.add(stand)
-let model,wire=false,elevation,centerY
+let model,wire=false,elevation,centerY,facing
 function mount(id,options){
   if(model)disposeModel(model)
   model=createModel(id,options)
@@ -41,6 +41,7 @@ function mount(id,options){
   stand.scale.setScalar(1/Math.max(size.x,size.y,size.z))
   model.position.set(-center.x,-bounds.min.y,-center.z)
   stand.add(model)
+  facing=['engine','wing','wreck'].includes(id)?-1:1
   elevation=id==='butterfly'?1.04:id==='palm'?0.18:0.43
   let vertices=0,triangles=0
   model.traverse(mesh=>{
@@ -48,14 +49,14 @@ function mount(id,options){
     mesh.castShadow=mesh.receiveShadow=true
     mesh.material.wireframe=wire
     vertices+=mesh.geometry.attributes.position.count
-    triangles+=mesh.geometry.index.count/3
+    triangles+=(mesh.geometry.index?.count??mesh.geometry.attributes.position.count)/3
   })
   centerY=size.y*stand.scale.x/2
   controls.target.set(0,centerY,0)
   return {vertices,triangles,height:size.y}
 }
 function frame(distance,angle=elevation){
-  camera.position.set(0.45,Math.tan(angle)*1.1,1).setLength(distance).add(controls.target)
+  camera.position.set(0.45,Math.tan(angle)*1.1,facing).setLength(distance).add(controls.target)
   controls.update()
 }
 function render(){renderer.render(scene,camera)}

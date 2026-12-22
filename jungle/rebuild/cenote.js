@@ -1,3 +1,5 @@
+import {beachRock,pebble} from '@jungle/three-assets/stone'
+import {grid,pendant} from '@jungle/three-assets/cenoteGrid'
 import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
 import {layers} from './surfaceMaps.js'
 import {waterAndWildlife} from './cenoteLife.js'
@@ -29,26 +31,6 @@ const noise=new ImprovedNoise()
 const {sin,cos,PI}=Math
 const tau=2*PI
 const v=(...p)=>new T.Vector3(...p)
-
-function grid(w,h,point,skip=()=>false){
-  const pos=[],uv=[],indices=[],colors=[]
-  for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){
-    const [x,y,z,u,s,c=1]=point(i,j)
-    pos.push(x,y,z)
-    uv.push(u,s)
-    colors.push(c,c,c)
-    if(i===w||j===h||skip(i,j))continue
-    const a=j*(w+1)+i,b=a+w+1
-    indices.push(a,b,a+1,b,b+1,a+1)
-  }
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
-  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  geo.setIndex(indices)
-  geo.computeVertexNormals()
-  return geo
-}
 
 function vault(group,edge,rock){
   // The missing sector faces the open end of the old vault.
@@ -238,18 +220,11 @@ export function cenote(actions,edge,limestone){
     const along=rand()*12-8,inward=rand()*4.1+2.9+.016*(along-1.1)**2
     return [(inward+along)*.707,(along-inward)*.707]
   }
-  scatter(new T.IcosahedronGeometry(1,1),5600,()=>{
+  scatter(pebble(1),5600,()=>{
     const [x,z]=bankPoint(),r=.009+.056*rand()**3
     return [x,beach(x,z),z,r,r*(.5+.45*rand()),r*1.27,rand()<.36?0x918572:0xfffbef]
   })
-  const stone=new T.IcosahedronGeometry(1,3)
-  const positions=stone.attributes.position
-  for(let i=0;i<positions.count;i++){
-    const p=v().fromBufferAttribute(positions,i)
-    p.multiplyScalar(1+.26*noise.noise(p.x*3,p.y*3,p.z*3))
-    positions.setXYZ(i,p.x,p.y,p.z)
-  }
-  stone.computeVertexNormals()
+  const stone=beachRock()
   scatter(stone,85,()=>{
     const [x,z]=bankPoint(),r=.043+.27*rand()**4
     return [x,beach(x,z)-.13*r,z,r,r*.75,r*1.36,rand()<.38?0x879353:0xbdb9a2]
@@ -265,11 +240,7 @@ export function cenote(actions,edge,limestone){
     63+Math.floor(rand()*45),Math.floor(rand()*256),.07+.32*rand()**2
   ])
   for(let type=0;type<3;type++){
-    const fang=grid(14,11,(i,j)=>{
-      const a=i*tau/14,t=j/11
-      const r=(.025+.65*t**.68+.88*t**4)*(1+.2*sin(5*a+type)+.14*cos(3*a+t*3))
-      return [r*sin(a)+.21*sin(t*4+type),t,r*cos(a),i/25,t,1.35-.8*t]
-    })
+    const fang=pendant(type)
     const batch=scatter(fang,370,i=>{
       const [row,col,scale]=clusters[i%clusters.length]
       const k=(row+Math.floor(6*rand()-3))*257+(col+Math.floor(7*rand())+253)%256

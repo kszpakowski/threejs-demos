@@ -14,9 +14,9 @@ Set a seed or use **Losuj**. **Zapisz** stores the complete variant in this brow
 
 Open [the catalogue](https://kszpakowski.github.io/threejs-demos/catalog/) or run `npm ci` and `npm run dev` and visit `/catalog/`. See the [botanical references](packages/three-assets/REFERENCES.md) for the tropical collection and Jungle growth forms. Select a model, drag to orbit, scroll to zoom, double-click a surface to focus, right-drag to pan and adjust its parameters. Copy the Three.js code or download a static GLB. The [shared package](packages/three-assets/README.md) includes installation instructions for other projects.
 
-The catalogue includes ten more Jungle growth forms in 0.5. All five living palms in the rebuilt scene use the library. Visit views 1, 4 and 7 or the upper terraces to compare placement. See the [plant inventory](docs/MODELE-3D.md#5-roślinność-jungle).
+Version 0.7 adds 18 more [independent parts and decorations](docs/MODELE-3D.md#7-inwentarz-i-materiały-w-wersji-07) to the 27 [shared Jungle models](docs/MODELE-3D.md#6-wspólne-modele-jungle-w-wersji-06), including the bridge, station and furniture, wreck, cenote animals, rocks and terrace trunks. The scene uses the same builders with its own placement, materials and animation hooks. All five living palms in the rebuilt scene use the library. Visit views 1, 4 and 7 or the upper terraces to compare placement. See the [plant inventory](docs/MODELE-3D.md#5-roślinność-jungle).
 
-With Vite running, use `BASE_URL=http://127.0.0.1:5173/ node catalog/check.mjs` to test all 20 models, clipboard, GLB downloads, filtering and mobile layout in installed Chrome. Adjust the port to match Vite. Set `QA_OUTPUT` to an existing directory to save screenshots.
+With Vite running, use `BASE_URL=http://127.0.0.1:5173/ node catalog/check.mjs` to test all 65 models, clipboard, GLB downloads, filtering and mobile layout in installed Chrome. Adjust the port to match Vite. Set `QA_OUTPUT` to an existing directory to save screenshots.
 
 ## Jungle reconstruction
 

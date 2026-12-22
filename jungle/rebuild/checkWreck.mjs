@@ -1,4 +1,4 @@
-import {motor} from './wreckWing.js'
+import {motor} from '@jungle/three-assets/wreckWing'
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
 import {terraceWood} from './terraceWood.js'

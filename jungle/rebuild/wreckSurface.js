@@ -2,9 +2,6 @@ import * as T from 'three'
 import {applyTexture} from '../procedural.js'
 import {layers} from './surfaceMaps.js'
 
-// UV.x identifies the substrate inside the single static mesh. Dimensions
-// are in metres, so the scratches and paint flakes retain their scale.
-export const finish={metal:0,skin:1,lining:2,plank:3,cloth:4,leather:5,leaf:7,deck:8}
 const coating=/* glsl */`
   vec3 p=localPoint;
   vec3 wn=inverseTransformDirection(normal,viewMatrix);

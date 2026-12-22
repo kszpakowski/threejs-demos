@@ -11,10 +11,4 @@ export const anchors={
   shoal:world(-.8,0,2.61), bats:world(.6,7.85,-.6)
 }
 
-export const bedLevel=-1.24
-// Local ellipsoid centers and radii, shared by the root feet and rock surfaces.
-export const rootStones=[
-  [-.39,.09,-.75,.71,.56,.59],
-  [.48,.04,.92,.62,.44,.55],
-  [-1.16,.035,.56,.42,.3,.38]
-]
+export {bedLevel,rootStones} from '@jungle/three-assets/cenoteStone'

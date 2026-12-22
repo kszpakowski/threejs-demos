@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {beaconLocal} from './wreckLayout.js'
+export const beaconLocal=[0,-.076,-2.475]
 
 const dials=[
   ['AIRSPEED',20],['ATT',0],['ALT',1],['VSI',5],['TURN',10],['RPM',5],
@@ -151,7 +151,7 @@ function brokenGlass(plane){
   plane.add(glass)
 }
 
-export function flightInstruments(plane,actions,{box,disc,ring}){
+export function flightInstruments(plane,actions,{box,disc,ring},includeGlass=true){
   const labels=[]
   for(let i=0;i<12;i++){
     const j=i%6,x=(j<3?j-3.54:j-1.46)*.226,y=i<6?.008:-.232
@@ -184,7 +184,7 @@ export function flightInstruments(plane,actions,{box,disc,ring}){
   }
   for(let k=-2;k<=2;k++)box(0x705238,.066*k,-.177,-2.48,.051,.035,.041)
   dialAtlas(plane,labels)
-  brokenGlass(plane)
+  if(includeGlass)brokenGlass(plane)
   const glow=new T.MeshBasicMaterial({color:0xb3340d})
   const lamp=new T.Mesh(new T.BoxGeometry(.172,.012,.007),glow)
   lamp.position.set(...beaconLocal)

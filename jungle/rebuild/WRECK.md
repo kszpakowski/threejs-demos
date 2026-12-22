@@ -18,7 +18,7 @@ Pierwsza makieta i szczegółowy model wyprzedziły przygotowanie koncepcji. Wer
 
 Kadłub o średnicy 2,68 m jest przechylony o około 18°. Zgodnie z obrazem A skrzydło znajduje się poniżej okien, mimo odmiennego założenia w tekście promptu. WA pokazuje śmigło, gondolę, otwory okienne i podparcie kadłuba. Światło między liśćmi oraz cienie słupków na podłodze są przybliżone w [materiale wraku](wreckSurface.js). Ślady korozji i porosty zależą od położenia na powierzchni. [Las](wreckForest.js) zachowuje światło dzienne także na dnie wąwozu, gdzie wcześniej sięgało zaciemnienie przejścia jaskiniowego.
 
-W WB widać urwane przewody, żebra, deski, rozsypane liście i pasy skrzyń. W WC [przyrządy](wreckInstruments.js) mają drukowane skale i osobne wskazówki. Tarcze są statyczne, a test kontrolki radia działa bez dźwięku. W kabinie ograniczono położenie oka przy ręcznym obrocie. Przy patrzeniu w bok oparcie może częściowo przesłonić tablicę. Wrak jest nieruchomy.
+W WB widać urwane przewody, żebra, deski, rozsypane liście i pasy skrzyń. W WC [przyrządy](../../packages/three-assets/wreckInstruments.js) mają drukowane skale i osobne wskazówki. Tarcze są statyczne, a test kontrolki radia działa bez dźwięku. W kabinie ograniczono położenie oka przy ręcznym obrocie. Przy patrzeniu w bok oparcie może częściowo przesłonić tablicę. Wrak jest nieruchomy.
 
 ## Ocena fotorealizmu
 
@@ -27,7 +27,7 @@ W każdej rundzie jeden recenzent oceniał fotograficzną wiarygodność całoś
 | ID i widok | Widoczny problem i kryterium | Zmiana | Wynik |
 | --- | --- | --- | --- |
 | F1 A | Wrak wyglądał na zawieszony. Z kadru głównego powinno być widać rozwidlenie przed burtą i oparcie pod skrzydłem. | Dodano pień, podporę, liany i paprocie w punktach styku. | Poprawa. Widać obciążony konar, choć część styku ginie w liściach. |
-| F2 A/B | Pełny obły koniec skrzydła i falisty rant. Powinno być widać cienkie warstwy oraz konstrukcję wewnątrz. | [Profile skrzydeł, dźwigary, żebra i silniki](wreckWing.js), porwana blacha i przewody. | Poprawa. Z góry widać drugie skrzydło, w zbliżeniu część przewodów pozostaje kanciasta. |
+| F2 A/B | Pełny obły koniec skrzydła i falisty rant. Powinno być widać cienkie warstwy oraz konstrukcję wewnątrz. | [Profile skrzydeł, dźwigary, żebra i silniki](../../packages/three-assets/wreckWing.js), porwana blacha i przewody. | Poprawa. Z góry widać drugie skrzydło, w zbliżeniu część przewodów pozostaje kanciasta. |
 | F3 A–C | Płaskie tło i jednolite światło. Pożądane są odległe, mniej kontrastowe plany i czytelna krawędź kaskady. | Zmieniono zasięg mgły, układ pni, próg i pasma wody, zróżnicowano oświetlenie materiałów. | Częściowo. Zniknęła pionowa granica zbocza. Brakuje mgły wodnej, a odległe liście są ostre. |
 | F4 B | Fotele stały na bryłach, skrzynie się nakładały. Potrzebny prześwit pod siedzeniami i widoczne mocowania. | Ramy, klamry, szyny, ściółka i zmiana rozstawu skrzyń. | Główne kryteria spełnione. W zbliżeniu pasy i liście są powtarzalne. |
 | F5 C | Podobne tarcze i trójkątne resztki szkła. Potrzebne różne skale, przetarcia i nieregularne refleksy. | Zróżnicowane podziałki, odbicie zależne od kąta widzenia, nity, osad i podział odłamków. | Częściowo. Szkło przy słupkach wciąż ma podobne trójkątne krawędzie. |

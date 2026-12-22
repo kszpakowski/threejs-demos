@@ -26,7 +26,8 @@ export function canopyOrbit(camera,target){
   camera.position.setFromSphericalCoords(pose.radius,phi,theta).add(target)
   camera.lookAt(target)
 }
-export const beaconLocal=[0,-.076,-2.475]
+import {beaconLocal} from '@jungle/three-assets/wreckInstruments'
+export {beaconLocal}
 export const beacon=airframe(...beaconLocal)
 export const wreckShots=[
   ['Canopy wreck',[22.2,12.85,-28.3],[10.08,9.94,-35.05],38.8,'wreck-a'],

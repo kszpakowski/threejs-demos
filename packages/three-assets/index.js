@@ -1,3 +1,4 @@
+import {jungleModels,buildJungleModel} from './jungle.js'
 import {understory,grow} from './understory.js'
 import {variation} from './variation.js'
 import * as T from 'three'
@@ -20,7 +21,8 @@ export const models={
   heliconia:{colors:greens,params:{...foliage(1.1,8,1),flowers:[10,5,16,1],blooms:[6,0,15,1],arch:[0.4,0.25,0.64,0.01]}},
   trunk:{colors:['#785540','#48372a','#907958','#696b49','#ada28e'],params:{height:[3,1,8,0.1],radius:[0.4,0.1,1,0.05],bend:[0.3,-1,1,0.05],buttress:[1,0.5,1.6,0.05],flutes:[5,3,8,1]}},
   butterfly:{colors:['#129dec','#ff9e22','#995dd4','#de4958','#28b599'],params:{span:[0.16,0.05,0.4,0.01],angle:[24,0,80,1],scallop:[1,0,2,0.1],spots:[0.47,0,1,0.01]}},
-  ...understory
+  ...understory,
+  ...jungleModels
 }
 
 function add(group,geometry,color,options={}){
@@ -29,7 +31,7 @@ function add(group,geometry,color,options={}){
   return mesh
 }
 
-export const generatorVersion='0.5.0'
+export const generatorVersion='0.7.0'
 export function modelPreset(id,options={}){
   if(typeof id!=='string')throw new TypeError('Expected model ID')
   if(!Object.hasOwn(models,id))throw new RangeError('Unknown model '+id)
@@ -51,6 +53,10 @@ export function createModel(id,options={}){
   const group=new T.Group()
   group.userData.preset=preset
   group.name=id
+  if(Object.hasOwn(jungleModels,id)){
+    buildJungleModel(group,id,config)
+    return group
+  }
   const {color,span,angle}=config
   if(id==='butterfly'){
     add(group,thorax(),0x251810)

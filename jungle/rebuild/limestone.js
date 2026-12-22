@@ -1,23 +1,8 @@
-import * as T from 'three'
-import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js'
 import { batch } from '../instances.js'
+import {limestoneGeometry} from '@jungle/three-assets/stone'
 
-// Bake relief into each prototype so anchors, shadows and the mirror use the same surface.
 export function limestone(group,seed,pendant=false){
-  const noise=new ImprovedNoise()
-  const geo=new T.IcosahedronGeometry(1,pendant?4:6)
-  const p=geo.attributes.position
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-    const warp=noise.noise(x*1.6+seed,y*2.7,z*1.8)
-    const fracture=noise.noise(x*4.8,y*3.1+seed,z*4.1)
-    const radius=1+0.29*warp+0.094*fracture
-    const width=pendant?0.68+0.51*y:1
-    const shape=a=>Math.sign(a)*Math.abs(a)**0.71*radius
-    p.setXYZ(i,width*shape(x)+0.13*y,shape(y)+0.11*x,width*shape(z))
-  }
-  geo.computeVertexNormals()
-  return batch(group,geo,'rock')
+  return batch(group,limestoneGeometry(seed,pendant),'rock')
 }
 
 // X, Z and footprint radii from intersections with the water plane in shot 01.

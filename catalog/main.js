@@ -16,10 +16,21 @@ for(const el of document.querySelectorAll('[data-icon]')){
   el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[el.dataset.icon]+'"/></svg>')
   if(el.title)el.setAttribute('aria-label',el.title)
 }
-const names={palm:'Palma',fern:'Paproć',broad:'Bananowiec',heart:'Filodendron',ceiba:'Puchowiec',monstera:'Monstera',nest:'Zanokcica',heliconia:'Helikonia',trunk:'Pień drzewa',butterfly:'Motyl',
+const names={
+  beachRock:'Kamień plażowy',pebble:'Otoczak',steps:'Schody z poręczą',web:'Pajęczyna',chair:'Krzesło',toolbox:'Skrzynka narzędziowa',chart:'Mapa rzeki',coil:'Zwój kabla',
+  pilotSeat:'Fotel pilota',yoke:'Wolant',panel:'Tablica przyrządów',throttle:'Przepustnica',engine:'Silnik gwiazdowy',wing:'Skrzydło samolotu',
+  boulder:'Głaz cenoty',outcrop:'Wychodnia wapienia',pendant:'Naciek jaskiniowy',cenoteRoots:'Korzenie na głazach',
+  limestone:'Wapień',stalactite:'Stalaktyt',looseRock:'Luźny kamień',bankTree:'Pień z korzeniami',log:'Powalony pień',cargo:'Skrzynia ładunkowa',
+  fish:'Ryba',bat:'Nietoperz',station:'Budynek stacji',door:'Drzwi stacji',chest:'Kufer',dish:'Antena satelitarna',mast:'Maszt',
+  desk:'Biurko z krzesłem',transmitter:'Nadajnik',recorder:'Magnetofon',receiver:'Odbiornik',microphone:'Mikrofon',
+  lamp:'Lampa biurkowa',journal:'Dziennik',mug:'Kubek',lockers:'Szafki',cot:'Łóżko polowe',sillVines:'Pnącza okienne',
+  fan:'Wentylator',wreck:'Wrak samolotu',bridge:'Most wiszący',
+  palm:'Palma',fern:'Paproć',broad:'Bananowiec',heart:'Filodendron',ceiba:'Puchowiec',monstera:'Monstera',nest:'Zanokcica',heliconia:'Helikonia',trunk:'Pień drzewa',butterfly:'Motyl',
   shrub:'Krzew podszytu',forest:'Drzewo leśne',vine:'Pnącze zwisające',roots:'Korzenie wiszące',groundRoot:'Korzeń naziemny',
   epiphyte:'Epifit',moss:'Mech',shelf:'Huba',litter:'Ściółka',fallen:'Suchy liść palmy'}
 const labels={
+  erosion:'Nieregularność',equipment:'Wyposażenie',dew:'Wielkość kropli',variant:'Wariant',looseRoots:'Wolne korzenie',loops:'Liczba zwojów',damaged:'Uszkodzenie',
+  aspect:'Wydłużenie w pionie',scale:'Skala',pose:'Faza animacji',shutters:'Otwarcie żaluzji',tail:'Kąt ogona',
   branches:'Liczba gałęzi',blades:'Liście na gałąź',spikes:'Liczba kłosów',width:'Szerokość korony',lean:'Pochylenie',
   sway:'Wygięcie pędu',strands:'Liczba korzeni',tangle:'Splątanie',forks:'Rozgałęzienia',spike:'Wysokość kwiatostanu',
   pads:'Liczba poduszek',fuzz:'Włochatość',tiers:'Liczba owocników',fan:'Rozpiętość',crinkle:'Pofałdowanie',wear:'Uszkodzenia',dry:'Uszkodzenia suchych liści',
@@ -29,7 +40,8 @@ const labels={
   windows:'Wielkość okien',aerial:'Korzenie powietrzne',ripple:'Falowanie brzegów',cup:'Wznios rozety',
   blooms:'Liczba kwiatów',arch:'Łuk kwiatostanu',flutes:'Liczba przypór',scallop:'Falowanie skrzydeł',spots:'Jasność plamek',
   flowers:'Liczba podsadek',height:'Wysokość pnia',length:'Długość liści',count:'Liczba liści',spread:'Rozłożystość',bend:'Wygięcie pnia',span:'Rozpiętość skrzydeł',angle:'Kąt skrzydeł',radius:'Promień pnia'}
-const taxa={shrub:'Podszyt',forest:'Drzewa',vine:'Pnącza',roots:'Korzenie powietrzne',groundRoot:'Runo leśne',epiphyte:'Bromeliowate',
+const taxa={...Object.fromEntries(Object.entries(models).map(([id,m])=>[id,m.category])),
+  shrub:'Podszyt',forest:'Drzewa',vine:'Pnącza',roots:'Korzenie powietrzne',groundRoot:'Runo leśne',epiphyte:'Bromeliowate',
   moss:'Mszaki',shelf:'Grzyby nadrzewne',litter:'Runo leśne',fallen:'Ściółka',palm:'Euterpe precatoria',fern:'Nephrolepis biserrata',broad:'Musa acuminata',heart:'Philodendron hederaceum',ceiba:'Ceiba pentandra',monstera:'Monstera deliciosa',nest:'Asplenium nidus',heliconia:'Heliconia rostrata',trunk:'Ceiba pentandra'}
 let id,options
 const buttons=new Map()
@@ -77,7 +89,7 @@ function select(key,preset={}){
   $('#params').replaceChildren()
   for(const [name,[value,min,max,step]] of Object.entries(params)){
     const label=document.createElement('label')
-    const specific={ceiba:{count:'Liczba konarów'},fallen:{curl:'Podwinięcie'},shrub:{height:'Wysokość pędu'},
+    const specific={pebble:{radius:'Promień'},steps:{count:"Liczba stopni"},ceiba:{count:'Liczba konarów'},fallen:{curl:'Podwinięcie'},shrub:{height:'Wysokość pędu'},
       vine:{length:'Długość pędu'},groundRoot:{arch:'Wypiętrzenie',length:'Długość korzenia'},roots:{length:'Długość korzeni'}}
     label.innerHTML=(specific[id]?.[name]??labels[name])+'<b></b><input type="range">'
     const input=label.querySelector('input')
@@ -85,10 +97,11 @@ function select(key,preset={}){
     input.dataset.key=name
     function read(){
       const n=options[name]=input.valueAsNumber
-      const suffix=name==='angle'?'°':
+      const suffix=['angle','tail'].includes(name)?'°':['pose','shutters'].includes(name)?'%':['aspect','scale'].includes(name)?'×':
         ['height','length','radius','span','internode','lean'].includes(name)||name==='bend'&&id==='palm'?' m':
         ['spread','droop','windows','crown','ripple','cup','buttress','scallop'].includes(name)?'×':''
-      label.querySelector('b').textContent=n.toLocaleString('pl-PL')+suffix
+      label.querySelector('b').textContent=name==='equipment'?['Brak','Elewacja','Całość'][n]:
+        name==='damaged'?['Nie','Tak'][n]:n.toLocaleString('pl-PL')+suffix
       input.style.setProperty('--progress',100*(n-min)/(max-min)+'%')
     }
     input.oninput=()=>{read();update(false,true)}
@@ -119,11 +132,11 @@ let saved=[]
 try{saved=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>typeof x==='string')}catch{}
 function decode(hash){
   const preset=JSON.parse(decodeURIComponent(hash))
-  if(![generatorVersion,'0.4.0'].includes(preset.version)||!/^#[0-9a-f]{6}$/i.test(preset.options.color))throw Error('Preset')
+  if(![generatorVersion,'0.6.0','0.5.0','0.4.0'].includes(preset.version)||!/^#[0-9a-f]{6}$/i.test(preset.options.color))throw Error('Preset')
   return modelPreset(preset.id,preset.options)
 }
-try{
-  const prior=JSON.parse(localStorage.getItem('jungle-presets-0.4.0')||'[]')
+for(const version of ['0.6.0','0.5.0','0.4.0'])try{
+  const prior=JSON.parse(localStorage.getItem('jungle-presets-'+version)||'[]')
   for(const entry of prior){
     const hash=encodeURIComponent(JSON.stringify(decode(entry)))
     if(!saved.includes(hash))saved.push(hash)

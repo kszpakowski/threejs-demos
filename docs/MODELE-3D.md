@@ -70,3 +70,53 @@ Wersja 0.5 udostępnia 20 modeli. Nowe formy z [understory.js](../packages/three
 - Przy mchu sprawdź wspólne pozycje wierzchołków biegunów i szwów. Przy rozgałęzionych korzeniach zbadaj końce wszystkich odgałęzień. Testy są w [checkModels.mjs](../catalog/checkModels.mjs).
 
 Katalog odczytuje także ustawienia 0.4.0 i pozostawia poprzedni zapis. Po zmianie wersji geometria powstaje według nowych reguł. Zachowaj starszy GLB lub paczkę, jeśli kompozycja wymaga dokładnie poprzedniej siatki.
+
+## 6. Wspólne modele Jungle w wersji 0.6
+
+W wersji 0.6 katalog miał 47 pozycji. Poniższe 27 korzysta z tych samych generatorów co rozwijana scena. [Rejestr katalogu](../packages/three-assets/jungle.js) wybiera pojedynczy obiekt, ustawia jego pozę, centruje podstawę i dobiera przenośne materiały PBR. Jungle wywołuje funkcje pakietu bezpośrednio, aby zachować miejscowe punkty obrotu, łączenie siatek i instancje.
+
+| Miejsce | Identyfikatory | Wspólny generator i sposób montażu |
+| --- | --- | --- |
+| Cenota | `fish`, `bat` | [Zwierzęta](../packages/three-assets/wildlife.js) mają ruchomy ogon lub parę skrzydeł. [Scena](../jungle/rebuild/cenoteLife.js) steruje lotem i pływaniem. |
+| Stacja | `station`, `door`, `chest`, `dish`, `mast` | [Budynek](../packages/three-assets/stationHouse.js) i [osprzęt](../packages/three-assets/stationProps.js) korzystają ze [wspólnych wymiarów](../packages/three-assets/stationDimensions.js). Drzwi i czasza mają oddzielne osie obrotu. |
+| Wnętrze | `desk`, `transmitter`, `recorder`, `receiver`, `microphone`, `lamp`, `journal`, `mug`, `lockers`, `cot`, `sillVines`, `fan` | [Wyposażenie](../packages/three-assets/stationInterior.js) powstaje w układzie stacji. Pominięcie argumentu `only` buduje kompletny pokój z okablowaniem. Ruchome części pozostają osobnymi siatkami. |
+| Wrak | `wreck`, `cargo` | [Kadłub i ładunek](../packages/three-assets/wreck.js) używają lokalnych współrzędnych samolotu. [Scena](../jungle/rebuild/wreck.js) ustawia cały wrak między drzewami. |
+| Most | `bridge` | [Przęsło](../packages/three-assets/bridge.js) i [wiązania](../packages/three-assets/lashings.js) współdzielą profil pomostu. [Scena](../jungle/rebuild/span.js) dodaje symulację ugięcia i instancje dekoracji. |
+| Tarasy i jaskinia | `limestone`, `stalactite`, `looseRock`, `bankTree`, `log` | [Skały](../packages/three-assets/stone.js) zachowują relief geometrii. [Pnie](../packages/three-assets/terraceWood.js) korzystają w Jungle z próbkowania podłoża i skał. W katalogu korzenie opierają się na płaskiej powierzchni. |
+
+Każdy z tych modeli przyjmuje `scale`, `color` i `seed`. W obiektach o stałych wymiarach seed zmienia chropowatość. Wapień, stalaktyt i oba pnie mają też warianty geometrii. Parametr `pose` oznacza procent czasu akcji. Przy 100% mechanizm może już wrócić do pozycji początkowej. Katalog i GLB pokazują pojedynczą fazę. Przykład dla otwartych drzwi
+
+```js
+import {createModel} from '@jungle/three-assets'
+
+const door = createModel('door', {pose: 50, scale: 1, seed: 42})
+scene.add(door)
+```
+
+Przy kolejnej migracji przenieś generator do pakietu, a w scenie pozostaw pozycjonowanie, reakcje na użytkownika i shadery otoczenia. Zachowaj kolejność losowania oraz transformacje części przed scaleniem. Porównaj tablice pozycji, normalnych, UV, indeksów i macierzy instancji z poprzednią wersją. W katalogu sprawdź także siatki bez indeksu, parametry skrajne, fazę pośrednią akcji i eksport GLB. Szczegóły uruchamiania testów podaje [sekcja 4](#4-weryfikacja-i-wdrożenie).
+
+## 7. Inwentarz i materiały w wersji 0.7
+
+Katalog zawiera 65 pozycji. Przegląd dotyczy rozwijanej wersji pod `/jungle/rebuild/`. Poniższe 18 obiektów miało już geometrię w Jungle, ale brakowało samodzielnego wariantu w katalogu. Zachowujemy metry, orientację i mocowania z istniejących ujęć. Przy składaniu sceny funkcje pakietu pracują w układzie nadrzędnym. Dopiero `createModel` centruje samodzielny obiekt i przenosi jego podstawę do Y = 0.
+
+| Ujęcia i źródło | Nowe identyfikatory | Montaż i kontrola |
+| --- | --- | --- |
+| Most, widoki 4 i 5, [pajęczyna](../packages/three-assets/web.js) | `web` | Sieć między słupem i odciągiem. W GLB nitki są cienkimi walcami. Ustawienie `dew: 0` usuwa krople. |
+| 04 A–C, [schody](../packages/three-assets/steps.js) i [osprzęt](../packages/three-assets/stationProps.js) | `steps`, `coil` | W scenie każdy stopień próbuje wysokość gruntu w 11 miejscach. W katalogu podejście ma stały spadek. Kabel zachowuje uchwyt, a przewód biegnący po elewacji jest częścią budynku. |
+| 05 A–C, [wnętrze](../packages/three-assets/stationInterior.js) | `chair`, `toolbox`, `chart` | Krzesło jest też częścią zestawu z biurkiem, a skrzynki stoją na szafach. Mapa zachowuje pinezki i znaczniki trasy. Przewody biegnące po ścianie widać w umeblowanej stacji. |
+| Wrak A–C, [samolot](../packages/three-assets/wreck.js) i [skrzydła](../packages/three-assets/wreckWing.js) | `engine`, `wing`, `pilotSeat`, `yoke`, `panel`, `throttle` | `damaged` wybiera stronę z urwaną łopatą. Szyba należy do kadłuba. Panel zawiera tarcze, wskazówki i lampkę. |
+| Cenota A–C, [głazy](../packages/three-assets/cenoteStone.js), [korzenie](../packages/three-assets/cenoteRoots.js), [nacieki](../packages/three-assets/cenoteGrid.js) i [kamienie](../packages/three-assets/stone.js) | `boulder`, `outcrop`, `pendant`, `cenoteRoots`, `beachRock`, `pebble` | Dolne końce korzeni czytają pozycje i normalne z trzech głazów. W scenie górne końce trafiają w sklepienie, a w podglądzie w umowny okrąg. Poszczególne głazy i nacieki mają trzy warianty. |
+
+### Wyposażenie i eksport
+
+`createModel('station', {equipment: 2, shutters: 70})` buduje stację z osprzętem, kablami, dekoracjami werandy i wnętrzem. Wartość 1 dodaje osprzęt zewnętrzny, a 0 pozostawia bryłę. Most zawiera teraz też pajęczynę i paprocie w szczelinach. Katalog eksportuje jeden stan animacji.
+
+Wcześniejszy podgląd zastępował wykończenia sceny stałymi kolorami. [Materiały przenośne](../packages/three-assets/jungleFinishes.js) odczytują oznaczenia powierzchni i przeliczają je na współrzędne UV. [Wspólny generator śladów zużycia](../packages/three-assets/weathering.js) dostarcza kolor i relief drzwi, metalu, kufra i podmurówki. [Skrypt przygotowania tekstur](../catalog/bakeJungle.mjs) pobiera wycinek mapy z 05A oraz zmniejsza istniejące [materiały źródłowe](../jungle/rebuild/assets/prompts.md). Uruchom `node catalog/bakeJungle.mjs` po zmianie źródeł. Kora pochodzi z `bakeDetail.mjs`.
+
+Kolor używa sRGB. Z różnic wysokości sąsiednich pikseli powstaje liniowa mapa normalnych z dodatnią osią Y. Mapa ORM przechowuje przybliżone zacienienie wnęk, szorstkość i metaliczność. To przenośne przybliżenie materiałów sceny. Oświetlenie kierunkowe, zmiany wilgotności, odbicia w wodzie i animacje shaderów działają w Jungle. Ryba, nietoperz i sama pajęczyna zachowują materiały o stałych parametrach.
+
+### Pozostałe elementy poza katalogiem
+
+- [Las](../jungle/rebuild/forest.js), [korony](../jungle/rebuild/crowns.js) i [rośliny jaskini](../jungle/rebuild/cavePlants.js) mają odpowiedniki w katalogu. Nadal korzystają z lokalnych reguł rozmieszczania i z części własnych generatorów, w tym rozwidleń i skupisk liści.
+- [Korzenie przy ścieżce i huby](../jungle/rebuild/trailDetails.js), [rozety przy wodzie](../jungle/rebuild/riparian.js) i sieci pnączy dopasowywane promieniami do skał pozostają do ujednolicenia z wariantami bibliotecznymi.
+- Ukształtowanie brzegów, ściany i sklepienia jaskiń, progi wodospadów, symulacja wody, pogodowe efekty cząsteczkowe oraz animowane ławice w shaderze są elementami świata. Nie wliczamy ich do liczby osobnych modeli.

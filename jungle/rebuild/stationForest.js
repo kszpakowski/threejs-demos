@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {postGeometry,trailSteps} from '@jungle/three-assets/steps'
 import {batch} from '../instances.js'
 import {frondGeometry} from '../ferns.js'
 import {textureSurface} from '../surfaces.js'
@@ -18,7 +18,7 @@ export function stationForest(group,redraw){
   const blade=batch(group,heartBlade(),'leaf',true)
   const wood=grove(group),limbs=branchBatches(group,batch)
   const sprays=crownSprays(group,batch,redraw)
-  const twig=batch(group,new T.CylinderGeometry(1,1.08,1,11,3),'post')
+  const twig=batch(group,postGeometry(),'post')
   const stone=batch(group,new T.DodecahedronGeometry(1,0),'rock')
   const leaf=new T.PlaneGeometry(2,2,6,2)
   const vertices=leaf.attributes.position
@@ -69,7 +69,6 @@ export function stationForest(group,redraw){
     if(i%5===0)stone(0x65594b,x,y,z,s*0.64,s*0.26,s*0.52,0,i)
     else litter([0x95712e,0x63492f,0x7d7931,0x473423][i%4],x,y+0.009,z,s*0.46,0.008,s,rnd()*0.22,i*1.52)
   }
-  // Last timber risers and a hand line follow the approach to the clearing.
   for(let i=0;i<92;i++){
     const x=23.42+4.14*rnd(),z=trailZ(x)+(i%2?1:-1)*(2.12+rnd()*1.34)
     if(i%2&&x>25.4)continue
@@ -115,40 +114,14 @@ export function stationForest(group,redraw){
     litter([0x856121,0x563119,0x776b25,0x432619][i%4],x,elevation(x,z)+.006,z,
       .43*size,.014,size,.12*rnd(),6.28*rnd(),.18*rnd())
   }
-  const posts=[],risers=[]
-  for(let i=0;i<4;i++){
-    const x=24.18+i*0.53,z=trailZ(x)
-    const points=[]
-    for(let j=-5;j<=5;j++){
-      const px=x-j*.177,pz=z+j*.133
-      points.push(new T.Vector3(px,elevation(px,pz)+.007-0.084*(j/5)**6,pz))
-    }
-    risers.push(new T.TubeGeometry(new T.CatmullRomCurve3(points),16,.083,10))
-    if(i===0||i===3){
-      const px=x-.87,pz=z+.76,py=elevation(px,pz)
-      twig(0x736044,px,py+.49,pz,.099,1.23,.099)
-      posts.push(new T.Vector3(px,py+.93,pz))
-    }
-  }
+  // Last timber risers and a hand line follow the approach to the clearing.
+  const steps=trailSteps({trailZ,elevation,post:twig})
   const timber=new T.MeshStandardMaterial({color:0x71503a})
   textureSurface(timber,'trailRiser')
-  group.add(new T.Mesh(mergeGeometries(risers),timber))
-  const lines=[]
-  for(const post of posts){
-    const wrap=Array.from({length:57},(_,j)=>{
-      const a=j*Math.PI/8
-      return post.clone().add(new T.Vector3(.123*Math.cos(a),.052-j*.003,.123*Math.sin(a)))
-    })
-    lines.push(new T.TubeGeometry(new T.CatmullRomCurve3(wrap),72,.024,7))
-  }
-  for(let i=1;i<posts.length;i++){
-    const a=posts[i-1],b=posts[i],mid=a.clone().lerp(b,0.5)
-    mid.y-=0.13
-    lines.push(new T.TubeGeometry(new T.CatmullRomCurve3([a,mid,b]),18,0.024,8))
-  }
+  group.add(new T.Mesh(steps.timber,timber))
   const cord=new T.MeshStandardMaterial({color:0x9c8359})
   textureSurface(cord,'trailCord')
-  group.add(new T.Mesh(mergeGeometries(lines),cord))
+  group.add(new T.Mesh(steps.cord,cord))
   wood.finish()
   limbs.finish()
   sprays.finish()

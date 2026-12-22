@@ -7,7 +7,7 @@ Standalone Three.js model factories. Each call creates an independent group in m
 Run `npm pack ./packages/three-assets` from the demo repository. Copy the resulting archive into your project and run
 
 ```sh
-npm install three@^0.180.0 ./jungle-three-assets-0.5.0.tgz
+npm install three@^0.180.0 ./jungle-three-assets-0.7.0.tgz
 ```
 
 For local development you can also install the folder directly with `npm install /path/to/packages/three-assets`. Keep a single copy of Three.js in the consuming app.
@@ -54,11 +54,36 @@ All models accept a uint32 seed (default 42) and a colour. The catalogue uses si
 
 Height, length, span and radius are expressed in metres. Length sets the nominal leaf scale. Count refers to leaves unless specified. The palm is a shared approximation with coconut and fruitless variants.
 
-The catalogue can import saved 0.4.0 settings without overwriting the old storage key. They regenerate with 0.5.0 geometry. Keep the 0.4.0 package for identical old meshes.
+The catalogue imports saved 0.4.0, 0.5.0 and 0.6.0 settings without overwriting the old storage keys. Keep the original package for exact historical meshes.
+
+## Jungle assets in 0.7
+
+The following IDs accept a uniform `scale`, a colour and a seed. Standalone groups have a centered base. The seed varies surface roughness and also changes the geometry of the two limestone forms and the two terrace trunks. The scene uses the same builders in site coordinates with its own materials and motion. Browser builds draw the instrument faces and journal on canvas. Headless construction without a DOM omits the printed artwork.
+
+| IDs | Extra options |
+| --- | --- |
+| fish, bat | tail (fish) or angle (bat) in degrees |
+| station | shutters from 0 to 100, equipment 0 for shell, 1 for exterior, 2 for the furnished station |
+| door, dish, fan, recorder, receiver, wreck, chart, panel | pose as a percentage of the scene action, including its return phase |
+| chest, mast, desk, transmitter, microphone, lamp, journal, mug, lockers, cot, sillVines | Uniform scale and tint |
+| cargo, bridge, looseRock, bankTree, log | Uniform scale and tint |
+| limestone, stalactite | aspect for vertical stretch |
+| steps, coil, web | count (2–12 risers), loops (1–20 turns) or dew (0–2 droplet size) respectively |
+| chair, toolbox, pilotSeat, yoke, throttle, outcrop | Uniform scale and tint |
+| engine, wing | damaged 0 for port, 1 for starboard with the missing blade |
+| pendant, boulder | variant 0–2, plus aspect on pendant |
+| cenoteRoots | looseRoots 0–30, plus 20 rooted strands and seven forked stems |
+| beachRock, pebble | erosion or radius respectively |
+
+For example, `createModel('door', {pose: 50})` creates the door and frame halfway through the opening and closing sequence. The bridge exports its fittings as merged geometry. Fern cutouts and the web are included. Suspension runs in Jungle. Roots on the standalone bank tree follow a level surface.
 
 The catalogue exports a static GLB in model coordinates. The preview camera, lighting, floor and wireframe are excluded. Copy code to retain editable parameters.
 
-Jungle uses the lower-level geometry modules directly for instancing and its own shaders. Available subpaths are `/botany`, `/trunkGeometry`, `/butterfly` and `/leaves`. Leaf profile textures returned by `profile` are cached and shared. The high-level model factories own their own materials, maps and geometry. Call `disposeModel` only when these resources are no longer in use.
+Jungle uses the lower-level geometry modules directly for instancing and its own shaders. Examples include `/botany`, `/trunkGeometry`, `/butterfly` and `/leaves`. Leaf profile textures returned by `profile` are cached and shared. The high-level model factories own their own materials, maps and geometry. Call `disposeModel` only when these resources are no longer in use.
+
+### Portable finishes
+
+Run `node catalog/bakeJungle.mjs` with FFmpeg in the demo repository to rebuild the embedded station atlas, survey chart, wood, calcite and hemp samples. Bark uses the existing botanical tile. Standalone models use standard UVs and packed ambient occlusion, roughness and metalness textures derived from these samples. The exterior fixtures use the same procedural wear fields as the scene. The bat, fish and web keep constant material properties. GLB preserves the baked maps. Dynamic lighting, moisture, reflections and scene shader code stay in Jungle.
 
 ## Tropical collection
 

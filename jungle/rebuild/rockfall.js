@@ -1,3 +1,4 @@
+import {looseRock} from '@jungle/three-assets/stone'
 import * as T from 'three'
 import {looseStone,impact} from './terraceLayout.js'
 
@@ -6,17 +7,7 @@ const ease=T.MathUtils.smoothstep
 const mix=T.MathUtils.lerp
 
 export function rockfall(group,actions,levels){
-  const stone=new T.Mesh(new T.DodecahedronGeometry(.174,1),new T.MeshStandardMaterial({color:0xb69267,flatShading:true,vertexColors:true}))
-  const p=stone.geometry.attributes.position
-  const colors=new T.BufferAttribute(new Float32Array(p.count*3),3)
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-    const r=1+.13*Math.sin(22*x+16*y)*Math.cos(31*z)
-    const shade=.77+.23*Math.sin(52*x+31*z-25*y)
-    colors.setXYZ(i,shade,shade,shade*.88)
-    p.setXYZ(i,x*r*1.14,y*r*.83,z*r)
-  }
-  stone.geometry.setAttribute('color',colors)
+  const stone=looseRock()
   stone.position.set(...looseStone)
   group.add(stone)
   const drops=new T.InstancedMesh(new T.SphereGeometry(1,6,4),

@@ -1,5 +1,6 @@
 import * as T from 'three'
-export const deck = x => 4.65+0.55*(x/6)**2
+import {deck} from '@jungle/three-assets/lashings'
+export {deck}
 export const pathY = d => 5.2+Math.max(0,d-2.2)*0.32
 export const pathZ = (d,side) => side*0.095*Math.max(d-2,0)**1.55
 export function box(group,color,x,y,z,w,h,d) {

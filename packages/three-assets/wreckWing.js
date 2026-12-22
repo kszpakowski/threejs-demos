@@ -13,69 +13,71 @@ export function wingPoint(side,x,t,face=1){
   return v(side*x,-.855+lift+face*thickness+.054*Math.sin(t*Math.PI),z)
 }
 
-export function wing(side,{add,sheet,pipe,box,disc,ring,metal,skin,random}){
+export function wing(side,{add,sheet,pipe,box,disc,ring,metal,skin,random,engineOnly=false}){
   const dark=0x302a1f,alloy=0x82725b,paint=0xbcb89f
-  const end=side>0?5.12:6.76
-  const point=(x,t,h)=>{
-    const p=wingPoint(side,x,t,h)
-    // Terminate each web between the skin (1.34 m) and the lining
-    // (1.31 m), following the round belly rather than crossing the aisle.
-    p.x=side*Math.max(x,Math.sqrt(Math.max(0,1.323**2-p.y**2)))
-    return p
-  }
-  const N=32
-  const tear=Array.from({length:N+1},(_,j)=>side>0?
-    .12*Math.sin(j*.55)+.15*random()-.34*(j>19&&j<24?1:0):-.12*(2*j/N-1)**4)
-  const edge=(j,h)=>{
-    const x=end+tear[j]*(h===1?1:.72)
-    const p=point(x,j/N,h)
-    if(side>0)p.y+=.12*Math.sin(j*.81)*tear[j]-.04*random()
-    return p
-  }
-  const ends=[-1,1].map(h=>tear.map((_,j)=>edge(j,h)))
-  for(const [k,h] of [-1,1].entries()){
-    skin()
-    const rows=18
-    const verts=[],indices=[]
-    for(let i=0;i<=rows;i++){
-      const x=1.02+(end-.58-1.02)*i/(rows-1)
-      for(let j=0;j<=N;j++){
-        const p=i===rows?ends[k][j]:point(x,j/N,h)
-        verts.push(p)
-        if(i*j===0)continue
-        const n=i*(N+1)+j
-        if(side>0&&i===rows&&h>0&&(j===6||j===22||j===23))continue
-        indices.push(n-N-2,n-N-1,n,n,n-1,n-N-2)
+  if(!engineOnly){
+    const end=side>0?5.12:6.76
+    const point=(x,t,h)=>{
+      const p=wingPoint(side,x,t,h)
+      // Terminate each web between the skin (1.34 m) and the lining
+      // (1.31 m), following the round belly rather than crossing the aisle.
+      p.x=side*Math.max(x,Math.sqrt(Math.max(0,1.323**2-p.y**2)))
+      return p
+    }
+    const N=32
+    const tear=Array.from({length:N+1},(_,j)=>side>0?
+      .12*Math.sin(j*.55)+.15*random()-.34*(j>19&&j<24?1:0):-.12*(2*j/N-1)**4)
+    const edge=(j,h)=>{
+      const x=end+tear[j]*(h===1?1:.72)
+      const p=point(x,j/N,h)
+      if(side>0)p.y+=.12*Math.sin(j*.81)*tear[j]-.04*random()
+      return p
+    }
+    const ends=[-1,1].map(h=>tear.map((_,j)=>edge(j,h)))
+    for(const [k,h] of [-1,1].entries()){
+      skin()
+      const rows=18
+      const verts=[],indices=[]
+      for(let i=0;i<=rows;i++){
+        const x=1.02+(end-.58-1.02)*i/(rows-1)
+        for(let j=0;j<=N;j++){
+          const p=i===rows?ends[k][j]:point(x,j/N,h)
+          verts.push(p)
+          if(i*j===0)continue
+          const n=i*(N+1)+j
+          if(side>0&&i===rows&&h>0&&(j===6||j===22||j===23))continue
+          indices.push(n-N-2,n-N-1,n,n,n-1,n-N-2)
+        }
+      }
+      const g=new T.BufferGeometry().setFromPoints(verts)
+      g.setIndex(indices)
+      g.computeVertexNormals()
+      add(h>0?paint:0x666653,g)
+    }
+    metal()
+    for(let i=0;i<N;i++){
+      const [bottom,top]=ends
+      if(side<0)sheet(alloy,bottom[i],bottom[i+1],top[i+1],top[i])
+      else{
+        if(i%5===1)sheet(dark,point(end-.67,i/N,-1),bottom[i],top[i],point(end-.67,i/N,1))
+        if(i%7===0)pipe(alloy,.012,point(end-.6,i/N,-.6),bottom[i],bottom[i].clone().add(v(.08,-.14,.02)))
+        if(i%4===0){
+          const p=top[i].clone().add(v(.07,-.12,.01))
+          sheet(alloy,top[i],top[i+1],p.clone().add(v(0,.05,.024)),p)
+        }
       }
     }
-    const g=new T.BufferGeometry().setFromPoints(verts)
-    g.setIndex(indices)
-    g.computeVertexNormals()
-    add(h>0?paint:0x666653,g)
-  }
-  metal()
-  for(let i=0;i<N;i++){
-    const [bottom,top]=ends
-    if(side<0)sheet(alloy,bottom[i],bottom[i+1],top[i+1],top[i])
-    else{
-      if(i%5===1)sheet(dark,point(end-.67,i/N,-1),bottom[i],top[i],point(end-.67,i/N,1))
-      if(i%7===0)pipe(alloy,.012,point(end-.6,i/N,-.6),bottom[i],bottom[i].clone().add(v(.08,-.14,.02)))
-      if(i%4===0){
-        const p=top[i].clone().add(v(.07,-.12,.01))
-        sheet(alloy,top[i],top[i+1],p.clone().add(v(0,.05,.024)),p)
-      }
+    for(const t of [.18,.47,.77,.94]){
+      const rail=Array.from({length:18},(_,i)=>point(.96+(end-1.54)*i/17,t,1.015))
+      pipe(t===.77?dark:alloy,t===.77?.014:.006,...rail)
+      if(side>0&&t<.8)pipe(alloy,.024,point(end-.76,t,0),point(end-.3,t,0),point(end+.09,t,0))
     }
-  }
-  for(const t of [.18,.47,.77,.94]){
-    const rail=Array.from({length:18},(_,i)=>point(.96+(end-1.54)*i/17,t,1.015))
-    pipe(t===.77?dark:alloy,t===.77?.014:.006,...rail)
-    if(side>0&&t<.8)pipe(alloy,.024,point(end-.76,t,0),point(end-.3,t,0),point(end+.09,t,0))
-  }
-  for(let x=1.28;x<end-.5;x+=.57){
-    pipe(0x66573f,.005,...Array.from({length:13},(_,i)=>point(x,i/12,1.015)))
-    for(let j=1;j<22;j++)add(alloy,new T.OctahedronGeometry(.009),...point(x+.022,j/22,1.016).toArray())
-  }
+    for(let x=1.28;x<end-.5;x+=.57){
+      pipe(0x66573f,.005,...Array.from({length:13},(_,i)=>point(x,i/12,1.015)))
+      for(let j=1;j<22;j++)add(alloy,new T.OctahedronGeometry(.009),...point(x+.022,j/22,1.016).toArray())
+    }
 
+  }
   // Tapered nacelle and separate, slightly battered cowling petals.
   const x=side*motor.span,{y,front,hub}=motor
   const radial=(a,r,z)=>v(x+r*Math.sin(a),y+r*Math.cos(a),z)

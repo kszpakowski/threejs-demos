@@ -1,4 +1,4 @@
-import {wingPoint} from './wreckWing.js'
+import {wingPoint} from '@jungle/three-assets/wreckWing'
 import {limestone} from './limestone.js'
 import {waterTime} from './cascade.js'
 import {applyTexture} from '../procedural.js'

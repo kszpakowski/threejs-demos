@@ -4,17 +4,40 @@ import {Box3,Raycaster,Vector3} from 'three'
 import assert from 'node:assert/strict'
 
 // Full crown, pinnae and curved attachments have different silhouette costs.
-const budgets={palm:17500,fern:8600,broad:9000,heart:4900,monstera:3700,nest:3000,
+const budgets={
+  beachRock:960,pebble:240,chair:6300,toolbox:1000,chart:17300,coil:18000,steps:2400,web:1800,
+  pilotSeat:5500,yoke:2600,panel:91000,throttle:9400,engine:26000,wing:58000,
+  boulder:13500,outcrop:6500,pendant:185,cenoteRoots:90000,
+  cargo:4100,limestone:3000,stalactite:1550,looseRock:450,bankTree:22000,log:1400,
+  fish:110,bat:300,station:139000,door:10000,chest:22000,dish:13000,mast:23000,
+  desk:28000,transmitter:14000,recorder:14500,receiver:42500,microphone:9800,lamp:7800,
+  journal:1800,mug:5500,lockers:19500,cot:70000,sillVines:49000,fan:4500,wreck:552000,bridge:153000,
+  palm:17500,fern:8600,broad:9000,heart:4900,monstera:3700,nest:3000,
   heliconia:3700,ceiba:11400,trunk:2600,
   shrub:4800,forest:4700,vine:3300,roots:4400,groundRoot:600,epiphyte:4200,moss:5400,shelf:3000,litter:2400,fallen:850}
 for(const [id,{params}] of Object.entries(models)){
-  const positions=model=>model.children.map(m=>m.geometry.attributes.position.array)
+  const signature=model=>{
+    model.updateMatrixWorld(true)
+    const result=[]
+    model.traverse(m=>{
+      if(m.isMesh)result.push([m.geometry.attributes.position.array,m.matrixWorld.toArray(),m.material.roughness])
+    })
+    return result
+  }
   const original=createModel(id,{seed:0})
   const {options}=JSON.parse(JSON.stringify(original.userData.preset))
   const copy=createModel(id,options)
   const other=createModel(id,{...options,seed:4294967295})
-  assert.deepEqual(positions(copy),positions(original),id)
-  assert.notDeepEqual(positions(other),positions(original),id)
+  assert.deepEqual(signature(copy),signature(original),id)
+  assert.notDeepEqual(signature(other),signature(original),id)
+  // The end of a scene action often returns to its rest pose.
+  for(const key of ['pose','shutters','angle','tail','aspect']){
+    if(!models[id].category||!params[key])continue
+    const [start,,end]=params[key]
+    const posed=createModel(id,{...options,[key]:key==='aspect'?end:Math.round(start+.4*(end-start))})
+    assert.notDeepEqual(signature(original),signature(posed),id+' '+key)
+    disposeModel(posed)
+  }
   for(const m of [original,copy,other])disposeModel(m)
   for(const i of [0,1,2]){
     const options=Object.fromEntries(Object.entries(params).map(([k,v])=>[k,v[i]]))

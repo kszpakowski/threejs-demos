@@ -31,6 +31,8 @@ try{
   assert.equal(await page.inputValue('[data-key=coconuts]'),'7')
   for(const [i,id] of Object.keys(models).entries()){
     await page.locator('nav button').nth(i).click()
+    if(id==='station')await page.locator('[data-key=equipment]').press('End')
+    if(['station','panel','fan','engine','chart','pebble'].includes(id))await shot(id)
     if(id==='trunk'){
       await page.locator('canvas').dblclick()
       await page.waitForSelector('.title',{state:'hidden',timeout:3000})
@@ -54,11 +56,23 @@ try{
     assert(gltf.meshes.length)
     const preset=gltf.nodes.find(n=>n.extras?.preset)?.extras.preset
     assert.deepEqual(preset,JSON.parse(decodeURIComponent(new URL(page.url()).hash.slice(1))))
-    if(id!=='butterfly'){
+    if(models[id].category){
+      assert(gltf.materials.every(m=>m.pbrMetallicRoughness),id)
+      if(!['bat','fish','web'].includes(id)){
+        assert(gltf.materials.some(m=>m.normalTexture && m.occlusionTexture &&
+          m.pbrMetallicRoughness.baseColorTexture && m.pbrMetallicRoughness.metallicRoughnessTexture),id)
+      }
+      if(id==='station'){
+        assert.equal(preset.options.equipment,2)
+        assert(gltf.nodes.some(n=>n.name==='Fan'))
+      }
+      if(id==='bridge')assert(gltf.materials.some(m=>m.alphaMode==='MASK'))
+      if(!['bat','fish','limestone','stalactite','pebble','beachRock'].includes(id))assert(gltf.meshes.some(m=>m.primitives.some(p=>p.attributes.COLOR_0!==undefined)),id)
+    }else if(id!=='butterfly'){
       assert(gltf.materials.some(m=>m.normalTexture && m.occlusionTexture && m.pbrMetallicRoughness.metallicRoughnessTexture))
       assert(gltf.materials.every(m=>m.pbrMetallicRoughness.metallicFactor===0))
     }
-    if(!['trunk','butterfly','moss','shelf','groundRoot','roots'].includes(id)){
+    if(!models[id].category&&!['trunk','butterfly','moss','shelf','groundRoot','roots'].includes(id)){
       assert(gltf.images[0].bufferView!==undefined)
       assert(gltf.materials.some(m=>m.alphaMode==='MASK'))
     }
