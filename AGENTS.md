@@ -2,6 +2,8 @@
 
 ## Gdzie zacząć
 
+**Przed rozpoczęciem pracy nad każdym nowym modelem 3D lub zmianą istniejącego modelu w bibliotece albo scenie przeczytaj [Proces pracy nad modelami](docs/MODELE-3D.md).** Sprawdź wskazane tam referencje, parametry, zasady powtarzalności i testy.
+
 - [README](README.md) opisuje uruchamianie, sterowanie i publikację. Rozwijana scena Jungle działa pod `/jungle/rebuild/`. Pod `/` znajduje się pierwotne studium.
 - [Katalog 18 skilli](docs/SCENE-SKILLS.md) podaje zakresy, oczekiwane wyniki i linki do instrukcji w [.agents/skills](.agents/skills/). Przeczytaj wybrany `SKILL.md` przed pracą. Do lokalnej poprawki wybierz skill odpowiadający zmianie.
 - [Plan lokalizacji](jungle/reference/study/extensions/IMPLEMENTATION.md) określa zakres i status regionów. Numery lokalizacji są niezależne od numerów kamer. Sprawdź też zapisy wdrożeń [stacji](jungle/rebuild/STATION.md) i [tarasów](jungle/rebuild/TERRACES.md).

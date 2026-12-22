@@ -25,6 +25,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { crossing } from './span.js'
 import { banks } from './banks.js'
+import { catalogPlants } from './catalogPlants.js'
 import { weather } from './weather.js'
 import { lightModels } from './lighting.js'
 import { lighting } from '../bounceLight.js'
@@ -341,6 +342,7 @@ export async function start(phase){
   vault.layers.enable(3)
   const shell=vault.geometry
   layout.add(new T.Mesh(shell,new T.MeshLambertMaterial({color:0x706959,side:T.DoubleSide})))
+  catalogPlants(detail,trails)
   effects=lightModels(scene,detail,camera,sun,renderer,draw,limestone=>{
     chamber=cenote(interactions,shell,limestone)
     detail.add(chamber.group)

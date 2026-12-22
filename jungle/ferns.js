@@ -1,3 +1,4 @@
+import {frondGeometry} from '@jungle/three-assets/botany'
 import * as T from 'three'
 import { batch } from './instances.js'
 
@@ -55,19 +56,7 @@ export function sampleBanks(banks, random) {
   return roots
 }
 
-// Curve each frond from an upright stem to a gently drooping tip.
-export function frondGeometry() {
-  const geometry = new T.PlaneGeometry(1, 1, 2, 6)
-  const { position, uv } = geometry.attributes
-  for (let i = 0; i < position.count; i++) {
-    const t = uv.getY(i)
-    const side = uv.getX(i)*2-1
-    const width = 0.18 * Math.sin(Math.PI * t) ** 0.65
-    position.setXYZ(i, side*width, 1.55*t - 1.25*t*t - Math.abs(side)*width*0.34, t*t*0.45+t*0.45)
-  }
-  geometry.computeVertexNormals()
-  return geometry
-}
+export {frondGeometry}
 
 // Leaflets taper away from the stem and lean toward the tip.
 export function fernMask() {

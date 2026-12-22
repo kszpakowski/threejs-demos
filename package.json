@@ -9,6 +9,7 @@
     "qa": "node jungle/rebuild/qa.mjs"
   },
   "dependencies": {
+    "@jungle/three-assets": "file:packages/three-assets",
     "three": "^0.180.0"
   },
   "devDependencies": {

@@ -1,0 +1,104 @@
+import {pinnate} from '@jungle/three-assets/fronds'
+import {models,createModel,disposeModel} from '@jungle/three-assets'
+import {Box3,Raycaster,Vector3} from 'three'
+import assert from 'node:assert/strict'
+
+// Full crown, pinnae and curved attachments have different silhouette costs.
+const budgets={palm:17500,fern:8600,broad:5400,heart:4900,monstera:3700,nest:3000,
+  heliconia:3700,ceiba:9100,trunk:2600}
+for(const [id,{params}] of Object.entries(models)){
+  const positions=model=>model.children.map(m=>m.geometry.attributes.position.array)
+  const original=createModel(id,{seed:0})
+  const {options}=JSON.parse(JSON.stringify(original.userData.preset))
+  const copy=createModel(id,options)
+  const other=createModel(id,{...options,seed:4294967295})
+  assert.deepEqual(positions(copy),positions(original),id)
+  assert.notDeepEqual(positions(other),positions(original),id)
+  for(const m of [original,copy,other])disposeModel(m)
+  for(const i of [0,1,2]){
+    const options=Object.fromEntries(Object.entries(params).map(([k,v])=>[k,v[i]]))
+    const model=createModel(id,options)
+    const box=new Box3().setFromObject(model,true)
+    assert(!box.isEmpty()&&box.max.toArray().every(Number.isFinite))
+    let vertices=0
+    model.traverse(m=>{
+      if(!m.isMesh)return
+      vertices+=m.geometry.attributes.position.count
+      assert(m.material.isMeshStandardMaterial)
+      for(const a of Object.values(m.geometry.attributes))assert(a.array.every(Number.isFinite))
+    })
+    if(!i&&id!=='butterfly'){
+      assert(vertices<=budgets[id],id)
+      assert(model.children.length<=5,id)
+      assert(Math.abs(box.min.y)<0.001,id)
+    }
+    disposeModel(model)
+  }
+}
+assert.throws(()=>createModel('heliconia',{flowers:5.5}),RangeError)
+
+
+for(const seed of [-1,0.5,NaN,4294967296,'42'])assert.throws(()=>createModel('palm',{seed}),RangeError)
+for(const [id,param] of Object.entries({palm:'coconuts',broad:'bunches',fern:'fiddleheads'})){
+  const leaves=m=>m.children.filter(c=>c.material.alphaTest).map(c=>c.geometry.attributes.position.array)
+  const a=createModel(id,{[param]:0}),b=createModel(id)
+  assert(leaves(a).length)
+  assert.deepEqual(leaves(a),leaves(b))
+  disposeModel(a)
+  disposeModel(b)
+}
+
+// The centre of each antenna must clear either wing throughout its sweep.
+for(const angle of [0,12,24,36,48,60,72,80]){
+  const m=createModel('butterfly',{angle})
+  m.updateMatrixWorld()
+  const [body,...wings]=m.children
+  const p=body.geometry.attributes.position
+  const ray=new Raycaster()
+  for(let side=0;side<2;side++){
+    function center(row){
+      const offset=9*8+8*6+(9*side+row)*5
+      const v=new Vector3()
+      for(let j=0;j<4;j++)v.add(new Vector3().fromBufferAttribute(p,offset+j))
+      return v.multiplyScalar(0.25).applyMatrix4(body.matrixWorld)
+    }
+    for(let i=0;i<8;i++){
+      const start=center(i),d=center(i+1).sub(start)
+      ray.far=d.length()
+      ray.set(start,d.normalize())
+      assert.equal(ray.intersectObjects(wings).length,0,'antenna '+angle)
+    }
+  }
+  disposeModel(m)
+}
+
+for(const spread of [0.5,1,1.6]){
+  const m=createModel('heliconia',{spread,count:45,length:1,seed:53})
+  const blades=m.children.find(c=>c.material.alphaTest)
+  const p=blades.geometry.attributes.position
+  for(let i=0;i<p.count;i++)assert(Math.hypot(p.getX(i),p.getZ(i))>0.029)
+  disposeModel(m)
+}
+
+// A midrib connects consecutive axial stations. Leaflet triangles may
+// reference their own strip only, never the next station on the midrib.
+for(const palm of [true,false]){
+  const g=pinnate(palm,1,1.1,0.87,4)
+  const {position,uv}=g.attributes
+  const indices=g.index.array
+  const rib=[]
+  let links=0
+  for(let i=0;i<position.count;i+=2){
+    if(i===0||Math.abs(position.getX(i)-position.getX(i+1))>0.0001&&uv.getY(i)>0&&uv.getY(i)<=1&&
+      position.getZ(i)===position.getZ(i+1))rib.push(i)
+  }
+  assert.equal(rib.length,palm?35:25)
+  for(let k=0;k<indices.length;k+=3){
+    const hits=Array.from(indices.slice(k,k+3)).filter(i=>rib.includes(i-i%2)).length
+    assert(hits===0||hits===3)
+    if(hits===3)links++
+  }
+  assert.equal(links,2*(rib.length-1))
+  g.dispose()
+}
+console.log('Verified default and extreme models, PBR, vertex budgets, ground contact and midrib connectivity.')

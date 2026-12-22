@@ -6,7 +6,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   build: {
     rollupOptions: {
-      input: { reviews: resolve('jungle/rebuild/reviews/index.html'), main: resolve('index.html'), rebuild: resolve('jungle/rebuild/index.html') }
+      input: { catalog: resolve("catalog/index.html"), reviews: resolve('jungle/rebuild/reviews/index.html'), main: resolve('index.html'), rebuild: resolve('jungle/rebuild/index.html') }
     }
   },
   plugins: [{
