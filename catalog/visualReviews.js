@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.29.0'
+export const reviewVersion='0.30.0'
 // Unchanged defaults retain earlier reviews. See the 0.17 report for scope.
 export const pendingReviews=[]
 export const reviews={
@@ -17,10 +17,10 @@ export const reviews={
   branchFork:{photo:79,upper:85,lower:85,note:'Offset twigs emerge from a tapered crotch. Growth follows a shared template.'},
   forestBush:{photo:81,upper:81,lower:78,note:'Separate leafy crowns now share branching stems. Leaf sizes remain similar.'},
   climber:{photo:79,upper:82,lower:85,note:'Grouped blades follow the winding stem. The host can hide small rootlets.'},
-  barkRosette:{photo:57,upper:71,lower:69,note:'The upright frond and hanging leaves form distinct tiers. Broaden the attachment and vary the cuts.'},
+  barkRosette:{photo:79,upper:81,lower:87,note:'Arched strap leaves and a fibrous base read against bark. Some veins repeat.'},
   rockFern:{photo:61,upper:76,lower:74,note:'The drooping fronds read well. Vary the spacing and twist of neighboring leaflets.'},
   heartRosette:{photo:82,upper:82,lower:81,note:'A central crown supports the separated petioles. Some blade ribbing repeats.'},
-  rockRoots:{photo:63,upper:70,lower:64,note:'The roots taper well. Spread the bundled tips in depth so they follow separate rock faces.'},
+  rockRoots:{photo:79,upper:78,lower:86,note:'Tapered woody forks follow the ledge. Moss hides some terminal contacts.'},
   caveVines:{photo:80,upper:85,lower:86,note:'Layered strands and fine loops hang clear of the main stem. Some joins disappear against rock.'},
   caveVault:{photo:76,upper:86,lower:87,note:'An eroded arch frames the first bend. Some radial ridges persist on the crown.'},
   passageShell:{photo:76,upper:76,lower:82,note:'Continuous undercuts frame the opening. Vary the parallel bedding near the base.'},
@@ -50,14 +50,14 @@ export const reviews={
   landingRoot:{photo:76,upper:77,lower:79,note:'Fluted shoulders divide into curling toes. Relax the sharpest turns near the tips.'},
   groveTrunk:{photo:83,upper:79,lower:86,note:'Asymmetric fins and scars give relief to the tapered shaft. The crown socket is exposed in isolation.'},
   canopyTree:{photo:62,upper:70,lower:68,note:'The crown has distinct tiers. Add secondary twigs and fill the sparse center from below.'},
-  crownSpray:{photo:57,upper:75,lower:65,note:'The pointed leaves read well face-on. Stagger petiole depth and leaf angles to keep volume in profile.'},
+  crownSpray:{photo:80,upper:79,lower:86,note:'Curved individual leaves and tapered petioles retain depth. Dense groups still obscure some stem junctions.'},
   cascadeSheet:{photo:79,upper:79,lower:84,note:'Channels widen over the drops. The submerged edge remains visible in isolation.'},
   cascadeBed:{photo:82,upper:82,lower:78,note:'Overlapping rock steps carry the channel. The outer edges still read as a strip.'},
   gorgeBlock:{photo:81,upper:88,lower:86,note:'An offset shelf interrupts the mossy mass. Some fracture edges remain soft.'},
   cascadeBoulder:{photo:61,upper:71,lower:73,note:'The shoulder and hollow give the rock depth. Vary the blocky back and uniform grain.'},
   terraceBank:{photo:74,upper:86,lower:85,note:'Grouped ledges and a flared base support the planted saddle. Some rear exposures are sparse.'},
   terraceSpill:{photo:74,upper:85,lower:86,note:'Uneven streams reach the impact foam. The upper feed still has parallel grooves.'},
-  travertine:{photo:55,upper:74,lower:75,note:'The notches separate the chutes. Soften the sawtooth crest and vary sediment color across the ribs.'},
+  travertine:{photo:80,upper:80,lower:86,note:'Overlapping scallops connect the spillways. Water hides portions of the mineral base.'},
   terraceCobble:{photo:84,upper:91,lower:90,note:'Worn asymmetric shoulders carry mineral veins. The buried underside is inferred.'},
   ironStone:{photo:66,upper:79,lower:78,note:'The chipped crown and rust mottling read well. Vary the smooth underside and carry the staining around the base.'},
   bridgePlank:{photo:64,upper:74,lower:81,note:'The beveled board and paired fasteners read clearly. Add end grain and vary wear around the hardware.'},
@@ -67,7 +67,7 @@ export const reviews={
   deckFern:{photo:69,upper:72,lower:76,note:'The arch and serrations read clearly. Vary leaflet folds and give the crown depth at the plank seam.'},
   fuselage:{photo:69,upper:78,lower:88,note:'The nose and open ribs read well. Break up the parallel torn edges with folded skin.'},
   windscreen:{photo:83,upper:83,lower:86,note:'Retained panes follow the recessed seals. The main openings still share a diagonal.'},
-  propeller:{photo:52,upper:66,lower:77,note:'The bent blades read clearly. Smooth the angular shoulders and twist the roots into the hub collars.'},
+  propeller:{photo:76,upper:79,lower:79,note:'Rolled blades seat in bolted collars. The exact damage profile is inferred.'},
   flightGauge:{photo:61,upper:81,lower:85,note:'The inset dial and raised pointer read well. Separate the label from the scale and recess the fasteners.'},
   beacon:{photo:88,upper:88,lower:84,note:'Recessed switches and slotted screws articulate the housing. The finish is still clean.'},
   pencil:{photo:76,upper:83,lower:86,note:'Tapered graphite and a crimped ferrule. Exposed wood remains uniform.'},

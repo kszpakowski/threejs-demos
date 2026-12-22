@@ -39,6 +39,7 @@ function planting(scene,geometry,kind,doubleSided=false){
     const lowBank=z>10 && sphere.center.y+sphere.radius<3.6
     if(!lowBank&&clearances.some(area=>area.intersectsSphere(sphere)))return
     add(tint,x,y,z,sx,sy,sz,rx,ry,rz)
+    return true
   }
   place.finish=add.finish
   return place
@@ -366,7 +367,7 @@ export function forest(scene,redraw,cliff,trails) {
     tree(-6-d,pathY(d)-0.58,z,4.7+1.5*rnd(),0.19)
     bush(-6-d,pathY(d)+0.04,z,1.52)
   }
-  trailDetails(scene,trails,hosts,fern,leaf)
+  trailDetails(scene,trails,hosts)
   shrubStems.finish()
   climbers.finish()
   shoots.finish()

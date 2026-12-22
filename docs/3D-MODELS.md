@@ -179,6 +179,10 @@ The [individual ratings and summarized findings](../catalog/visualReviews.js) ap
 
 The [0.19 aircraft component review](ASSET-REVIEW-0.19-AIRCRAFT.md) covers five of the 66 imports. The [bridge component review](ASSET-REVIEW-0.19-BRIDGE.md) covers five more. The [waterfall and terrace review](ASSET-REVIEW-0.19-FALLS.md) adds ten ratings, leaving 46 pending. The [0.19 equipment and vine review](ASSET-REVIEW-0.19-EQUIPMENT.md) tracks two passes on five previously rated models.
 
+### Terrace limestone, forest plants, roots and propeller in 0.30.0
+
+The [terrace and canopy review](ASSET-REVIEW-0.30-SPRAY.md) records catalog and installed votes, the water and travel clearance tests and the inspection cameras.
+
 ### Cenote, cascade bed, forest bush and beacon in 0.29.0
 
 The [cenote and river review](ASSET-REVIEW-0.29-RIM.md) records catalog and installed votes, the cascade seam and support clearance tests and the inspection cameras.

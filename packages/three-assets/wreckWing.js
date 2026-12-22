@@ -120,16 +120,42 @@ export function wing(side,{add,sheet,pipe,box,disc,ring,metal,skin,random,engine
   for(let i=0;i<(side>0?2:3);i++){
     // The impact folded one blade forward and tore off the third at its root.
     const a=side>0?(i===0?-.33:3.79):.35+i*tau/3
-    const blade=(r,w,z)=>radial(a,r,hub+z).add(v(w*Math.cos(a),-w*Math.sin(a),w*.85))
-    const stations=[[.055,.046,0],[.22,.082,0],[.56,.124,-.026],[.87,.107,-.11],[1.09,.064,-.18],[1.125,.037,-.19]]
-    for(let j=1;j<stations.length;j++){
-      const [r,w,d]=stations[j-1],[r2,w2,d2]=stations[j]
-      const corners=(r,w,d)=>[blade(r,w,d),blade(r,0,d-.031),blade(r,-w,d),blade(r,0,d+.02)]
-      const lo=corners(r,w,d),hi=corners(r2,w2,d2)
-      for(let k=0;k<4;k++)sheet(j===5?0x9c6e2d:0x232520,lo[k],lo[(k+1)%4],hi[(k+1)%4],hi[k])
+    for(const [r,w,h,c] of [[.147,.074,.15,alloy],[.132,.085,.029,dark],[.204,.079,.026,0x966d42]]){
+      add(c,new T.CylinderGeometry(w*.93,w,h,18),...radial(a,r,hub).toArray(),0,0,-a)
     }
+    const profile=new T.CatmullRomCurve3([
+      v(.16,.049,0),v(.23,.068,0),v(.38,.112,-.007),v(.61,.124,-.037),
+      v(.88,.097,-.11),v(1.06,.067,-.17),v(1.112,.045,-.186),v(1.13,.002,-.19)])
+    const blade=new T.PlaneGeometry(1,1,16,30)
+    const {position,uv}=blade.attributes
+    for(let k=0;k<position.count;k++){
+      const t=uv.getY(k),angle=uv.getX(k)*tau
+      const {x:r,y:w,z:d}=profile.getPoint(t)
+      const u=Math.cos(angle),chord=u*w
+      const foil=(Math.sin(angle)*(1-.31*u)+.18*(1-u*u))*(.048*(1-t)**3+.014)*(1-t**26)
+      const pitch=.88-.56*t
+      const offset=chord*Math.cos(pitch)-foil*Math.sin(pitch)
+      const q=radial(a,r,hub+d+chord*Math.sin(pitch)+foil*Math.cos(pitch))
+      position.setXYZ(k,q.x+offset*Math.cos(a),q.y-offset*Math.sin(a),q.z)
+    }
+    blade.computeVertexNormals()
+    // Distressed ochre tip paint follows the rolled airfoil.
+    const tip=blade.clone()
+    const index=blade.index.array
+    blade.setIndex(Array.from(index.slice(16*6*5)))
+    tip.setIndex(Array.from(index.slice(0,16*6*5)))
+    add(0x34362f,blade)
+    add(0xa17b3a,tip)
   }
+  for(const z of [hub+.024,hub-.023])ring(0x786146,x,y,z,.139,.009)
+  disc(0x625440,x,y,front+.012,.154,.032)
+  disc(dark,x,y,front+.035,.098,.021)
+  ring(alloy,x,y,front+.045,.083,.012)
+  for(let k=0;k<8;k++)disc(0x998365,...radial(k*tau/8,.126,front+.035).toArray(),.012,.025)
   disc(alloy,x,y,hub-.043,.106,.06)
   disc(0x925332,x,y,hub-.09,.06,.049)
+  ring(0x9c8356,x,y,hub-.113,.048,.008)
+  disc(dark,x,y,hub-.115,.039,.009)
+  add(alloy,new T.CylinderGeometry(.026,.026,.021,6),x,y,hub-.123,Math.PI/2)
   for(let k=0;k<8;k++)disc(0xb19361,...radial(k*tau/8,.084,hub-.084).toArray(),.012,.025)
 }

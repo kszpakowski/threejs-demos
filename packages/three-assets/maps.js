@@ -23,6 +23,23 @@ function blade(kind,u,t,windows){
     const c=.59+.34*bump+.05*grain
     return [c,c,c*.84,true,bump*.87]
   }
+  if(kind==='strap'){
+    const rib=bell(17*u),phase=36*t-4.1*x-.41*x*x+.12*side+.45*sin(13*t+side)+.17*sin(37*t+x)
+    const vein=bell(2.6*sin(PI*phase))*(1-.45*x)
+    const edge=bell(17*(1-x))
+    const tone=.55+.19*sin(t*PI)+.23*vein+.043*grain+.1*edge
+    return [tone+.71*rib,tone+.43*rib,tone*.69+.22*rib,true,.9*rib+.32*vein+.029*grain]
+  }
+  if(kind==='shoot'){
+    const stem=bell(27*u)
+    const phase=7*t-2*x+.73*x*x+.24*side+.12*sin(14*t+x)
+    const vein=bell(4.2*sin(PI*phase))*(1-.64*x)
+    const veinlets=bell(3*sin(16*PI*x+phase*2+2*sin(31*t)))
+    const mottling=.026*grain+.045*sin(8*u+sin(28*t))+.048*cos(25*t+7*u)
+    const pigment=.49+.23*t+.31*vein+.07*veinlets+mottling
+    return [pigment+.74*stem,pigment+.39*stem,.62*pigment+.29*stem,true,
+      .88*stem+.32*vein+.075*veinlets+.046*grain]
+  }
   if(kind==='pepper'){
     const rib=bell(21*u),phase=5*t-1.67*x+.17*x*x+.035*side
     const veins=bell(3.9*sin(PI*phase))*(1-.71*x)
@@ -189,7 +206,7 @@ function bake(kind,windows){
       const linear=color[n]/255
       color[n]=255*(linear<0.0031308?12.92*linear:1.055*linear**(1/2.4)-0.055)
     }
-    const rough=woody?0.86-0.09*z+0.1*(0.6-r):0.82+0.09*z-0.22*(g-0.7)
+    const rough=kind==='shoot'?.38+.31*abs(2*i/w-1)+.14*sin(j*.043+9*z)+.08*z:woody?0.86-0.09*z+0.1*(0.6-r):0.82+0.09*z-0.22*(g-0.7)
     const cavity=clamp(1+min(0,contrast)*(woody?0.007:0.002))
     orm.set([255*cavity,255*clamp(rough-0.27*grain),0,255],4*k)
     height[k]=z*(woody?0.51:0.86)+contrast*(woody?0.022:0.003)

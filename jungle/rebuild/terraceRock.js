@@ -19,9 +19,11 @@ const mineral=/* glsl */`
   float moss=smoothstep(0.46,0.59,0.32*flow+0.22*deposit+0.21*grit+0.25*colony+
     0.1*(grain-0.5)+0.005*high-0.13*(1.-meshUV.x)-0.035*up);
   vec3 lime=mix(vec3(0.164,0.094,0.038),vec3(0.61,0.47,0.256),ridge);
+  float stratum=.5+.5*cos(p.y*26.+flow*3.+deposit*2.);
+  lime=mix(lime,vec3(.69,.61,.44),.27*stratum);
   vec3 shale=mix(vec3(0.044,0.037,0.028),vec3(0.19,0.163,0.13),ridge);
   vec3 green=mix(vec3(0.028,0.034,0.005),vec3(0.22,0.26,0.032),smoothstep(.31,.77,crust));
-  diffuseColor.rgb=mix(mix(lime,shale,high),green,moss)
+  diffuseColor.rgb=mix(mix(lime,shale,.69*high),green,moss)
     *(0.04+0.94*grit+0.48*crust+0.5*grain)*(1.-0.76*pores)*(0.4+0.6*depth)
     *(0.76+0.32*dry)*(0.69+0.28*up);
   float relief=0.014*crust+0.008*grit-0.013*pores+0.009*moss+0.027*flow+0.003*grain;

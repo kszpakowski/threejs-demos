@@ -82,6 +82,63 @@ export function limbGeometry(primary){
   return g
 }
 
+// The four nearby variants have actual leaf surfaces and tapered wood.
+// Coordinates are normalized to the same basal socket as the atlas.
+export function crownShoot(i){
+  const blades=[],twigs=[]
+  function axis(curve,r,segments){
+    const g=new T.TubeGeometry(curve,segments,r,5)
+    const {position:p,uv}=g.attributes
+    for(let k=0;k<p.count;k++){
+      const t=uv.getX(k)
+      const q=new T.Vector3().fromBufferAttribute(p,k).lerp(curve.getPointAt(t),.84*t)
+      p.setXYZ(k,q.x,q.y,q.z)
+    }
+    g.computeVertexNormals()
+    twigs.push(g)
+    return curve
+  }
+  const v=(...p)=>new T.Vector3(...p)
+  const leader=axis(new T.CubicBezierCurve3(v(),v(.12,.22,.02),
+    v(-.18,.5,.16),v(.08*Math.cos(i),.78,.26)),.014,12)
+  for(let j=0;j<5;j++){
+    const a=2.4*j+.51*i+.31*Math.cos(7*j),h=.14+.174*j+.038*Math.cos(4*j+i)
+    const base=leader.getPointAt(h)
+    const radial=v(Math.sin(a),0,Math.cos(a))
+    const tip=base.clone().addScaledVector(radial,.37-.034*j)
+    tip.y+=.13+.14*Math.cos(a*2)
+    const arm=axis(new T.QuadraticBezierCurve3(base,
+      base.clone().lerp(tip,.5).add(v(.035,.05,-.017)),tip),.0067,5)
+    for(let k=0;k<5;k++){
+      const phase=a+(k===4?0:(k%2?1:-1)*(.94+.26*Math.cos(k*5+j)))
+      const dir=v(Math.sin(phase),0,Math.cos(phase)),across=v(dir.z,0,-dir.x)
+      const q=arm.getPointAt(.16+.2*k+.035*Math.cos(4*j+2*k))
+      const length=.142+.178*Math.sin(phase*3+j)**2
+      const pitch=.33+.52*Math.cos(j+k*3)+.071*j
+      const g=new T.PlaneGeometry(1,1,6,10)
+      const {position:p,uv}=g.attributes
+      for(let n=0;n<p.count;n++){
+        const u=uv.getX(n)*2-1,t=uv.getY(n)
+        const w=(.19+.076*Math.sin(j+k*3))*length*Math.sin(Math.PI*t)**.73*(1.15-.38*t)
+        const point=q.clone().addScaledVector(dir,t*length)
+          .addScaledVector(across,u*w+.012*t*t*Math.sin(a+k))
+        point.y+=length*t*(pitch-.63*t)+w*(.33*u*u+.51*u*Math.cos(t*4+phase))
+        p.setXYZ(n,...point.toArray())
+      }
+      for(let n=0;n<p.count;n++){
+        const t=uv.getY(n)
+        uv.setY(n,t+.036*Math.sin(Math.PI*t)*Math.sin(5*t+j+phase))
+      }
+      g.computeVertexNormals()
+      const color=new T.Color().setHSL(.212+.05*Math.sin(phase),.54+.12*Math.cos(j+k),.29+.12*Math.sin(phase+j))
+      const rgb=new T.BufferAttribute(new Float32Array(p.count*3),3)
+      for(let n=0;n<p.count;n++)rgb.setXYZ(n,color.r,color.g,color.b)
+      blades.push(g.setAttribute('color',rgb))
+    }
+  }
+  return {leaves:mergeGeometries(blades),wood:mergeGeometries(twigs)}
+}
+
 export function sprayGeometry(i,segments=4){
   const stem=[298,924,309,922][i]
   const g=new T.PlaneGeometry(1,1,segments,segments)

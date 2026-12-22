@@ -1,7 +1,8 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {woodAxis} from './woodAxis.js'
 import * as T from 'three'
 
-export function appendVine(vines,path,radius,taperEnd=false,segments=64,cave=false){
+export function appendVine(vines,path,radius,taperEnd=false,segments=64,cave=false,rock=false){
   if(path.length<4)return
   // Filter probe jitter without moving buried ends or averaging across gaps.
   const guide=cave?path.map((p,i)=>{
@@ -9,6 +10,69 @@ export function appendVine(vines,path,radius,taperEnd=false,segments=64,cave=fal
     return p.clone().lerp(path[i-1].clone().lerp(path[i+1],.5),.62)
   }):path
   const curve=new T.CatmullRomCurve3(guide)
+  if(rock){
+    const g=woodAxis(curve,radius,.16,path[0].x,segments,12,.87)
+    const {position:p}=g.attributes
+    for(let j=1;j<segments;j++){
+      const t=j/segments,center=curve.getPointAt(t)
+      for(let k=0;k<=12;k++){
+        const at=j*13+k,q=new T.Vector3().fromBufferAttribute(p,at).sub(center)
+        const ridge=.16*Math.sin(k*Math.PI/2+17*t+path[0].x)+.065*Math.cos(7*t+Math.PI*k/3)
+        q.multiplyScalar(1+ridge+.38*Math.exp(-((t-.21)**2)/.022))
+        q.x*=1.32+.14*Math.cos(19*t)
+        q.z*=.81+.12*Math.sin(9*t+path[0].x)
+        p.setXYZ(at,...q.add(center).toArray())
+      }
+    }
+    g.computeVertexNormals()
+    vines.push(g)
+    if(radius>.04){
+      // Narrow raised strands spiral over the crest and merge below it.
+      for(let j=0;j<4;j++){
+        const knots=[]
+        for(let i=0;i<=30;i++){
+          const t=.045+.71*i/30
+          const q=curve.getPointAt(t),tangent=curve.getTangentAt(t)
+          const axis=new T.Vector3(-tangent.y,tangent.x,0).normalize()
+          const front=tangent.clone().cross(axis)
+          const angle=1.03+.49*j+.68*Math.sin(6*t+j*.3)
+          const r=radius*(1-.82*t)*(1.12+.39*Math.exp(-((t-.21)**2)/.022))*Math.sin(Math.PI*i/30)**.33
+          q.addScaledVector(axis,r*Math.cos(angle)).addScaledVector(front,r*Math.sin(angle))
+          knots.push(q)
+        }
+        vines.push(woodAxis(new T.CatmullRomCurve3(knots),radius*(.12+.026*j),.18,j,25,6))
+      }
+    }
+    if(radius>.08){
+      // A buttressed shoulder bridges the crease where the root
+      // disappears under a projecting stone.
+      for(let j=0;j<3;j++){
+        const foot=[]
+        for(let i=0;i<=12;i++){
+          const t=i/12,q=curve.getPointAt(.38*t)
+          q.x+=(j-1)*.21*(1-t)**1.15
+          q.y+=.052*Math.sin(Math.PI*t)
+          q.z+=(.075+.05*Math.sin(j*4))*Math.sin(Math.PI*t)
+          foot.push(q)
+        }
+        vines.push(woodAxis(new T.CatmullRomCurve3(foot),.054,.29,j,14,9))
+      }
+    }
+    if(radius>.03){
+      // Smaller roots track the shoulders of the parent before fusing.
+      for(const side of [-1,1]){
+        const cord=[]
+        for(let i=0;i<=24;i++){
+          const t=.07+i*.033
+          const a=curve.getPointAt(t),d=curve.getTangentAt(t)
+          const r=radius*(1.44-1.11*t)*Math.sin(Math.PI*i/24)**.46
+          cord.push(a.add(new T.Vector3(-d.y*side*r,d.x*side*r,(.53+.22*Math.sin(13*t))*r)))
+        }
+        vines.push(woodAxis(new T.CatmullRomCurve3(cord),radius*.27,.21,side,28,7))
+      }
+    }
+    return
+  }
   if(cave){
     const stem=woodAxis(curve,radius,.58,path[1].x,Math.max(segments,Math.ceil(curve.getLength()*25)),14)
     const uv=stem.attributes.uv
@@ -125,24 +189,51 @@ export function traceCaveVines(hit,branch,standalone=false){
 }
 
 export function traceRockRoots(hit,branch){
-  for(let j=0;j<8;j++){
+  // Trace each lateral back to an exact socket on the parent. A missed
+  // probe ends that section instead of stretching it across open air.
+  function trace(parent,join,dx,dy,radius,phase){
+    const points=[],start=parent?.[join]
+    if(parent&&!start)return points
     let path=[]
-    for(let k=0;k<=32;k++){
-      const t=k/32
-      const x=-0.52+3.26*t+0.11*Math.sin(t*12)+0.04*Math.sin(t*33)
-      const fork=(j%2?1:-1)*0.18*j*Math.max(0,0.84-t)
-      const y=0.52+3.48*t+0.22*Math.sin(t*6)+fork+0.06*Math.sin(j+t*17)
-      const site=hit(x,y,2,0,0,-1)
-      const radius=j===0?0.054:0.012+0.009*Math.sin(j*3.4)
-      if(!site){
-        branch(path,radius)
-        path=[]
-        continue
+    function flush(){
+      if(path.length>=4){
+        // A ray can jump between cliff faces. Turn each free end into its
+        // own surface and preserve the original junction on a lateral.
+        const first=path[0],last=path.at(-1)
+        if(first!==points[0]||!parent){
+          path.unshift(first.clone().add(new T.Vector3(0,.095,-.16)),
+            first.clone().add(new T.Vector3(0,.052,-.058)))
+          path.unshift(first.clone().add(new T.Vector3(0,.13,-.41)))
+        }
+        path.push(last.clone().add(new T.Vector3(-.024,-.027,-.08)),
+          last.clone().add(new T.Vector3(-.04,-.048,-.26)))
+        branch(path,radius,false,Math.max(24,path.length*3),false,true)
       }
-      const inset=0.29*(1-T.MathUtils.smoothstep(Math.min(t,1-t),0,0.11))
-      path.push(site.p.addScaledVector(site.n,0.021-inset))
-      if(k===32)branch(path,radius)
+      path=[]
     }
+    for(let k=0;k<=36;k++){
+      const t=k/36,wave=Math.sin(Math.PI*t)*Math.min(1,Math.hypot(dx,dy)*.44)
+      const x=(start?.x??2.72)+dx*t+wave*(.17*Math.sin(8*t+phase)+.055*Math.sin(19*t))
+      const y=(start?.y??3.94)+dy*t+wave*(.22*Math.cos(6*t+phase)+.066*Math.cos(13*t))
+      const site=hit(x,y,2,0,0,-1)
+      if(!site){flush();continue}
+      const lift=radius*(.62+.23*Math.sin(t*21+phase))+.055*wave**3
+      const inset=.04*(t**6+(parent?0:(1-t)**14))
+      const q=site.p.addScaledVector(site.n,lift-inset)
+      if(start&&k<4)q.lerp(start,(1-k/4)**2)
+      if(path.length&&q.distanceTo(path.at(-1))>.48)flush()
+      points[k]=q
+      path.push(q)
+    }
+    flush()
+    return points
+  }
+  const main=trace(null,0,-3.22,-3.38,.113,0)
+  for(let i=0;i<6;i++){
+    const side=i%2?1:-1
+    const limb=trace(main,4+i*4,-1.34+.84*side,-1.62-.71*side,.052-.004*i,1.8*i)
+    if(i%2===0)trace(limb,24,-.24*side,-.55,.012,4-i)
+    trace(limb,14+i,-.52-.36*side,-.61+.28*side,.011+.003*i,2+i)
   }
 }
 
@@ -299,10 +390,57 @@ export function trailStick(side,ground,stamp,root){
   root([stick[4],stick[5].clone().add(new T.Vector3(0,0.053,side*0.14)),ground(side*8,-side*0.74)],0.019,stamp,1)
 }
 
-export function barkRosette(x,o,yaw,leaf,fern){
-  for(let j=0;j<10;j++){
-    const s=0.25+0.19*Math.sin(7*j+x)**2
-    const blade=j%3?leaf:fern
-    blade(j%2?0x597c2d:0x405e21,o.x,o.y,o.z,s,s,s,-0.83+0.16*j,yaw+1.45*Math.sin(j*4),0)
+// A tangled nest of old sheath fibres holds damp litter against the bark.
+export function rosetteNest(){
+  const fibres=[]
+  for(let i=0;i<38;i++){
+    const a=2.4*i,r=.042+.022*Math.sin(i)**2
+    const points=[]
+    for(let j=0;j<=8;j++){
+      const t=j/8
+      const angle=a+.94*t+.19*Math.cos(8*t+i)
+      const reach=r*(.41+1.12*Math.sin(Math.PI*t*.83))
+      points.push(new T.Vector3(reach*Math.sin(angle),
+        .019-.13*t*(.53+.74*Math.cos(7*a)**2)+.012*Math.sin(13*t+i),reach*Math.cos(angle)))
+    }
+    fibres.push(woodAxis(new T.CatmullRomCurve3(points),.002+.004*Math.cos(i)**2,.16,i,10,5))
+  }
+  return mergeGeometries(fibres)
+}
+
+// Grow uninterrupted strap leaves from a pleated cup. The center rib
+// remains raised as the older outer blades roll and fall away.
+export function strapLeaf(){
+  const g=new T.PlaneGeometry(1,1,12,32)
+  const {position:p,uv}=g.attributes
+  for(let i=0;i<p.count;i++){
+    const u=uv.getX(i)*2-1,t=uv.getY(i)
+    const w=.197*Math.sin(Math.PI*t)**.47*(1+.17*t+.075*Math.sin(t*21+u))
+    const roll=.31*Math.sin(4*t)
+    const rib=.017*Math.exp(-u*u*26)
+    const fold=w*(.32*u*u+.083*u*u*Math.sin(16*t+u))
+    p.setXYZ(i,w*u*Math.cos(roll)+.075*t*t,
+      .76*t-1.13*t*t+rib+fold+w*u*Math.sin(roll),t-.073*t**4)
+  }
+  g.computeVertexNormals()
+  return g
+}
+
+export function barkRosette(x,o,yaw,leaf,core){
+  for(let i=0;i<7;i++){
+    const a=2.4*i+yaw
+    core(i%2?0x61522a:0x545326,o.x+.031*Math.sin(a),o.y-.018,o.z+.031*Math.cos(a),
+      .37,.36+.14*Math.sin(i),.43,.42,a,.4)
+  }
+  for(let j=0;j<17;j++){
+    const a=2.4*j+x,t=j/16
+    const s=(.38+.23*Math.sin(7*j+x)**2)*(1-.54*t**6)*(j===0?.52:j===1?.83:1)
+    const spread=(1-.34*t)*Math.sin(a)
+    const turn=yaw+1.72*spread
+    const ox=.057*Math.sin(turn),oz=.057*Math.cos(turn)
+
+    leaf(j<2?0x827139:j>12?0xc6de61:j%2?0x97be45:0x739835,
+      o.x+.84*ox,o.y+.083*t-.035,o.z+.84*oz,s*(.54+.18*Math.cos(a)),s*(.93+.26*Math.cos(2*a)),s,
+      .43-2.11*t+.12*Math.cos(a),turn,.34*Math.cos(a))
   }
 }

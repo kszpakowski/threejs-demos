@@ -24,7 +24,7 @@ export function colonize(group,rocks){
 
   const {branch,finish}=rootNetwork(group)
   traceRockRoots(hit,branch)
-  finish()
+  finish(true)
   // Fallen leaves lie tangent to upward faces. Avoid the active channels.
   const leaf=new T.PlaneGeometry(2,2,6,2)
   const pos=leaf.attributes.position

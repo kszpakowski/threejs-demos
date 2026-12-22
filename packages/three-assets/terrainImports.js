@@ -173,7 +173,16 @@ export function buildTerrainImport(local,id,{variant=0}){
         c.multiplyScalar(.91+.19*Math.sin(37*u+2*t)+.09*Math.sin(81*u-t))
       }),'whitewater',.87)
     }
-    case 'travertine':return add(paint(project(travertine(),.55,.7),0xb29974),'flowstone')
+    case 'travertine':return add(paint(project(travertine(),.55,.7),0xb29974,(c,i,x,y,z)=>{
+      const streak=Math.cos(5.2*x+.83*Math.sin(z*5)+.57*Math.cos(4*x-2*y))
+      const layer=y+.076*streak+.09*Math.sin(3*x+z)
+      const band=.5+.5*Math.sin(27*layer+.89*Math.cos(layer*19+x))
+      const wet=.5+.5*Math.cos(x*3.2+z+.42*Math.sin(7*x+y))
+      const calcite=T.MathUtils.smoothstep(band+.25*streak,.61,1.19)
+      c.lerp(new T.Color(0x59604b),.86*wet)
+        .lerp(new T.Color(0xe4d6ab),.55*calcite)
+        .multiplyScalar(1.09+.26*band+.16*Math.sin(6*x-z))
+    }),'flowstone')
     case 'terraceCobble': {
       const g=terraceCobble(15).scale(.14,.08,.105)
       return add(weatheredStone(g,6,true),'riverbed')

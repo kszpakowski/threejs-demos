@@ -1,5 +1,6 @@
+import {rosetteCore} from '@jungle/three-assets/canopyLeaves'
 import {woodTint} from '@jungle/three-assets/woodAxis'
-import {appendRoot,buttressFan,landingRoot,trailStick,barkRosette} from '@jungle/three-assets/trailGeometry'
+import {appendRoot,buttressFan,landingRoot,trailStick,barkRosette,rosetteNest,strapLeaf} from '@jungle/three-assets/trailGeometry'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {batch} from '../instances.js'
@@ -11,7 +12,7 @@ import {pathZ} from './layout.js'
 
 // Seat raised, fluted buttresses on the terrain, tracing smaller forks
 // from the parent root into the litter. All roots share one bark draw.
-export function trailDetails(scene,trails,hosts,fern,leaf){
+export function trailDetails(scene,trails,hosts){
   const roots=[]
   const root=(...args)=>appendRoot(roots,...args)
   const selected=[]
@@ -33,7 +34,7 @@ export function trailDetails(scene,trails,hosts,fern,leaf){
   }
   const bark=new T.MeshStandardMaterial({...maps('bark'),vertexColors:true,roughness:.89})
   scene.add(new T.Mesh(mergeGeometries(landings.map(g=>woodTint(g,0x805939))),bark))
-  understory(scene,selected,fern,leaf)
+  understory(scene,selected)
   for(const [side,{ground,stamp}] of trails){
     const frond=createModel('fallen',{length:1.46,seed:side>0?42:116})
     for(const part of frond.children){
@@ -57,13 +58,19 @@ export function trailDetails(scene,trails,hosts,fern,leaf){
 }
 
 // Tiers of thin fruiting bodies and small epiphytes share trunk coordinates.
-function understory(scene,hosts,fern,leaf){
+function understory(scene,hosts){
+  const leaf=batch(scene,strapLeaf(),null,true)
+  const nest=batch(scene,rosetteNest(),null)
+  const core=batch(scene,rosetteCore(),null)
   const cap=batch(scene,bracket(1,1,.61,24),null,true)
   hosts.forEach(({x,z,r,trunk,offset},i)=>{
     const yaw=Math.atan2(-Math.sign(x),-Math.sign(offset)*0.68)
     if(i%3!==1){
       const o=trunk(1.46+0.76*Math.sin(x))
-      barkRosette(x,o,yaw,leaf,fern)
+      o.x+=r*.995*Math.sin(yaw)
+      o.z+=r*.995*Math.cos(yaw)
+      nest(0xad8041,o.x,o.y,o.z)
+      barkRosette(x,o,yaw,leaf,core)
     }
     if(i%2)return
     for(let j=0;j<5;j++){
@@ -73,6 +80,21 @@ function understory(scene,hosts,fern,leaf){
       cap(0xb27b43,o.x+r*0.44*Math.sin(a),o.y,o.z+r*0.44*Math.cos(a),s,s,s*1.29,0.11*Math.sin(j),a,0.14*Math.cos(j))
     }
   })
+  const fibres=nest.finish().material
+  Object.assign(fibres,maps('bark'))
+  applyTexture(fibres,'rosetteFibre',`
+    diffuseColor.rgb*=.87+.28*meshUV.y;
+    totalEmissiveRadiance=diffuseColor.rgb*.045;
+  `)
+  const tissue=leaf.finish().material
+  Object.assign(tissue,maps('strap'))
+  applyTexture(tissue,'leaf',`
+    float rib=exp(-1100.*pow(abs(meshUV.x-.5),2.));
+    roughnessFactor=.29+.26*roughnessFactor+.14*rib;
+    totalEmissiveRadiance=diffuseColor.rgb*(.067+.06*meshUV.y+.026*rib);
+  `)
+  tissue.customProgramCacheKey=()=> 'rosetteStrap'
+  core.finish()
   const material=cap.finish().material
   Object.assign(material,maps('shelf'))
   applyTexture(material,'shelf',`

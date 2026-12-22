@@ -9,8 +9,8 @@ import {maps} from './maps.js'
 import {sprigs} from './sprigs.js'
 import {trunkGeometry} from './trunkGeometry.js'
 import {bankShelf,trailChip,litterBlade,timberGeometry} from './riverTerrain.js'
-import {bushBlades,trunkClimber,canopyLayers,crownPlacement,axis,shapes,limbGeometry,branchPlan,fork,sprayGeometry} from './forestGeometry.js'
-import {appendRoot,appendVine,barkRosette,buttressFan,landingRoot,trailStick,
+import {bushBlades,trunkClimber,canopyLayers,crownPlacement,axis,shapes,limbGeometry,branchPlan,fork,sprayGeometry,crownShoot} from './forestGeometry.js'
+import {appendRoot,appendVine,rosetteNest,strapLeaf,barkRosette,buttressFan,landingRoot,trailStick,
   traceRockRoots,traceCaveVines,rockRosette} from './trailGeometry.js'
 import {variation} from './variation.js'
 
@@ -119,9 +119,9 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
     tubes.push(woodAxis(new T.LineCurve3(origin,new T.Vector3(.05,2.1,0)),r,.71,2,24,16))
     buttressFan(0,0,r,1,1,h=>new T.Vector3(0,h,0),ground,()=>-4,stamp,root)
   }else if(id==='rockRoots'||id==='caveVines'){
-    // Intersect the actual scene probe directions with the vertical guide plane.
+    // Use a stepped rock profile for roots and the vertical guide plane for vines.
     const hit=(x,y,z,dx,dy,dz)=>({
-      p:new T.Vector3(x,y,z).addScaledVector(new T.Vector3(dx,dy,dz),(-2-z)/dz),
+      p:new T.Vector3(x,y,z).addScaledVector(new T.Vector3(dx,dy,dz),(-2-z+(id==='rockRoots'?.61*Math.tanh((y-1.92+.19*x)*2)+.32*Math.sin(x*2.7+y*.48):0))/dz),
       n:new T.Vector3(0,0,1)
     })
     const trace=id==='rockRoots'?traceRockRoots:traceCaveVines
@@ -129,8 +129,15 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
   }else if(id==='rockFern'||id==='heartRosette'){
     const broad=id==='heartRosette'
     rockRosette(fern,heart,rnd,broad?1:0,.69*(.56+.69*rnd()),origin,broad,10,batch('heart',rosetteCore))
-  }else if(id==='barkRosette')barkRosette(6.28*rnd(),origin,0,leaf,fern)
-  else if(id==='crownSpray')place('sprigs',sprayGeometry(variant),0xffffff)
+  }else if(id==='barkRosette'){
+    place('bark',rosetteNest(),0xad8041)
+    barkRosette(6.28*rnd(),origin,0,batch('strap',strapLeaf),batch('heart',rosetteCore))
+  }
+  else if(id==='crownSpray'){
+    const {leaves,wood}=crownShoot(variant)
+    batches.set('shoot',[leaves])
+    place('bark',wood,0x897148)
+  }
   else if(id==='branchFork'){
     const sockets=[]
     limbs.grown=g=>batches.set('bark',[g])
@@ -164,11 +171,11 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
       }
     }
   }
-  if(['landingRoot','trailStick','buttressFan','caveVines'].includes(id))batches.set('bark',tubes.map(g=>woodTint(g,0x876144)))
+  if(['landingRoot','trailStick','buttressFan','caveVines','rockRoots'].includes(id))batches.set('bark',tubes.map(g=>woodTint(g,0x876144)))
   else for(const g of tubes)place('bark',g,0x665339)
   for(const [kind,parts] of batches){
     const opts={side:T.DoubleSide,vertexColors:true}
-    const surface=kind==='bark'||kind==='litter'?maps(kind):kind==='gravel'||kind==='riverbed'?null:foliage(kind)
+    const surface=kind==='bark'||kind==='strap'||kind==='shoot'||kind==='litter'?maps(kind):kind==='gravel'||kind==='riverbed'?null:foliage(kind)
     const m=surface?new T.MeshStandardMaterial({...opts,...surface}):detailMaterial(kind,opts)
     if(kind==='litter')m.alphaTest=.4
     const g=mergeGeometries(parts)
