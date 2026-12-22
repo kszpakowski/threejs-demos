@@ -1,7 +1,9 @@
-import {groups,needsWork,tier} from './quality.js'
+import {groups,needsWork,tier,rating} from './quality.js'
 import {prepareExport} from './export.js'
 import {modelPreset,generatorVersion,models,createModel,disposeModel} from '@jungle/three-assets'
 import * as viewer from './viewer.js'
+import cards from './thumbnails/index.json'
+const images=import.meta.glob('./thumbnails/*.webp',{eager:true,query:'?url&no-inline',import:'default'})
 const $=s=>document.querySelector(s)
 const icons={
   review:'M4 3h16v18H4zM8 8h8M8 13l3 3 5-5',
@@ -78,7 +80,7 @@ for(const [group,keys] of Object.entries(groups)){
   for(const key of keys){
     const button=document.createElement('button')
     button.dataset.id=key
-    button.innerHTML='<img alt=""><span></span><small hidden></small><em></em>'
+    button.innerHTML='<img alt="" loading="lazy" decoding="async" width="384" height="384"><span></span><small hidden></small><em></em>'
     button.querySelector('span').textContent=names[key]
     button.onclick=()=>{
       if(key!==id)select(key)
@@ -190,11 +192,31 @@ $('#clear').onclick=()=>{
 }
 filter()
 
-// Build one card per frame, prioritizing visible cards after a search or scroll.
-// Keep the completed images on their buttons across filter and layout changes.
+function setCard(button,url,quality){
+  button.querySelector('img').src=url
+  button.querySelector('small').hidden=false
+  mark(button,quality)
+  reports.set(button.dataset.id,quality)
+}
+function cardsReady(){
+  work.disabled=false
+  work.textContent='Needs work'
+  for(const option of sort.options)option.disabled=false
+  nav.setAttribute('aria-busy','false')
+}
+
+// Only fall back to live generation for new or unbaked model versions.
 function loadCards(){
+  const pending=new Set()
+  for(const [key,button] of buttons){
+    const url=images['./thumbnails/'+key+'.webp']
+    const technical=cards.technical[key]
+    if(cards.generatorVersion===generatorVersion&&url&&Number.isFinite(technical)){
+      setCard(button,url,rating({id:key,version:generatorVersion},technical))
+    }else pending.add(button)
+  }
+  if(!pending.size)return cardsReady()
   const thumbnails=viewer.thumbnailRenderer()
-  const pending=new Set(buttons.values())
   const visible=new Set()
   const observer=new IntersectionObserver(entries=>{
     for(const {target,isIntersecting} of entries){
@@ -210,17 +232,11 @@ function loadCards(){
     observer.unobserve(button)
     const key=button.dataset.id
     const {url,quality}=thumbnails.render(key)
-    button.querySelector('img').src=url
-    button.querySelector('small').hidden=false
-    mark(button,quality)
-    reports.set(key,quality)
+    setCard(button,url,quality)
     if(pending.size)return requestAnimationFrame(next)
     observer.disconnect()
     thumbnails.dispose()
-    work.disabled=false
-    work.textContent='Needs work'
-    for(const option of sort.options)option.disabled=false
-    nav.setAttribute('aria-busy','false')
+    cardsReady()
   }
   requestAnimationFrame(next)
 }

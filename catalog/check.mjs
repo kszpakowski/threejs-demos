@@ -24,6 +24,30 @@ try{
   assert.match(await page.textContent('#vertices'),/^\d{1,3}(,\d{3})+$/)
   await page.waitForSelector('nav[aria-busy=false]',{timeout:120000})
   await shot('desktop')
+  // Scan actual alpha coverage, including cutout leaves and narrow propeller tips.
+  const cards=await page.locator('nav img').evaluateAll(async imgs=>{
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
+    const size=canvas.width=canvas.height=384
+    return Promise.all(imgs.map(async img=>{
+      img.loading='eager'
+      await img.decode()
+      ctx.clearRect(0,0,size,size)
+      ctx.drawImage(img,0,0)
+      const pixels=ctx.getImageData(0,0,size,size).data
+      let x0=size,x1=0,y0=size,y1=0
+      for(let i=3;i<pixels.length;i+=4){
+        if(pixels[i]<32)continue
+        const x=(i>>2)%size,y=Math.floor((i>>2)/size)
+        x0=Math.min(x,x0);x1=Math.max(x,x1)
+        y0=Math.min(y,y0);y1=Math.max(y,y1)
+      }
+      return [img.parentNode.dataset.id,Math.max(x1-x0,y1-y0),Math.min(x0,y0,size-1-x1,size-1-y1)]
+    }))
+  })
+  for(const [id,span,margin] of cards){
+    assert(span>=270&&span<=330,id+' thumbnail span '+span)
+    assert(margin>=24,id+' thumbnail margin '+margin)
+  }
   assert.equal(await page.locator('nav section').count(),Object.keys(groups).length)
   assert.equal(await page.locator('nav button').count(),Object.keys(models).length)
   await page.click('#gallery')

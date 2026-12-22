@@ -65,13 +65,50 @@ function mount(id,options){
   return {vertices,triangles,height:placed.size.y,quality:assess(model)}
 }
 let preset='home'
-function frame(distance){
-  const directions={
-    home:[0.45,Math.tan(elevation)*1.1,facing],
-    front:[0,0,facing],side:[facing,0,0],rear:[0,0,-facing],top:[0,1,0.00001*facing]
+// In camera coordinates every vertex must satisfy |x| <= (distance - z) * slope.
+// Solve both sides together to center asymmetric shapes without a render/readback.
+function fit(camera,model,target,direction,width,height,rotating=false){
+  camera.position.copy(target).add(direction)
+  camera.lookAt(target)
+  const view=new T.Matrix4().makeRotationFromQuaternion(camera.quaternion).setPosition(target).invert()
+  const transform=new T.Matrix4(),point=new T.Vector3()
+  const sy=Math.tan(T.MathUtils.degToRad(camera.fov/2)),sx=sy*camera.aspect*width
+  const vertical=sy*height
+  let radiusSq=0
+  let left=-Infinity,right=-Infinity,top=-Infinity,bottom=-Infinity,near=-Infinity
+  model.updateWorldMatrix(true,true)
+  model.traverseVisible(mesh=>{
+    if(!mesh.isMesh)return
+    transform.multiplyMatrices(view,mesh.matrixWorld)
+    const positions=mesh.geometry.attributes.position
+    for(let i=0;i<positions.count;i++){
+      const {x,y,z}=point.fromBufferAttribute(positions,i).applyMatrix4(transform)
+      if(rotating){
+        radiusSq=Math.max(radiusSq,point.lengthSq())
+        continue
+      }
+      left=Math.max(left,z-x/sx)
+      right=Math.max(right,z+x/sx)
+      bottom=Math.max(bottom,z-y/vertical)
+      top=Math.max(top,z+y/vertical)
+      near=Math.max(near,z)
+    }
+  })
+  // During a turntable rotation, fit the bounding sphere through the full orbit.
+  if(rotating){
+    const distance=Math.sqrt(radiusSq)/Math.sin(Math.atan(Math.min(sx,vertical)))
+    camera.position.copy(direction).setLength(distance).add(target)
+    return distance
   }
-  camera.position.set(...directions[preset]).setLength(distance).add(controls.target)
-  controls.update()
+  const distance=Math.max((left+right)/2,(top+bottom)/2,near+0.12)
+  const shift=new T.Vector3((right-left)*sx/2,(top-bottom)*vertical/2,0)
+  target.add(shift.applyQuaternion(camera.quaternion))
+  camera.position.copy(direction).setLength(distance).add(target)
+  camera.lookAt(target)
+  return distance
+}
+function defaultDirection(elevation,facing){
+  return new T.Vector3(0.45,Math.tan(elevation)*1.1,facing)
 }
 let relativeLight
 function render(){
@@ -81,24 +118,25 @@ function render(){
 // Keep background renders independent of the live camera, grid and wireframe.
 export function thumbnailRenderer(){
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
-  renderer.setSize(300,300,false)
+  renderer.setSize(384,384,false)
   const stage=new T.Scene(),stand=new T.Group(),camera=new T.PerspectiveCamera(32,1,0.01,100)
-  stage.add(stand,...scene.children.filter(child=>child.isLight).map(light=>light.clone()))
+  const key=new T.DirectionalLight(0xfff5df,2.7)
+  key.position.set(-4,7,3)
+  stage.add(stand,new T.HemisphereLight(0xfffefa,0xc7b088,1.35),key,rim.clone())
   return {
     render(id){
       const {model,centerY,elevation,facing}=place(stand,id)
       try{
         const target=new T.Vector3(0,centerY,0)
-        camera.position.set(0.45,Math.tan(elevation)*1.1,facing).setLength(2.24).add(target)
-        camera.lookAt(target)
+        fit(camera,model,target,defaultDirection(elevation,facing),0.84,0.84)
         renderer.render(stage,camera)
-        return {url:renderer.domElement.toDataURL(),quality:assess(model)}
+        return {url:renderer.domElement.toDataURL('image/webp',0.92),quality:assess(model)}
       }finally{disposeModel(model)}
     },
     dispose(){renderer.dispose()}
   }
 }
-let distance
+let distance=2.6,framing=false
 export function init(onOrbit){
   function orbit(){
     preset='custom'
@@ -141,7 +179,8 @@ export function init(onOrbit){
   controls.maxDistance=8
   controls.maxPolarAngle=Math.PI*0.55
   controls.addEventListener('change',()=>{
-    document.querySelector('.title').hidden=controls.getDistance()<1.7
+    if(framing)return
+    document.querySelector('.title').hidden=controls.getDistance()<distance*0.8
     render()
   })
   new ResizeObserver(()=>{
@@ -150,7 +189,6 @@ export function init(onOrbit){
     renderer.setSize(w,h,false)
     camera.aspect=w/h
     camera.updateProjectionMatrix()
-    distance=Math.max(2.53,2.15/camera.aspect,1.94*h/Math.max(100,h-138))
     home()
   }).observe(canvas)
 }
@@ -159,12 +197,22 @@ export function setView(view){
   home()
 }
 function home(){
-  const offset=camera.position.clone().sub(controls.target)
+  const directions={
+    home:defaultDirection(elevation,facing),
+    front:new T.Vector3(0,0,facing),side:new T.Vector3(facing,0,0),
+    rear:new T.Vector3(0,0,-facing),top:new T.Vector3(0,1,0.00001*facing),
+    custom:camera.position.clone().sub(controls.target).normalize()
+  }
+  const title=document.querySelector('.title'),tools=document.querySelector('.tools')
+  title.hidden=false
+  const h=canvas.clientHeight
+  const padding=Math.max(title.offsetTop+title.offsetHeight,h-tools.offsetTop)+12
+  const height=Math.max(0.32,Math.min(0.84,1-2*padding/h))
   controls.target.set(0,centerY,0)
-  if(preset==='custom'){
-    camera.position.copy(offset).setLength(distance??2.6).add(controls.target)
-    controls.update()
-  }else frame(distance??2.6)
+  distance=fit(camera,model,controls.target,directions[preset],0.86,height,controls.autoRotate)
+  framing=true
+  controls.update()
+  framing=false
   render()
 }
 
@@ -194,7 +242,7 @@ export function show(id,options,reset){
   const offset=camera.position.clone().sub(controls.target)
   const stats=mount(id,options)
   camera.position.copy(controls.target).add(offset)
-  if(reset)home()
+  if(reset||preset!=='custom'||controls.autoRotate)home()
   else{
     controls.update()
     render()
@@ -210,6 +258,7 @@ export function toggle(key,on){
   if(key==='rotate'){
     if(on)preset='custom'
     controls.autoRotate=on
+    if(on)home()
     renderer.setAnimationLoop(on?()=>controls.update():null)
   }
   render()
