@@ -11,6 +11,30 @@ export function relief(x,z){
 export const pathY = d => 5.2+Math.max(0,d-2.2)*0.32
 export const pathZ = (d,side) => side*0.095*Math.max(d-2,0)**1.55
 
+// Weathered cobbles, broken shale and a thin scatter of sharp chips.
+// Displace by direction so duplicated face vertices stay joined.
+export function trailChip(type){
+  const g=type===3?new T.OctahedronGeometry(1):new T.IcosahedronGeometry(1,type===0?2:1)
+  const p=g.attributes.position
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+    const w=1+.09*Math.sin(5*x+3*y+type)+.082*Math.cos(4*z-3*y)+.053*field.noise(4*x,4*y,4*z)
+    const h=type===1?.58:type===2?1.26:1
+    const d=[.92,.47,.8,.54][type]
+    p.setXYZ(i,(x+.17*z)*w,Math.min(.92,y*w+.08*x)*h,z*w*d)
+  }
+  // Blend the original smooth stone normals with the fractured surface.
+  const smooth=g.attributes.normal.clone()
+  g.computeVertexNormals()
+  const n=g.attributes.normal
+  if(type!==3)for(let i=0;i<p.count;i++){
+    const v=new T.Vector3().fromBufferAttribute(n,i)
+    v.lerp(new T.Vector3().fromBufferAttribute(smooth,i),type===1?.37:.69).normalize()
+    n.setXYZ(i,...v)
+  }
+  return g
+}
+
 export function litterBlade(detailed=true){
   // The first two rings form a short petiole. Curl each margin
   // independently so that a low view shows the twist of the blade.

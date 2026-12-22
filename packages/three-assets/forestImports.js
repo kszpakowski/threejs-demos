@@ -8,7 +8,7 @@ import {detailMaterial} from './detailMaps.js'
 import {maps} from './maps.js'
 import {sprigs} from './sprigs.js'
 import {trunkGeometry} from './trunkGeometry.js'
-import {bankShelf,litterBlade,timberGeometry} from './riverTerrain.js'
+import {bankShelf,trailChip,litterBlade,timberGeometry} from './riverTerrain.js'
 import {bushBlades,trunkClimber,canopyLayers,crownPlacement,axis,shapes,limbGeometry,branchPlan,fork,sprayGeometry} from './forestGeometry.js'
 import {appendRoot,appendVine,barkRosette,buttressFan,landingRoot,trailStick,
   traceRockRoots,traceCaveVines,rockRosette} from './trailGeometry.js'
@@ -89,11 +89,14 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
   }else if(id==='trailGravel'){
     // Fit a small patch of the bank scatter to level ground.
     const sites=[]
-    for(let i=0;i<120&&sites.length<28;i++){
-      const r=.007+rnd()**2*.034,x=.61*rnd(),z=.32*rnd()
+    const palette=[0x867869,0xb49675,0x64584d,0x766457,0x9b9180,0x52483e]
+    for(let i=0;i<480&&sites.length<164;i++){
+      const r=i<42?.007+rnd()**2*.034:.002+rnd()**3*.011
+      const x=.61*rnd(),z=.32*rnd()
       if(sites.some(q=>Math.hypot(x-q.x,z-q.z)<r+q.r))continue
       sites.push({x,z,r})
-      place('gravel',new T.DodecahedronGeometry(1),i%2?0x887968:0x665848,x,0,z,r,.52*r,.78*r,0,i)
+      const type=r<.006?3:i%3
+      place('gravel',trailChip(type),palette[i%6],x,.34*r,z,r,.52*r,.91*r,0,i)
     }
   }else if(id==='bankLedge'){
     const r=.11+.27*rnd()

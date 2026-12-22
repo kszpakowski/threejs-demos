@@ -112,8 +112,28 @@ export function buildTerrainImport(local,id,{variant=0}){
   }
   function water(g){
     add(paint(g,0xb7e6df,(c,i,x,y,z)=>{
-      c.multiplyScalar(1+.126*Math.sin(13*x+5*z+7*y))
-    }),'silk',.86)
+      const u=g.attributes.uv.getX(i)
+      const run=u+.057*Math.sin(2.4*z)+.031*Math.cos(8*y+u*5)
+      const streak=Math.sin(run*28+Math.sin(z*3+12*u))+.48*Math.cos(113*run+y*9)
+      const froth=T.MathUtils.smoothstep(streak+.41*Math.sin(13*z+7*y),-.41,1.34)
+      c.setHex(0x488b8a).lerp(new T.Color(0xf3fffb),froth*.86+.1)
+      c.multiplyScalar(.91+.14*Math.cos(71*u+5*z+12*y))
+    }),'whitewater',.93)
+    // The exported snapshot carries the same three impact sites as the
+    // animated emitters. Stagger ballistic droplets above each shelf.
+    const drops=[]
+    for(const row of [7,11,13]){
+      const [x,y,z,width]=mainChannel[row]
+      for(let j=0;j<88;j++){
+        const a=j*2.399+row,t=(j*.618)%1
+        const reach=width*(.08+.31*t)*(.61+.39*Math.cos(11*a))
+        const size=.009+.018*Math.sin(j*13)**2
+        const drop=new T.OctahedronGeometry(size).scale(1,1.75,1)
+        drop.translate(x+Math.sin(a)*reach,y+.06+t*(1-t)*(.56+.36*Math.sin(a*7)),z+reach*Math.cos(a)+.11*t)
+        drops.push(drop)
+      }
+    }
+    add(paint(mergeGeometries(drops),0xe2f6f7),'whitewater',.78)
   }
   switch(id){
     case 'bankTrail':

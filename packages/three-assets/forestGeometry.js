@@ -149,18 +149,27 @@ export function bushBlades(leaf,fern,color,rnd,x,y,z,l,n){
 export function trunkClimber(attach,r,z,leaf,branch){
   const path=[]
   for(let k=0;k<=24;k++){
-    const f=k/24,t=0.026+f*0.38,angle=11*f+z
+    const f=k/24,t=.026+f*.38,angle=11*f+z+.22*Math.sin(13*f)
     const point=attach(t)
-    const radius=r*(0.78-0.18*f)*Math.min(1,6*f,7*(1-f))
-    point.x+=Math.cos(angle)*radius
-    point.z+=Math.sin(angle)*radius
+    const radius=r*(.91-.17*f+.07*Math.sin(19*f))*Math.min(1,8*f,9*(1-f))
+    const offset=(d,y,a)=>new T.Vector3(d*Math.cos(a),y,d*Math.sin(a))
+    point.add(offset(radius,0,angle))
     path.push(point)
-    if(k%2===0&&k>2&&k<23){
-      const l=0.22+0.21*Math.sin(angle*5)**2
-      leaf(0x56722e,point.x,point.y,point.z,l*0.76,l,l,0.2+0.41*Math.cos(angle),1.57-angle,0.36)
+    if(![3,4,7,10,11,13,16,19,20,22].includes(k))continue
+    for(let j=0;j<(k%3?2:3);j++){
+      const a=angle+(j===0?-.76:j===1?.79:.13)+.29*Math.sin(k*4)
+      const l=.34+.19*Math.sin(angle*5+j)**2
+      const end=point.clone().add(offset(.13+.06*j,.038+.07*Math.cos(k+j),a))
+      const mid=point.clone().lerp(end,.58).add(offset(.019,.046,a))
+      branch([point,point.clone().lerp(mid,.54),mid,end],.009,false,8)
+      leaf(j?0x598434:0x36592b,end.x,end.y,end.z,l*1.41,l,l,
+        .11+.53*Math.cos(k+j),Math.PI/2-a,.29*Math.sin(k*2+j))
     }
+    const hold=attach(t+.012)
+    branch([point,point.clone().add(offset(.03,.07,angle+.8)),
+      hold.clone().lerp(point,.61),hold],.012,true,9)
   }
-  branch(path,0.022,true,38)
+  branch(path,.029,true,64)
 }
 
 export function canopyLayers(shoots,color,rnd,x,y,z,h,lean){

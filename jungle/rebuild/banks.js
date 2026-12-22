@@ -1,5 +1,6 @@
+import {detailMaterial} from '@jungle/three-assets/detailMaps'
 import {maps} from '@jungle/three-assets/maps'
-import {bankShelf,bankTrail,timberGeometry,litterBlade} from '@jungle/three-assets/riverTerrain'
+import {bankShelf,trailChip,bankTrail,timberGeometry,litterBlade} from '@jungle/three-assets/riverTerrain'
 import { layers } from './surfaceMaps.js'
 import { cutoutLeaf } from './foliage.js'
 import { aggregateMap,trailContacts } from './trailMaps.js'
@@ -64,7 +65,18 @@ export function banks(scene) {
   const aggregate=aggregateMap()
   const log=timberGeometry()
   const steps=batch(scene,log,null)
-  const pebbles=batch(scene,new T.DodecahedronGeometry(1),null)
+  const chips=[0,1,2,3].map(type=>batch(scene,trailChip(type),null))
+  function pebbles(color,x,y,z,r,h,d,tilt,turn,ground){
+    const type=r<.009?3:turn%3
+    chips[type](color,x,y+.17*r,z,r,h,d,tilt,turn)
+    if(!ground||r<.022)return
+    for(let j=0;j<4;j++){
+      const a=turn+2.4*j,w=r*(.09+.11*Math.cos(a)**2)
+      const reach=r*(1.12+.37*Math.sin(5*a))
+      const q=ground(x+reach*Math.sin(a),z+reach*Math.cos(a))
+      chips[3](j%2?color:0xb49975,q.x,q.y,q.z,w,w*.64,w,0,a)
+    }
+  }
   const fallen=batch(scene,litterBlade(false),null,true)
   const curled=batch(scene,litterBlade(),null,true)
   const {branch,finish}=rootNetwork(scene)
@@ -141,7 +153,7 @@ export function banks(scene) {
       }else{
         const r=0.007+rnd()**2*0.034
         stamp(q.x,q.z,r*1.52+0.01,r*1.21+0.01,i,0.9)
-        pebbles(i%2?0x887968:0x665848,q.x,q.y,q.z,r,0.52*r,0.78*r,0,i)
+        pebbles(i%2?0x887968:0x665848,q.x,q.y,q.z,r,0.52*r,0.78*r,0,i,ground)
       }
     }
     // Fade the litter into the tread without changing later scatter seeds.
@@ -233,9 +245,17 @@ export function banks(scene) {
     totalEmissiveRadiance+=vec3(0.019,0.016,0.011)*scuff;
     roughnessFactor=0.73+0.19*groove;
   `)
-  applyTexture(pebbles.finish().material,'trail-chip',`
-    diffuseColor.rgb*=0.37+texture(noiseVolume,worldPoint*3.1).r;
+  const stone=detailMaterial('gravel',{color:new T.Color(2.4,2.38,2.25)})
+  applyTexture(stone,'trail-chip',`
+    float chipTone=texture(noiseVolume,worldPoint*3.1).r;
+    float grit=texture(noiseVolume,worldPoint*14.2).r;
+    diffuseColor.rgb*=.31+.78*chipTone+.46*grit;
   `)
+  for(const chip of chips){
+    const mesh=chip.finish()
+    mesh.material.dispose()
+    mesh.material=stone
+  }
   for(const blades of [fallen,curled]){
     Object.assign(blades.finish().material,maps('litter'),{alphaTest:.4,roughness:.85})
   }

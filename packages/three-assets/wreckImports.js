@@ -78,7 +78,7 @@ export function buildWreckLandscape(local,id,{seed,variant},batch){
   }
   for(const finish of draws)finish()
   if(wood.length){
-    const g=id==='accessLimb'?mergeGeometries(wood.map(part=>woodTint(part,0x936b47))):
+    const g=id==='accessLimb'||id==='supportTree'?mergeGeometries(wood.map(part=>woodTint(part,0x936b47))):
       painted(mergeGeometries(wood),0x705238)
     local.add(new T.Mesh(g,new T.MeshStandardMaterial({...options,...finishMaps('bark')})))
   }

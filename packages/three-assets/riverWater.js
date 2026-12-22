@@ -1,5 +1,7 @@
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
+import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
+const flowNoise=new ImprovedNoise()
 
 // x, receiving water level, impact z, width, source height, source z
 export const spills=[
@@ -75,6 +77,33 @@ export function channel(rows,index,bed,compact=false){
       const ridge=0.037*ribs+0.019*Math.sin(47*lane+3*z)
       p.addScaledVector(normal,scale*(0.041+ridge-0.17*bank))
       p.x+=scale*bank*0.063*twist
+    }
+    if(!bed&&!compact&&t>0){
+      // Keep the upstream weld exact. Separate fast tongues from the
+      // slower margins and let each bank pinch independently.
+      const wet=T.MathUtils.smoothstep(t,0,.09)*blend*T.MathUtils.smoothstep(width,.08,.72)
+      const curl=flowNoise.noise(4*u,z*.88,index+.3)
+      const ripple=flowNoise.noise(u*13+curl,z*2.7,.76)
+      const fall=Math.max(0,-tangent.y)
+      const impact=Math.exp(-((p.y-.17)**2)/.085)
+      const run=flowNoise.noise(z*1.76,u*2.41,index)
+      const spread=.41*run+.24*curl+.18*impact-.36*t**10
+      // Eddies expand at the foot of a step. Confine the current
+      // between the stones before allowing it to fan out again.
+      const shelf=1-fall
+      const surge=.11*Math.sin(3*z+curl*4)*shelf
+      if(index===2){
+        // Keep the narrow tributary below the right bank as the flow
+        // gathers. Its first crest must not climb above the parent.
+        const shoulder=Math.exp(-((z+1.07)**2)/.14)
+        p.y-=.14*shoulder
+        p.x-=.085*shoulder
+      }
+      p.x+=wet*(width*u*(spread+surge)+.07*curl+.027*ripple)
+      p.z+=wet*.063*Math.sin(12*u+4*z)*shelf
+      p.z+=wet*(.21*curl+.085*ripple+.11*fall)*(1+bank)
+      p.y+=wet*(.077*ripple+.13*curl-.085*bank+.23*t**9*run)
+      p.addScaledVector(normal,wet*(.17*run+.071*ripple+.085*fall)*(1-bank))
     }
     position.setXYZ(i,...p.toArray())
     uv.setXY(i,u+0.5,z+index*17)

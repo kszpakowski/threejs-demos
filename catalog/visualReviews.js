@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.27.0'
+export const reviewVersion='0.28.0'
 // Unchanged defaults retain earlier reviews. See the 0.17 report for scope.
 export const pendingReviews=[]
 export const reviews={
@@ -16,7 +16,7 @@ export const reviews={
   clearing:{photo:82,upper:82,lower:85,note:'Broken shoulders open into a legible clearing. The center remains evenly graded.'},
   branchFork:{photo:79,upper:85,lower:85,note:'Offset twigs emerge from a tapered crotch. Growth follows a shared template.'},
   forestBush:{photo:53,upper:69,lower:67,note:'The outer leaves separate well. Spread the compressed central stems across several heights.'},
-  climber:{photo:55,upper:66,lower:61,note:'The winding stem reads in profile. Vary node spacing and group leaves along the climb.'},
+  climber:{photo:79,upper:82,lower:85,note:'Grouped blades follow the winding stem. The host can hide small rootlets.'},
   barkRosette:{photo:57,upper:71,lower:69,note:'The upright frond and hanging leaves form distinct tiers. Broaden the attachment and vary the cuts.'},
   rockFern:{photo:61,upper:76,lower:74,note:'The drooping fronds read well. Vary the spacing and twist of neighboring leaflets.'},
   heartRosette:{photo:82,upper:82,lower:81,note:'A central crown supports the separated petioles. Some blade ribbing repeats.'},
@@ -31,18 +31,18 @@ export const reviews={
   wallRosette:{photo:87,upper:86,lower:89,note:'An upright cup emerges from overlapping outer straps. Rock contact remains shaded.'},
   rimFern:{photo:78,upper:82,lower:84,note:'Layered fronds taper into individual pinnae. Vary the spacing of the outermost pairs.'},
   floatingLeaf:{photo:84,upper:84,lower:86,note:'The curled margin and petiole read clearly. Waterline contact remains subtle.'},
-  supportTree:{photo:52,upper:64,lower:65,note:'Vary the long straight shaft and open up the tightly grouped branch tiers.'},
+  supportTree:{photo:79,upper:82,lower:85,note:'Unequal crown forks and flared roots frame the support. The bearing arm ends abruptly in isolation.'},
   accessLimb:{photo:75,upper:76,lower:78,note:'The closed forks and epiphytes read well. Vary the hanging strands and bark wear.'},
   wingLiana:{photo:85,upper:84,lower:84,note:'Staggered petioles and secondary shoots arc below the wing. Some upper blades repeat.'},
   wingTuft:{photo:58,upper:74,lower:74,note:'The fronds arch apart clearly. Break up the repeated leaflet spacing and vary edge damage.'},
   shutter:{photo:69,upper:79,lower:79,note:'The slats have clear depth. Vary wear along their edges and detail the frame fasteners.'},
-  dishLead:{photo:55,upper:67,lower:63,note:'Smooth the abrupt cable turns and add visible fittings at the endpoints.'},
+  dishLead:{photo:82,upper:84,lower:89,note:'Curved slack leads into fastened cable runs. The lower sleeve disappears into soil.'},
   mastConduit:{photo:68,upper:81,lower:81,note:'The three nested bends stay separate. Add localized wear around the clamp and exits.'},
   roomWiring:{photo:79,upper:87,lower:85,note:'Stepped outlets and saddle clips support the conduit. The desk bend remains angular.'},
   tapeReel:{photo:65,upper:81,lower:78,note:'The open flange and hub screws read well. Vary the rear finish and clarify the spindle attachment.'},
   windowPatch:{photo:85,upper:84,lower:88,note:'Layered blades and folded growing tips break up the stalks. Some leaf spacing repeats.'},
   timberRiser:{photo:63,upper:69,lower:74,note:'The bowed riser fits the trail. Add cut grain and vary wear and burial along the steps.'},
-  trailGravel:{photo:54,upper:65,lower:64,note:'The sizes vary well. Mix narrow chips and fine grit into the repeated flattened stones.'},
+  trailGravel:{photo:78,upper:79,lower:86,note:'Mixed chips and fine grit break up the larger stones. Some facets repeat at grazing angles.'},
   bankLedge:{photo:77,upper:84,lower:78,note:'Offset beds and an undercut lip carry the crown. Add cross fractures to the softer edges.'},
   dryLeaf:{photo:82,upper:82,lower:87,note:'Twisted edges taper into the petiole. Small tears are hard to read on the trail.'},
   trailStick:{photo:74,upper:82,lower:81,note:'Asymmetric stubs break up the bark. The splinters still look evenly spaced.'},
@@ -51,7 +51,7 @@ export const reviews={
   groveTrunk:{photo:83,upper:79,lower:86,note:'Asymmetric fins and scars give relief to the tapered shaft. The crown socket is exposed in isolation.'},
   canopyTree:{photo:62,upper:70,lower:68,note:'The crown has distinct tiers. Add secondary twigs and fill the sparse center from below.'},
   crownSpray:{photo:57,upper:75,lower:65,note:'The pointed leaves read well face-on. Stagger petiole depth and leaf angles to keep volume in profile.'},
-  cascadeSheet:{photo:43,upper:76,lower:74,note:'The split channels read clearly. Break up the repeated ripple grid and taper the parallel tips.'},
+  cascadeSheet:{photo:79,upper:79,lower:84,note:'Channels widen over the drops. The submerged edge remains visible in isolation.'},
   cascadeBed:{photo:51,upper:72,lower:71,note:'The stepped forks support the flow. Soften the tooth-like outlets and vary the long grooves.'},
   gorgeBlock:{photo:81,upper:88,lower:86,note:'An offset shelf interrupts the mossy mass. Some fracture edges remain soft.'},
   cascadeBoulder:{photo:61,upper:71,lower:73,note:'The shoulder and hollow give the rock depth. Vary the blocky back and uniform grain.'},

@@ -69,12 +69,34 @@ export function canopyBuilders(rnd,green,fern,leaf,shoots,hangingLeaf=leaf){
   }
   function support(i){
     const [x,z]=supports[i]
-    const trunk=stem(.78,v(x+.6,-6,z),v(x-.24,5,z),v(x,11,z),v(x+.36,22,z-.38))
+    const trunk=new T.CatmullRomCurve3([v(x+.6,-6,z),v(x-.17,-1,z+.41),
+      v(x-.24,5,z),v(x,11,z),v(x-.53,16,z-.46),v(x+.74,20,z+.21),v(x+.36,22,z-.38)])
+    wood.push(woodAxis(trunk,.94,.33,i,72,22))
+    // Fins grow below the bearing fork and spread into the ravine floor.
+    for(let j=0;j<7;j++){
+      const a=j*2.39+i,r=1.92+.84*Math.cos(4*a)
+      const foot=(d,y,b)=>v(x+.6+d*Math.cos(a+b),y,z+d*Math.sin(a+b))
+      const root=new T.CatmullRomCurve3([trunk.getPointAt(.14+.08*Math.sin(a)**2),
+        foot(.85,-2.36,.1),foot(r*.72,-4.73,-.08),foot(r,-5.61,.14),foot(r*1.52,-6.32,.22)])
+      wood.push(woodAxis(root,.55,.24,a,18,11,1.32))
+      const toe=root.getPointAt(.64)
+      const finger=new T.CatmullRomCurve3([toe,foot(1.09*r,-5.58,-.18),foot(1.31*r,-6.14,-.38)])
+      wood.push(woodAxis(finger,.19,.28,j,10,8))
+    }
     const point=trunk.getPointAt(i===2?.67:.51)
     const seat=airframe(0,-1.59,i===0?2.57:i===1?-2.25:-.3)
     // Route the long starboard fork beneath the radial engine and propeller.
     const elbow=i===2?airframe(.59,-1.79,-3.65):point.clone().lerp(seat,.5).add(v(0,.61,0))
-    const arm=stem(.48,point,elbow,seat)
+    const arm=new T.CatmullRomCurve3([point,elbow,seat])
+    // Keep the loaded end in the original cradle. A short lower spur
+    // and callus grow from the underside toward the fork.
+    wood.push(woodAxis(arm,.465,.81,4,36,16))
+    if(i===0||i===3){
+      const start=arm.getPointAt(.21)
+      const spur=new T.CatmullRomCurve3([start,start.clone().add(v(.51,-.47,.38)),
+        start.clone().add(v(.97,-.51,.71)),start.clone().add(v(1.21,-.37,.96))])
+      wood.push(woodAxis(spur,.25,.49,9,13,10))
+    }
     for(const t of [.22,.39,.61])tuft(arm.getPointAt(t),.95)
     for(let n=0;n<12;n++){
       const p=trunk.getPointAt(.45+n*.033)
@@ -82,12 +104,20 @@ export function canopyBuilders(rnd,green,fern,leaf,shoots,hangingLeaf=leaf){
       tuft(p.add(v(.61*Math.sin(angle),0,.61*Math.cos(angle))),.53+.42*rnd())
     }
     for(let k=0;k<6;k++){
-      const p=trunk.getPointAt(.72+.04*k)
+      const p=trunk.getPointAt(.695+.052*k+.019*Math.sin(k*4))
       const a=k*2.4
-      const tip=p.clone().add(v(4*Math.sin(a),1.8,4*Math.cos(a)))
-      stem(.21,p,tip)
+      const spread=4.37+1.43*Math.sin(k*7.7+i)
+      const tip=p.clone().add(v(spread*Math.sin(a),1.51+1.08*Math.cos(5*a),spread*Math.cos(a)))
+      const bend=p.clone().lerp(tip,.52).add(v(.41*Math.cos(a),.78,-.46*Math.sin(a)))
+      const limb=new T.CatmullRomCurve3([p,bend,tip])
+      wood.push(woodAxis(limb,.31,.16,k,17,10))
+      const spur=bend.clone().add(v(1.33*Math.cos(a),1.64,-1.28*Math.sin(a)))
+      wood.push(woodAxis(new T.LineCurve3(bend,spur),.14,.2,k,8,7))
       vine(tip,1.5+rnd()*2.2)
-      for(let j=0;j<12;j++)shoots(green(),tip.x,tip.y,tip.z,3,3,3,rnd()*1.7,j*2.4,rnd())
+      for(let j=0;j<12;j++){
+        const at=j<4?spur:tip,size=2.73+1.04*Math.cos(7*k+j*.31)
+        shoots(green(),at.x,at.y,at.z,size,size,size,rnd()*1.7,j*2.4,rnd())
+      }
     }
   }
   function access(ground){

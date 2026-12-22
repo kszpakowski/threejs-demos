@@ -174,11 +174,31 @@ export function stationProps(group,actions,rattle,materials,only,loops=12){
     }
   }
   if(!only||only==='dishLead'){
-    wire([[...base],[-3.29,4.03,.96],[-3.36,3.54,1.46],[-3.36,3.49,1.71],[-3.4,3.24,1.423],
-      [-3.4,2.95,1.423],[-3.4,1.1,1.423],[-3.4,.84,1.423],[-3.4,.77,1.51],[-3.4,-.08,1.59]])
-
-    for(const y of [1.1,2.95])box(-3.4,y,1.423,.06,.021,.043,iron)
-
+    const saved=seed
+    const points=[[...base],[-3.13,4.19,.83],[-3.27,4.01,1.02],
+      [-3.34,3.75,1.47],[-3.36,3.56,1.73],[-3.38,3.39,1.74],
+      [-3.4,3.27,1.56],[-3.4,3.12,1.433],[-3.4,2.95,1.423],
+      [-3.41,2.1,1.43],[-3.4,1.1,1.423],[-3.4,.91,1.43],
+      [-3.4,.77,1.53],[-3.4,.61,1.59],[-3.4,-.08,1.59]]
+    wire(points,.014,black,2,112)
+    const collar=(from,to,r,c,n=12)=>rod(from,to,r,c,2,n)
+    const jack=t=>base.clone().lerp(V(...points[1]),t).toArray()
+    collar(jack(.24),jack(.69),.039,steel,6)
+    collar(jack(.63),jack(.94),.028,black)
+    for(const t of [.38,.5,.75,.83])collar(jack(t),jack(t+.033),.041,iron)
+    for(const y of [1.1,2.03,2.95]){
+      box(-3.4,y,1.403,.106,.042,.022,iron)
+      box(-3.4,y,1.446,.089,.027,.014,steel)
+      for(const x of [-3.436,-3.364])collar([x,y,1.406],[x,y,1.46],.009,iron,6)
+    }
+    const sleeve=(lo,hi,r,c)=>collar([-3.4,lo,1.59],[-3.4,hi,1.59],r,c)
+    sleeve(-.082,.41,.035,iron)
+    sleeve(.39,.46,.046,steel)
+    sleeve(.45,.525,.026,black)
+    for(let j=0;j<4;j++)sleeve(.45+.019*j,.46+.019*j,.031,iron)
+    // Keep later fixtures on their original material offsets.
+    seed=saved
+    for(let j=0;j<3;j++)rand()
   }
   if(!only||only==='mast'){
     // Open lattice with telescoping bays and a bolted footplate.
