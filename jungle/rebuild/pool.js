@@ -1,3 +1,4 @@
+import {lighting} from '../bounceLight.js'
 import {detailMaterial} from '@jungle/three-assets/detailMaps'
 import {leafDrift,bladeRows,bladeCols,stemVertices} from '@jungle/three-assets/riverWater'
 import {raining} from './weather.js'
@@ -49,7 +50,7 @@ function menisci(blades,uniforms){
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   geo.setIndex(indices)
   const mat=new T.ShaderMaterial({
-    uniforms,side:T.DoubleSide,depthWrite:false,transparent:true,
+    uniforms:{...uniforms,skyTint:lighting.skyTint},side:T.DoubleSide,depthWrite:false,transparent:true,
     vertexShader:waves+`
       varying vec2 band;
       void main(){
@@ -59,13 +60,14 @@ function menisci(blades,uniforms){
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
       }`,
     fragmentShader:`
+      uniform vec3 skyTint;
       varying vec2 band;
       uniform float waterTime;
       void main(){
         float phase=band.y*18.85+.44*waterTime+sin(band.y*44.);
         float shine=smoothstep(.61,.99,sin(phase))*(1.-smoothstep(.0,.09,abs(band.x-1.065)));
         float shade=1.-smoothstep(.94,1.32,band.x);
-        gl_FragColor=vec4(mix(vec3(.006,.019,.015),vec3(.29,.44,.39),shine),.56*shade+.09*shine);
+        gl_FragColor=vec4(skyTint*mix(vec3(.006,.019,.015),vec3(.29,.44,.39),shine),.56*shade+.09*shine);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
@@ -147,7 +149,7 @@ export function pool(group) {
     float fringe=(1.-smoothstep(.035,.19,abs(dist-.98+.21*swirl+.16*froth)))*lace;
     foam=max(foam,fringe*.69);
     float glint=smoothstep(0.65,0.87,flecks+0.38*(grainFlow.x-0.41));
-    totalEmissiveRadiance+=vec3(0.27,0.31,0.33)*glint*agitation;
+    totalEmissiveRadiance+=vec3(0.27,0.31,0.33)*sunVisibility*glint*agitation;
     foam=max(foam,lace*(1.0-smoothstep(0.4,1.44,dist))*froth*0.93);
     // Break the contact film into streaks and isolated pockets of bubbles.
     float backwash=sin(24.0*bankDistance-5.6*waterTime+4.0*spray);
@@ -206,7 +208,7 @@ export function pool(group) {
     diffuseColor.rgb*=mix(vec3(1.),vec3(.69,.64,.59),wet);
     float glaze=texture(noiseVolume,localPoint*3.).r;
     float glint=smoothstep(.57,.74,glaze)*wet;
-    totalEmissiveRadiance+=vec3(.09,.125,.11)*glint;
+    totalEmissiveRadiance+=vec3(.09,.125,.11)*sunVisibility*glint;
     roughnessFactor=mix(.44,.16,wet)+.08*(glaze-.5);
   `,waves,uniforms)
   displace(floating.material,uniforms)

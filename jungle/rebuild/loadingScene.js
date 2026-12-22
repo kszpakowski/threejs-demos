@@ -1,3 +1,4 @@
+import {solarState} from './solarState.js'
 import * as T from 'three'
 import {wing,thorax} from '@jungle/three-assets/butterfly'
 import {bladeGeometry} from '@jungle/three-assets/fronds'
@@ -18,8 +19,8 @@ const scene=new T.Scene()
 const camera=new T.PerspectiveCamera(42,1,.1,120)
 camera.position.z=8
 const sun=new T.DirectionalLight(0xffecc0,2.4)
-sun.position.set(-4,6,3)
-scene.add(sun,new T.HemisphereLight(0xfffadc,0x68abcc,1.8))
+const sky=new T.HemisphereLight(0xfffadc,0x68abcc,1.8)
+scene.add(sun,sky)
 const butterfly=new T.Group()
 scene.add(butterfly)
 const leaves=[]
@@ -35,7 +36,7 @@ function pollen(){
   geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
   const material=new T.ShaderMaterial({
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-    uniforms:{time:{value:0},height:{value:0},opacity:{value:1}},
+    uniforms:{skyTint:{value:new T.Color()},time:{value:0},height:{value:0},opacity:{value:1}},
     vertexShader:`
       uniform float time,height;
       varying float nearLight;
@@ -48,12 +49,13 @@ function pollen(){
         gl_PointSize=height*mix(.12,.018,nearLight)*(.7+.4*cos(seed));
       }`,
     fragmentShader:`
+      uniform vec3 skyTint;
       uniform float opacity;
       varying float nearLight;
       void main(){
         float r=length(gl_PointCoord-.5)*2.;
         float glow=mix(.13*(1.-smoothstep(.45,1.,r)),exp(-r*5.),nearLight);
-        gl_FragColor=vec4(1.,.85,.45,glow*opacity);
+        gl_FragColor=vec4(skyTint*vec3(1.,.85,.45),glow*opacity);
       }`
   })
   const dust=new T.Points(geometry,material)
@@ -167,6 +169,11 @@ self.onmessage=({data})=>{
     return
   }
   view=data
+  const now=new Date(),tint=light.skyTint.value
+  solarState(now.getHours()+now.getMinutes()/60,Number(view.rain),sun.position,tint)
+  sun.color.setHex(0xffecc0).multiply(tint)
+  sky.color.setHex(0xfffadc).multiply(tint)
+  sky.groundColor.setHex(0x68abcc).multiply(tint)
   if(data.canvas){
     start(data.canvas).catch(()=>self.postMessage(null))
   }else if(renderer){

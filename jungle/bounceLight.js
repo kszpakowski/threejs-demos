@@ -1,6 +1,10 @@
 import * as T from 'three'
 
+// The original study keeps neutral exposure. The connected Jungle updates
+// these same uniform objects when its clock or rain setting changes.
 export const lighting = {
+  skyTint: { value: new T.Color() },
+  sunVisibility: { value: 1 },
   bounceMap: { value: null },
   bounceEnabled: { value: true },
   scatterEnabled: { value: true },
@@ -97,15 +101,25 @@ export function bakeBounce(scene, sun, bakeSky) {
 export function shadeLight(shader, thin) {
   Object.assign(shader.uniforms, lighting)
   shader.fragmentShader = /* glsl */ `
+    uniform vec3 skyTint;
+    uniform float sunVisibility;
     uniform highp sampler3D bounceMap;
     uniform bool bounceEnabled, scatterEnabled;
-  ` + shader.fragmentShader.replace('#include <lights_fragment_end>', /* glsl */ `
+  ` + shader.fragmentShader
+    // Procedural leaves, wet stone and foam use emissive radiance for
+    // unresolved sky fill. Apply it after the material layers, before
+    // lighting and planar reflections. Preserve the actual material emitter.
+    .replace('#include <lights_physical_fragment>', `
+      totalEmissiveRadiance = emissive + skyTint * (totalEmissiveRadiance - emissive);
+      #include <lights_physical_fragment>
+    `)
+    .replace('#include <lights_fragment_end>', /* glsl */ `
     #include <lights_fragment_end>
     #if NUM_DIR_LIGHTS > 0
       if (bounceEnabled) {
         vec3 nWorld = inverseTransformDirection(normal,viewMatrix);
         vec3 cell = (worldPoint + nWorld*1.12 + vec3(18.,1.,21.))/vec3(64.,32.,56.);
-        reflectedLight.indirectDiffuse += diffuseColor.rgb*texture(bounceMap,cell).rgb*0.39;
+        reflectedLight.indirectDiffuse += diffuseColor.rgb*skyTint*texture(bounceMap,cell).rgb*0.39;
       }
       ${thin ? /* glsl */ `
         if (scatterEnabled) {

@@ -1,3 +1,4 @@
+import {lighting} from './bounceLight.js'
 import * as T from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import { noiseVolume } from './procedural.js'
@@ -109,7 +110,8 @@ const compositeShader = /* glsl */ `
   uniform sampler2D sceneDepth;
   uniform vec2 texel;
   uniform vec2 clipRange;
-  uniform vec3 tint;
+  uniform vec3 tint, skyTint;
+  uniform float sunVisibility;
   void main() {
     float z = texture2D(sceneDepth, screenUV).r;
     float d = min(45.0, -perspectiveDepthToViewZ(z, clipRange.x, clipRange.y));
@@ -126,10 +128,10 @@ const compositeShader = /* glsl */ `
       }
     }
     vec3 air = sum / max(total, 0.00001);
-    float warm = air.x * 1.6;
+    float warm = air.x * 1.6 * sunVisibility;
     float cool = air.y * 0.028;
     float depth = warm + cool + air.z;
-    vec3 color = (tint*warm + vec3(0.31,0.56,0.75)*cool + vec3(0.44,0.55,0.51)*air.z)
+    vec3 color = (tint*warm + skyTint*(vec3(0.31,0.56,0.75)*cool + vec3(0.44,0.55,0.51)*air.z))
       / max(depth, 0.0001);
     gl_FragColor = vec4(color, 1.0-exp(-depth));
     #include <colorspace_fragment>
@@ -162,6 +164,7 @@ export function volumetricLighting(camera, sun, depth, impact = new T.Vector2(6.
     depthTest: false, depthWrite: false,
     uniforms: {
       scattering: { value: target.texture }, sceneDepth: uniforms.sceneDepth,
+      skyTint: lighting.skyTint, sunVisibility: lighting.sunVisibility,
       tint: { value: sun.color }, texel: { value: texel },
       clipRange: { value: new T.Vector2(camera.near, camera.far) },
     },

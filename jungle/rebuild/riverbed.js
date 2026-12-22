@@ -78,7 +78,7 @@ export const shallowWater = /* glsl */ `
     vec3 clarity=exp(-vec3(0.77,0.54,0.5)*distanceInWater*turbidity);
     vec3 haze=vec3(0.012,0.069,0.078)*(0.82+0.32*gravel);
     clarity=mix(clarity,sqrt(clarity),0.34*smoothstep(0.16,0.67,bedSample.r));
-    vec3 floorLight=bottom*vec3(0.70,0.76,0.67)*(0.91+0.28*caustic);
+    vec3 floorLight=bottom*vec3(0.70,0.76,0.67)*(0.91+0.28*sunVisibility*caustic);
     diffuseColor.rgb=mix(diffuseColor.rgb,mix(haze,floorLight,clarity),shelfWeight);
 
     // Silvery glints from a gap in the canopy above the outlet. Follow the
@@ -91,5 +91,5 @@ export const shallowWater = /* glsl */ `
     // Short horizontal glints follow capillary crests within the reflected opening.
     float crest=sin(39.*worldPoint.z+3.4*waterTime+7.6*facets+1.3*worldPoint.x+8.*features.x);
     glitter=0.52*glitter+0.49*smoothstep(0.63,0.98,crest)*smoothstep(0.39,0.65,facets);
-    totalEmissiveRadiance+=vec3(0.16,0.2,0.24)*sky*glitter;
+    totalEmissiveRadiance+=vec3(0.16,0.2,0.24)*sky*sunVisibility*glitter;
 `

@@ -30,7 +30,7 @@ function decoration(host,createWorker,style,dimensions){
     host.attachShadow({mode:'open'}).append(canvas)
     const surface=canvas.transferControlToOffscreen()
     const worker=createWorker()
-    const settings=()=>({...dimensions(),still:motion.matches})
+    const settings=()=>({...dimensions(),still:motion.matches,rain:document.querySelector('#rain').checked})
     const resize=()=>worker.postMessage(settings())
     function stop(){
       removeEventListener('resize',resize)

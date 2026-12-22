@@ -72,7 +72,7 @@ const sheetShader=/* glsl */`
   // above the actual impact. Keep this mask separate from the glow.
   float bubbles=1.-smoothstep(.42,.64,foot+.13*(fil-.5));
   diffuseColor.a=mix(diffuseColor.a,border*mix(.91,1.,gaps),bubbles);
-  totalEmissiveRadiance=vec3(.26,.32,.38)*(foam*.73+hit*(.13+.48*churn)+crest*(.16+.43*shine));
+  totalEmissiveRadiance=vec3(.26,.32,.38)*(foam*.73+hit*(.13+.48*churn)+crest*(.16+.43*sunVisibility*shine));
 `
 
 const poolShader=/* glsl */`
@@ -149,7 +149,7 @@ const poolShader=/* glsl */`
   float facets=texture(noiseVolume,vec3(drift*vec2(1.7,5.2),.36),-.85).r;
   float glitter=smoothstep(.68,.87,facets+.38*(grain-.5)+.29*(wave-.5));
   glitter*=smoothstep(.15,.55,meshUV.y);
-  totalEmissiveRadiance+=(glitter+.21*overhead*brokenSky)*vec3(.19,.21,.23);
+  totalEmissiveRadiance+=(sunVisibility*glitter+.21*overhead*brokenSky)*vec3(.19,.21,.23);
   totalEmissiveRadiance+=vec3(.11,.14,.15)*current*smoothstep(.86,1.,train)*grain;
   roughnessFactor=.215+.29*foam;
 `

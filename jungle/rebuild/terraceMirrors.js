@@ -32,15 +32,25 @@ export function terraceMirrors(group,pools,scene){
       uniform bool reflectTerraces;
       uniform sampler2D lowMirror,highMirror;
       uniform mat4 lowProjection,highProjection;
+      // Average across the reflected footprint of a ripple. A single
+      // sample stretches the bright canopy edge into teeth at low angles.
+      vec3 filteredSky(sampler2D source,vec2 st,vec2 radius){
+        vec2 crossStep=vec2(radius.x,-radius.y);
+        return .25*(texture2D(source,st+radius).rgb+texture2D(source,st-radius).rgb
+          +texture2D(source,st+crossStep).rgb+texture2D(source,st-crossStep).rgb);
+      }
     `+shader.fragmentShader.replace('#include <opaque_fragment>',`
       if(reflectTerraces){
         bool high=worldPoint.y>6.36;
         vec4 q=(high?highProjection:lowProjection)*vec4(worldPoint.x,-worldPoint.z,0.,1.);
         vec3 wn=inverseTransformDirection(normal,viewMatrix);
         vec2 st=q.xy/q.w+wn.xz*vec2(.082,.154);
-        vec3 sky=high?texture2D(highMirror,st).rgb:texture2D(lowMirror,st).rgb;
+        vec2 radius=clamp(.45*fwidth(st),vec2(.0016),vec2(.006));
+        vec3 sky=high?filteredSky(highMirror,st,radius):filteredSky(lowMirror,st,radius);
         float grazing=1.-clamp(dot(wn,normalize(cameraPosition-worldPoint)),0.,1.);
-        float weight=(.13+.73*grazing*grazing)*(1.-smoothstep(.6,.95,diffuseColor.a));
+        float weight=(.067+.79*grazing*grazing)*(1.-smoothstep(.6,.95,diffuseColor.a));
+        vec2 border=min(st,1.-st);
+        weight*=smoothstep(.0,.034,min(border.x,border.y));
         outgoingLight=mix(outgoingLight,sky,weight);
         diffuseColor.a+=weight*(1.-diffuseColor.a);
       }

@@ -85,7 +85,12 @@ try{
   }
   await select('view-1')
   const initialHour=await page.locator('#hour').inputValue()
-  async function exposure(minutes){
+  async function exposure(minutes,rain=false){
+    await page.locator('#rain').evaluate((box,wet)=>{
+      if(box.checked===wet)return
+      box.checked=wet
+      box.dispatchEvent(new Event('change'))
+    },rain)
     await page.locator('#hour').evaluate((slider,value)=>{
       slider.value=value
       slider.dispatchEvent(new Event('input'))
@@ -100,11 +105,15 @@ try{
       return light/(48*32)
     })
   }
-  await select('station-a')
-  for(const shot of ['station-c','interior-a','cenote-a','cenote-b']){
+  // Visit zone entries first so the local markers are available.
+  for(const shot of ['view-1','terraces-a','terraces-b','wreck-a','wreck-c',
+    'station-a','station-c','interior-a','cenote-a','cenote-b']){
     await select(shot)
-    const noon=await exposure(720),night=await exposure(1436),restored=await exposure(720)
-    console.log(shot,'mean brightness',noon,night,restored)
+    const noon=await exposure(720),sunset=await exposure(1080),night=await exposure(1436)
+    const wet=await exposure(720,true),restored=await exposure(720)
+    console.log(shot,'mean brightness',{noon,sunset,night,wet,restored})
+    assert(sunset>night&&sunset<noon,shot+' sunset exposure')
+    assert(wet>night&&Math.abs(wet-noon)>.1,shot+' rain exposure')
     assert(night>2&&night<noon*.55,shot+' night exposure')
     assert(Math.abs(restored-noon)<1,shot+' daylight restoration')
   }

@@ -119,8 +119,8 @@ export function shelter(material,water=false){
       float exposure=mix(1.0,0.0007+exp(-distanceIn*(0.84+0.38*smoothstep(1.0,3.8,distanceIn))),beneath);
       outgoingLight*=min(exposure,1.0);
       float caveGlow=beneath*smoothstep(4.,10.,recess)*smoothstep(-14.35,-12.1,site.z);
-      outgoingLight+=caveGlow*diffuseColor.rgb*vec3(.16,.24,.21);
-      ${water?'outgoingLight+=vec3(.001,.002,.0016)*caveGlow;':''}
+      outgoingLight+=skyTint*caveGlow*diffuseColor.rgb*vec3(.16,.24,.21);
+      ${water?'outgoingLight+=skyTint*vec3(.001,.002,.0016)*caveGlow;':''}
       outgoingLight*=mix(vec3(1.0),vec3(1.05,0.99,0.73),beneath*smoothstep(0.0,3.8,recess));
       #include <opaque_fragment>
     `).replace('#include <fog_fragment>',`

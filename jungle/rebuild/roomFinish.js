@@ -29,6 +29,7 @@ export function roomFinish(open,draw,climate){
     s.uniforms.opening=open
     s.uniforms.roomSky=climate.daylight
     s.uniforms.roomSun=climate.beam
+    s.uniforms.windowRay=climate.windowRay
     s.vertexShader='uniform mat4 room; attribute float finish; varying float kind; varying vec3 roomP; varying vec3 restP;\n'+s.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       kind=finish;
@@ -41,14 +42,14 @@ export function roomFinish(open,draw,climate){
       uniform vec2 sill;
       uniform sampler2D grit;
       uniform float opening;
-      uniform vec3 roomSky;
+      uniform vec3 roomSky,windowRay;
       uniform float roomSun;
       varying vec3 roomP;
       varying vec3 restP;
       varying float kind;
       // Ray / box slab test along the projected sunlight, in room metres.
       float clearRay(vec3 p,vec3 lo,vec3 hi){
-        vec3 ray=vec3(1.,.48,.47);
+        vec3 ray=windowRay;
         vec3 a=(lo-p)/ray,b=(hi-p)/ray;
         float enter=max(max(a.x,a.y),max(a.z,.003));
         float leave=min(min(b.x,b.y),b.z);
@@ -104,11 +105,11 @@ export function roomFinish(open,draw,climate){
       float micro=(wood+wall+locker+wool)*relief+.11*dirt;
       normal=normalize(normal+vec3(-dFdx(micro),-dFdy(micro),0.)*.63);
     `).replace('#include <opaque_fragment>',`
-      // Project each louvre onto surfaces along a common afternoon sun ray.
+      // Project each louvre onto surfaces along a shared time-dependent sun ray.
       vec3 exteriorLight=outgoingLight;
       float run=3.45-p.x;
-      float h=p.y+.48*run-1.65;
-      float along=p.z+.47*run-sill.x;
+      float h=p.y+windowRay.y*run-1.65;
+      float along=p.z+windowRay.z*run-sill.x;
       float windowMask=(1.-smoothstep(sill.y-.06,sill.y+.03,abs(along)))*(1.-smoothstep(.57,.65,abs(h-.6)));
       float slit=smoothstep(.13,.25,fract(h/.151))*(1.-smoothstep(.52+.3*opening,.78+.2*opening,fract(h/.151)));
       float leafShadow=smoothstep(.26,.65,grain(vec2(h,along)*.028));
@@ -147,8 +148,8 @@ export function roomFinish(open,draw,climate){
         base*=.31+.69*smoothstep(.07,.133,distance(p.xz,vec2(.558,-4.114)));
         base*=.31+.69*smoothstep(.05,.101,distance(p.xz,vec2(-.38,-4.056)));
       }
-      float sheen=pow(max(0.,dot(reflect(-normalize(vec3(.86,.49,.5)),facing),normalize(mat3(room)*inverseTransformDirection(normalize(vViewPosition),viewMatrix)))),14.);
-      outgoingLight+=steel*sheen*vec3(.69,.56,.4);
+      float sheen=pow(max(0.,dot(reflect(-normalize(windowRay),facing),normalize(mat3(room)*inverseTransformDirection(normalize(vViewPosition),viewMatrix)))),14.);
+      outgoingLight+=steel*roomSun*sheen*vec3(.69,.56,.4);
       base*=.62+.38*smoothstep(.0,.44,4.87+p.z+.24*wall);
       base*=1.-.55*(1.-floorShade)*smoothstep(3.51,4.04,-p.z);
       base*=1.-.48*(1.-floorShade)*smoothstep(2.26,2.65,p.x);
@@ -168,7 +169,7 @@ export function roomFinish(open,draw,climate){
         contact*=.24+.76*smoothstep(.05,.101,distance(p.xz,vec2(-.38,-4.056)));
         contact*=.23+.77*smoothstep(.0,.044,length(max(abs(p.xz-vec2(.11,-4.073))-vec2(.266,.136),vec2(0.))));
       }
-      float roomBeam=roomSun*sunPatch*max(0.,dot(facing,normalize(vec3(1.,.48,.47))));
+      float roomBeam=roomSun*sunPatch*max(0.,dot(facing,normalize(windowRay)));
       outgoingLight=outgoingLight*.43+diffuseColor.rgb*(base*vec3(.88,.77,.62)+warmth*(3.25*lamp+7.7*roomBeam));
       float sheenMask=mix(.08+.19*smoothstep(.35,.68,grain(p.xz*.011)),1.,step(.751,p.y));
       outgoingLight+=wood*warmth*(.014+.14*roomAperture)*sheenMask*(.62+.36*streak)*max(0.,facing.y);

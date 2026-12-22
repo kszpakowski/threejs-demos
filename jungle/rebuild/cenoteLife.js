@@ -175,13 +175,14 @@ function wildlife(group,actions){
   })
 }
 
-export function waterAndWildlife(group,actions,rand,shore,rocks,rimPoint,daylight){
+export function waterAndWildlife(group,actions,rand,shore,rocks,rimPoint,daylight,beam={value:1}){
   const u=water(group,daylight)
   // The same caustics cross the floor and individual submerged cobbles.
   const floor=new T.MeshStandardMaterial({color:0x507765,map:layers.gravel,roughness:.82})
   shore.onBeforeCompile=floor.onBeforeCompile=shader=>{
     shader.uniforms.seconds=u.clock
     shader.uniforms.caveSky=daylight
+    shader.uniforms.caveBeam=beam
     shader.vertexShader='varying vec3 bedPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',`
       #include <project_vertex>
       #ifdef USE_INSTANCING
@@ -190,7 +191,7 @@ export function waterAndWildlife(group,actions,rand,shore,rocks,rimPoint,dayligh
         bedPoint=position;
       #endif
     `)
-    shader.fragmentShader='varying vec3 bedPoint; uniform vec3 caveSky; uniform float seconds;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    shader.fragmentShader='varying vec3 bedPoint; uniform float caveBeam; uniform vec3 caveSky; uniform float seconds;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
       vec3 dry=outgoingLight;
       vec2 p=bedPoint.xz;
       float t=seconds*.48;
@@ -206,7 +207,7 @@ export function waterAndWildlife(group,actions,rand,shore,rocks,rimPoint,dayligh
       float fleck=texture2D(map,p*.31).g;
       outgoingLight*=.45+pool*3.;
       outgoingLight+=caveSky*vec3(.035,.46,.39)*pool*(.13+fleck*3.);
-      outgoingLight+=caveSky*vec3(2.48,3.36,1.37)*lines*(.009+pool)*(.34+fleck*4.);
+      outgoingLight+=caveSky*caveBeam*vec3(2.48,3.36,1.37)*lines*(.009+pool)*(.34+fleck*4.);
       outgoingLight=mix(outgoingLight,dry,smoothstep(-.19,0.,bedPoint.y));
       #include <opaque_fragment>
     `)

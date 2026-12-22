@@ -1,3 +1,4 @@
+import {lighting} from '../bounceLight.js'
 import * as T from 'three'
 
 // Slice only rocks at the rest level. Rasterize the distance to the resulting
@@ -108,7 +109,7 @@ export function foamParticles(group,uniforms){
   const viewport=new T.Vector4()
   const material=new T.ShaderMaterial({
     transparent:true,depthWrite:false,
-    uniforms:{...uniforms,port:{value:viewport}},
+    uniforms:{skyTint:lighting.skyTint,...uniforms,port:{value:viewport}},
     vertexShader:waves+`
       uniform vec4 port;
       varying float strength;
@@ -122,10 +123,11 @@ export function foamParticles(group,uniforms){
         strength=sin(age*3.14159)*mix(0.44,0.84,smoothstep(-1.,2.,p.x));
       }`,
     fragmentShader:`
+      uniform vec3 skyTint;
       varying float strength;
       void main(){
         float r=length(gl_PointCoord-0.5);
-        gl_FragColor=vec4(0.79,0.92,0.88,strength*(1.-smoothstep(0.19,0.49,r)));
+        gl_FragColor=vec4(skyTint*vec3(0.79,0.92,0.88),strength*(1.-smoothstep(0.19,0.49,r)));
         #include <colorspace_fragment>
       }`
   })

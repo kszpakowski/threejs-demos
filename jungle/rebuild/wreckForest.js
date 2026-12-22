@@ -1,3 +1,4 @@
+import {lighting} from '../bounceLight.js'
 import {cordate} from '@jungle/three-assets/canopyLeaves'
 import {addSpray} from '../spray.js'
 import {maps} from '@jungle/three-assets/maps'
@@ -317,7 +318,7 @@ function ravine(group,tuft,rnd){
   // Subpixel droplets use a soft point profile. Projected velocity
   // elongates each glint along the flight path and fades it at the toe.
   const droplets=new T.ShaderMaterial({
-    uniforms:{waterTime},transparent:true,depthWrite:false,
+    uniforms:{skyTint:lighting.skyTint,waterTime},transparent:true,depthWrite:false,
     vertexShader:`
       attribute vec4 trajectory;
       uniform float waterTime;
@@ -339,12 +340,13 @@ function ravine(group,tuft,rnd){
         fade=.71*min(1.,pixels)*smoothstep(0.,.16,age)*(1.-smoothstep(.76,1.,age));
       }`,
     fragmentShader:`
+      uniform vec3 skyTint;
       varying vec2 tangent;
       varying float fade;
       void main(){
         vec2 d=(gl_PointCoord-.5)*vec2(2.,-2.);
         vec2 local=vec2(dot(tangent,d),1.58*dot(vec2(-tangent.y,tangent.x),d));
-        gl_FragColor=vec4(.79,.94,.98,fade*(1.-smoothstep(.04,1.,length(local))));
+        gl_FragColor=vec4(skyTint*vec3(.79,.94,.98),fade*(1.-smoothstep(.04,1.,length(local))));
         #include <colorspace_fragment>
       }`
   })

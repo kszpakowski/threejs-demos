@@ -18,8 +18,10 @@ function run(name,...args){
   })
 }
 for(const name of checks)await run('check'+name)
-await build({logLevel:'warn'})
-const server=await preview({preview:{host:'127.0.0.1',port:0,open:false}})
+// Keep concurrent builds from replacing the files under a running preview.
+const outDir=join(output,'dist')
+await build({logLevel:'warn',build:{outDir}})
+const server=await preview({build:{outDir},preview:{host:'127.0.0.1',port:0,open:false}})
 try{
   process.env.BASE_URL=server.resolvedUrls.local[0]
   console.log('Production preview',process.env.BASE_URL)

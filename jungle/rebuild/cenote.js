@@ -243,7 +243,7 @@ export function cenote(actions,edge,limestone,climate){
     fringe.setColorAt(i/14,new T.Color(.29+tone*.24,.34+tone*.24,.21+tone*.21))
   }
   group.add(fringe)
-  const animate=waterAndWildlife(group,actions,rand,shore,rocks,rimPoint,daylight)
+  const animate=waterAndWildlife(group,actions,rand,shore,rocks,rimPoint,daylight,climate?.beam)
   // Register the local mirror and lights on a layer shared with the main
   // camera. The exterior mirrors omit this water to prevent recursive draws.
   const materials=new Set()

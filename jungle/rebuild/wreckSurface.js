@@ -118,12 +118,12 @@ const sunflecks=/* glsl */`
     float through=mix(.11,1.,smoothstep(.06,.17,jamb))*(1.-roof);
     float wash=mix(1.,through,interior);
     vec3 n=inverseTransformDirection(normal,viewMatrix);
-    float incidence=max(.0,dot(n,normalize(vec3(.33,.86,.46))));
+    float incidence=max(.0,dot(n,forestSun));
     float pin=smoothstep(.52,.69,lightGap+.28*(texture(noiseVolume,worldPoint*1.3).r-.5));
     float key=(.09*spill+mix(.85,2.52,interior)*pin)*wash*incidence;
     vec3 reflected=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
     float sheen=smoothstep(.38,.93,reflected.y)*(.24+.76*fleck);
-    outgoingLight+=vec3(.37,.45,.48)*sheen*pow(1.-roughnessFactor,2.);
+    outgoingLight+=skyTint*vec3(.37,.45,.48)*sheen*pow(1.-roughnessFactor,2.);
     // Mute the evenly lit inner lining through the window apertures.
     float insideCabin=1.-smoothstep(1.22,1.33,length(local.xy));
     float viewerOutside=smoothstep(7.,11.,length(vViewPosition));
@@ -131,7 +131,7 @@ const sunflecks=/* glsl */`
     float lining=1.-step(.4,abs(meshUV.x-2.));
     outgoingLight*=vec3(.78,.74,.66)*(.46+.62*spill)*(1.-.36*lining-.22*shell);
     outgoingLight+=diffuseColor.rgb*directionalLights[0].color*vec3(1.,.86,.64)
-      *(.024+.09*spill+key)*smoothstep(.02,.4,forestSun.y);
+      *(.024+sunVisibility*(.09*spill+key))*smoothstep(.02,.4,forestSun.y);
     outgoingLight=outgoingLight/(1.+.61*outgoingLight);
     outgoingLight*=1.-viewerOutside*.84*max(insideCabin,lining);
     outgoingLight*=1.+viewerOutside*.18*shell;

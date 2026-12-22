@@ -1,3 +1,4 @@
+import {lighting} from './bounceLight.js'
 import * as T from 'three'
 import { waterfall } from './waterfall.js'
 
@@ -14,7 +15,7 @@ export function addSpray(scene, { center=waterfall.impact.value, scale=1, count=
   const material = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { ...waterfall, impact:{value:center}, strength:{value:opacity}, dropSize:{value:dropSize}, mistAlpha:{value:mistAlpha}, viewportHeight: { value: 1 } },
+    uniforms: {skyTint:lighting.skyTint, ...waterfall, impact:{value:center}, strength:{value:opacity}, dropSize:{value:dropSize}, mistAlpha:{value:mistAlpha}, viewportHeight: { value: 1 } },
     vertexShader: /* glsl */ `
       uniform float fallsTime;
       uniform vec2 impact;
@@ -50,6 +51,7 @@ export function addSpray(scene, { center=waterfall.impact.value, scale=1, count=
       }
     `,
     fragmentShader: /* glsl */ `
+      uniform vec3 skyTint;
       varying vec2 direction;
       varying float mist;
       varying float opacity;
@@ -58,7 +60,7 @@ export function addSpray(scene, { center=waterfall.impact.value, scale=1, count=
         vec2 aligned=vec2(dot(d,direction),dot(d,vec2(-direction.y,direction.x)));
         aligned.y*=mix(1.65,1.,mist);
         float coverage=1.-smoothstep(0.,1.,length(aligned));
-        gl_FragColor = vec4(0.78, 0.86, 0.89, opacity * coverage);
+        gl_FragColor = vec4(skyTint*vec3(0.78, 0.86, 0.89), opacity * coverage);
         #include <colorspace_fragment>
       }
     `,

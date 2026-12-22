@@ -23,7 +23,7 @@ export function stationProps(group,actions,rattle){
         float front=dot(ray,porchFront);
         float porchOpening=smoothstep(.04,.31,front)*smoothstep(-.36,-.09,ray.y)
           *(1.-smoothstep(.42,.79,ray.y));
-        reflectedLight.indirectSpecular+=material.specularColor*porchOpening*
+        reflectedLight.indirectSpecular+=skyTint*material.specularColor*porchOpening*
           (vec3(.21,.26,.16)+vec3(1.7)*smoothstep(.22,.41,ray.y));
       `)
   }

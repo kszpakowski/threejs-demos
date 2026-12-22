@@ -15,7 +15,7 @@ import { textureRock } from '../rockTexture.js'
 import { outlets,mainChannel } from './cascade.js'
 
 // Register all models after construction, before the first compile and bounce bake.
-export function lightModels(scene,models,camera,sun,renderer,redraw,addInterior){
+export function lightModels(scene,models,camera,sun,renderer,redraw,climate,addInterior){
   const karst=karstMaps(redraw)
   const profile=mainChannel.filter((row,i)=>i%3===0||i===mainChannel.length-1).map(([x,y,z])=>new T.Vector3(x,y,z))
   const prepared=new Set()
@@ -37,12 +37,29 @@ export function lightModels(scene,models,camera,sun,renderer,redraw,addInterior)
     forestLight(m,sun)
     if(!m.userData.openAir)shelter(m)
   })
-  bakeBounce(models,sun,bakeSkylight)
+  // The cache stores a reference response. Baking with the startup sun
+  // would retain that hour's shadows and tint after the user changed time.
+  const reference=new T.DirectionalLight(0xffe6c6,3.47)
+  reference.position.set(-9.8,17,6.6)
+  bakeBounce(models,reference,bakeSkylight)
   const angle=setupSoftShadows(models,sun)
   angle(0.029)
   partitionPlants(models)
   exteriorLighting(models,models.getObjectByName('Folded limestone vault'))
   addInterior(karst.karstColor.value)
+  // Dew, web strands, splash droplets, gauge faces and the low-cost
+  // Lambert canopy use unlit or emissive channels for reflected daylight.
+  // Leave the powered beacon and the separately lit cave opening alone.
+  const tints=new Map()
+  models.traverse(({material:m})=>{
+    if(!m)return
+    if(m.isLineBasicMaterial||m.isMeshBasicMaterial&&(m.map||m.transparent))
+      tints.set(m.color,m.color.clone())
+    if(m.emissive && m.emissive.getHex()!==0)tints.set(m.emissive,m.emissive.clone())
+  })
+  climate.onDaylight(ambient=>{
+    for(const [color,base] of tints)color.copy(base).multiply(ambient)
+  })
   const ao=ambientOcclusion(scene,camera)
   const mist=volumetricLighting(camera,sun,ao.depth,outlets[0],0.36,0.009)
   renderer.shadowMap.autoUpdate=false

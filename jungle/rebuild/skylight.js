@@ -41,7 +41,8 @@ export function forestLight(material,sun){
       vec3 skyCell=(forestSite+0.68*forestNormal+vec3(18.,1.,21.))/vec3(64.,32.,56.);
       float skyView=texture(bounceMap,skyCell).a;
       // Preserve lift on the exposed upper crowns and a dim floor in recesses.
-      float openSky=mix(0.39,1.10,skyView);
+      // Diffuse sky wraps farther into shade when the direct beam fades.
+      float openSky=mix(mix(.61,.39,sunVisibility),1.10,skyView);
       float crown=smoothstep(7.5,15.0,forestSite.y);
       float forestFloor=smoothstep(5.1,10.6,abs(forestSite.x))*(1.-smoothstep(5.4,10.6,forestSite.y));
       float shade=forestFloor*(1.-skyView);

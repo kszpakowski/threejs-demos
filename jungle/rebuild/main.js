@@ -359,7 +359,7 @@ export async function start(report,reveal){
   layout.add(new T.Mesh(shell,new T.MeshLambertMaterial({color:0x706959,side:T.DoubleSide})))
   catalogPlants(detail,trails)
   await phase(54,'Lighting the cave',62)
-  effects=lightModels(scene,detail,camera,sun,renderer,draw,limestone=>{
+  effects=lightModels(scene,detail,camera,sun,renderer,draw,climate,limestone=>{
     chamber=cenote(interactions,shell,limestone,climate)
     detail.add(chamber.group)
     layout.add(chamber.simple)

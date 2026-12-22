@@ -1,3 +1,4 @@
+import {lighting} from '../bounceLight.js'
 import * as T from 'three'
 import {origin,yaw,ridge,frontPitch,rearPitch} from './stationLayout.js'
 
@@ -22,7 +23,7 @@ export function rainfall(){
   const station=new T.Matrix4().makeRotationY(yaw).setPosition(origin).invert()
   const material=new T.ShaderMaterial({
     transparent:true,depthWrite:false,
-    uniforms:{seconds:{value:0},station:{value:station}},
+    uniforms:{skyTint:lighting.skyTint,seconds:{value:0},station:{value:station}},
     vertexShader:`
       attribute float speed;
       uniform float seconds;
@@ -46,9 +47,10 @@ export function rainfall(){
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
       }`,
     fragmentShader:`
+      uniform vec3 skyTint;
       varying float opacity;
       void main(){
-        gl_FragColor=vec4(.64,.81,.94,opacity);
+        gl_FragColor=vec4(skyTint*vec3(.64,.81,.94),opacity);
         #include <colorspace_fragment>
       }`
   })
