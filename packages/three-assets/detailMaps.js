@@ -7,7 +7,8 @@ const byte=x=>Math.max(0,Math.min(255,Math.round(x)))
 
 // Cache pixel buffers, not GPU objects. The catalog disposes each model independently.
 function bake(kind){
-  const limestone=kind==='limestone',stone=kind==='gravel',mineral=kind==='flowstone'
+  const karst=kind==='karst'
+  const limestone=karst||kind==='limestone',stone=kind==='gravel',mineral=kind==='flowstone'
   const w=limestone?768:stone||mineral?512:256,h=limestone?512:stone?256:w
   const color=new Uint8Array(w*h*4),normal=color.slice(),packed=color.slice()
   const height=new Float32Array(w*h)
@@ -37,6 +38,16 @@ function bake(kind){
       blue=11+31*crust
       relief=.32*crust+.18*rock(53)-.66*pore+.16*grit+.12*fault
       rough=188+grit*34
+      if(karst){
+        // Deep solution pits and dark joints with pale broken rims.
+        const pit=T.MathUtils.smoothstep(rock(27)+.19*rock(81),.29,.58)
+        const split=Math.abs(rock(4)+.065*rock(24)+.028*grit)
+        const core=Math.exp(-56*split),rim=Math.exp(-34*Math.abs(split-.044))
+        light+=16*rim-96*core-73*pit
+        relief+=.12*rim-.45*core-.51*pit
+        blue*=.64
+        rough+=21*pit
+      }
     }else if(stone){
       const grain=n(53)+.6*n(114)+grit*Math.min(1,r*2)
       const vein=Math.exp(-Math.abs(y+.29*x+.16*n(3)+.025*n(12)+.33)*85)

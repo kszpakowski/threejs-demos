@@ -1,5 +1,6 @@
+import {applyTexture} from '../procedural.js'
 import * as T from 'three'
-import {wing,thorax} from '@jungle/three-assets/butterfly'
+import {wing,thorax,wingMaterial} from '@jungle/three-assets/butterfly'
 
 export function butterflies(scene){
   // Clear flight pockets beside the ferns, below the deck and above the trail.
@@ -11,10 +12,30 @@ export function butterflies(scene){
     [-5.22,5.63,0.25,0.42,0.078,0xffbc53],
     [5.06,5.68,-0.29,0.39,0.087,0x3eacff]
   ]
-  const wings=new T.InstancedMesh(wing(),new T.MeshStandardMaterial({
-    vertexColors:true,side:T.DoubleSide,roughness:0.42,metalness:0.16
-  }),routes.length*2)
-  const bodies=new T.InstancedMesh(thorax(),new T.MeshStandardMaterial({color:0x261815}),routes.length)
+  // The left hinge rotates through PI. Its visible dorsal surface uses
+  // the other half of the atlas. Keep warm ventral markings untinted.
+  const scales=wingMaterial(0xffffff)
+  applyTexture(scales,'butterfly','')
+  const illuminate=scales.onBeforeCompile
+  scales.onBeforeCompile=shader=>{
+    illuminate(shader)
+    shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`
+      #include <uv_vertex>
+      if(gl_InstanceID % 2 == 1){
+        float shift=uv.y<.5?.5:-.5;
+        vMapUv.y+=shift;
+        vNormalMapUv.y+=shift;
+        vMetalnessMapUv.y+=shift;
+        vRoughnessMapUv.y+=shift;
+        vAoMapUv.y+=shift;
+      }
+    `)
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+      if(vMapUv.y<.5&&diffuseColor.g>.07)diffuseColor.rgb*=vColor.rgb;
+    `)
+  }
+  const wings=new T.InstancedMesh(wing(),scales,routes.length*2)
+  const bodies=new T.InstancedMesh(thorax(),new T.MeshStandardMaterial({vertexColors:true}),routes.length)
   for(const mesh of [wings,bodies]){
     mesh.frustumCulled=false
     mesh.userData.mobile=true

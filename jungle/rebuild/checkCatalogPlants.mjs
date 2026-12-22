@@ -3,10 +3,10 @@ import * as T from 'three'
 import {catalogPlants} from './catalogPlants.js'
 
 // Sample the backstay from span.js, including the full width of every
-// transparent leaf card. Sweep the range of bank heights at the six bases.
+// transparent leaf card. Sweep the range of bank heights at the seven bases.
 const group=new T.Group()
 catalogPlants(group,{get:()=>({ground:(x,z)=>new T.Vector3(x,5.27,z),stamp(){}})})
-assert.equal(group.children.length,6)
+assert.equal(group.children.length,7)
 for(const plant of group.children){
   const dir=Math.sign(plant.position.x),side=Math.sign(plant.position.z)
   const path=new T.CatmullRomCurve3([[6.058,6.14,0.857],[6.27,5.99,0.84],[7.19,5.13,1.25]]

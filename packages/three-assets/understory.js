@@ -238,11 +238,40 @@ export function grow(group,id,c,mesh){
       }
     }
   }else if(id==='litter'){
+    const pigment=[0xc58942,0x765030,0x996536,0x817534,0xc0a465,0x583926]
     for(let i=0;i<count;i++){
-      const m=blade(radial(2.4*i,r*Math.sqrt(rand(i)),0),rand(i,9)*6.28,r*(0.22+0.36*rand(i,4)),0.06,0.08,i,'broad',1.22)
-      const p=m.geometry.attributes.position
-      for(let j=0;j<p.count;j++)p.setY(j,r*(0.0006*i+0.014*c.crinkle*sin(18*p.getZ(j)/r+i)+0.016*Math.abs(sin(j*2.5))))
-      m.geometry.computeVertexNormals()
+      const fragment=rand(i,7)<.21
+      const length=r*(fragment?.17:.29+.37*rand(i,4)),width=length*(.103+.23*rand(i,5))
+      const yaw=rand(i,9)*2*PI,base=radial(2.4*i,r*Math.sqrt(rand(i))*.88,0)
+      const g=new T.PlaneGeometry(1,1,6,14)
+      const {position:p,uv}=g.attributes
+      const curl=length*c.crinkle*(.067+.13*rand(i,12)),phase=rand(i,11)*6.28
+      let min=Infinity
+      for(let j=0;j<p.count;j++){
+        const t=uv.getY(j),u=uv.getX(j)*2-1
+        const w=fragment?.76+.23*sin(9*t+phase):sin(PI*t)**(.31+.95*rand(i,6))
+        const chip=Math.abs(u)>.85&&rand(j,i)>.87?.49:1
+        const x=width*(w*u*chip+.16*sin(5*t+phase))
+        const h=curl*(.4*u*u*w+.19*sin(t*5+phase)*u+rand(i,14)*t**4+.09*sin((8+6*rand(i,15))*t+u+phase))
+        min=Math.min(min,h)
+        p.setXYZ(j,x,h,length*(t-.5+(fragment?.13*rand(j,i):0)))
+      }
+      g.translate(0,-min,0)
+      g.computeVertexNormals()
+      const shade=new T.Color(pigment[i%pigment.length]).lerp(new T.Color(color),.32)
+      const leaf=mesh(group,g,shade,{...surface('litter'),alphaTest:.47})
+      leaf.rotation.y=yaw
+      leaf.position.copy(base)
+      leaf.position.y=r*.001*i
+      if(fragment)continue
+      const petiole=new T.Vector3().fromBufferAttribute(p,p.count-4).applyEuler(leaf.rotation).add(leaf.position)
+      stem([petiole,petiole.clone().add(radial(yaw,-length*.08,.006*r)),petiole.clone().add(radial(yaw,-length*.16,0))],.006*length,.003*length,shade,3)
+    }
+    for(let i=0;i<Math.floor(count/6);i++){
+      const start=radial(2.4*i,r*rand(i,18),.011*r),a=rand(i,19)*PI*2
+      const fork=start.clone().add(radial(a,r*.19,.027*r))
+      stem([start,fork,fork.clone().add(radial(a+.24,r*.23,-.025*r))],r*.009,r*.005,0x563824,4)
+      stem([fork,fork.clone().add(radial(a-.58,r*.14,.009*r))],r*.004,r*.002,0x735033,3)
     }
   }else if(id==='fallen'){
     const g=pinnate(true,l,0.23,0.41,rand(1)*75,1,c.wear)

@@ -41,7 +41,7 @@ const labels={
   fiddleheads:'Fiddleheads',curl:'Turns',bunches:'Bunches',hands:'Hands per bunch',ripeness:'Ripeness',
   internode:'Node spacing',rootlets:'Roots per cluster',crown:'Crown spread',buttress:'Buttress spread',
   windows:'Opening size',aerial:'Aerial roots',ripple:'Edge ripples',cup:'Rosette lift',
-  blooms:'Blooms',arch:'Flower arch',flutes:'Buttresses',scallop:'Wing scalloping',spots:'Spot brightness',
+  blooms:'Blooms',arch:'Flower arch',flutes:'Buttresses',scallop:'Wing scalloping',spots:'Spot size',
   flowers:'Bracts',height:'Trunk height',length:'Leaf length',count:'Leaves',spread:'Spread',bend:'Trunk bend',span:'Wingspan',angle:'Wing angle',radius:'Trunk radius'}
 const specific={
   pebble:{radius:'Radius'},steps:{count:'Steps'},ceiba:{count:'Main branches'},fallen:{curl:'Curl'},shrub:{height:'Stem height'},
@@ -208,10 +208,10 @@ let saved=[]
 try{saved=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>typeof x==='string')}catch{}
 function decode(hash){
   const preset=JSON.parse(decodeURIComponent(hash))
-  if(![generatorVersion,'0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'].includes(preset.version)||!/^#[0-9a-f]{6}$/i.test(preset.options.color))throw Error('Preset')
+  if(![generatorVersion,'0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'].includes(preset.version)||!/^#[0-9a-f]{6}$/i.test(preset.options.color))throw Error('Preset')
   return modelPreset(preset.id,preset.options)
 }
-for(const version of ['0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'])try{
+for(const version of ['0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'])try{
   const prior=JSON.parse(localStorage.getItem('jungle-presets-'+version)||'[]')
   for(const entry of prior){
     const hash=encodeURIComponent(JSON.stringify(decode(entry)))

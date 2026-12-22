@@ -1,9 +1,11 @@
+import {looseRock} from '@jungle/three-assets/stone'
+import {terraceWood} from './terraceWood.js'
 import {strict as assert} from 'node:assert'
 import {Group,Vector3,Raycaster,PerspectiveCamera} from 'three'
 import {channel,mainChannel} from './cascade.js'
 import {cenoteShots} from './cenoteLayout.js'
 import {shots,shotCode,conceptPath} from './cameras.js'
-import {terraceShots,spills,chuteDrift} from './terraceLayout.js'
+import {looseStone,terraceShots,spills,chuteDrift} from './terraceLayout.js'
 import {basin,curtain} from './terraceWater.js'
 import {terraceRock} from './terraceRock.js'
 import {terraceGround} from './terraceBanks.js'
@@ -73,3 +75,20 @@ for(const shot of terraceShots)for(const other of shots){
   }
 }
 console.log('Verified unique camera codes, both outlet edges, five spill entries, three curved sheets and bidirectional terrain clearance.')
+
+// The movable prop must still rest on the instanced limestone after
+// changes to its scatter mesh. Test the actual rest pose, before motion.
+const supportGroup=new Group()
+terraceWood(supportGroup)
+const base=supportGroup.getObjectByName('Terrace root stones')
+const points=looseRock().geometry.attributes.position
+const anchor=new Vector3(...looseStone)
+let gap=Infinity
+for(let i=0;i<points.count;i++){
+  const p=new Vector3().fromBufferAttribute(points,i).add(anchor)
+  ray.ray.origin.set(p.x,anchor.y+1,p.z)
+  const hit=ray.intersectObject(base,false)[0]
+  if(hit)gap=Math.min(gap,p.y-hit.point.y)
+}
+assert(gap>=-.04&&gap<=.001,'Loose stone support gap in metres '+gap)
+console.log('Loose stone support gap (m)',gap)

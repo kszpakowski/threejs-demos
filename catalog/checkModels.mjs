@@ -5,16 +5,16 @@ import assert from 'node:assert/strict'
 
 // Full crown, pinnae and curved attachments have different silhouette costs.
 const budgets={
-  beachRock:960,pebble:1450,chair:6300,toolbox:10100,chart:17300,coil:18000,steps:2400,web:1800,
+  beachRock:2200,pebble:1450,chair:6300,toolbox:10100,chart:17300,coil:18000,steps:2400,web:1800,
   pilotSeat:5500,yoke:2600,panel:91000,throttle:17500,engine:26000,wing:58000,
   boulder:13500,outcrop:6500,pendant:2350,cenoteRoots:90000,
-  cargo:4100,limestone:3000,stalactite:1550,looseRock:2200,bankTree:22000,log:6300,
+  cargo:4100,limestone:3200,stalactite:1550,looseRock:2200,bankTree:22000,log:6300,
   fish:4400,bat:5400,station:139000,door:10000,chest:22000,dish:13000,mast:23000,
   desk:28000,transmitter:14000,recorder:14500,receiver:42500,microphone:9800,lamp:7800,
   journal:1800,mug:5500,lockers:37500,cot:70000,sillVines:49000,fan:4500,wreck:560000,bridge:153000,
   palm:17500,fern:8600,broad:9000,heart:4900,monstera:3700,nest:3000,
   heliconia:3700,ceiba:11400,trunk:2600,
-  shrub:4800,forest:4700,vine:3300,roots:4400,groundRoot:3300,epiphyte:4200,moss:12000,shelf:3000,litter:2400,fallen:850}
+  shrub:4800,forest:4700,vine:3300,roots:4400,groundRoot:3300,epiphyte:4200,moss:12000,shelf:3000,litter:3500,fallen:850}
 for(const [id,{params}] of Object.entries(models)){
   const signature=model=>{
     model.updateMatrixWorld(true)

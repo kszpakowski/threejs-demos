@@ -3,7 +3,7 @@ import {understory,grow} from './understory.js'
 import {variation} from './variation.js'
 import * as T from 'three'
 import {plant,ceiba,batchPlant,mesh} from './plants.js'
-import {wing,thorax} from './butterfly.js'
+import {wing,thorax,wingMaterial} from './butterfly.js'
 
 const greens=['#537d34','#274f35','#94a83e','#508e73','#a57439']
 const foliage=(length,count,spread)=>({
@@ -31,7 +31,7 @@ function add(group,geometry,color,options={}){
   return mesh
 }
 
-export const generatorVersion='0.9.0'
+export const generatorVersion='0.10.0'
 export function modelPreset(id,options={}){
   if(typeof id!=='string')throw new TypeError('Expected model ID')
   if(!Object.hasOwn(models,id))throw new RangeError('Unknown model '+id)
@@ -59,10 +59,13 @@ export function createModel(id,options={}){
   }
   const {color,span,angle}=config
   if(id==='butterfly'){
-    add(group,thorax(),0x251810)
-    const geometry=wing(config.scallop,config.spots,variation(config.seed,0)*6.28)
+    add(group,thorax(),0xffffff,{vertexColors:true,roughness:.65})
+    const phase=variation(config.seed,0)*6.28
+    const geometry=wing(config.scallop,config.spots,phase)
+    const material=wingMaterial(color,config.spots,phase)
     for(const side of [-1,1]){
-      const mesh=add(group,geometry,color,{side:T.DoubleSide,vertexColors:true})
+      const mesh=new T.Mesh(geometry,material)
+      group.add(mesh)
       mesh.scale.x=side
       mesh.rotation.z=side*T.MathUtils.degToRad(angle)
     }

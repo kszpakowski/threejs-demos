@@ -1,3 +1,4 @@
+import {mineralShell} from './stone.js'
 import * as T from 'three'
 import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -62,22 +63,26 @@ function weldSeam(geo,n,h){
 // A continuous, flared limestone footing. The top intersects all three
 // stones and catches the central root bundle just above the waterline.
 function outcrop(cx,cz,rx,rz,top){
-  const geo=new T.SphereGeometry(1,48,32)
-  const {position,uv}=geo.attributes
-  const color=[]
-  for(let i=0;i<position.count;i++){
-    const x=position.getX(i),y=position.getY(i),z=position.getZ(i)
-    const n=field.noise(4*x+cx,5*y,4*z+cz)+.37*field.noise(13*x,12*y,15*z)
-    const width=1+.29*n-.31*y
-    const h=bedLevel-.35+(top-bedLevel+.35+.12*n)*smoothstep(y,-.96,1)
-    position.setXYZ(i,cx+rx*x*width+.09*z,h,cz+rz*z*width)
-    const c=(.78+.42*n)*(.76+.24*smoothstep(h,bedLevel,0))
-    color.push(c*.72,c,c*.79)
-    uv.setXY(i,uv.getX(i)*4,uv.getY(i)*2)
-  }
-  geo.setAttribute('color',new T.Float32BufferAttribute(color,3))
-  geo.computeVertexNormals()
-  return weldSeam(geo,48,32)
+  return mineralShell(15,(x,y,z)=>{
+    // Project the whole footing onto a shared pair of joint directions.
+    // The local bevels vary while beds continue across the lobe boundaries.
+    const edge=Math.max(.74,Math.abs(x+.18*z),Math.abs(z-.16*x),
+      .68*x-.85*z+.19*y,.84*z-.63*x-.22*y,Math.abs(y))
+    const u=x/edge,v=y/edge,w=z/edge
+    const px=cx+rx*u,pz=cz+rz*w
+    const chip=field.noise(4*px,3*v,5*pz)
+    const seam=Math.min(Math.abs(px-.24*pz+.21+.045*chip),
+      Math.abs(pz+.27*px-.28+.078*chip),Math.abs(px-.27*pz-.62+.05*chip))
+    const cut=Math.exp(-12*seam)*smoothstep(v,-.89,-.21)
+    const level=bedLevel-.32+(top-bedLevel+.32)*(.5+.5*v)
+    const bed=Math.sin(14*(level+.15*px+.08*pz+.03*chip))
+    const width=.97-.14*v+.063*chip+.038*bed-.09*cut
+    const crown=smoothstep(v,.32,.94)
+    const h=level+.042*chip-.085*px-.048*pz-.24*cut
+      -.09*crown*(.53+.47*chip)*smoothstep(Math.hypot(u,w),.56,1.02)
+    const c=(.75+.18*chip+.085*bed-.55*cut)*(.72+.28*smoothstep(h,bedLevel,0))
+    return [cx+rx*u*width,h,cz+rz*w*width,c*.96,c,c*.91]
+  })
 }
 
 // Read the displaced mesh along a winding meridian, then bury the tip

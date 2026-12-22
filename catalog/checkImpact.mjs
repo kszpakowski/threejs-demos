@@ -30,6 +30,10 @@ try{
   // Optional close inspection in the isolated Vite tab only. Restore the
   // shared shot array before moving on to another camera or action.
   const lenses={
+    'view-3':[[5.32,6.12,.28],[4.83,5.78,-.51],40],
+    'cenote-b':[[-13.65,.43,-27.1],[-11,-.33,-27],51],
+    'cenote-c':[[-7.91,1.08,-30.31],[-6.05,.46,-29.8],50],
+    'terraces-b':[[8.1,7.44,-13.68],[9.85,6.56,-14.86],51],
     'view-4':[[7.61,5.97,-.36],[6.99,5.29,.49],47],
     'interior-c':[world(1.41,2.52,-3.04).toArray(),world(2.03,2.8,-4.43).toArray(),40],
     'terraces-a':[[8.44,9.81,-16.68],[6.9,9.1,-20.3],62],
@@ -41,7 +45,7 @@ try{
     const index=shots.findIndex((s,i)=>(s[4]||'view-'+(i+1))===shot)
     assert(index>=0,shot)
     if(!page.url().endsWith('#'+shot))
-      await page.locator('[data-shot="'+(shots[index][4]||index+1)+'"]').click()
+      await page.locator('[data-shot="'+(shots[index][4]||index+1)+'"]').evaluate(button=>button.click())
     await page.keyboard.press('r')
     assert(page.url().endsWith('#'+shot),shot)
     const capture=async name=>{

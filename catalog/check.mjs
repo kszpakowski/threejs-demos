@@ -26,12 +26,12 @@ try{
   assert.equal(await page.locator('nav button').count(),Object.keys(models).length)
   await page.click('#quality summary')
   assert.equal(await page.locator('#breakdown div').count(),5)
-  await page.selectOption('#group','Wildlife')
+  await page.selectOption('#group','Rocks & minerals')
   await page.click('#work')
-  assert(await page.isHidden('[data-id=fish]'))
-  await page.click('[data-id=butterfly]')
+  assert(await page.isHidden('[data-id=beachRock]'))
+  await page.click('[data-id=stalactite]')
   assert(Number(await page.textContent('#score'))<70)
-  assert.match(await page.textContent('#finding'),/wing/)
+  assert.match(await page.textContent('#finding'),/mineral/)
   await shot('quality')
   await page.fill('input[type=search]','fish')
   await page.selectOption('#group','Furniture')
@@ -113,10 +113,10 @@ try{
         assert(gltf.nodes.some(n=>n.name==='Fan'))
       }
       if(id==='bridge')assert(gltf.materials.some(m=>m.alphaMode==='MASK'))
-      if(!['limestone','stalactite','pebble','beachRock'].includes(id))assert(gltf.meshes.some(m=>m.primitives.some(p=>p.attributes.COLOR_0!==undefined)),id)
-    }else if(id!=='butterfly'){
+      if(!['stalactite','pebble'].includes(id))assert(gltf.meshes.some(m=>m.primitives.some(p=>p.attributes.COLOR_0!==undefined)),id)
+    }else{
       assert(gltf.materials.some(m=>m.normalTexture && m.occlusionTexture && m.pbrMetallicRoughness.metallicRoughnessTexture))
-      assert(gltf.materials.every(m=>m.pbrMetallicRoughness.metallicFactor===0))
+      if(id!=='butterfly')assert(gltf.materials.every(m=>m.pbrMetallicRoughness.metallicFactor===0))
     }
     if(!models[id].category&&!['trunk','butterfly','moss','shelf','groundRoot','roots'].includes(id)){
       assert(gltf.images[0].bufferView!==undefined)

@@ -12,6 +12,13 @@ function blade(kind,u,t,windows){
   const x=abs(u),side=Math.sign(u)
   const wave=sin(59*t+3*u)+0.4*sin(127*t+u)
   const grain=sin(173*u+14*cos(98*t))*sin(331*t+sin(76*u))
+  if(kind==='litter'){
+    const vein=bell(61*x)+.7*bell(10*sin(26*t-6*x+.64*u))
+    const rot=sin(21*u+6*sin(13*t))*.38+cos(41*t+sin(7*u))*.28+grain*.29
+    const light=.61+.21*rot+.18*vein+.17*grain
+    const holes=rot>.72&&x>.32||x>.93+.05*grain+.047*wave
+    return [light,light*(.95+.13*rot),light*.83,!holes,.21*vein+.09*grain+.14*rot]
+  }
   if(kind==='shelf'){
     const band=sin(59*t+wave*0.33+sin(7*u)*0.45+0.33*sin(69*u))
     const rim=clamp(40*(t-0.936+0.009*wave))

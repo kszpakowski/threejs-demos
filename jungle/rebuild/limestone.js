@@ -2,7 +2,7 @@ import { batch } from '../instances.js'
 import {limestoneGeometry} from '@jungle/three-assets/stone'
 
 export function limestone(group,seed,pendant=false){
-  return batch(group,limestoneGeometry(seed,pendant),'rock')
+  return batch(group,limestoneGeometry(seed,pendant,true),'rock')
 }
 
 // X, Z and footprint radii from intersections with the water plane in shot 01.

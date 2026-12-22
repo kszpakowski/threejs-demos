@@ -97,13 +97,13 @@ export function buildJungleModel(root,id,config){
   }else if(id==='boulder'||id==='outcrop'||id==='pendant'){
     const geometry=id==='outcrop'?cenoteOutcrop():id==='boulder'?cenoteBoulder(config.variant):
       pendant(config.variant).scale(.25,.25*config.aspect,.25)
-    local.add(new T.Mesh(geometry,id==='pendant'?detailMaterial('flowstone',{vertexColors:true,side:T.DoubleSide}):material('calcite')))
+    local.add(new T.Mesh(geometry,id==='outcrop'?detailMaterial('karst',{vertexColors:true}):id==='pendant'?detailMaterial('flowstone',{vertexColors:true,side:T.DoubleSide}):material('calcite')))
   }else if(id==='cenoteRoots'){
     const rocks=new T.Mesh(mergeGeometries(rootStones.map((_,i)=>cenoteBoulder(i))),material('calcite'))
     let i=0
     const rim=a=>new T.Vector3(2.4*Math.sin(a),9.2,2.4*Math.cos(a))
     const roots=cenoteRoots(()=>variation(config.seed,i++),rocks,rim,config.looseRoots)
-    local.add(rocks,new T.Mesh(cenoteOutcrop(),rocks.material),new T.Mesh(roots,material('bark',{color:0xb98455})))
+    local.add(rocks,new T.Mesh(cenoteOutcrop(),detailMaterial('karst',{vertexColors:true})),new T.Mesh(roots,material('bark',{color:0xb98455})))
   }else if(id==='fish'){
     const body=fish(local,tint)
     body.children[0].rotation.y=T.MathUtils.degToRad(config.tail)
@@ -120,10 +120,10 @@ export function buildJungleModel(root,id,config){
   }else if(id==='limestone'||id==='stalactite'){
     const geometry=limestoneGeometry(config.seed,id==='stalactite')
     geometry.scale(1,config.aspect,1)
-    local.add(new T.Mesh(geometry,material('calcite',{vertexColors:false,color:0x998e7b})))
+    local.add(new T.Mesh(geometry,id==='limestone'?detailMaterial('karst',{vertexColors:true}):material('calcite',{vertexColors:false,color:0x998e7b})))
   }else if(id==='beachRock'||id==='pebble'){
     const geometry=id==='beachRock'?beachRock(config.erosion):pebble(config.radius)
-    local.add(new T.Mesh(geometry,id==='pebble'?detailMaterial('gravel'):material('calcite',{vertexColors:false,color:0xbdb9a2})))
+    local.add(new T.Mesh(geometry,id==='pebble'?detailMaterial('gravel'):detailMaterial('limestone',{vertexColors:true})))
   }else if(id==='looseRock'){
     const stone=looseRock()
     local.add(stone)

@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.9.0'
+export const reviewVersion='0.10.0'
 export const reviews={
   palm:{photo:75,upper:81,lower:81,note:'Drooping leaflets and a shaggy crown read well. Taper the blunt trunk base into roots.'},
   fern:{photo:72,upper:77,lower:77,note:'Vary the repeated rounded leaflet pairs along the arching fronds.'},
@@ -11,7 +11,7 @@ export const reviews={
   nest:{photo:68,upper:76,lower:73,note:'Break up the uniform lime color and soften the angular leaf ridges.'},
   heliconia:{photo:65,upper:77,lower:76,note:'Vary the stem curve and spacing of the repeating red bracts.'},
   trunk:{photo:57,upper:68,lower:72,note:'Reduce stretched bark streaks and blend the pointed buttress ends into the ground.'},
-  butterfly:{photo:45,upper:60,lower:75,note:'Add fine scales to the wing gradients and articulate the rod-like legs.'},
+  butterfly:{photo:81,upper:89,lower:85,note:'Distinct dorsal and ventral markings. Refine the smooth thorax and blunt feet.'},
   shrub:{photo:61,upper:61,lower:61,note:'Break up the parallel surface lines across the broad blades.'},
   forest:{photo:58,upper:61,lower:58,note:'Taper the pole-like trunk and vary the symmetric lower forks.'},
   vine:{photo:64,upper:64,lower:68,note:'Vary leaf spacing and the predictable alternating bends of the stem.'},
@@ -20,7 +20,7 @@ export const reviews={
   epiphyte:{photo:68,upper:74,lower:72,note:'Smooth the angular red center and pointed green blade outlines.'},
   moss:{photo:75,upper:88,lower:90,note:'Leaning capsules and lighter shoots resolve the dark gaps. Vary the repeating fan shapes in close-ups.'},
   shelf:{photo:48,upper:68,lower:68,note:'Round the faceted rim and give the underside its own texture instead of repeating the cap bands.'},
-  litter:{photo:40,upper:48,lower:49,note:'Curl and tear the flat oval leaves and vary their tone and vein relief.'},
+  litter:{photo:78,upper:86,lower:82,note:'Twig forks and torn leaves read well. Vary fold depth and layering further.'},
   fallen:{photo:52,upper:57,lower:62,note:'Vary leaflet curl and aging along the arch to break up the flat brown silhouette.'},
   fish:{photo:80,upper:91,lower:88,note:'The eyes and gills now follow the flank. Soften the V-shaped mouth and make the amber fins more translucent.'},
   bat:{photo:79,upper:92,lower:88,note:'The trailing feet and tail web now connect. Thin the dark membranes and correct the fur pinch on the crown.'},
@@ -44,7 +44,7 @@ export const reviews={
   wreck:{photo:67,upper:76,lower:77,note:'Exposed ribs read well. Carry damage and wear across the clean underside panels.'},
   cargo:{photo:62,upper:68,lower:68,note:'Break up the smooth wood and ruler-straight board edges under the straps.'},
   bridge:{photo:70,upper:78,lower:78,note:'The sag and ropes read well. Vary plank spacing and the straight underside supports.'},
-  limestone:{photo:41,upper:45,lower:50,note:'Break up triangular planes and sharpen the blurred stone grain.'},
+  limestone:{photo:80,upper:88,lower:83,note:'Slab split and pits read well. Vary the looping hairline fractures and add depth to cavities.'},
   stalactite:{photo:43,upper:46,lower:52,note:'Soften the planar taper and add layered mineral deposits.'},
   chair:{photo:53,upper:66,lower:66,note:'Round the faceted seat rim and bring out the weave.'},
   toolbox:{photo:79,upper:91,lower:91,note:'Credible lid ribs and clasp. Refine the soft enamel mottling and vary wear on the pair.'},
@@ -58,10 +58,10 @@ export const reviews={
   throttle:{photo:83,upper:94,lower:91,note:'The grips, lever positions and tracks now match the cockpit. Add deeper slots and localized wear.'},
   engine:{photo:62,upper:74,lower:74,note:'The cylinder fins read well. Smooth the hard facets on the rear cone and cowling.'},
   wing:{photo:57,upper:70,lower:67,note:'Shape the blunt end and vary the regular seams on the smooth wing skin.'},
-  beachRock:{photo:39,upper:43,lower:48,note:'Soften the triangular silhouette and correct smeared stone grain.'},
+  beachRock:{photo:82,upper:89,lower:84,note:'Rounded water-worn profile. Reduce the cloudy pigment on polished faces.'},
   pebble:{photo:88,upper:91,lower:89,note:'The flattened grain and vein work well. Check the smaller texture pinch underneath.'},
   boulder:{photo:58,upper:55,lower:61,note:'Reduce texture pinching at the crown and sharpen the lower moss patches.'},
-  outcrop:{photo:42,upper:44,lower:43,note:'Vary the repeated rounded flutes and correct radial texture stretching.'},
+  outcrop:{photo:79,upper:86,lower:82,note:'Basal spikes resolved and pitting reads at scale. Sharpen the rounded crests and deepen the joints.'},
   pendant:{photo:75,upper:87,lower:85,note:'The cap is closed. Soften the angular ceiling rim and texture distortion on the flutes.'},
   cenoteRoots:{photo:60,upper:67,lower:73,note:'Blend the cut root tops into their support and reduce pinching on the stones.'},
   looseRock:{photo:74,upper:89,lower:90,note:'The seam and smearing are gone. Deepen the pits and chip the smoother edges.'},

@@ -4,6 +4,7 @@ import {applyTexture} from '../procedural.js'
 
 // Fixed specimen seeds, independent of planting order and forest density.
 const specimens=[
+  ['east-litter',7.23,.32,0,'litter',{seed:371,radius:.35,count:19}],
   ['east-runners',6.56,.54,1.74,'groundRoot',{seed:137,length:1.04,arch:.065,forks:5}],
   ['east-cushion',6.79,.61,0,'moss',{seed:617,radius:.19,pads:7}],
   ['east-bloom',6.18,1.30,1.38,'heliconia',{seed:217,length:0.55,count:7,blooms:5}],
@@ -18,7 +19,7 @@ export function catalogPlants(detail,trails){
     const plant=createModel(id,options)
     plant.name=name
     plant.position.copy(trail.ground(x,z))
-    if(id==='groundRoot'||id==='moss'){
+    if(id==='groundRoot'||id==='moss'||id==='litter'){
       // Drape the contact surface over the same bank samples used by the trail.
       for(const {geometry} of plant.children){
         const p=geometry.attributes.position
@@ -31,7 +32,7 @@ export function catalogPlants(detail,trails){
         geometry.computeVertexNormals()
         geometry.computeBoundingSphere()
       }
-      plant.position.y-=.006
+      plant.position.y-=id==='litter'?.001:.006
     }else plant.position.y-=.015
     plant.rotation.y=yaw
     trail.stamp(x,z,0.16,0.15,yaw,0.76)

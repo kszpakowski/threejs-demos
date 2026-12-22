@@ -1,3 +1,4 @@
+import {detailMaterial} from '@jungle/three-assets/detailMaps'
 import {beachRock,pebble} from '@jungle/three-assets/stone'
 import {grid,pendant} from '@jungle/three-assets/cenoteGrid'
 import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
@@ -224,11 +225,11 @@ export function cenote(actions,edge,limestone){
     const [x,z]=bankPoint(),r=.009+.056*rand()**3
     return [x,beach(x,z),z,r,r*(.5+.45*rand()),r*1.27,rand()<.36?0x918572:0xfffbef]
   })
-  const stone=beachRock()
+  const stone=beachRock(.26,true),shoreStone=detailMaterial('limestone',{vertexColors:true})
   scatter(stone,85,()=>{
     const [x,z]=bankPoint(),r=.043+.27*rand()**4
     return [x,beach(x,z)-.13*r,z,r,r*.75,r*1.36,rand()<.38?0x879353:0xbdb9a2]
-  }).material.map=limestone
+  }).material=shoreStone
   // Keep the original roof scatter independent of the beach.
   seed=1073599108
   const rocks=rootBoulders(limestone)
@@ -303,7 +304,7 @@ export function cenote(actions,edge,limestone){
   scatter(stone,140,()=>{
     const a=1.98+rand()*3.84,r=7.95+rand()*.45,s=.16+.72*rand()**3
     return [sin(a)*r,rand()*.64-.21,cos(a)*r,s,s*.66,s*1.3,0x848765]
-  }).material.map=limestone
+  }).material=shoreStone
   const litter=scatter(leaf,115,()=>{
     const a=rand()*tau,r=2+5.25*rand(),s=.021+.059*rand()
     return [sin(a)*r,.006,cos(a)*r,s,.009,s*.76,rand()<.4?0xdb8a28:0xbbaf45]

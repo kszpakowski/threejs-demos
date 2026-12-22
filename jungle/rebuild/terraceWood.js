@@ -10,7 +10,7 @@ import { terraceGround } from './terraceBanks.js'
 // inferred inside the canopy. The fallen trunk spans just over six metres.
 export function terraceWood(group){
   const rocks=limestone(group,17)
-  rocks(0xac7939,9.82,6.41,-14.86,0.55,0.77,0.61,0.32,-0.51,-0.56)
+  rocks(0xac7939,9.82,6.48,-14.86,0.55,0.77,0.61,0.32,-0.51,-0.56)
   rocks(0x645844,9.91,6.09,-14.87,0.38,0.37,0.31)
   rocks(0x71624a,9.46,6.12,-15.47,0.29,0.35,0.32)
   const stone=rocks.finish()
