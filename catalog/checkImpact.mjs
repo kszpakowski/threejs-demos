@@ -1,3 +1,4 @@
+import {airframe} from '../jungle/rebuild/wreckLayout.js'
 import assert from 'node:assert/strict'
 import {mkdirSync,writeFileSync,mkdtempSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -30,6 +31,12 @@ try{
   // Optional close inspection in the isolated Vite tab only. Restore the
   // shared shot array before moving on to another camera or action.
   const lenses={
+    'view-8':[[4.755,6.064,-.649],[4.835,5.753,-.511],41],
+    'view-7':[[10.89,7.19,-2.61],[11.54,7,-2.44],41],
+    'view-5':[[6.47,5.84,.045],[6.32,5.75,.87],48],
+    'view-6':[[7.82,6.51,.94],[7.07,5.28,1.02],53],
+    'station-c':[world(1.59,1.93,1.56).toArray(),world(1.22,1.91,.12).toArray(),51],
+    'wreck-c':[airframe(.43,.16,-1.32).toArray(),airframe(.59,-.04,-2).toArray(),49],
     'terraces-b':process.env.IMPACT_TREE?[[7.99,8.85,-13.75],[10.28,8.33,-16.52],61]:[[8.1,7.44,-13.68],[9.85,6.56,-14.86],51],
     'view-2':[[-3.4,1.56,-.52],[-3.62,2.46,-3.22],52],
     'station-a':[[23,11.98,6.04],[24.93,10.96,8.48],48],

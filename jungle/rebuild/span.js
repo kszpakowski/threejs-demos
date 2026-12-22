@@ -62,8 +62,8 @@ export function crossing(scene) {
 function silk(scene){
   const {lines,drops}=webLayout()
   const beads=batch(scene,new T.SphereGeometry(1,6,4),null)
-  for(const p of drops)beads(dewColor,...p,...dewRadii)
-  const thread=new T.LineBasicMaterial({color:0xd9dfd6,transparent:true,opacity:0.115,depthWrite:false})
+  for(const {point:p,scale} of drops)beads(dewColor,p.x,p.y-.0015*scale,p.z,...dewRadii.map(r=>r*scale))
+  const thread=new T.LineBasicMaterial({color:0xd9dfd6,transparent:true,opacity:0.19,depthWrite:false})
   scene.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(lines),thread))
   beads.finish().material.emissive.setHex(0x768585)
 }

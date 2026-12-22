@@ -4,11 +4,29 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 const {sin,cos,PI}=Math
 const byte=x=>Math.round(T.MathUtils.clamp(x,0,255))
 
+function outline(fore){
+  // Perimeter landmarks in half-span units, from the leading edge
+  // through the apex to the tornus. Both lobes overlap at the discal cell.
+  const border=fore?
+    [[.014,-.062],[.22,-.218],[.45,-.293],[.72,-.285],[.92,-.227],[.976,-.192],
+     [.987,-.137],[.96,-.084],[.908,-.04],[.795,.086],[.66,.217],[.43,.252],[.14,.135]]:
+    [[.52,.045],[.69,.145],[.617,.28],[.48,.44],[.335,.584],
+     [.211,.631],[.088,.613],[.032,.489],[.023,.24]]
+  return new T.CatmullRomCurve3(border.map(([x,z])=>new T.Vector3(x,0,z)))
+}
+
 // Each atlas quadrant describes one surface of a forewing or hindwing.
 // U follows the border, V follows the veins from the thorax.
 export function wingMaterial(color,spots=.47,phase=0){
   const n=512,rgba=new Uint8Array(4*n*n),normal=rgba.slice(),orm=rgba.slice()
   const tint=new T.Color(color).convertLinearToSRGB()
+  // Place the eye rings in wing space so the converging veins do not
+  // stretch them. Sample the same outline used by the radial mesh.
+  const borders=[true,false].map(fore=>outline(fore).getSpacedPoints(248))
+  const eyes=[
+    [[.84,-.139,.04],[.7,-.064,.057],[.526,-.035,.086]],
+    [[.465,.258,.081],[.347,.36,.052],[.258,.438,.046],[.167,.497,.037]]
+  ]
   let seed=217
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
     const u=((i%256)-4)/248,v=((j%256)-4)/248
@@ -17,10 +35,10 @@ export function wingMaterial(color,spots=.47,phase=0){
     const rib=u*(fore?9:8)+.22*sin(v*5+u*7)+.09*sin(phase+u*33)
     const line=Math.exp(-18*Math.abs(sin(PI*rib)))
     const scales=sin(283*v+sin(u*82)+grain*3)*.32+grain
-    const edge=.8+.054*sin(7*u+phase)+.017*cos(53*u)+.014*grain
-    const light=(.51+.54*sin(PI*v)+.1*scales)*(1-.42*line)
+    const edge=(fore?.874+.088*cos(u*6)+.035*sin(15*u):.924+.035*sin(u*7))+.022*cos(53*u)+.049*grain
+    const light=(.38+.62*sin(PI*v)+.17*scales)*(1-.42*line)
     let r=255*tint.r*light+43*light,g=255*tint.g*light,b=255*tint.b*light
-    if(ventral||v>edge||u<.034||u>.97){
+    if(ventral||v>edge||u<.009||u>.992){
       const band=ventral?cos(29*v+sin(u*13)+2*u):0
       const value=ventral?100+28*band+23*grain:39+18*grain
       r=value+13
@@ -29,13 +47,15 @@ export function wingMaterial(color,spots=.47,phase=0){
       if(ventral){
         const stripe=Math.abs(v-.48-.042*sin(16*u))
         if(stripe<.021||Math.abs(v-.89)<.012){r=225;g=183;b=134}
-        for(const t of fore?[.22,.53,.76]:[.16,.39,.61,.83]){
-          const d=Math.hypot((u-t)*1.14,v-.692-.05*sin(11*t)) / ((.084+.023*cos(t*17))*(.8+.45*spots))
+        const point=borders[Number(!fore)][Math.max(0,Math.min(248,(i%256)-4))]
+        const x=point.x*v,z=point.z*v+(1-v)*(fore?-.047:.023)
+        for(const [cx,cz,radius] of eyes[Number(!fore)]){
+          const d=Math.hypot(x-cx,z-cz)/(radius*(.8+.45*spots))
           if(d<1.17){
             ;[r,g,b]=d>1.05?[227,210,171]:d>.85?[42,23,15]:d>.67?[207,143,54]:d>.18?[24,17,26]:[185,221,233]
           }
         }
-      }else if(Math.hypot(Math.sin(PI*(rib+.48))*.11,v-.91+.024*sin(u*19))<(.009+spots*.045)*(.81+.39*sin(28*u+phase))){
+      }else if(Math.hypot(Math.sin(PI*(rib+.48))*.11,v-.91+.024*sin(u*19))<(.006+spots*.028)*(.81+.39*sin(28*u+phase))){
         r=255;g=231;b=192
       }
     }
@@ -61,14 +81,15 @@ export function wingMaterial(color,spots=.47,phase=0){
 export function wing(scallop=1,spots=.47,phase=0){
   const points=[],uv=[],faces=[]
   for(const back of [false,true])for(const fore of [true,false]){
-    const center=fore?-.62:.63
+    const curve=outline(fore)
     const bands=[0,.17,.37,.58,.76,.9,1]
     for(let i=0;i<=36;i++){
-      const t=i/36,angle=center+(t-.5)*(fore?1.49:1.28)
-      const span=(fore?1:.76)*(.47+.53*sin(PI*t)**.46)
+      const t=i/36,edge=curve.getPointAt(t)
+      const ripple=1+.012*scallop*cos(18*PI*t+phase)*Math.min(1,t*3)*(fore&&t<.49?.13:1)
       for(const [j,r] of bands.entries()){
-        const length=r*span*(1+.019*scallop*cos(16*PI*t+phase))
-        points.push(length*cos(angle),.112*r*r+(fore?.035:-.035)*r+.013*r*sin(9*t)+(back?-.001:0),length*sin(angle))
+        const x=r*edge.x*ripple
+        const z=r*edge.z*ripple+(1-r)*(fore?-.047:.023)
+        points.push(x,.053*x*x+(fore?.019:-.019)*r+.009*r*sin(9*t)+(back?-.001:0),z)
         uv.push(((fore?0:256)+4+248*t)/512,((back?256:0)+4+248*r)/512)
         if(i&&j){
           const k=points.length/3-1
@@ -118,6 +139,6 @@ export function thorax(){
     if(z>0)color.multiplyScalar(.78+.36*cos(123*z))
     colors.setXYZ(i,color.r,color.g,color.b)
   }
-  return g.setAttribute('color',colors)
+  return g.setAttribute('color',colors).scale(.52,.63,.54)
 }
 

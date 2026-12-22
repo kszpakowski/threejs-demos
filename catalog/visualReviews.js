@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.11.0'
+export const reviewVersion='0.12.0'
 export const reviews={
   palm:{photo:75,upper:81,lower:81,note:'Drooping leaflets and a shaggy crown read well. Taper the blunt trunk base into roots.'},
   fern:{photo:72,upper:77,lower:77,note:'Vary the repeated rounded leaflet pairs along the arching fronds.'},
@@ -11,7 +11,7 @@ export const reviews={
   nest:{photo:68,upper:76,lower:73,note:'Break up the uniform lime color and soften the angular leaf ridges.'},
   heliconia:{photo:65,upper:77,lower:76,note:'Vary the stem curve and spacing of the repeating red bracts.'},
   trunk:{photo:57,upper:68,lower:72,note:'Reduce stretched bark streaks and blend the pointed buttress ends into the ground.'},
-  butterfly:{photo:81,upper:89,lower:85,note:'Distinct dorsal and ventral markings. Refine the smooth thorax and blunt feet.'},
+  butterfly:{photo:86,upper:89,lower:88,note:'Open taper, folded overlap and eyespot order match the photos. Thin the ventral bands and soften the jointed legs.'},
   shrub:{photo:61,upper:61,lower:61,note:'Break up the parallel surface lines across the broad blades.'},
   forest:{photo:58,upper:61,lower:58,note:'Taper the pole-like trunk and vary the symmetric lower forks.'},
   vine:{photo:64,upper:64,lower:68,note:'Vary leaf spacing and the predictable alternating bends of the stem.'},
@@ -19,9 +19,9 @@ export const reviews={
   groundRoot:{photo:77,upper:89,lower:90,note:'The grounded base and fine forks read well. Vary the taper of the remaining sharp feeder tips.'},
   epiphyte:{photo:68,upper:74,lower:72,note:'Smooth the angular red center and pointed green blade outlines.'},
   moss:{photo:75,upper:88,lower:90,note:'Leaning capsules and lighter shoots resolve the dark gaps. Vary the repeating fan shapes in close-ups.'},
-  shelf:{photo:48,upper:68,lower:68,note:'Round the faceted rim and give the underside its own texture instead of repeating the cap bands.'},
+  shelf:{photo:80,upper:81,lower:84,note:'Closed backs and pale pores read well on bark. Stretched texture near rear seams.'},
   litter:{photo:78,upper:86,lower:82,note:'Twig forks and torn leaves read well. Vary fold depth and layering further.'},
-  fallen:{photo:52,upper:57,lower:62,note:'Vary leaflet curl and aging along the arch to break up the flat brown silhouette.'},
+  fallen:{photo:83,upper:83,lower:85,note:'Torn ends, curled blades and continuous taper hold overhead. Spacing still regular.'},
   fish:{photo:80,upper:91,lower:88,note:'The eyes and gills now follow the flank. Soften the V-shaped mouth and make the amber fins more translucent.'},
   bat:{photo:79,upper:92,lower:88,note:'The trailing feet and tail web now connect. Thin the dark membranes and correct the fur pinch on the crown.'},
   station:{photo:71,upper:76,lower:78,note:'The porch and mast read well. Concentrate wear around roof edges and siding joints.'},
@@ -49,11 +49,11 @@ export const reviews={
   chair:{photo:53,upper:66,lower:66,note:'Round the faceted seat rim and bring out the weave.'},
   toolbox:{photo:79,upper:91,lower:91,note:'Credible lid ribs and clasp. Refine the soft enamel mottling and vary wear on the pair.'},
   chart:{photo:74,upper:79,lower:80,note:'The river and stains read well. Thin and roughen the perfectly straight paper edges.'},
-  coil:{photo:64,upper:66,lower:67,note:'Smooth the cable kinks and detail the top binding.'},
+  coil:{photo:87,upper:87,lower:87,note:'Loose tails and ribbed plugs frame a dense hanging bundle. Inner loops merge at distance.'},
   steps:{photo:81,upper:84,lower:83,note:'Sleeper and soil contacts read in both views. Tone down the mottling and weather the timber faces.'},
-  web:{photo:61,upper:58,lower:66,note:'Break up the evenly spaced angular rings while retaining thread sag.'},
+  web:{photo:82,upper:85,lower:84,note:'Bowed capture threads and uneven dew glint in Jungle. Soften the angular outer frame and improve light transmission in droplets.'},
   pilotSeat:{photo:60,upper:64,lower:69,note:'Check the rear-facing buckles from the seated side and soften the rigid harness bends.'},
-  yoke:{photo:46,upper:51,lower:56,note:'Round the angular wheel and detail the plain center disc.'},
+  yoke:{photo:84,upper:85,lower:85,note:'Rounded grips, separated spokes and hub depth hold from behind. Finish still uniform.'},
   panel:{photo:70,upper:77,lower:81,note:'The gauge faces hold up close. Soften angular green fragments and detail the blank rear shell.'},
   throttle:{photo:83,upper:94,lower:91,note:'The grips, lever positions and tracks now match the cockpit. Add deeper slots and localized wear.'},
   engine:{photo:62,upper:74,lower:74,note:'The cylinder fins read well. Smooth the hard facets on the rear cone and cowling.'},

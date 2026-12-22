@@ -3,7 +3,9 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {textureSurface} from '../surfaces.js'
 import {batch} from '../instances.js'
 import {applyTexture} from '../procedural.js'
-import {palmFrond} from './botany.js'
+import {createModel} from '@jungle/three-assets'
+import {bracket} from '@jungle/three-assets/understory'
+import {maps} from '@jungle/three-assets/maps'
 import {pathZ} from './layout.js'
 
 // Seat raised, fluted buttresses on the terrain, tracing smaller forks
@@ -78,17 +80,22 @@ export function trailDetails(scene,trails,hosts,fern,leaf){
     root(path,0.186,stamp,side)
   }
   understory(scene,selected,fern,leaf)
-  const dead=[]
   for(const [side,{ground,stamp}] of trails){
-    const g=palmFrond(),p=g.attributes.position
-    for(let i=0;i<p.count;i++){
-      const t=p.getZ(i),w=p.getX(i)
-      const q=ground(side*(6.37+1.46*t+w*0.25),side*(0.91+0.29*t-w*1.7))
-      const curl=p.getY(i)-(0.87*t-1.16*t*t)
-      p.setXYZ(i,q.x,q.y+0.042+0.19*curl+0.024*Math.sin(t*9),q.z)
+    const frond=createModel('fallen',{length:1.46,seed:side>0?42:116})
+    for(const part of frond.children){
+      part.updateMatrix()
+      const g=part.geometry.applyMatrix4(part.matrix),p=g.attributes.position
+      for(let i=0;i<p.count;i++){
+        const t=p.getZ(i)/1.46,w=p.getX(i)
+        const q=ground(side*(6.37+1.46*t+w*.16),side*(.91+.29*t-w))
+        p.setXYZ(i,q.x,q.y+.005+p.getY(i),q.z)
+      }
+      g.computeVertexNormals()
+      g.computeBoundingSphere()
+      const m=part.material
+      applyTexture(m,'dryFan','diffuseColor.rgb*=.55+.58*texture(noiseVolume,worldPoint*1.57).r;')
+      scene.add(new T.Mesh(g,m))
     }
-    g.computeVertexNormals()
-    dead.push(g)
     const stick=[]
     for(let j=0;j<=10;j++){
       const q=ground(side*(7.21+j*0.108),-side*(0.67+0.055*j+0.05*Math.sin(j)))
@@ -98,11 +105,6 @@ export function trailDetails(scene,trails,hosts,fern,leaf){
     root(stick,0.038,stamp,2)
     root([stick[4],stick[5].clone().add(new T.Vector3(0,0.053,side*0.14)),ground(side*8,-side*0.74)],0.019,stamp,1)
   }
-  const dry=new T.MeshStandardMaterial({color:0x9b713f,side:T.DoubleSide})
-  applyTexture(dry,'dryFan',`
-    diffuseColor.rgb*=0.38+texture(noiseVolume,worldPoint*1.57).r;
-  `)
-  scene.add(new T.Mesh(mergeGeometries(dead),dry))
   const material=new T.MeshStandardMaterial({color:0x665339})
   textureSurface(material,'bark')
   scene.add(new T.Mesh(mergeGeometries(roots),material))
@@ -110,14 +112,7 @@ export function trailDetails(scene,trails,hosts,fern,leaf){
 
 // Tiers of thin fruiting bodies and small epiphytes share trunk coordinates.
 function understory(scene,hosts,fern,leaf){
-  const fan=new T.SphereGeometry(1,21,10,Math.PI*0.03,Math.PI*0.94)
-  const p=fan.attributes.position
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),z=p.getZ(i)
-    p.setY(i,0.17*p.getY(i)-0.12*z+0.04*Math.sin(x*9))
-  }
-  fan.computeVertexNormals()
-  const cap=batch(scene,fan,null,true)
+  const cap=batch(scene,bracket(1,1,.61,24),null,true)
   hosts.forEach(({x,z,r,trunk,offset},i)=>{
     const yaw=Math.atan2(-Math.sign(x),-Math.sign(offset)*0.68)
     if(i%3!==1){
@@ -136,9 +131,9 @@ function understory(scene,hosts,fern,leaf){
       cap(0xb27b43,o.x+r*0.44*Math.sin(a),o.y,o.z+r*0.44*Math.cos(a),s,s,s*1.29,0.11*Math.sin(j),a,0.14*Math.cos(j))
     }
   })
-  applyTexture(cap.finish().material,'shelf',`
-    float radius=length(localPoint.xz)+0.04*texture(noiseVolume,worldPoint*6.).r;
-    diffuseColor.rgb*=0.82+0.19*sin(radius*37.);
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.75,0.58,0.34),smoothstep(0.94,1.,radius));
+  const material=cap.finish().material
+  Object.assign(material,maps('shelf'))
+  applyTexture(material,'shelf',`
+    diffuseColor.rgb=mix(vec3(.79,.67,.46),diffuseColor.rgb,smoothstep(.53,.61,meshUV.y));
   `)
 }

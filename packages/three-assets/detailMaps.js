@@ -69,6 +69,13 @@ function bake(kind){
         rough-=104*wet+24*ridge
         relief+=.093*ridge
       }
+    }else if(kind==='rubber'||kind==='silk'){
+      const fiber=kind==='silk'
+      const strand=Math.cos(tau*(v*5+u*3)+.26*grit)
+      light=(fiber?214:196)+18*strand+24*grit
+      blue=fiber?4:9
+      relief=.083*strand+.1*grit
+      rough=(fiber?89:139)+23*grit+13*strand
     }else if(kind==='soil'){
       const clod=noise.noise(13*u,8*v,9)+.45*noise.noise(56*u,33*v,11)
       const gravel=T.MathUtils.smoothstep(clod+grit*.24,.31,.63)

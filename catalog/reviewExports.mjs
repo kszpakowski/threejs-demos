@@ -29,6 +29,13 @@ try{
       images?.forEach((url,i)=>save(id+'-'+'ABC'[i],url))
       if(index%5===4||index===ids.length-1)
         save((shapes?'shape-':'sheet-')+Math.floor(index/5),await page.evaluate(async ()=>(await import('/catalog/reviewExports.js')).contactSheet()))
+      if(!shapes&&id==='butterfly'){
+        save('butterfly-folded',await page.evaluate(async ()=>{
+          const review=await import('/catalog/reviewExports.js')
+          await review.load('butterfly',{angle:78})
+          return review.frame(Math.PI/2,.08,2.38)
+        }))
+      }
       console.log(id)
     }
   }

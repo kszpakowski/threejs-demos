@@ -27,12 +27,12 @@ try{
   assert.equal(await page.locator('nav button').count(),Object.keys(models).length)
   await page.click('#quality summary')
   assert.equal(await page.locator('#breakdown div').count(),5)
-  await page.selectOption('#group','Wildlife')
+  await page.selectOption('#group','Radio equipment')
   await page.click('#work')
-  assert(await page.isHidden('[data-id=butterfly]'))
-  await page.click('[data-id=web]')
+  assert(await page.isHidden('[data-id=coil]'))
+  await page.click('[data-id=microphone]')
   assert(Number(await page.textContent('#score'))<70)
-  assert.equal(await page.textContent('#finding'),reviews.web.note)
+  assert.equal(await page.textContent('#finding'),reviews.microphone.note)
   await shot('quality')
   await page.fill('input[type=search]','fish')
   await page.selectOption('#group','Furniture')
@@ -105,10 +105,8 @@ try{
     assert.deepEqual(preset,JSON.parse(decodeURIComponent(new URL(page.url()).hash.slice(1))))
     if(models[id].category){
       assert(gltf.materials.every(m=>m.pbrMetallicRoughness),id)
-      if(!['web'].includes(id)){
-        assert(gltf.materials.some(m=>m.normalTexture && m.occlusionTexture &&
+      assert(gltf.materials.some(m=>m.normalTexture && m.occlusionTexture &&
           m.pbrMetallicRoughness.baseColorTexture && m.pbrMetallicRoughness.metallicRoughnessTexture),id)
-      }
       if(id==='station'){
         assert.equal(preset.options.equipment,2)
         assert(gltf.nodes.some(n=>n.name==='Fan'))

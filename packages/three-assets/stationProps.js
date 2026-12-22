@@ -1,3 +1,4 @@
+import {detailMaterial} from './detailMaps.js'
 import {ridge,frontPitch,dishBase} from './stationDimensions.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -78,22 +79,42 @@ export function stationProps(group,actions,rattle,materials,only,loops=12){
     batches=fixed
   }
   if(!only||only==='coil'){
-    // Loops are pinched into a folded strap under the header.
-    rod([1.22,2.34,.1],[1.22,3.44,.1],.017,black,2)
-    box(1.22,2.28,.071,.061,.17,.1,iron,.006)
-    wire([[1.22,2.25,.1],[1.22,2.35,.2],[1.22,2.45,.205],[1.22,2.45,.09]],.023,iron,0)
-    for(let j=0;j<loops;j++){
-      const points=[]
-      for(let i=0;i<=40;i++){
-        const t=i*Math.PI/20
-        points.push([1.22+(.181+rand()*.014+j*.005)*Math.sin(t)+.027*Math.sin(j+2*t),
-          2.398-(.319+j*.021)*(1-Math.cos(t))+.018*Math.sin(j),
-          .096+j*.008+.018*Math.sin(2*t+j)])
-      }
-      wire(points,.009,j%3?0x231f19:0x39332c)
+    // One cable wound around the hook. Stack four turns in depth,
+    // reversing each layer to keep the crossover inside the binding.
+    const before=seed
+    if(!only)rod([1.22,2.34,.1],[1.22,3.44,.1],.017,black,2)
+    box(1.22,2.345,.077,.074,.19,.09,iron,.006)
+    wire([[1.22,2.32,.1],[1.22,2.317,.225],[1.22,2.457,.216],[1.22,2.46,.092]],.017,iron,0)
+    const points=[]
+    for(let i=0;i<=loops*28;i++){
+      const t=i/28,a=t*2*Math.PI
+      const layer=Math.floor(t/4),row=t%4
+      const depth=layer%2?4-row:row
+      const r=.181+.018*layer+.006*Math.cos(t*2.5)
+      points.push(V(1.22+r*Math.sin(a)+.008*Math.sin(1.7*a),
+        2.116+(r+.025)*Math.cos(a)+.006*Math.sin(3*t),.116+depth*.021+.006*Math.sin(2.4*a)))
     }
-    if(!only)wire([[1.25,2.37,.14],[1.49,1.95,.16],[1.48,.84,.13],[1.57,.733,.18],[2.23,.733,.12]],.009)
-
+    points.unshift(V(1.025,1.666,.174),V(1.049,1.86,.19),V(.994,2.11,.146),V(1.062,2.26,.119))
+    points.push(V(1.384,2.29,.21),V(1.478,2.086,.204),V(1.436,1.79,.215),V(1.455,1.625,.187))
+    const cable=new T.TubeGeometry(new T.CatmullRomCurve3(points),loops*47+42,.009,7)
+    const tint=new T.Color(0x343331)
+    const colors=new T.BufferAttribute(new Float32Array(cable.attributes.position.count*3),3)
+    for(let k=0;k<colors.count;k++)colors.setXYZ(k,tint.r,tint.g,tint.b)
+    cable.setAttribute('color',colors)
+    const bundle=new T.Mesh(cable,detailMaterial('rubber',{vertexColors:true}))
+    bundle.name='Hanging cable'
+    group.add(bundle)
+    for(let i=0;i<3;i++)wire([[1.2+i*.018,2.29,.09],[1.2+i*.018,2.292,.218],
+      [1.2+i*.018,2.423,.213],[1.2+i*.018,2.42,.09]],.011,0x806340,0,14)
+    for(const point of [points[0],points.at(-1)]){
+      rod(point.toArray(),[point.x,point.y-.055,point.z],.015,black)
+      rod([point.x,point.y-.049,point.z],[point.x,point.y-.066,point.z],.012,steel)
+      for(let j=0;j<4;j++)add(new T.TorusGeometry(.015,.0021,5,12)
+        .rotateX(Math.PI/2).translate(point.x,point.y-.006-j*.007,point.z),0x554732,0)
+    }
+    // Preserve the station's independent downstream wear sequence.
+    seed=before
+    for(let i=0;i<3+42*loops+(only?0:1);i++)rand()
   }
   if(!only||only==='chest'){
     // Riveted steamer trunk with lid break, rolled seams and drop handles.

@@ -90,13 +90,37 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false){
     surface=finish.metal
   }
   function yoke(seat){
-    box(alloy,seat,-.785,-2.15,.18,.08,.2)
+    add(alloy,new RoundedBoxGeometry(.198,.078,.213,1,.012),seat,-.785,-2.15)
+    for(const x of [-.076,.076])for(const z of [-.081,.081]){
+      add(brass,new T.CylinderGeometry(.009,.009,.009,6),seat+x,-.744,-2.15+z)
+    }
     pipe(dark,.036,v(seat,-.83,-2.15),v(seat,-.12,-2.04),v(seat,.016,-2))
-    pipe(0x29251d,.021,v(seat-.155,.113,-2),v(seat-.14,-.095,-2),v(seat,-.12,-2),v(seat+.14,-.095,-2),v(seat+.155,.113,-2))
-    box(alloy,seat,.01,-2,.32,.036,.04)
-    disc(0x705238,seat,.01,-1.983,.063,.062)
-    disc(0xcdba91,seat,.01,-1.95,.049,.01)
-    for(const d of [-.15,.15])add(dark,new T.SphereGeometry(.027,10,8),seat+d,.113,-2)
+    // Open upper quadrant, three cast spokes and a bolted control boss.
+    const hub=v(seat,.014,-1.982)
+    const wheel=a=>v(seat+.194*Math.cos(a),.014+.194*Math.sin(a),-1.982)
+    const start=pi*.754,end=pi*2.246
+    const path=new T.CatmullRomCurve3(Array.from({length:25},(_,i)=>wheel(start+(end-start)*i/24)))
+    add(0x211c16,new T.TubeGeometry(path,52,.017,9))
+    for(const a of [start,end]){
+      add(dark,new T.SphereGeometry(.02,9,6),...wheel(a))
+      const sign=a===start?1:-1
+      const grip=new T.CatmullRomCurve3(Array.from({length:7},(_,i)=>wheel(a+sign*i*.127)))
+      add(0x37291b,new T.TubeGeometry(grip,12,.019,8))
+    }
+    for(const angle of [pi*.87,pi*1.5,pi*2.13]){
+      const arm=wheel(angle).sub(hub)
+      const g=new T.CylinderGeometry(.011,.019,arm.length(),8)
+      g.applyQuaternion(new T.Quaternion().setFromUnitVectors(v(0,1,0),arm.clone().normalize()))
+      add(alloy,g,...hub.clone().addScaledVector(arm,.5))
+    }
+    disc(dark,seat,.014,-1.975,.044,.064)
+    disc(alloy,seat,.014,-1.939,.039,.01)
+    disc(0x211e19,seat,.014,-1.931,.03,.008)
+    for(let i=0;i<5;i++){
+      const a=i*tau/5
+      add(brass,new T.CylinderGeometry(.003,.003,.006,6),seat+.034*Math.cos(a),.014+.034*Math.sin(a),-1.932,pi/2)
+    }
+    for(let i=0;i<4;i++)add(dark,new T.CylinderGeometry(.054+i*.008,.061+i*.008,.016,16),seat,-.687-.016*i,-2.131)
   }
   function panel(){
     for(let i=0;i<19;i++){

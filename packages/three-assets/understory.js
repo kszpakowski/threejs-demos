@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {maps} from './maps.js'
 import {variation} from './variation.js'
-import {bladeGeometry,pinnate} from './fronds.js'
+import {bladeGeometry} from './fronds.js'
 import {tube} from './organs.js'
 
 const {sin,cos,PI}=Math
@@ -161,40 +161,39 @@ export function grow(group,id,c,mesh){
       const axis=stem([vec(),vec(0,size*0.63,0),vec(size*0.31,size,0)],0.019*l,0.007*l,0xbd5030,10,'sheath')
       for(let j=0;j<15;j++)blade(axis.getPointAt(0.42+0.038*j),2.4*j,l*0.29,1.06,0.18,j,'broad',0.63,tint(j,0xee4424))
     }
-  }else if(id==='shelf'||id==='moss'){
-    const moss=id==='moss'
-    for(let i=0;i<(moss?c.pads:c.tiers);i++){
-      const size=r*(0.61+0.45*rand(i))*(moss?0.49:1)
-      const g=moss?new T.SphereGeometry(size,20,12):new T.SphereGeometry(size,32,14,0,PI)
+  }else if(id==='shelf'){
+    for(let i=0;i<c.tiers;i++){
+      const size=r*(i===0?1:i%4===0?.78:.27+.36*rand(i))
+      const g=bracket(size,c.fan,i+rand(i,2))
+      const tint=new T.Color(i%4===0?color:0xb79469)
+      const {uv}=g.attributes
+      const pigment=new T.BufferAttribute(new Float32Array(uv.count*3),3)
+      for(let j=0;j<uv.count;j++){
+        const c=tint.clone().lerp(new T.Color(0xffefd1),1-T.MathUtils.smoothstep(uv.getY(j),.53,.61))
+        pigment.setXYZ(j,c.r,c.g,c.b)
+      }
+      g.setAttribute('color',pigment)
+      const m=mesh(group,g,0xffffff,{...surface('shelf'),vertexColors:true})
+      m.position.set(i%4===0?0:.78*r*sin(i*4.4),.15*r*i,0)
+      m.rotation.set(.08*cos(i*14),.54*sin(2.4*i),.08*sin(9*i))
+    }
+  }else if(id==='moss'){
+    for(let i=0;i<c.pads;i++){
+      const size=r*(.61+.45*rand(i))*.49
+      const g=new T.SphereGeometry(size,20,12)
       const {position:p,uv}=g.attributes
-      const rim=moss?null:new T.BufferAttribute(new Float32Array(p.count*3),3)
-      const pigment=tint(i,i%3?color:0x877363)
       for(let j=0;j<p.count;j++){
         const x=p.getX(j)/size,y=p.getY(j)/size,z=p.getZ(j)/size
         const wave=sin(9*x+2*i)*cos(8*z)+0.4*cos(19*x-9*z+i)
-        if(moss){
-          // Project in XZ to keep the fine texture continuous over the pole.
-          uv.setXY(j,0.5+x*0.49,0.5+z*0.49)
-          p.setX(j,size*x*(1+.055*wave))
-          p.setZ(j,size*z*(1+.045*wave))
-          p.setY(j,size*Math.max(0,y)*(.53+.062*wave+.025*c.fuzz*sin(39*x+29*z)))
-        }
-        else{
-          const d=Math.hypot(x,z)
-          p.setXYZ(j,size*x*c.fan,size*(0.086*y+0.051*wave-0.13*z),size*z*(1+0.079*wave))
-          uv.setY(j,d**1.8)
-          const light=T.MathUtils.smoothstep(d+0.008*wave,0.948,1)
-          const shade=pigment.clone().lerp(new T.Color(0xffedc3),light)
-          rim.setXYZ(j,shade.r,shade.g,shade.b)
-        }
+        uv.setXY(j,.5+x*.49,.5+z*.49)
+        p.setX(j,size*x*(1+.055*wave))
+        p.setZ(j,size*z*(1+.045*wave))
+        p.setY(j,size*Math.max(0,y)*(.53+.062*wave+.025*c.fuzz*sin(39*x+29*z)))
       }
       g.computeVertexNormals()
-      if(rim)g.setAttribute('color',rim)
-      const m=mesh(group,g,moss?tint(i):0xffffff,{...surface(id),vertexColors:!moss})
-      m.position.copy(moss?radial(i*2.4,r*0.72*Math.sqrt(i/c.pads),0):vec(0.38*r*sin(i*2.9),0.15*r*i,0))
-      if(!moss){
-        m.rotation.set(0.12*cos(i*14),0.71*sin(2.4*i),0.096*sin(9*i))
-      }else if(c.fuzz){
+      const m=mesh(group,g,tint(i),surface(id))
+      m.position.copy(radial(i*2.4,r*.72*Math.sqrt(i/c.pads),0))
+      if(c.fuzz){
         for(let j=0;j<5;j++){
           const a=rand(i,j)*PI*2,d=size*(.08+.39*rand(i,j+14))
           const base=m.position.clone().add(radial(a,d,.22*size))
@@ -274,16 +273,50 @@ export function grow(group,id,c,mesh){
       stem([fork,fork.clone().add(radial(a-.58,r*.14,.009*r))],r*.004,r*.002,0x735033,3)
     }
   }else if(id==='fallen'){
-    const g=pinnate(true,l,0.23,0.41,rand(1)*75,1,c.wear)
-    const p=g.attributes.position
-    for(let j=0;j<p.count;j++)p.setY(j,0.25*p.getY(j)+0.026*l*c.curl*sin(p.getZ(j)*8/l))
-    for(let j=0;j<p.count;j++)p.setY(j,Math.max(-0.02*l,p.getY(j)))
-    g.computeVertexNormals()
-    mesh(group,g,color,{...surface('dry'),alphaTest:0.4})
+    // One opaque rachis, separate folded and torn pinnae on either side.
+    const axis=t=>vec(l*.021*sin(5*t),l*(.038+.016*c.curl*sin(8*t)),l*t)
+    const spine=new T.CatmullRomCurve3(Array.from({length:25},(_,j)=>axis(j/24)))
+    mesh(group,tube(spine,l*.009,l*.0014,42,6),0xc09050,surface('bark'))
+    for(let i=0;i<82;i++){
+      const t=.08+.904*(i+.79*rand(i,9))/82,side=i%2?1:-1,start=axis(t)
+      const length=l*(.1+.156*sin(PI*t)**.63)*(1-c.wear*.56*rand(i,4)**4)
+      const blade=new T.PlaneGeometry(1,1,2,7)
+      const {position:p,uv}=blade.attributes
+      const skew=.09+.51*t+.46*rand(i,5)
+      const phase=rand(i,1)*6.28
+      for(let k=0;k<p.count;k++){
+        const u=uv.getX(k)*2-1,v=uv.getY(k)
+        const bend=(.034+.126*rand(i,8))*c.curl*sin(v*6+phase)*v
+        const width=.014*l*(1-.41*v)*(.64+.46*rand(i,6))
+        const x=side*length*(v*(1-.28*t)+bend)
+        const h=length*(.19*sin(v*PI)-.29*v+bend)+width*(u*sin(6*v+phase)+.47*Math.abs(u))
+        p.setXYZ(k,start.x+x,Math.max(.001*l,start.y+h),start.z+length*v*skew+u*width)
+      }
+      blade.computeVertexNormals()
+      mesh(group,blade,tint(i,i%3?color:0xcf9546),{...surface('dry'),alphaTest:.4})
+    }
   }
   // Trailing plants keep their upper anchor, floor specimens sit on y=0.
   if(id!=='vine'&&id!=='roots'){
     const bottom=new T.Box3().setFromObject(group,true).min.y
     for(const part of group.children)part.position.y-=bottom
   }
+}
+
+// A cut cap rooted along the back edge. UV rows traverse the pore
+// surface, cream lip and banded upper skin in one continuous strip.
+export function bracket(size,fan,phase,segments=40){
+  const g=new T.SphereGeometry(1,segments+14,16)
+  const {position:p,uv}=g.attributes
+  for(let j=0;j<p.count;j++){
+    const x=p.getX(j),z=p.getZ(j),y=p.getY(j),d=Math.hypot(x,z)
+    const wave=sin(10*x+phase)*cos(7*z)+.48*cos(21*x-11*z+phase)
+    const r=1+.057*wave+.044*sin(phase+3*x)
+    // Compress the buried back into a rounded, closed attachment pad.
+    const depth=z<0?.16*z:z
+    p.setXYZ(j,size*x*r*fan,size*(.094*y+.041*wave*d-.13*z),size*(depth*r+.14*d-.12))
+    uv.setY(j,z<0?.27+.07*y:y<0?.46*d:1-.46*d)
+  }
+  g.computeVertexNormals()
+  return g
 }

@@ -20,10 +20,15 @@ function blade(kind,u,t,windows){
     return [light,light*(.95+.13*rot),light*.83,!holes,.21*vein+.09*grain+.14*rot]
   }
   if(kind==='shelf'){
-    const band=sin(59*t+wave*0.33+sin(7*u)*0.45+0.33*sin(69*u))
-    const rim=clamp(40*(t-0.936+0.009*wave))
-    const c=0.56+0.22*band+0.08*grain+0.11*sin(t*16)
-    return [c+rim,c+1.23*rim,c+1.61*rim,true,0.28*band+grain*0.09]
+    if(t<.51){
+      const pore=bell(2.1*sin(213*u))*bell(2.1*sin(313*t+sin(213*u)))
+      return [.91-.33*pore,.88-.32*pore,.81-.31*pore,true,-.32*pore+.06*grain]
+    }
+    const d=(1-t)/.46
+    const band=sin(48*d+sin(19*d+3*u)+wave*.47+sin(7*u)*.43+.33*sin(69*u))
+    const rim=clamp(29*(d-.917+.009*wave))
+    const c=.6+.19*band+.11*grain+.21*sin(d*16)
+    return [c+rim,c+1.6*rim,c+2.6*rim,true,.17*band+grain*.1]
   }
   if(kind==='tuft'){
     const n=(u+1)*3+.36*t*sin(7*u+2*t)

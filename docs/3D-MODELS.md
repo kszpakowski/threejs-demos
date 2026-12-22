@@ -113,7 +113,7 @@ The catalog contains 65 models. These 18 additions already had geometry in `/jun
 
 The earlier preview replaced scene finishes with flat colors. [Portable materials](../packages/three-assets/jungleFinishes.js) translate surface IDs into UVs. The [shared weathering generator](../packages/three-assets/weathering.js) provides color and relief for the door, metalwork, trunk and plinth. The [texture preparation script](../catalog/bakeJungle.mjs) crops the survey map from 05A and downsamples the existing [source materials](../jungle/rebuild/assets/prompts.md). Run `node catalog/bakeJungle.mjs` after changing those sources. Bark comes from `bakeDetail.mjs`.
 
-Color uses sRGB. Height differences between neighboring pixels produce a linear tangent-space normal map with positive Y. The ORM map stores estimated occlusion, roughness and metalness. These maps approximate the scene materials. Directional lighting, moisture changes, water reflections and shader animations remain in Jungle. The web uses constant material properties. The [detail maps](../packages/three-assets/detailMaps.js) add procedural PBR surfaces to fish, bats, pebbles and pendants.
+Color uses sRGB. Height differences between neighboring pixels produce a linear tangent-space normal map with positive Y. The ORM map stores estimated occlusion, roughness and metalness. These maps approximate the scene materials. Directional lighting, moisture changes, water reflections and shader animations remain in Jungle. The web shares a strand layout between Jungle lines and export cylinders. Silk and droplets use procedural PBR detail maps in the GLB. The [detail maps](../packages/three-assets/detailMaps.js) add procedural PBR surfaces to fish, bats, pebbles and pendants.
 
 ### Remaining scene-specific work
 
@@ -123,7 +123,7 @@ Color uses sRGB. Height differences between neighboring pixels produce a linear 
 
 ## 8. Export quality
 
-For project quality work, start with [improve-model-quality](../.agents/skills/improve-model-quality/SKILL.md) and [audit-model-quality](../.agents/skills/audit-model-quality/SKILL.md). The [0.11 review](ASSET-REVIEW-0.11.md) follows [0.10](ASSET-REVIEW-0.10.md) and [0.9](ASSET-REVIEW-0.9.md) and records the current batch, per-round votes, photo sources and Jungle checks. Recompute the ranking before selecting another batch.
+For project quality work, start with [improve-model-quality](../.agents/skills/improve-model-quality/SKILL.md) and [audit-model-quality](../.agents/skills/audit-model-quality/SKILL.md). The [0.12 review](ASSET-REVIEW-0.12.md) follows [0.11](ASSET-REVIEW-0.11.md), [0.10](ASSET-REVIEW-0.10.md) and [0.9](ASSET-REVIEW-0.9.md) and records the current batch, per-round votes, photo sources and Jungle checks. Recompute the ranking before selecting another batch.
 
 Choose a collection in **All groups**. Search matches model names, group names and scientific names. **Needs work** lists models with a combined score below 70, photorealism or visual quality below 60, or a pending review. Within each group pending reviews come first, followed by the lowest scores. Card ratings always use the default preset.
 
