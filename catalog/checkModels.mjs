@@ -1,3 +1,4 @@
+import {shoreline,shoreHeight,bankShelf,highlandRidge} from '@jungle/three-assets/riverTerrain'
 import {windscreen} from '../packages/three-assets/wreckInstruments.js'
 import {wingPoint} from '../packages/three-assets/wreckWing.js'
 import {pinnate} from '@jungle/three-assets/fronds'
@@ -12,11 +13,11 @@ const budgets={
   shutter:1550,dishLead:1450,mastConduit:8600,roomWiring:7300,tapeReel:5200,windowPatch:18100,
   fuselage:201000,windscreen:1250,propeller:5700,flightGauge:5300,beacon:1900,
   supportTree:16500,accessLimb:2100,wingLiana:900,wingTuft:220,ravineSpill:50000,
-  bankTrail:9300,riverBend:15400,forestSlope:3000,highlandRidge:3050,clearing:13000,
+  bankTrail:37000,riverBend:49000,forestSlope:56000,highlandRidge:80500,clearing:13000,
   poolSurface:53000,poolLitter:9300,cascadeSheet:19000,cascadeBed:11400,
   gorgeBlock:550,cascadeBoulder:3000,terraceBank:32100,terraceBasin:35000,terraceSpill:1100,
   travertine:28200,terraceCobble:100,ironStone:610,
-  timberRiser:210,trailGravel:3100,bankLedge:450,dryLeaf:24,trailStick:510,buttressFan:2300,
+  timberRiser:210,trailGravel:3100,bankLedge:10600,dryLeaf:24,trailStick:510,buttressFan:2300,
   landingRoot:260,groveTrunk:2300,canopyTree:3800,crownSpray:30,branchFork:270,
   forestBush:360,climber:750,barkRosette:360,rockFern:220,heartRosette:710,rockRoots:3700,caveVines:3200,
   caveVault:27300,passageShell:9000,chamberShell:29100,flowstone:37500,gravelBeach:18500,
@@ -227,6 +228,21 @@ for(const palm of [true,false]){
     if(hits===3)links++
   }
   assert.equal(links,2*(rib.length-1))
+  g.dispose()
+}
+// The installed bank scatter bisects this interval for every contact.
+for(let i=-90;i<=90;i++){
+  const x=i/10,z=shoreline(x)
+  assert(shoreHeight(x,z-1)<0&&shoreHeight(x,z+3)>0,'Unbracketed river edge')
+}
+for(const g of [bankShelf(),bankShelf(4),highlandRidge((x,z)=>Math.hypot(x+11,z+27)).ridge]){
+  const {widthSegments:w,heightSegments:h}=g.parameters
+  const p=g.attributes.position
+  for(let j=0;j<=h;j++){
+    const i=j*(w+1)
+    assert(new Vector3().fromBufferAttribute(p,i).distanceTo(
+      new Vector3().fromBufferAttribute(p,i+w))<1e-5,'Open terrain seam')
+  }
   g.dispose()
 }
 console.log('Verified default and extreme models, PBR, vertex budgets, ground contact and midrib connectivity.')

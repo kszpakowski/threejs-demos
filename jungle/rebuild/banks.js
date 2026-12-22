@@ -1,4 +1,4 @@
-import {bankTrail,timberGeometry,litterBlade} from '@jungle/three-assets/riverTerrain'
+import {bankShelf,bankTrail,timberGeometry,litterBlade} from '@jungle/three-assets/riverTerrain'
 import { layers } from './surfaceMaps.js'
 import { cutoutLeaf } from './foliage.js'
 import { aggregateMap,trailContacts } from './trailMaps.js'
@@ -67,7 +67,7 @@ export function banks(scene) {
   const fallen=batch(scene,litterBlade(),null,true)
   const {branch,finish}=rootNetwork(scene)
   const fronds=batch(scene,frondGeometry(),'leaf',true)
-  const ledges=batch(scene,new T.DodecahedronGeometry(1,1),'rock')
+  const ledges=batch(scene,bankShelf(),'rock')
   let seed=812
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
   for(const side of [-1,1]){
@@ -209,6 +209,7 @@ export function banks(scene) {
     ledges(0x535649,x,y,z,r*1.12,r*0.93,r,0.21,z,0.39)
   }
   // Overlap the sloped return with the receding ridge in the wide approach.
+  ledges(0x403f35,-10.45,.31,9.05,.91,.85,.77,.15,.47,.12)
   ledges(0x474b3f,-10.07,0.84,9.52,1.68,1.51,1.29,-0.23,1.31,0.31)
   ledges(0x494e3d,-11.63,0.56,10.36,1.87,1.14,1.68,0.24,2.4,-0.24)
   for(let i=0;i<16;i++){

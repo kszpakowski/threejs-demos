@@ -1,4 +1,13 @@
 import * as T from 'three'
+import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
+
+const field=new ImprovedNoise()
+const n=(x,z)=>field.noise(x,.37,z)
+// Bend the drainage divides with long wavelengths before cutting fine gullies.
+export function relief(x,z){
+  const u=x+.19*n(x,z),v=z+.35*n(z,x)
+  return n(u,v)+.49*n(2.4*u,2.4*v)+.19*n(6*u,6*v)+.09*n(13*u,13*v)
+}
 export const pathY = d => 5.2+Math.max(0,d-2.2)*0.32
 export const pathZ = (d,side) => side*0.095*Math.max(d-2,0)**1.55
 
@@ -55,7 +64,8 @@ export function bankTrail(side,rnd){
       const fall=0.36*shoulder*Math.exp(-d/2.5)+0.42*T.MathUtils.smoothstep(Math.abs(s),1.85,3.55)*Math.exp(-d/1.26)
       // Return the exposed west bank into the forest floor beyond the bend.
       const end=side<0?T.MathUtils.smoothstep(-s,7.36+0.21*Math.sin(d*3),9.24):0
-      p.setXYZ(j*89+i,side*(x+end*(1.46+0.21*Math.sin(j))),height-drop*0.89-fall-end*6.8,side*s+pathZ(d,side))
+      p.setXYZ(j*89+i,side*(x+end*(1.46+0.21*Math.sin(j))),height-drop*0.89-fall-end*6.8+
+        border*(1-smooth(d,13,16))*(.36*relief(s*.46,d*.48)-.22*smooth(drop,0,6)*n(s,drop)),side*s+pathZ(d,side))
     }
   }
   // Rows advance along X and columns along Z. Reverse the plane's winding
@@ -115,10 +125,16 @@ export function clearing(edge){
 }
 
 // The river bends out of sight behind a low, wooded bank.
+export function shoreline(x){
+  return 11.46+.006*x*x+2.03*Math.sin(.22*x-.46)+1.21*relief(.18*x,4)
+}
+
 export function shoreHeight(x,z){
-  const edge=10.72+0.006*x*x+0.22*Math.sin(1.7*x)+0.13*Math.cos(x*3)
-  const rise=T.MathUtils.smoothstep(z-edge,-0.65,5.6)
-  return -0.28+3.45*rise+0.26*Math.sin(x*1.23+z)*rise+0.12*Math.cos(x*3-z*2)
+  const bank=z-shoreline(x)
+  const rise=smooth(bank,-.8,4.8+1.53*n(x*.16,3))
+  const bar=Math.exp(-.6*(bank-1.6)**2)
+  return -.39+rise*(3.46+1.62*relief(x*.14,z*.19))+.42*bar+.14*n(x*1.6,z*1.6)
+    +smooth(bank,3,7)*1.75*relief(x*.06,z*.14)
 }
 
 export function riverBend(){
@@ -130,12 +146,17 @@ export function riverBend(){
 }
 
 export function approachHeight(x,z){
-  const rise=T.MathUtils.smoothstep(Math.max((Math.abs(x)-18)*1.48,z-19),0,13)
-  return underClearing(x,-1.5+rise*(10+2*Math.cos(x*0.52)+1.6*Math.sin(z*0.72+x*0.19)),z)
+  const u=Math.abs(x)-18,v=z-19
+  const divide=Math.max(u*1.48,v)+2.62*relief(x*.088,z*.081)
+  const rise=smooth(divide,-4,14)
+  const spur=relief(.091*x,.074*z)
+  const gully=Math.exp(-11*Math.abs(n(.12*x+.033*z,.094*z)+.12*spur))
+  const y=-1.5+rise*(9.6+7.82*spur+2.14*relief(x*.22,z*.22)-2.5*gully)
+  return underClearing(x,y,z)
 }
 
 export function forestSlope(side){
-  const hill=new T.PlaneGeometry(34,40,52,55).rotateX(-Math.PI/2)
+  const hill=new T.PlaneGeometry(34,40,92,98).rotateX(-Math.PI/2)
   const points=hill.attributes.position
   for(let j=0;j<points.count;j++){
     const x=points.getX(j)+side*17,z=points.getZ(j)+18
@@ -145,23 +166,91 @@ export function forestSlope(side){
   return hill
 }
 
+// Offset faults create runs of exposed limestone interrupted by gullies.
+// Both the complete section and installed inward face sample this field.
+export function ridgeRock(x,y,z){
+  const fault=relief(.128*x+.033*y,.121*z-.021*x)
+  const bedding=n(.16*x,.35*y+.094*z)
+  const wall=smooth(fault+.24*bedding,-.3,.52)
+  return wall*(1.18+.61*bedding+.27*relief(.59*x,.42*z))
+}
+
+export function ridgeSection(a,t){
+  const {cos,sin,abs,max,PI}=Math
+  const {smoothstep:s,lerp}=T.MathUtils
+  const c=cos(a),v=sin(a)
+  // Broad divides run obliquely to the hollow. Carry each summit into
+  // its own spur rather than stretching one profile around the valley.
+  const divide=relief(1.23*c+7,1.23*v)
+  const shoulder=11+10*divide+5*sin(a*3+1.3)+6*c
+  const inner=16+3*sin(2*a)+4*relief(1.6*c,1.6*v)
+  const outer=39+shoulder+6*relief(2*c,2*v)
+  const radius=lerp(outer,inner,t)
+  const x=radius*c
+  const z=radius*v
+  const saddle=.44+.13*sin(3*a)+.11*divide
+  const run=t<saddle?t/saddle:(1-t)/(1-saddle)
+  const crest=s(run,0,1.1)
+  const spur=relief(x*.066,z*.067)
+  const seam=relief(.091*x,.059*z)
+  const bench=s(seam+.27*run,-.05,.17)
+  const ravine=s(-z,16,24)*(1-s(abs(x-10),6,16))
+  const rise=(16+5*divide+4.1*sin(3*a+.26)+2.23*cos(5*a))*(1-.82*ravine)
+  const y=-2.9+rise*crest+sin(Math.PI*t)*(6.43*spur+2.6*bench)+.56*relief(.24*x,.26*z)
+  return {x,y,z,divide,spur,bench}
+}
+
 export function highlandRidge(cenoteDistance){
   function terrain(angle,t){
-    const r=19+18*t+1.6*Math.cos(5*angle)+1.2*Math.sin(11*angle+3*t)
+    const u=Math.cos(angle),v=Math.sin(angle)
+    const r=19+18*t+2.4*relief(2*u,2*v)+t*5.7*relief(3*u+7,3*v)
     const x=r*Math.cos(angle),z=r*Math.sin(angle)
-    const undulation=2.1*Math.sin(5*angle+1.2*t)+1.2*Math.sin(13*angle)+0.4*Math.cos(x*1.1+z)
-    const height=-2+T.MathUtils.smoothstep(t,0,0.91)*(16.6+undulation)
+    const undulation=7.7*relief(x*.083,z*.074)+2.86*relief(x*.21,z*.21)
+    // Fit the same divides to the installed inner approach. Reserve
+    // the outer descending face for the complete standalone landform.
+    const {divide,spur,bench}=ridgeSection(angle,1-.56*t)
+    const saddle=.62*divide+.38*relief(1.63*u,1.63*v)
+    const height=-2+smooth(t,0,.91+.19*saddle)*(15.7+.61*undulation+3.1*spur+2.6*bench+4.38*saddle)
     // Lift the terrain and its planting together over the cave and skylight.
-    const roof=11-14*T.MathUtils.smoothstep(cenoteDistance(x,z),11.5,14.5)
+    const roof=11-14*smooth(cenoteDistance(x,z),11.5,17.8)+Math.max(0,undulation*.42)
     const valley=T.MathUtils.smoothstep(-z,19,25)*(1-T.MathUtils.smoothstep(Math.abs(x-10),8,13))
     // The ravine must not lower the roof or the trees rooted on it.
-    return [x,underClearing(x,Math.max(roof,T.MathUtils.lerp(height,-3,valley)),z),z]
+    const shoulder=smooth(z,12,24)*(1-smooth(x,11,19))*smooth(t,.21,.56)
+    const exposure=shoulder*ridgeRock(x,height,z)
+    return [x,underClearing(x,Math.max(roof,T.MathUtils.lerp(height,-3,valley)+exposure),z),z]
   }
-  const ridge=new T.PlaneGeometry(1,1,176,16)
+  const ridge=new T.PlaneGeometry(1,1,224,32)
   const p=ridge.attributes.position
   for(let i=0;i<p.count;i++){
     p.setXYZ(i,...terrain((p.getX(i)+0.5)*Math.PI*2,p.getY(i)+0.5))
   }
   ridge.computeVertexNormals()
   return {ridge,terrain}
+}
+
+// A bedding joint retreats below a cantilevered cap. Keep a low resolution
+// version for the repeated riverbank instances, with the same cross-section.
+export function bankShelf(detail=1){
+  const count=detail*16,steps=5
+  const bands=[[0,-.8],[.72,-.76],[.91,-.56],[.86,-.24],[.69,-.12],
+    [.76,.01],[1.04,.12],[1.06,.43],[.96,.6],[.81,.69],[.51,.76],[0,.8]]
+  const g=new T.PlaneGeometry(1,1,count,bands.length-1)
+  const {position:p,uv}=g.attributes
+  for(let i=0;i<p.count;i++){
+    const a=(i%(count+1)%count)*Math.PI*2/count
+    const [r,h]=bands[Math.floor(i/(count+1))]
+    const c=Math.cos(a),s=Math.sin(a)
+    const radius=r/(Math.abs(c)**4+Math.abs(s)**4)**.25
+    const x=c*radius,z=s*radius
+    const seam=n(x*1.6,z*1.6)
+    const edge=1+.14*seam+.098*n(steps*x,steps*z)-.32*smooth(x+.73*z,.69,1.36)
+    const crack=Math.exp(-24*Math.abs(z+.36*x-.38+.094*seam))
+    const joint=smooth(x-.69*z+.19*seam,.25,.32)
+    const y=h+.126*seam-.12*x+.082*n(5*x,5*z)-.27*crack-.16*joint
+    const u=Math.min(.91+.15*z,x*edge+.23*h-.14*z),v=z*edge+.12*h+.15*seam-.17*joint
+    p.setXYZ(i,u,y,v)
+    uv.setXY(i,.72*u+.24*y,.72*v+.53*y)
+  }
+  g.computeVertexNormals()
+  return g
 }

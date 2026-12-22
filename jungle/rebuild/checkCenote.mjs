@@ -75,7 +75,7 @@ try{
   canopy(exterior)
   const sprays=crownSprays(exterior,batch,()=>{})
   let seed=341
-  highlands(exterior,new T.MeshBasicMaterial(),sprays,()=>{},()=>new T.Color(),
+  highlands(exterior,sprays,()=>{},()=>new T.Color(),
     ()=> (seed=seed*16807%2147483647)/2147483647)
   sprays.finish()
 }finally{

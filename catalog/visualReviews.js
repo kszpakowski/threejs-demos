@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.21.0'
+export const reviewVersion='0.22.0'
 // Unchanged defaults retain earlier reviews. See the 0.17 report for scope.
 export const pendingReviews=[]
 export const reviews={
@@ -9,10 +9,10 @@ export const reviews={
   poolLitter:{photo:70,upper:86,lower:81,note:'Wet veins and curled margins catch the light. Further vary the blade silhouettes.'},
   ravineSpill:{photo:73,upper:86,lower:86,note:'Separate plumes follow the cliff. Some thin ribbons still end abruptly on ledges.'},
   terraceBasin:{photo:74,upper:85,lower:85,note:'Both levels have supported lips. Vary the turquoise upper surface.'},
-  bankTrail:{photo:38,upper:46,lower:43,note:'The banked tread reads clearly. Blend the hanging side points into the slope and reduce vertical streaks.'},
-  riverBend:{photo:22,upper:48,lower:38,note:'Break up the rectangular channel strip with changing widths and irregular shore bends.'},
-  forestSlope:{photo:29,upper:43,lower:33,note:'Stagger the repeated wave crests and ease the abrupt transition into the foothills.'},
-  highlandRidge:{photo:34,upper:49,lower:45,note:'Vary the scalloped skyline and soften the pinched inner walls of the ridge.'},
+  bankTrail:{photo:79,upper:84,lower:78,note:'The curved tread and embedded risers hold up from below. Vary the log spacing and rear cut.'},
+  riverBend:{photo:78,upper:85,lower:77,note:'The bend and shoreline vary in width. Soften the steep exposed end and vary the dark upper bank.'},
+  forestSlope:{photo:77,upper:85,lower:78,note:'The crest sits on broader rock shoulders. Vary repeated rock facets and soften the exposed base.'},
+  highlandRidge:{photo:76,upper:85,lower:79,note:'The saddle separates unequal summits. Break up isolated rounded stones on the outer flank.'},
   clearing:{photo:44,upper:59,lower:58,note:'The shallow depression fits the station. Soften the parallel ridges and blend the perimeter into the slope.'},
   branchFork:{photo:47,upper:61,lower:65,note:'Thicken the fork junction and vary the straight prongs and blunt ends.'},
   forestBush:{photo:53,upper:69,lower:67,note:'The outer leaves separate well. Spread the compressed central stems across several heights.'},
@@ -43,7 +43,7 @@ export const reviews={
   windowPatch:{photo:51,upper:59,lower:56,note:'Stagger the parallel stalks and fill the sparse lower layer with varied growth.'},
   timberRiser:{photo:63,upper:69,lower:74,note:'The bowed riser fits the trail. Add cut grain and vary wear and burial along the steps.'},
   trailGravel:{photo:54,upper:65,lower:64,note:'The sizes vary well. Mix narrow chips and fine grit into the repeated flattened stones.'},
-  bankLedge:{photo:29,upper:48,lower:44,note:'Break up the oval outline with fractured shelves, uneven edges and an undercut lip.'},
+  bankLedge:{photo:77,upper:84,lower:78,note:'Offset beds and an undercut lip carry the crown. Add cross fractures to the softer edges.'},
   dryLeaf:{photo:58,upper:58,lower:52,note:'The blade curls clearly. Replace the repeated bands with branching veins and soften the angular folds.'},
   trailStick:{photo:50,upper:61,lower:61,note:'The fork reads well from above. Stagger the pointed tips and add snapped ends and nodes.'},
   buttressFan:{photo:42,upper:64,lower:66,note:'Broaden the radial roots into uneven vertical webs where they meet the trunk.'},

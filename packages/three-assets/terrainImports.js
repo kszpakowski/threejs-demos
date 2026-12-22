@@ -1,3 +1,7 @@
+import {landSection} from './landSections.js'
+import {foliage} from './forestImports.js'
+import {maps} from './maps.js'
+import {ferns} from './waterBanks.js'
 import {buildPool} from './stillWater.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -14,7 +18,7 @@ import {detailMaterial} from './detailMaps.js'
 const cenoteDistance=(x,z)=>Math.hypot(x+11,z+27)
 function trail(side){
   let seed=side<0?812:1191241349
-  return bankTrail(side,()=> (seed=seed*16807%2147483647)/2147483647).terrain
+  return bankTrail(side,()=> (seed=seed*16807%2147483647)/2147483647)
 }
 
 function paint(g,tint,shade){
@@ -75,10 +79,21 @@ function ironStone(){
 
 export function buildTerrainImport(local,id,{variant=0}){
   const side=variant?1:-1
+  const materials=new Map()
   function add(g,kind,opacity=1){
-    const material=detailMaterial(kind,{vertexColors:true,side:T.DoubleSide,transparent:opacity<1,
-      opacity,depthWrite:opacity===1,roughness:opacity<1?.39:.89})
+    const key=kind+opacity
+    if(materials.has(key)){
+      const mesh=new T.Mesh(g,materials.get(key))
+      mesh.name=id
+      local.add(mesh)
+      return
+    }
+    const options={vertexColors:true,side:T.DoubleSide,transparent:opacity<1,
+      opacity,depthWrite:opacity===1,roughness:opacity<1?.39:.89}
+    const atlas=kind==='sprigs'?foliage(kind):kind==='bark'?maps(kind):null
+    const material=atlas?new T.MeshStandardMaterial({...options,...atlas}):detailMaterial(kind,options)
     for(const map of [material.map,material.normalMap,material.aoMap])map.wrapT=T.RepeatWrapping
+    materials.set(key,material)
     const mesh=new T.Mesh(g,material)
     mesh.name=id
     local.add(mesh)
@@ -90,17 +105,19 @@ export function buildTerrainImport(local,id,{variant=0}){
   }
   switch(id){
     case 'bankTrail':
-      return add(paint(trail(side),0x997d60,(c,i)=>{
-        if(i<89*8)c.setHex(0x696d61)
-      }),'soil')
+    case 'riverBend':
+    case 'forestSlope':
+    case 'highlandRidge': {
+      const source=id==='bankTrail'?trail(side):id==='riverBend'?riverBend():
+        id==='forestSlope'?forestSlope(side):highlandRidge(cenoteDistance).ridge
+      ferns(local,landSection(id,side,source,add,paint))
+      return
+    }
     case 'clearing': {
-      const p=trail(1).attributes.position
+      const p=trail(1).terrain.attributes.position
       const edge=Array.from({length:89},(_,i)=>new T.Vector3().fromBufferAttribute(p,p.count-89+i))
       return add(paint(clearing(edge),0x997d60),'soil')
     }
-    case 'riverBend':return add(paint(project(riverBend(),.21),0x616942),'soil')
-    case 'forestSlope':return add(paint(project(forestSlope(side),.21),0x616942),'soil')
-    case 'highlandRidge':return add(paint(highlandRidge(cenoteDistance).ridge,0x616942),'soil')
     case 'poolSurface':return buildPool(local,id)
     case 'poolLitter':return add(leafDrift(variant),'drift')
     case 'cascadeSheet':

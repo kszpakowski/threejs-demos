@@ -1,5 +1,5 @@
 import {bushBlades,trunkClimber,canopyLayers} from '@jungle/three-assets/forestGeometry'
-import {riverBend,shoreHeight,forestSlope,approachHeight} from '@jungle/three-assets/riverTerrain'
+import {bankShelf,riverBend,shoreline,shoreHeight,forestSlope,approachHeight} from '@jungle/three-assets/riverTerrain'
 import {catalogPalm} from './catalogPlants.js'
 import {trailZ} from './stationGround.js'
 import {trailDetails} from './trailDetails.js'
@@ -144,17 +144,17 @@ export function forest(scene,redraw,cliff,trails) {
   for(let i=0;i<75;i++){
     const x=(i%2?1:-1)*(11+6*Math.abs(Math.sin(i*3.86))),z=12.8+1.25*Math.sin(i*16.5)
     bush(x,shoreHeight(x,z),z,1.8)
-    tree(x,1.3,z,7+6*rnd(),0.18+rnd()*0.22)
+    tree(x,Math.min(1.3,shoreHeight(x,z)-.23),z,7+6*rnd(),0.18+rnd()*0.22)
   }
   for(let i=0;i<180;i++){
-    const x=24*rnd()-12,z=11.2+rnd()*3
+    const x=24*rnd()-12,z=shoreline(x)+.86+rnd()*3
     const l=0.7+rnd()*0.8
     bush(x,shoreHeight(x,z),z,x> -6&&x<9?l*0.46:l,8)
   }
   for(let i=0;i<90;i++){
     const x=rnd()*24-12,z=15.3+rnd()*7
     if(x> -6 && x<9)continue
-    tree(x,2,z,7+7*rnd(),0.19+rnd()*0.32)
+    tree(x,Math.min(2,shoreHeight(x,z)-.23),z,7+7*rnd(),0.19+rnd()*0.32)
     bush(x,shoreHeight(x,z),z,1.65)
   }
   // Place shrubs on the actual elliptical slope of the distant bank.
@@ -172,7 +172,7 @@ export function forest(scene,redraw,cliff,trails) {
   }
   // Low cover along the distant waterline and taller growth beyond the pool.
   for(let i=0;i<175;i++){
-    const x=-7+rnd()*17,z=11.4+rnd()*5.4
+    const x=-7+rnd()*17,z=shoreline(x)+.84+rnd()*5.4
     const y=shoreHeight(x,z)
     for(let k=0;k<3;k++){
       const l=0.47+0.91*rnd()
@@ -181,16 +181,39 @@ export function forest(scene,redraw,cliff,trails) {
   }
   for(let i=0;i<35;i++){
     const x=-8+rnd()*16,z=22.3+2.7*rnd()
-    tree(x,1.3,z,7+5*rnd(),0.18+0.23*rnd())
+    tree(x,Math.min(1.3,shoreHeight(x,z)-.23),z,7+5*rnd(),0.18+0.23*rnd())
     bush(x,shoreHeight(x,z),z,1.65,7)
   }
   // Break the waterline with interlocking weathered rock and low planting.
-  const ledges=batch(scene,new T.DodecahedronGeometry(1,1),'rock')
+  const ledges=batch(scene,bankShelf(),'rock')
   for(let i=0;i<215;i++){
-    const x=rnd()*27-14,z=11.2+0.006*x*x+rnd()*3.8
+    const x=rnd()*27-14,z=shoreline(x)+.4+rnd()*3.8
     const y=shoreHeight(x,z),r=(0.16+rnd()**2*0.68)*(0.42+0.58*T.MathUtils.smoothstep(Math.abs(x),2,5))
     ledges(i%3?0x535748:0x464338,x,y-0.09,z,r*1.58,r*0.68,r,0.18,i,0.25*Math.sin(i))
     if(i%2)bush(x,y+0.04,z,0.64+rnd()*0.43,8)
+  }
+  // Follow the zero crossing of the actual bank instead of assuming
+  // a fixed inlet width. Keep this scatter independent of the forest seed.
+  for(let i=0;i<148;i++){
+    const x=-9+18*((i*.61803398875)%1)
+    let lo=shoreline(x)-1,hi=lo+4
+    for(let k=0;k<9;k++){
+      const mid=(lo+hi)*.5
+      if(shoreHeight(x,mid)<0)lo=mid
+      else hi=mid
+    }
+    const z=lo+.51*Math.sin(13*i)
+    const r=.08+.46*Math.cos(i*7.7)**6
+    ledges(i%3?0x877557:0x455035,x,shoreHeight(x,z)-.13*r,z,1.31*r,.73*r,r,.27,i,.17)
+  }
+  // Small patches of understory climb above the lower rock line.
+  for(let i=0;i<68;i++){
+    const x=8.91*Math.sin(2.4*i),z=shoreline(x)+1.4+.84*Math.cos(4*i)
+    const y=shoreHeight(x,z)
+    for(let j=0;j<5;j++){
+      const size=.47+.23*Math.sin(i*2.7+j)
+      shoots(new T.Color(j%2?0x52632b:0x405e25),x,y-.05,z,size,size,size,.87+j*.13,i+2.4*j,.25)
+    }
   }
   ledges.finish()
   for(let i=0;i<180;i++){
@@ -301,6 +324,17 @@ export function forest(scene,redraw,cliff,trails) {
   for(const side of [-1,1]){
     const hill=forestSlope(side)
     const slope=new T.Mesh(hill,shore.material)
+    // Let rock clusters emerge in the gaps between silhouette trees.
+    const shelves=batch(scene,bankShelf(),'rock')
+    for(let i=0;i<46;i++){
+      const x=side*(21.6+7.13*Math.sin(i*2.4)),z=23+4.4*Math.cos(i*.39)
+      if(side>0&&z<26)continue
+      const y=approachHeight(x,z)
+      if(y<.94)continue
+      const size=1.26+.73*Math.sin(i*3.76)
+      shelves(0x60614c,x,y-.38*size,z,size*1.35,size*.93,size,.23,i,.13)
+    }
+    shelves.finish()
     scene.add(slope)
     for(let i=0;i<62;i++){
       const x=side*(24+7*rnd()),z=17*rnd()-1
@@ -321,7 +355,7 @@ export function forest(scene,redraw,cliff,trails) {
       }
     }
   }
-  highlands(scene,shore.material,shoots,tree,color,rnd)
+  highlands(scene,shoots,tree,color,rnd)
   // Back the western switchback with shorter crowns above the path.
   for(let i=0;i<9;i++){
     const d=13.2+0.38*i

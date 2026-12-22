@@ -179,6 +179,10 @@ The [individual ratings and summarized findings](../catalog/visualReviews.js) ap
 
 The [0.19 aircraft component review](ASSET-REVIEW-0.19-AIRCRAFT.md) covers five of the 66 imports. The [bridge component review](ASSET-REVIEW-0.19-BRIDGE.md) covers five more. The [waterfall and terrace review](ASSET-REVIEW-0.19-FALLS.md) adds ten ratings, leaving 46 pending. The [0.19 equipment and vine review](ASSET-REVIEW-0.19-EQUIPMENT.md) tracks two passes on five previously rated models.
 
+### Crossing terrain in 0.22.0
+
+The [six-round review](ASSET-REVIEW-0.22-TERRAIN.md) records the five lowest rated library entries at 2881d5d. It includes the full vote history, terrain and planting costs, the different boundaries used in Jungle and standalone exports, diagnostic cameras and reference photographs.
+
 ### Water exports and animation in 0.21.0
 
 The [seven-round review](ASSET-REVIEW-0.21-WATER.md) records independent export and installed scores, reference coverage and camera settings. The five assemblies include contoured beds, fractured banks, root and leaf contact details and layered cascades. The animated scene retains its elapsed-time clock. Catalog GLBs capture a fixed instant.

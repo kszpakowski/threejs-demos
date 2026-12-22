@@ -38,9 +38,9 @@ export function limbGeometry(primary){
   return g
 }
 
-export function sprayGeometry(i){
+export function sprayGeometry(i,segments=4){
   const stem=[298,924,309,922][i]
-  const g=new T.PlaneGeometry(1,1,4,4)
+  const g=new T.PlaneGeometry(1,1,segments,segments)
   const {position,uv}=g.attributes
   for(let j=0;j<position.count;j++){
     const u=uv.getX(j),v=uv.getY(j)

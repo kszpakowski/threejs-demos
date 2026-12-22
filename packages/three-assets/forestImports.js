@@ -6,7 +6,7 @@ import {detailMaterial} from './detailMaps.js'
 import {maps} from './maps.js'
 import {sprigs} from './sprigs.js'
 import {trunkGeometry} from './trunkGeometry.js'
-import {litterBlade,timberGeometry} from './riverTerrain.js'
+import {bankShelf,litterBlade,timberGeometry} from './riverTerrain.js'
 import {bushBlades,trunkClimber,canopyLayers,crownPlacement,axis,shapes,limbGeometry,branchPlan,fork,sprayGeometry} from './forestGeometry.js'
 import {appendRoot,appendVine,barkRosette,buttressFan,landingRoot,trailStick,
   traceRockRoots,traceCaveVines,rockRosette} from './trailGeometry.js'
@@ -95,7 +95,12 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
     }
   }else if(id==='bankLedge'){
     const r=.11+.27*rnd()
-    place('gravel',new T.DodecahedronGeometry(1,1),0x5a5545,0,-.061,0,r*1.42,r*.72,r,.13,seed%165,.3)
+    const angle=seed%165
+    for(const [x,y,z,w,h,d,turn] of [[0,0,0,1.42,.72,1,0],[-.65,-.44,.5,.92,.52,.76,.35],
+      [.64,-.39,.47,1.03,.47,.86,-.34],[1.33,-.46,-.45,.64,.65,.63,.24]]){
+      const u=x*Math.cos(angle)+z*Math.sin(angle),v=z*Math.cos(angle)-x*Math.sin(angle)
+      place('riverbed',bankShelf(x===0?4:2).toNonIndexed(),0x968875,r*u,r*y-.061,r*v,r*w,r*h,r*d,.13,angle+turn,.19)
+    }
   }else if(id==='dryLeaf'){
     const r=.031+.059*rnd()
     const tint=new T.Color().setHSL(.055+rnd()*.06,.21+rnd()*.33,.055+.234*rnd())
@@ -154,10 +159,35 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
   for(const g of tubes)place('bark',g,0x665339)
   for(const [kind,parts] of batches){
     const opts={side:T.DoubleSide,vertexColors:true}
-    const surface=kind==='bark'||kind==='litter'?maps(kind):kind==='gravel'?null:foliage(kind)
+    const surface=kind==='bark'||kind==='litter'?maps(kind):kind==='gravel'||kind==='riverbed'?null:foliage(kind)
     const m=surface?new T.MeshStandardMaterial({...opts,...surface}):detailMaterial(kind,opts)
     if(kind==='litter')m.alphaTest=.4
     const g=mergeGeometries(parts)
+    if(id==='bankLedge'){
+      for(const tex of [m.map,m.normalMap,m.aoMap])tex.wrapT=T.RepeatWrapping
+      const {normal,position,color}=g.attributes
+      // Project each face onto its broadest plane without blending UVs
+      // between the shelf and the vertical joint along its lip.
+      const a=new T.Vector3(),b=new T.Vector3(),edge=new T.Vector3()
+      for(let i=0;i<position.count;i+=3){
+        a.fromBufferAttribute(position,i)
+        b.fromBufferAttribute(position,i+1).sub(a)
+        edge.fromBufferAttribute(position,i+2).sub(a).cross(b)
+        const axis=edge.toArray().map(Math.abs)
+        const skip=axis.indexOf(Math.max(...axis))
+        for(let j=i;j<i+3;j++){
+          g.attributes.uv.setXY(j,3.8*position.getComponent(j,(skip+1)%3),3.8*position.getComponent(j,(skip+2)%3))
+        }
+      }
+      const moss=new T.Color(0x758831),rock=new T.Color(0xb3a38b)
+      for(let i=0;i<position.count;i++){
+        const y=position.getY(i),ny=normal.getY(i)
+        const patch=Math.sin(21*position.getX(i)+Math.sin(11*position.getZ(i)))
+        const c=rock.clone().lerp(moss,T.MathUtils.smoothstep(ny+.42*patch,.55,1.21))
+        c.multiplyScalar(.48+.47*T.MathUtils.smoothstep(y,-.16,.06)+.16*ny)
+        color.setXYZ(i,c.r,c.g,c.b)
+      }
+    }
     if(id==='timberRiser'||id==='bankLedge'){
       g.computeBoundingBox()
       local.userData.burialDepth=-g.boundingBox.min.y*scale
