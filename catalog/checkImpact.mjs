@@ -38,7 +38,7 @@ try{
   })
   // Diagnostic lenses sit outside the public orbit. Disable clamping only
   // while inspecting a custom pose in this isolated development tab.
-  if(process.env.IMPACT_WATER)await page.route('**/jungle/rebuild/main.js*',async route=>{
+  if(process.env.IMPACT_WATER||process.env.IMPACT_UNBOUNDED)await page.route('**/jungle/rebuild/main.js*',async route=>{
     const response=await route.fetch()
     const source=await response.text()
     assert(source.includes('else boundedOrbit.get('))

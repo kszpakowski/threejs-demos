@@ -179,6 +179,10 @@ The [individual ratings and summarized findings](../catalog/visualReviews.js) ap
 
 The [0.19 aircraft component review](ASSET-REVIEW-0.19-AIRCRAFT.md) covers five of the 66 imports. The [bridge component review](ASSET-REVIEW-0.19-BRIDGE.md) covers five more. The [waterfall and terrace review](ASSET-REVIEW-0.19-FALLS.md) adds ten ratings, leaving 46 pending. The [0.19 equipment and vine review](ASSET-REVIEW-0.19-EQUIPMENT.md) tracks two passes on five previously rated models.
 
+### Window plants, forest and cenote in 0.27.0
+
+The [forest and cenote review](ASSET-REVIEW-0.27-CENOTE.md) records three rounds of catalog and installed votes, the calcite contact test and the inspection cameras.
+
 ### Trail wood, cave vines and radio room wiring in 0.26.0
 
 The [timber and wiring review](ASSET-REVIEW-0.26-TIMBER.md) records four rounds of catalog and installed votes, the canopy socket check and the inspection cameras.

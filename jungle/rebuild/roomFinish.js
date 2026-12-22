@@ -191,7 +191,9 @@ export function roomFinish(open,draw){
         float rim=smoothstep(.47,.80,grain(uv*.017));
         float rib=1.-smoothstep(.004,.024,abs(meshUV.x-.5));
         float vein=pow(.5+.5*cos(104.*meshUV.y-18.*abs(meshUV.x-.5)),8.);
-        outgoingLight=diffuseColor.rgb*(1.07+2.35*rim+1.9*max(0.,facing.y)+.41*vein+rib);
+        float light=1.07+2.35*rim+1.9*max(0.,facing.y)+.41*vein+rib;
+        if(p.x>4.)light*=mix(.24,.54,smoothstep(.15,3.2,p.y))*(.74+.32*speck);
+        outgoingLight=diffuseColor.rgb*light;
       }
       #include <opaque_fragment>
     `)

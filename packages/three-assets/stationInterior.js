@@ -703,24 +703,42 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     // A rooted patch beyond the east sill. Blade normals and ribs follow the
     // same arc. This stays in world space with the rest of the clearing.
     for(let i=0;i<7;i++){
-      const root=V(4.52+rnd(),.06,-4+rnd()*3.3)
-      const tip=root.clone().add(V(.52*rnd(),1.45+1.9*rnd(),rnd()-.5))
-      pipe(0x59682a,.017,root.toArray(),tip.toArray())
-      for(let j=0;j<5;j++){
-        const angle=2.4*j+i
-        const axis=V(.25*Math.sin(angle),.4+rnd()*.6,.82*Math.cos(angle))
-        const start=tip.clone().add(V(0,-j*.21,0))
-        const blade=new T.PlaneGeometry(1,1,6,14)
+      // Stagger outer shoots across the bed, leaving the sill side clear.
+      const fan=[-.11,.47,1.05,.08,0,.92,1.35][i]
+      const root=V(4.52+rnd()+fan,.06,-4+rnd()*3.3)
+      const reach=V(.52*rnd()+.32*fan-.19,1.45+1.9*rnd(),rnd()-.5)
+      const axis=t=>root.clone().addScaledVector(reach,t).add(V(
+        .17*Math.sin(i*7)*Math.sin(t*pi),0,.19*Math.cos(i*3)*Math.sin(pi*t)))
+      const stem=new T.CatmullRomCurve3([0,.31,.73,1].map(axis))
+      add(new T.TubeGeometry(stem,12,.028,8),0x485321,5)
+      for(let j=0;j<7;j++){
+        const a=2.4*j+i+.31*Math.sin(i*4+j)
+        const height=j<5?rnd():.4
+        const shade=j<5?rnd():.37
+        const spear=j===0&&i%3!==1
+        const start=axis(1-j*.139)
+        const radial=V(Math.sin(a),0,Math.cos(a))
+        const cross=V(Math.cos(a),0,-Math.sin(a))
+        const blade=new T.PlaneGeometry(1,1,8,22)
         const p=blade.attributes.position
         for(let k=0;k<p.count;k++){
-          const u=p.getY(k)+.5,v=p.getX(k)
-          const q=start.clone().addScaledVector(axis,u)
-          q.y-=u*u*.57
-          const width=v*.237*Math.sin(pi*u)
-          p.setXYZ(k,q.x+Math.abs(width)*.52,q.y+width*Math.cos(angle),q.z-width*.64)
+          const t=p.getY(k)+.5,u=p.getX(k)*2
+          const fold=spear?.49+.23*height:.19+.16*Math.sin(a+4*t)
+          const width=(spear?.128:.181+.066*height)*Math.sin(pi*t)**.68
+          const q=start.clone().addScaledVector(radial,(spear?.08+.43*height:.61+.37*height)*t)
+          q.addScaledVector(cross,u*width*(1-fold*.69)+.075*t*t*Math.sin(i+j))
+          q.y+=(spear?.62+.64*height:.74+.62*height)*t-(spear?.1+.21*shade:.63+.06*j)*t*t
+          q.y+=width*(Math.abs(u)*fold+u*.28*Math.sin(5*t+i)+.038*Math.sin(26*t+a)*u*u)
+          p.setXYZ(k,...q)
         }
         blade.computeVertexNormals()
-        add(blade,rnd()<.48?0x839d3c:0x3f7129,5)
+        const g=add(blade,spear?0x9fad45:shade<.48?0x739331:0x396324,5)
+        const {color,uv}=g.attributes
+        for(let k=0;k<color.count;k++){
+          const u=Math.abs(uv.getX(k)-.5)*2,t=uv.getY(k)
+          const value=.63+.42*t+.73*Math.exp(-140*u*u)+.035*Math.sin(t*56-u*7)
+          color.setXYZ(k,color.getX(k)*value,color.getY(k)*value,color.getZ(k)*value)
+        }
       }
     }
   }

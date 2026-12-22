@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.26.0'
+export const reviewVersion='0.27.0'
 // Unchanged defaults retain earlier reviews. See the 0.17 report for scope.
 export const pendingReviews=[]
 export const reviews={
@@ -24,11 +24,11 @@ export const reviews={
   caveVines:{photo:80,upper:85,lower:86,note:'Layered strands and fine loops hang clear of the main stem. Some joins disappear against rock.'},
   caveVault:{photo:76,upper:86,lower:87,note:'An eroded arch frames the first bend. Some radial ridges persist on the crown.'},
   passageShell:{photo:76,upper:76,lower:82,note:'Continuous undercuts frame the opening. Vary the parallel bedding near the base.'},
-  chamberShell:{photo:45,upper:74,lower:72,note:'The chamber has a strong layered silhouette. Break up repeated courses with deeper recesses.'},
+  chamberShell:{photo:84,upper:81,lower:88,note:'Recesses and steep fractures interrupt the beds. Some courses repeat near the passage.'},
   flowstone:{photo:57,upper:69,lower:63,note:'The column bends convincingly. Split and merge the parallel flutes toward the base.'},
   gravelBeach:{photo:79,upper:81,lower:84,note:'Mixed shingle interrupts the shelf edge. The cut underside remains planar.'},
   rimBranch:{photo:53,upper:68,lower:71,note:'The curved limb reads well. Add finer forks and nodes around the leaf cluster.'},
-  wallRosette:{photo:47,upper:65,lower:61,note:'Separate the leaf stems and give the central attachment a broader base.'},
+  wallRosette:{photo:87,upper:86,lower:89,note:'An upright cup emerges from overlapping outer straps. Rock contact remains shaded.'},
   rimFern:{photo:78,upper:82,lower:84,note:'Layered fronds taper into individual pinnae. Vary the spacing of the outermost pairs.'},
   floatingLeaf:{photo:84,upper:84,lower:86,note:'The curled margin and petiole read clearly. Waterline contact remains subtle.'},
   supportTree:{photo:52,upper:64,lower:65,note:'Vary the long straight shaft and open up the tightly grouped branch tiers.'},
@@ -40,15 +40,15 @@ export const reviews={
   mastConduit:{photo:68,upper:81,lower:81,note:'The three nested bends stay separate. Add localized wear around the clamp and exits.'},
   roomWiring:{photo:79,upper:87,lower:85,note:'Stepped outlets and saddle clips support the conduit. The desk bend remains angular.'},
   tapeReel:{photo:65,upper:81,lower:78,note:'The open flange and hub screws read well. Vary the rear finish and clarify the spindle attachment.'},
-  windowPatch:{photo:51,upper:59,lower:56,note:'Stagger the parallel stalks and fill the sparse lower layer with varied growth.'},
+  windowPatch:{photo:85,upper:84,lower:88,note:'Layered blades and folded growing tips break up the stalks. Some leaf spacing repeats.'},
   timberRiser:{photo:63,upper:69,lower:74,note:'The bowed riser fits the trail. Add cut grain and vary wear and burial along the steps.'},
   trailGravel:{photo:54,upper:65,lower:64,note:'The sizes vary well. Mix narrow chips and fine grit into the repeated flattened stones.'},
   bankLedge:{photo:77,upper:84,lower:78,note:'Offset beds and an undercut lip carry the crown. Add cross fractures to the softer edges.'},
-  dryLeaf:{photo:58,upper:58,lower:52,note:'The blade curls clearly. Replace the repeated bands with branching veins and soften the angular folds.'},
+  dryLeaf:{photo:82,upper:82,lower:87,note:'Twisted edges taper into the petiole. Small tears are hard to read on the trail.'},
   trailStick:{photo:74,upper:82,lower:81,note:'Asymmetric stubs break up the bark. The splinters still look evenly spaced.'},
   buttressFan:{photo:75,upper:84,lower:84,note:'Tall webs spread into grounded runners. The outer toes end abruptly in isolation.'},
   landingRoot:{photo:76,upper:77,lower:79,note:'Fluted shoulders divide into curling toes. Relax the sharpest turns near the tips.'},
-  groveTrunk:{photo:54,upper:57,lower:59,note:'The lean is clear. Widen the basal flare and break up the bare shaft with scars and branch sockets.'},
+  groveTrunk:{photo:83,upper:79,lower:86,note:'Asymmetric fins and scars give relief to the tapered shaft. The crown socket is exposed in isolation.'},
   canopyTree:{photo:62,upper:70,lower:68,note:'The crown has distinct tiers. Add secondary twigs and fill the sparse center from below.'},
   crownSpray:{photo:57,upper:75,lower:65,note:'The pointed leaves read well face-on. Stagger petiole depth and leaf angles to keep volume in profile.'},
   cascadeSheet:{photo:43,upper:76,lower:74,note:'The split channels read clearly. Break up the repeated ripple grid and taper the parallel tips.'},

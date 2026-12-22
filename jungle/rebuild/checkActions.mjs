@@ -22,6 +22,10 @@ try{
   await page.goto(new URL('/jungle/rebuild/?still#station-a',process.env.BASE_URL||'http://127.0.0.1:4173').href)
   await waitForAssets(page)
   await page.clock.pauseAt(new Date(time.getTime()+150000))
+  // The shutter interaction straddles a minute boundary. Hold the current
+  // lighting through reset comparisons while the animation clock advances.
+  await page.locator('#hour').dispatchEvent('input')
+  assert(await page.isEnabled('#sync-time'))
   const key=k=>page.keyboard.press(k)
   const step=ms=>page.clock.fastForward(ms)
   const select=async shot=>{

@@ -1,3 +1,4 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
 import {grid} from './cenoteGrid.js'
@@ -27,7 +28,20 @@ export function chamberShell(){
     const east=T.MathUtils.smoothstep(sin(a),.77,.98)
     r+=east*(1.07*Math.exp(-((y-1.6)**2)/.94)-.64*Math.exp(-((y-3.1)**2)/.42))
     const ledge=sin(4*y+2*n+sin(7*a)+1.2*sin(3*a))
-    r+=.35*ledge*(1-b)
+    // Preserve the passage seam and the rim used by the root sockets.
+    // Broken limestone beds weather at different rates along vertical joints.
+    const blend=T.MathUtils.smoothstep(Math.abs(i-128),14,28)*(1-T.MathUtils.smoothstep(b,.32,.78))
+    const joint=noise.noise(x*.61,1.3,z*.61)
+    const fault=noise.noise(x*.29,y*.25,z*.29)
+    const bed=y+.42*fault+.21*sin(a*5)+.28*joint
+    const notch=Math.exp(-((bed-2.21)**2)/.21)
+    const pocket=T.MathUtils.smoothstep(fault+.34*n,-.08,.46)
+    const fracture=noise.noise(x*.55,y*.32,z*.55)
+    const step=Math.tanh(3*sin(2.1*bed+2.7*joint+2.1*fracture))
+      *T.MathUtils.smoothstep(fracture,-.54,.34)
+    r+=.35*ledge*(1-b)*(1-.88*blend)
+    r+=blend*(1.02*joint+.47*step+.65*fault+.38*fracture+1.34*notch*pocket+.38*Math.exp(-62*joint*joint))
+    y+=blend*(.16*joint+.12*fault)
     y+=b*(.14*noise.noise(x*6,y*6,z*6)+.24*sin(9*a)*cos(3*r))
     r+=n*.87+(.5*cos(5*a)+.25*sin(11*a))*(1-b)
     y+=n*(.25+b*.8)+.4*sin(4*a)*b
@@ -36,7 +50,7 @@ export function chamberShell(){
     const west=T.MathUtils.smoothstep(-sin(a),.73,.98)
     const shelf=T.MathUtils.smoothstep(y+.58*n,3.6,6.15)*(1-T.MathUtils.smoothstep(b,.12,.68))
     r-=west*shelf*(1.83+.41*ledge+.76*n)
-    return [r*sin(a),y,r*cos(a),i/w*10,j/27,.71+n*.64+.17*ledge]
+    return [r*sin(a),y,r*cos(a),i/w*10,j/27,.71+n*.64+.17*ledge-blend*(.23*notch+.19*pocket+.11*step)]
   },(i,j)=>i>=116&&i<140&&j<34)
   const {position:wall,color:tint}=shell.attributes
   for(let i=0;i<wall.count;i++){
@@ -168,10 +182,21 @@ export function rimBranch(i,rand,rimPoint){
 }
 
 export function wallSockets(rand,wall){
-  return Array.from({length:56},()=>{
-    const k=(21+Math.floor(rand()*16))*257+(Math.floor(rand()*154)+185)%256
-    return v().fromBufferAttribute(wall,k)
-  })
+  // The flowstone apron covers the west wall. Move buried crowns
+  // around the same surveyed course without consuming new random draws.
+  const sockets=[]
+  for(let i=0;i<56;i++){
+    const row=21+Math.floor(rand()*16),column=Math.floor(rand()*154)
+    for(let n=0;n<154;n++){
+      const k=row*257+(185+(column+17*n)%154)%256
+      const p=v().fromBufferAttribute(wall,k)
+      if(p.x< -3.4&&p.z> -5.35&&p.z<2.85)continue
+      if(sockets.some(q=>q.distanceTo(p)<.53))continue
+      sockets.push(p)
+      break
+    }
+  }
+  return sockets
 }
 
 export function crownPose(i,rand,crowns){
@@ -179,9 +204,38 @@ export function crownPose(i,rand,crowns){
   return [p.x,p.y,p.z,s,s*(1+.49*sin(i)),s*(.87+.37*cos(i)),i%3?0x47692d:0x769336,rand()*2-1]
 }
 
-export function rosettePose(i,rand,rosettes){
-  const p=rosettes[i%rosettes.length],s=.05+rand()**2*.24
-  return [p.x*.99,p.y,p.z*.99,s,s,s,0x71813b,1.78*rand()-.64]
+// Spiral leaves grow from a short overlapping sheath. Orient the cup
+// away from the limestone and vary the spread with the socket index.
+export function wallPlant(p,index){
+  const inward=v(-p.x,0,-p.z).normalize()
+  const up=inward.clone().multiplyScalar(.69).add(v(0,1,0)).normalize()
+  const across=v(-inward.z,0,inward.x),front=across.clone().cross(up)
+  const base=p.clone().addScaledVector(inward,.064)
+  const leaves=[]
+  for(let k=0;k<20;k++){
+    const rank=k/19,a=k*2.39996+index*1.72+.17*sin(7*k)
+    const radial=front.clone().multiplyScalar(cos(a)).addScaledVector(across,sin(a))
+    const side=radial.clone().cross(up)
+    const length=(.49-.22*rank)*(.94+.23*sin(15*k+index))
+    const w=.055*(1-.5*rank)*(1+.24*cos(a*3))
+    const g=grid(15,6,(i,j)=>{
+      const t=i/15,u=j/3-1,flare=1-rank
+      const angle=.13+flare*(.64+t*1.33)+.12*sin(a)
+      const width=w*(.73+.39*sin(PI*t))*(1-t**4)**.63
+      const q=base.clone().addScaledVector(radial,.043*flare+length*t*sin(angle))
+        .addScaledVector(up,-.067+rank*.051+t*length*(1.05-.89*flare*t)+width*(.36*u*u-.14*Math.exp(-25*u*u)))
+        .addScaledVector(side,width*u+.033*t*t*sin(9*a))
+      return [...q,j/6,t,.46+.54*t+.2*rank+.18*u*u]
+    })
+    const tint=new T.Color(k<3?0x998141:k%3?0x79a241:0x52722b)
+    const c=g.attributes.color
+    for(let i=0;i<c.count;i++){
+      const l=c.getX(i)
+      c.setXYZ(i,tint.r*l,tint.g*l,tint.b*l)
+    }
+    leaves.push(g)
+  }
+  return mergeGeometries(leaves)
 }
 
 export function litterPose(i,rand){

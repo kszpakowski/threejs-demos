@@ -1,3 +1,4 @@
+import {mergeGeometries as mergePlants} from 'three/addons/utils/BufferGeometryUtils.js'
 import {fallenBlade} from '@jungle/three-assets/canopyLeaves'
 import {maps} from '@jungle/three-assets/maps'
 import {shingle,passageDeposits,mineralUV} from '@jungle/three-assets/caveSections'
@@ -7,7 +8,7 @@ import {beachRock,pebble} from '@jungle/three-assets/stone'
 import {pendant} from '@jungle/three-assets/cenoteGrid'
 import {
   chamberShell,passageShell,flowstone,beach,gravelBeach,foldedLeaf,rimSample,rimBranch,
-  wallSockets,crownPose,rosettePose,litterPose,fringePose
+  wallSockets,crownPose,wallPlant,litterPose,fringePose
 } from '@jungle/three-assets/chamberGeometry'
 import {layers} from './surfaceMaps.js'
 import {waterAndWildlife} from './cenoteLife.js'
@@ -197,8 +198,11 @@ export function cenote(actions,edge,limestone){
   // Preserve the wall clusters when canopy density changes.
   seed=857271764
   const rosettes=wallSockets(rand,wall)
-  const foliage=scatter(leaf,1120,i=>rosettePose(i,rand,rosettes))
-  foliage.material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+  const foliage=new T.Mesh(mergePlants(rosettes.map(wallPlant)),
+    new T.MeshStandardMaterial({...maps('pepper'),vertexColors:true,side:T.DoubleSide}))
+  group.add(foliage)
+  // Preserve the pose, yaw and pigment samples used before the rock scatter.
+  for(let i=0;i<1120*4;i++)rand()
   // Small ledges along the foot of the wall, clear of the tunnel and beach.
   scatter(stone,140,()=>{
     const a=1.98+rand()*3.84,r=7.95+rand()*.45,s=.16+.72*rand()**3

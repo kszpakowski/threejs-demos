@@ -10,7 +10,7 @@ import {calciteField} from './calcite.js'
 import {caveVault} from './caveVault.js'
 import {
   chamberShell,passageShell,flowstone,foldedLeaf,rimSample,rimBranch,
-  wallSockets,crownPose,rosettePose,litterPose
+  wallSockets,crownPose,wallPlant,litterPose
 } from './chamberGeometry.js'
 
 const options={side:T.DoubleSide,vertexColors:true}
@@ -95,7 +95,7 @@ function foliage(parent,id,variant){
     }else if(id==='wallRosette'){
       seed=857271764
       const sockets=wallSockets(rand,wall)
-      scatter(1120,i=>rosettePose(i,rand,sockets),i=>i%sockets.length===variant)
+      leaves.push(wallPlant(sockets[variant],variant))
     }else throw new RangeError('Unknown chamber model '+id)
   }
   add(parent,mergeGeometries(leaves),new T.MeshStandardMaterial({...options,...maps('pepper')}))

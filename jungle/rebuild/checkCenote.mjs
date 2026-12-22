@@ -1,3 +1,4 @@
+import {wallSockets,chamberShell,wallPlant,flowstone} from '@jungle/three-assets/chamberGeometry'
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
 import {rootBoulders,rootCollar} from './cenoteStone.js'
@@ -8,6 +9,34 @@ import {layers} from './surfaceMaps.js'
 import {highlands} from './highlands.js'
 import {crownSprays} from './crowns.js'
 import {batch} from '../instances.js'
+
+// The west wall continues behind the calcite apron. Reject leaves that
+// touch even one of its triangles, including tips outside the public frame.
+let plantSeed=857271764
+const sockets=wallSockets(()=> (plantSeed=plantSeed*16807%2147483647)/2147483647,chamberShell().attributes.position)
+assert.equal(sockets.length,56)
+const curtain=flowstone(),points=curtain.attributes.position
+const limit=new T.Box3()
+for(let i=0;i<points.count;i++){
+  const p=new T.Vector3().fromBufferAttribute(points,i)
+  if(p.y<3.5)limit.expandByPoint(p)
+}
+
+for(const [i,p] of sockets.entries()){
+  const plant=wallPlant(p,i)
+  plant.computeBoundingBox()
+  const bounds=plant.boundingBox
+  assert(bounds.max.y<3.4)
+  if(bounds.intersectsBox(limit)){
+    const triangle=new T.Triangle()
+    for(let k=0;k<curtain.index.count;k+=3){
+      triangle.setFromAttributeAndIndices(points,...curtain.index.array.subarray(k,k+3))
+      assert(!bounds.intersectsTriangle(triangle),'Plant '+i+' intersects the calcite apron')
+    }
+  }
+  plant.dispose()
+}
+curtain.dispose()
 
 // Sample actual displaced triangles in chamber coordinates. A central
 // overlap plus nearby bearings rules out a single point of contact.

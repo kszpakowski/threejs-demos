@@ -2,8 +2,8 @@ import * as T from 'three'
 
 // Keep the branch attachment axis fixed. Model growth around it in polar
 // coordinates so the relief changes the silhouette as well as the lighting.
-export function trunkGeometry(shape,axis,near){
-  const sides=near?36:14,rows=near?56:22
+export function trunkGeometry(shape,axis,near,detailed=near){
+  const sides=detailed?60:near?36:14,rows=detailed?92:near?56:22
   const g=new T.CylinderGeometry(0.42,1,1,sides,rows)
   const {position:p,uv}=g.attributes
   const tau=Math.PI*2
@@ -33,15 +33,24 @@ export function trunkGeometry(shape,axis,near){
     for(const root of ridges){
       const theta=grain-root.angle
       const d=(1-Math.cos(theta))/(root.width**2)
+      if(detailed){
+        const lift=t/root.rise
+        r+=root.reach*2.15*Math.exp(-d*.59-2.03*lift)
+      }
       r+=root.reach*Math.exp(-d-3.1*t/root.rise)
       r+=0.09*Math.exp(-d*0.7-1.6*t)
     }
     for(const scar of scars){
       const h=(t-scar.t)*32
       const d=Math.sqrt(17*(1-Math.cos(a-scar.a))+h*h)
+      if(detailed){
+        const eye=Math.hypot((t-scar.t)*51,Math.sin((a-scar.a)/2)*5)
+        r+=.75*Math.exp(-eye*eye)+.27*Math.exp(-16*(eye-.77)**2)
+      }
       r+=0.23*Math.exp(-4*(d-0.68)**2)-0.115*Math.exp(-7*d*d)
     }
     r+=0.034*Math.cos(13*grain+6*t)*Math.sin(9*t+shape)
+    if(detailed)r+=.062*Math.sin(16*grain+23*t)+.042*Math.sin(8*grain-51*t)
     p.setXYZ(i,dx+Math.sin(a)*r,t-0.5,dz+Math.cos(a)*r)
   }
   g.computeVertexNormals()

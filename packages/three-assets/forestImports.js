@@ -106,8 +106,7 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
   }else if(id==='dryLeaf'){
     const r=.031+.059*rnd()
     const tint=new T.Color().setHSL(.055+rnd()*.06,.21+rnd()*.33,.055+.234*rnd())
-    const g=litterBlade(),uv=g.attributes.uv
-    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getY(i),uv.getX(i))
+    const g=litterBlade()
     place('litter',g,tint,0,.004,0,r,r,r*(.31+.29*rnd()),rnd()*.17)
   }else if(id==='trailStick')trailStick(1,ground,stamp,root)
   else if(id==='landingRoot')landingRoot(1,(x,z)=>ground(x-6.56,z+1.97),stamp,root)
@@ -149,7 +148,7 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
     const bark=new T.Color().setHSL(.063+rnd()*.076,.24+rnd()*.28,.027+rnd()*.088)
     if(id==='climber')trunkClimber(attach,r,0,leaf,branch)
     else{
-      const g=trunkGeometry(shape,axis,true),uv=g.attributes.uv
+      const g=trunkGeometry(shape,axis,true,id==='groveTrunk'),uv=g.attributes.uv
       for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*(h+.7)*.82)
       place('bark',g,bark.clone().lerp(new T.Color(.11,.11,.11),.56),x,y,0,w,h+.7,w,0,0,lean)
       const plan=branchPlan(h,rnd)

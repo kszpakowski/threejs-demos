@@ -1,3 +1,4 @@
+import {maps} from '@jungle/three-assets/maps'
 import {bankShelf,bankTrail,timberGeometry,litterBlade} from '@jungle/three-assets/riverTerrain'
 import { layers } from './surfaceMaps.js'
 import { cutoutLeaf } from './foliage.js'
@@ -64,7 +65,8 @@ export function banks(scene) {
   const log=timberGeometry()
   const steps=batch(scene,log,null)
   const pebbles=batch(scene,new T.DodecahedronGeometry(1),null)
-  const fallen=batch(scene,litterBlade(),null,true)
+  const fallen=batch(scene,litterBlade(false),null,true)
+  const curled=batch(scene,litterBlade(),null,true)
   const {branch,finish}=rootNetwork(scene)
   const fronds=batch(scene,frondGeometry(),'leaf',true)
   const ledges=batch(scene,bankShelf(),'rock')
@@ -133,7 +135,8 @@ export function banks(scene) {
         const r=(0.031+0.059*rnd())*(row<13?0.76:1)
         const color=new T.Color().setHSL(0.055+rnd()*0.06,0.21+rnd()*0.33,0.055+0.234*rnd())
         const width=r*(0.31+0.29*rnd()),tilt=rnd()*0.17,angle=rnd()*6
-        fallen(color,q.x,q.y+0.004,q.z,r,r,width,tilt,angle,0)
+        const place=r>.071&&q.x*q.x<100?curled:fallen
+        place(color,q.x,q.y+0.004,q.z,r,r,width,tilt,angle,0)
         stamp(q.x,q.z,r+0.028,width+0.026,angle,0.79)
       }else{
         const r=0.007+rnd()**2*0.034
@@ -233,16 +236,8 @@ export function banks(scene) {
   applyTexture(pebbles.finish().material,'trail-chip',`
     diffuseColor.rgb*=0.37+texture(noiseVolume,worldPoint*3.1).r;
   `)
-  applyTexture(fallen.finish().material,'dry-blade',`
-    float midrib=1.0-smoothstep(0.0,0.09+fwidth(meshUV.y),abs(meshUV.y-0.5));
-    float speck=texture(noiseVolume,worldPoint*3.7).r;
-    float veinPhase=meshUV.x*7.0-abs(meshUV.y-0.5)*1.25;
-    float veins=(1.0-smoothstep(0.0,0.1+fwidth(veinPhase),abs(fract(veinPhase)-0.5)))
-      *(1.0-smoothstep(0.12,0.63,fwidth(veinPhase)));
-    float decay=smoothstep(0.34,0.65,speck+0.48*abs(meshUV.y-0.5));
-    diffuseColor.rgb*=mix(vec3(1.54,1.39,1.24),vec3(0.62,0.56,0.53),decay);
-    diffuseColor.rgb*=0.79+0.56*speck+0.57*midrib+0.25*veins;
-    roughnessFactor=0.85;
-  `)
+  for(const blades of [fallen,curled]){
+    Object.assign(blades.finish().material,maps('litter'),{alphaTest:.4,roughness:.85})
+  }
   return trails
 }

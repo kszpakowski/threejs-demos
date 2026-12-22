@@ -41,7 +41,10 @@ function blade(kind,u,t,windows){
     return [c,c*.9,c*.76,z>0,z*.8]
   }
   if(kind==='litter'){
-    const vein=bell(61*x)+.7*bell(10*sin(26*t-6*x+.64*u))
+    const arc=t-.17*x-.12*x*x+.028*side+.019*sin(19*t)
+    const branch=bell(9*sin(22*arc))*(1-.63*x)
+    const forks=bell(12*sin(44*arc+3*x+.5*sin(29*t)))*x
+    const vein=bell(51*x)+.84*branch+.56*forks
     const rot=sin(21*u+6*sin(13*t))*.38+cos(41*t+sin(7*u))*.28+grain*.29
     const light=.61+.21*rot+.18*vein+.17*grain
     const holes=rot>.72&&x>.32||x>.93+.05*grain+.047*wave

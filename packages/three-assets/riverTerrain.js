@@ -11,12 +11,20 @@ export function relief(x,z){
 export const pathY = d => 5.2+Math.max(0,d-2.2)*0.32
 export const pathZ = (d,side) => side*0.095*Math.max(d-2,0)**1.55
 
-export function litterBlade(){
-  const g=new T.PlaneGeometry(1,1,6,2)
-  const p=g.attributes.position
+export function litterBlade(detailed=true){
+  // The first two rings form a short petiole. Curl each margin
+  // independently so that a low view shows the twist of the blade.
+  const g=new T.PlaneGeometry(1,1,detailed?36:14,detailed?10:4)
+  const {position:p,uv}=g.attributes
   for(let i=0;i<p.count;i++){
-    const x=p.getX(i)*2,z=p.getY(i)*2
-    p.setXYZ(i,x,0.18*x*x+0.11*Math.abs(z)+0.06*x*z,z*(1-x*x)+0.21*x*x)
+    const t=p.getX(i)+.5,u=p.getY(i)*2
+    const v=Math.max(0,(t-.111)/.889),x=2*t-1
+    const w=.026+.97*Math.sin(Math.PI*v)**.71*(1.17-.38*v)
+    const curl=.24+.125*Math.sin(8*v+u)+.116*Math.sin(4*v-u*2)
+    const edge=.044*Math.cos(23*v+u*4)+.024*Math.sin(41*v-u)
+    const y=.16*x*x+.23*v**6+.059*Math.sin(8*v)*x+u*u*w*(curl+edge)
+    p.setXYZ(i,x,y,.21*x*x+u*w*(1-.38*curl+edge))
+    uv.setXY(i,.5+u*.44,v)
   }
   g.computeVertexNormals()
   return g
