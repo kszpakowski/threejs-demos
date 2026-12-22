@@ -74,16 +74,80 @@ export function canopyBuilders(rnd,green,fern,leaf,shoots){
 
 export function spillGeometry(){
   const pieces=[]
-  for(const [offset,width] of [[-.43,.31],[0,.54],[.39,.14]]){
-    const g=new T.PlaneGeometry(1,1,16,36)
-    const {position,uv}=g.attributes
-    for(let i=0;i<position.count;i++){
-      const u=uv.getX(i)-.5,t=1-uv.getY(i)
-      const x=7.44+offset+width*u*(1+.6*t)+.044*Math.sin(t*7+u*5)+.043*Math.sin(t*36+offset*11)
-      position.setXYZ(i,x,5.53-9.87*t*t,-43.06+3.61*(1-Math.exp(-5.4*t))+.08*Math.sin(31*u+offset))
+  // The channels share a crest, then fan into faster strands. Their
+  // downstream rows stay below the lowest trough of the impact ripples.
+  for(const [offset,width,count] of [[-.43,.31,4],[0,.54,6],[.39,.14,3]]){
+    for(let j=0;j<count;j++){
+      const g=new T.PlaneGeometry(1,1,5,39)
+      const {position,uv}=g.attributes
+      const phase=j*3.71+offset*11,lane=(j+.5)/count-.5
+      for(let i=0;i<position.count;i++){
+        const u=uv.getX(i)-.5,t=1-uv.getY(i)
+        const spread=T.MathUtils.smoothstep(t,.18,.89)
+        const flutter=Math.sin(phase+t*21)+.52*Math.cos(phase*3+t*43)
+        const split=Math.sin(phase*7.1)
+        const w=width/count*(1.51+spread*(2.94+1.38*flutter+1.19*split))
+        const crosswind=.39*spread*Math.sin(phase*3.1+t*3.6)
+        const x=7.44+offset*(1+.64*spread)+lane*width*(1+.83*spread)
+        const z=-43.06+3.61*(1-Math.exp(-5.4*t))
+        // The left channel hits the projecting ledge at t=.65.
+        // Its outer sheets peel forward before gravity turns them down.
+        const bounce=Math.max(0,t-(offset<0?.65:.48+lane*.22))
+        const fan=bounce*(1.02+lane)*(offset<0?1.48:.64+.57*split)
+        position.setXYZ(i,x+(w+fan)*u+crosswind+(offset<0?-.87:1.04*split)*bounce+.082*flutter*spread+.093*Math.sin(7*t+phase)+.16*split*spread,
+          5.53-10.08*t*t+(5+3*split)*bounce*(1-t),z+fan+.11*flutter*spread+.095*Math.sin(phase+u*1.7)+spread*(.23*Math.sin(phase*3)+.072*flutter))
+      }
+      g.computeVertexNormals()
+      pieces.push(g)
     }
-    g.computeVertexNormals()
-    pieces.push(g)
   }
   return mergeGeometries(pieces)
+}
+
+export function spillPool(){
+  const pool=new T.RingGeometry(.001,3.1,48,13).rotateX(-Math.PI/2)
+  pool.setAttribute('color',new T.BufferAttribute(new Float32Array(pool.attributes.position.count*3),3))
+  const {position:q,color:tint}=pool.attributes
+  for(let i=0;i<q.count;i++){
+    const x=q.getX(i),z=q.getZ(i)
+    let y=0,foam=0
+    for(const [center,power] of [[-.67,.62],[0,1],[.57,.42]]){
+      const r=Math.hypot(x-center,z-.1)
+      const crest=Math.sin(13*r+Math.sin(7*x+3*z))
+      y+=power*.085*crest*Math.exp(-1.6*r)
+      foam+=power*(.81+.19*crest)*Math.exp(-4*r*r)
+    }
+    q.setY(i,y)
+    tint.setXYZ(i,.06+.42*foam,.19+.48*foam+y,.18+.48*foam+y)
+  }
+  pool.translate(7.44,-4.25,-39.55)
+  pool.computeVertexNormals()
+  return pool
+}
+// Fixed samples of ballistic paths. Time is in seconds and initial speed
+// in metres per second. The renderer evaluates the same arcs on the GPU.
+export function spillSpray(){
+  const position=[],trajectory=[]
+  let seed=812
+  const rnd=()=> (seed=seed*16807%2147483647)/2147483647
+  for(let i=0;i<1850;i++){
+    const offset=[-.7,-.12,.18,.65][i%4]
+    const phase=rnd(),angle=2*Math.PI*rnd()
+    const speed=.83+3.46*rnd(),radius=.12+.31*rnd(),out=.35+.95*rnd()
+    const x=Math.cos(angle),z=Math.sin(angle)
+    position.push(7.44+offset+radius*x,-4.19,-39.46+radius*z)
+    trajectory.push(out*x,speed,out*z,phase)
+  }
+  // Secondary fans erupt where the main sheet clips the projecting spurs.
+  for(const [x,y,z,sign] of [[6.66,1.08,-39.43,-1],[7.98,2.44,-39.68,1],[7.69,-1.12,-39.55,1]]){
+    for(let i=0;i<306;i++){
+      position.push(x+.28*(rnd()-.5),y+.24*(rnd()-.5),z+.23*rnd())
+      trajectory.push(sign*(rnd()-.24)*1.69,.41+1.83*rnd(),.35+1.46*rnd(),rnd())
+    }
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(position,3))
+  geo.setAttribute('trajectory',new T.Float32BufferAttribute(trajectory,4))
+  geo.boundingSphere=new T.Sphere(new T.Vector3(7.44,-.7,-39.45),5.4)
+  return geo
 }

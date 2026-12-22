@@ -36,6 +36,14 @@ try{
     const response=await route.fetch()
     await route.fulfill({response,body:await response.text()+'\n;window.inspectionShots=shots\n'})
   })
+  // Diagnostic lenses sit outside the public orbit. Disable clamping only
+  // while inspecting a custom pose in this isolated development tab.
+  if(process.env.IMPACT_WATER)await page.route('**/jungle/rebuild/main.js*',async route=>{
+    const response=await route.fetch()
+    const source=await response.text()
+    assert(source.includes('else boundedOrbit.get('))
+    await route.fulfill({response,body:source.replace('else boundedOrbit.get(','else if(!window.waterLens)boundedOrbit.get(')})
+  })
   await page.goto(new URL('/jungle/rebuild/?still#view-1',process.env.BASE_URL||'http://127.0.0.1:5173').href)
   await waitForAssets(page)
   await page.clock.pauseAt(new Date(time.getTime()+150000))
@@ -86,6 +94,14 @@ try{
     'wreck-b':[airframe(-6.47,2.27,-4.18).toArray(),airframe(-4.14,-.27,-.7).toArray(),68],
     'wreck-c':[airframe(.43,.58,-1.62).toArray(),airframe(.18,.55,-3).toArray(),80]
   })
+  if(process.env.IMPACT_WATER)Object.assign(lenses,{
+    'view-1':[[-1.85,.56,1.92],[-1.52,0,1.38],42],
+    'view-3':[[1.3,1.52,4.5],[3.58,1.18,-1.7],50],
+    'terraces-a':[[6.9,6.7,-12.1],[6.92,6.38,-15.27],59],
+    'wreck-a':[[8.3,3.8,-38.7],[7.44,3.1,-39.55],72],
+    'wreck-b':[[7.45,-2.14,-38.82],[7.44,-4.25,-39.55],72]
+  })
+  if(process.env.IMPACT_ANGLES)Object.assign(lenses,JSON.parse(process.env.IMPACT_ANGLES))
   const requested=process.argv.slice(2)
   for(const entry of requested.length?requested:['view-1','view-3','view-4','interior-a','interior-c','terraces-a','terraces-c','terraces-b:stone:700,1370,2090']){
     const [shot,action,times]=entry.split(':')
@@ -105,11 +121,12 @@ try{
     }
     const rest=await capture(shot)
     if(process.env.IMPACT_DETAILS&&lenses[shot]){
-      const aim=async pose=>{
-        await page.evaluate(async ({index,pose})=>{
+      const aim=async (pose,custom=true)=>{
+        await page.evaluate(async ({index,pose,custom})=>{
+          window.waterLens=custom
           const shots=window.inspectionShots
           shots[index].splice(1,3,...pose)
-        },{index,pose})
+        },{index,pose,custom})
         await page.click('#reset')
         await page.clock.fastForward(50)
       }
@@ -117,7 +134,19 @@ try{
       const close=await capture(shot+'-detail')
       frames.at(-1).pose=lenses[shot]
       assert(close!==rest,'Inspection camera unavailable')
-      await aim(shots[index].slice(1,4))
+      if(process.env.IMPACT_WATER){
+        await page.locator('#play').evaluate(button=>button.click())
+        await page.clock.fastForward(30)
+        await page.clock.fastForward(620)
+        const moving=await capture(shot+'-moving')
+        assert.notEqual(moving,close,shot+' frozen')
+        await page.locator('#play').evaluate(button=>button.click())
+        await page.clock.fastForward(60)
+        const paused=await capture(shot+'-paused')
+        await page.clock.fastForward(480)
+        assert.equal(await capture(shot+'-held')===paused,true,shot+' moved on pause')
+      }
+      await aim(shots[index].slice(1,4),false)
     }
     if(action){
       await page.locator('#'+action).click()

@@ -1,4 +1,5 @@
-import {canopyBuilders,spillGeometry} from '@jungle/three-assets/wreckCanopy'
+import {addSpray} from '../spray.js'
+import {canopyBuilders,spillGeometry,spillPool,spillSpray} from '@jungle/three-assets/wreckCanopy'
 import {wingPoint} from '@jungle/three-assets/wreckWing'
 import {limestone} from './limestone.js'
 import {waterTime} from './cascade.js'
@@ -33,7 +34,10 @@ export function canopy(parent){
     base.set(x,y,z)
     const free=Math.min(...[approach,forward].map(line=>
       line.closestPointToPoint(base,true,nearest).distanceTo(base)))
-    const width=Math.min(size,Math.max(.15,(free-2.8)*.58))
+    // Keep the low sprays out of the three streams and the landing pool.
+    const clearance=Math.hypot(x-7.44,z+39.55,Math.max(0,y-5.5))-3.12
+    if(clearance<=0)return
+    const width=Math.min(size,clearance*.67,Math.max(.15,(free-2.8)*.58))
     foliage(color,x,y,z,width,width,width,...args.slice(2))
   }
   const fern=batch(group,frondGeometry(),'leaf',true)
@@ -243,12 +247,138 @@ function ravine(group,tuft,rnd){
       tuft(new T.Vector3(x,y+.04,z),.64,7)
     }
   }
+  for(let i=0;i<15;i++){
+    const a=2*Math.PI*i/15,r=3.08+.17*Math.sin(5*a)
+    stone(0x53624b,7.44+r*Math.cos(a),-4.69+.17*Math.sin(7*a),-39.55+r*Math.sin(a),1,.86,1)
+  }
+  // Worn scree covers the straight intersections with the cliff face.
+  for(let i=0;i<124;i++){
+    const a=2.4*i,r=2.14+.52*Math.sin(i*7)+.21*Math.cos(3*a)
+    const w=.18+.31*Math.cos(i*13)**4
+    stone(i%3?0x677055:0x958669,7.44+r*Math.cos(a),-4.3-.1*Math.sin(i),
+      -39.55+r*Math.sin(a),w*1.21,.82*w,w*.79,.28*Math.cos(a),a)
+  }
+  stone(0x515643,6.64,.52,-40.17,.73,.68,.94)
+  // Partly submerged gravel reads through the shallows near the bank.
+  stone(0x254338,7.44,-4.99,-39.55,3.8,.47,3.8)
+  for(let i=0;i<168;i++){
+    const a=2.4*i,r=1.21+.94*Math.abs(Math.sin(i*9.41))
+    const w=.063+.177*Math.cos(i*13)**4
+    stone(i%2?0x67755b:0x7e7353,7.44+r*Math.cos(a),-4.43+.094*Math.sin(i),
+      -39.55+r*Math.sin(a),w*1.41,.84*w,w,.54*Math.cos(a),a)
+  }
   stone.finish()
-  const water=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.36})
+  const water=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.56,transparent:true,depthWrite:false})
   applyTexture(water,'ravine-spill',`
     float spray=texture(noiseVolume,vec3(localPoint.x*2.,meshUV.y*1.7+waterTime*.69,.32)).r;
     float stream=texture(noiseVolume,vec3(localPoint.x*5.,meshUV.y*.38+waterTime*.17,.7)).r;
-    diffuseColor.rgb=vec3(.89,.92,.89)*(.06+.96*smoothstep(.34,.67,spray)+.73*smoothstep(.43,.64,stream));
+    float fog=texture(noiseVolume,vec3(localPoint.xz*1.73,localPoint.y*.62+waterTime*2.7)).r;
+    float strands=texture(noiseVolume,vec3(meshUV.x*.83,localPoint.y*.33+waterTime*1.35,.17)).r;
+    float foot=1.-smoothstep(-4.26,-3.69,localPoint.y+.28*(spray-.5));
+    float bubbles=smoothstep(.18,.74,.5*spray+.28*stream+.22*strands);
+    diffuseColor.rgb=vec3(.69,.85,.85)*(.28+.86*bubbles);
+    diffuseColor.a=mix(.37+.62*bubbles,.22+.56*strands,foot);
+    float broken=smoothstep(.22,.68,.44*strands+.56*spray+.19*(stream-.5));
+    float froth=smoothstep(.35,.68,.44*fog+.34*spray+.22*strands);
+    float crossWind=texture(noiseVolume,vec3(localPoint.xz*1.1+fog*.12,localPoint.y*.46+waterTime*1.66)).r;
+    float lace=smoothstep(.34,.63,.54*crossWind+.46*fog);
+    diffuseColor.a*=mix(.12+.88*broken,.048+.83*froth*lace,smoothstep(.18,.71,1.-meshUV.y));
+    diffuseColor.rgb*=.5+.79*fog;
+    diffuseColor.a*=smoothstep(.0,.19,min(meshUV.x,1.-meshUV.x)+.18*(strands-.5));
+    float flecks=texture(noiseVolume,localPoint*vec3(3.2,2.1,3.2)+vec3(0.,waterTime*6.,0.)).r;
+    float disintegrate=1.-smoothstep(-4.3,1.8,localPoint.y);
+    diffuseColor.a*=mix(1.,.04+.95*smoothstep(.34,.68,flecks),disintegrate);
+    diffuseColor.a*=smoothstep(-4.3,-4.05,localPoint.y+.15*(spray-.5));
+    totalEmissiveRadiance+=vec3(.07,.105,.11)*(.2+bubbles+.26*foot);
+    normal=normalize(normal+mat3(viewMatrix)*vec3(strands-.5,spray-.5,stream-.5)*.8);
   `,'uniform float waterTime;',{waterTime})
-  group.add(new T.Mesh(spillGeometry(),water))
+  const shadeVeil=water.onBeforeCompile
+  water.onBeforeCompile=shader=>{
+    shadeVeil(shader)
+    shader.vertexShader='uniform float waterTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      float flight=1.-uv.y;
+      float spray=sin(38.*flight-7.9*waterTime+position.x*9.);
+      float trail=sin(17.*flight-3.85*waterTime+position.z*5.);
+      transformed.xz+=smoothstep(.2,.94,flight)*vec2(.049*spray+.051*trail,.065*trail);
+    `)
+  }
+  const veil=new T.Mesh(spillGeometry(),water)
+  veil.renderOrder=1
+  water.forceSinglePass=true
+  veil.userData.water=true
+  group.add(veil)
+  // Subpixel droplets use a soft point profile. Projected velocity
+  // elongates each glint along the flight path and fades it at the toe.
+  const droplets=new T.ShaderMaterial({
+    uniforms:{waterTime},transparent:true,depthWrite:false,
+    vertexShader:`
+      attribute vec4 trajectory;
+      uniform float waterTime;
+      varying vec2 tangent;
+      varying float fade;
+      void main(){
+        float life=2.*trajectory.y/9.81;
+        float age=fract(trajectory.w+waterTime/life);
+        float t=life*age;
+        vec3 p=position+trajectory.xyz*t;
+        p.y-=4.905*t*t;
+        vec4 mv=modelViewMatrix*vec4(p,1.);
+        gl_Position=projectionMatrix*mv;
+        vec3 velocity=mat3(modelViewMatrix)*(trajectory.xyz-vec3(0.,9.81*t,0.));
+        tangent=normalize(velocity.xy-velocity.z*mv.xy/mv.z+vec2(.0001));
+        float r=fract(trajectory.w*193.);
+        float pixels=(2.+5.*r*r)*projectionMatrix[1][1]/max(.5,-mv.z);
+        gl_PointSize=clamp(pixels,1.,7.);
+        fade=.71*min(1.,pixels)*smoothstep(0.,.16,age)*(1.-smoothstep(.76,1.,age));
+      }`,
+    fragmentShader:`
+      varying vec2 tangent;
+      varying float fade;
+      void main(){
+        vec2 d=(gl_PointCoord-.5)*vec2(2.,-2.);
+        vec2 local=vec2(dot(tangent,d),1.58*dot(vec2(-tangent.y,tangent.x),d));
+        gl_FragColor=vec4(.79,.94,.98,fade*(1.-smoothstep(.04,1.,length(local))));
+        #include <colorspace_fragment>
+      }`
+  })
+  const beads=new T.Points(spillSpray(),droplets)
+  beads.userData.water=true
+  beads.renderOrder=2
+  group.add(beads)
+  const deflection=addSpray(group,{center:new T.Vector2(6.65,-39.42),scale:.21,count:450,dropSize:1.28,mistAlpha:.58})
+  deflection.position.y=1.08
+  deflection.material.uniforms.fallsTime=waterTime
+  deflection.renderOrder=2
+  for(const [x,width] of [[6.74,.145],[7.44,.218],[8.08,.108]]){
+    const cloud=addSpray(group,{center:new T.Vector2(x,-39.45),scale:width,count:495,dropSize:1.34,mistAlpha:.51})
+    cloud.position.y=-4.25
+    cloud.material.uniforms.fallsTime=waterTime
+    cloud.renderOrder=2
+  }
+  const landing=new T.MeshStandardMaterial({vertexColors:true,roughness:.72,transparent:true,side:T.DoubleSide})
+  applyTexture(landing,'ravine-pool',`
+    vec2 p=localPoint.xz-vec2(7.44,-39.55);
+    // Rotate and offset samples away from mirrored volume boundaries.
+    vec2 flow=mat2(.8,.6,-.6,.8)*p+vec2(.72,.39);
+    float eddy=texture(noiseVolume,vec3(flow*.56,.31+waterTime*.27)).r;
+    float rings=sin(14.*length(p)-waterTime*6.+eddy*3.);
+    vec2 wake=p+vec2(.22*(eddy-.5),.11*rings)-vec2(0.,.11);
+    float foam=exp(-14.*dot(wake,wake));
+    foam+=.79*exp(-19.*dot(wake+vec2(.67,0.),wake+vec2(.67,0.)));
+    foam+=.58*exp(-25.*dot(wake-vec2(.57,.03),wake-vec2(.57,.03)));
+    float froth=texture(noiseVolume,vec3(flow*2.7+.23*eddy,.7+waterTime*.73)).r;
+    diffuseColor.rgb*=.31+.46*eddy+.12*rings+.23*froth;
+    float shadow=smoothstep(1.05,2.34,length(p)+.46*(froth-.5));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.019,.066,.049)*(.38+eddy),shadow);
+    diffuseColor.a=1.-.73*smoothstep(.86,2.1,length(p)+.37*(froth-.5));
+    float fizz=smoothstep(.21,.76,froth+.18*rings);
+    diffuseColor.rgb+=vec3(.32,.44,.42)*fizz*foam;
+    totalEmissiveRadiance+=vec3(.12,.16,.15)*foam*fizz;
+    normal=normalize(normal+mat3(viewMatrix)*vec3(eddy-.5,0.,froth-.5)*(.35+foam));
+  `,'uniform float waterTime;',{waterTime})
+  const pool=new T.Mesh(spillPool(),landing)
+  pool.material.forceSinglePass=true
+  pool.userData.water=true
+  group.add(pool)
 }

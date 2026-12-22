@@ -11,16 +11,16 @@ const budgets={
   bridgePlank:1200,bridgePost:270,postHitch:1800,hanger:1450,deckFern:200,
   shutter:1550,dishLead:1450,mastConduit:8600,roomWiring:7300,tapeReel:5200,windowPatch:18100,
   fuselage:201000,windscreen:1250,propeller:5700,flightGauge:5300,beacon:1900,
-  supportTree:16500,accessLimb:2100,wingLiana:900,wingTuft:220,ravineSpill:20100,
+  supportTree:16500,accessLimb:2100,wingLiana:900,wingTuft:220,ravineSpill:50000,
   bankTrail:9300,riverBend:15400,forestSlope:3000,highlandRidge:3050,clearing:13000,
-  poolSurface:53000,poolLitter:1500,cascadeSheet:19000,cascadeBed:11400,
-  gorgeBlock:550,cascadeBoulder:3000,terraceBank:32100,terraceBasin:6300,terraceSpill:1100,
+  poolSurface:53000,poolLitter:9300,cascadeSheet:19000,cascadeBed:11400,
+  gorgeBlock:550,cascadeBoulder:3000,terraceBank:32100,terraceBasin:35000,terraceSpill:1100,
   travertine:28200,terraceCobble:100,ironStone:610,
   timberRiser:210,trailGravel:3100,bankLedge:450,dryLeaf:24,trailStick:510,buttressFan:2300,
   landingRoot:260,groveTrunk:2300,canopyTree:3800,crownSpray:30,branchFork:270,
   forestBush:360,climber:750,barkRosette:360,rockFern:220,heartRosette:710,rockRoots:3700,caveVines:3200,
   caveVault:27300,passageShell:9000,chamberShell:29100,flowstone:37500,gravelBeach:18500,
-  cenotePool:80,rimBranch:2200,wallRosette:430,rimFern:110,floatingLeaf:24,
+  cenotePool:41500,rimBranch:2200,wallRosette:430,rimFern:110,floatingLeaf:24,
   beachRock:2200,pebble:1450,chair:2600,toolbox:10100,chart:17300,coil:11700,steps:4600,web:12600,
   pilotSeat:11400,yoke:8100,panel:91000,throttle:17500,engine:26000,wing:22500,
   boulder:4800,outcrop:6500,pendant:2350,cenoteRoots:56000,
@@ -281,3 +281,36 @@ assert(installed.getObjectByName('Sill foliage').material.normalMap)
 disposeModel(portable)
 disposeModel(installed)
 console.log('Verified fan span, rotor geometry, pivot and installed foliage.')
+
+// Close each bank on both sides of the polar seam. Check the crest
+// coverage as well as geometry so a reversed transfer curve cannot
+// silently replace a clear pool with a full sheet of whitewater.
+for(const id of ['poolSurface','terraceBasin','cenotePool','ravineSpill']){
+  const pool=createModel(id)
+  const surface=pool.getObjectByName('Ripples')
+  const floor=pool.getObjectByName('Submerged shelf').geometry.attributes.position
+  const water=surface.geometry.attributes.position
+  assert.equal(floor.count,water.count)
+  let rim=0
+  for(let i=0;i<floor.count;i++){
+    assert.equal(floor.getX(i),water.getX(i))
+    assert.equal(floor.getZ(i),water.getZ(i))
+    assert(floor.getY(i)<=water.getY(i))
+    if(floor.getY(i)===water.getY(i))rim++
+  }
+  assert(rim>=80)
+  for(const geo of [surface.geometry,pool.getObjectByName('Submerged shelf').geometry]){
+    const {position:p}=geo.attributes
+    const columns=geo.parameters.thetaSegments+1
+    for(let i=0;i<p.count;i+=columns){
+      const first=new Vector3().fromBufferAttribute(p,i)
+      assert(first.distanceTo(new Vector3().fromBufferAttribute(p,i+columns-1))<1e-5,id+' open water seam')
+    }
+  }
+  const {data,width,height}=surface.material.map.image
+  let bright=0
+  for(let i=3;i<data.length;i+=4)if(data[i]>215)bright++
+  assert(bright<width*height*.11,id+' foam beyond the outlets')
+  if(id==='ravineSpill')assert(data[4*(width*height/2+width/2)+3]>195,'Missing ravine impact')
+  disposeModel(pool)
+}

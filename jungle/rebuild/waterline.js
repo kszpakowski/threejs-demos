@@ -65,18 +65,19 @@ export const waves=`
   float poolHeight(vec2 p){
     float t=waterTime;
     float d=toRock(p);
-    float hit=min(length(p-impactPoint),length(p-sideImpact)+0.4);
+    float hit=length(p-impactPoint),side=length(p-sideImpact);
     float chop=sin(4.7*p.x+2.9*p.y-3.5*t)+0.6*sin(8.7*p.y-3.1*p.x-4.8*t);
     float shoreWave=sin(d*19.-5.6*t+0.93*chop)*(1.-smoothstep(0.,0.66,d));
     float crossSwell=sin(5.2*p.y+1.5*p.x-2.6*t+0.47*chop);
     float waves=sin(hit*12.-8.*t+0.79*chop+0.45*crossSwell)*exp(-0.91*hit);
+    waves+=.64*sin(14.*side-8.6*t+.65*crossSwell-.32*chop)*exp(-1.16*side);
     return 0.006*chop+0.005*crossSwell+0.021*shoreWave+0.053*waves+0.025*exp(-d*25.);
   }
 `
 
 export {waterGrid} from '@jungle/three-assets/riverWater'
 
-export function displace(material,uniforms,floating=false){
+export function displace(material,uniforms){
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey()
   material.customProgramCacheKey=()=>key+':waves'
   material.onBeforeCompile=function(shader,renderer){
@@ -84,7 +85,7 @@ export function displace(material,uniforms,floating=false){
     Object.assign(shader.uniforms,uniforms)
     shader.vertexShader=waves+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
-      transformed.y+=poolHeight(${floating?'instanceMatrix[3].xz':'position.xz'})${floating?'/length(instanceMatrix[1].xyz)':''};
+      transformed.y+=poolHeight(position.xz);
     `)
   }
 }

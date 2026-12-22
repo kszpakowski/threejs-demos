@@ -57,7 +57,15 @@ try {
   await page.locator('#hour').fill('12')
   await page.uncheck('#rain')
   await afterPaint(page)
-  assert(noon===await pixels(),'Dry noon did not restore the original frame')
+  const restored=await pixels()
+  if(noon!==restored){
+    save('initial-noon.png',noon)
+    save('restored-noon.png',restored)
+    await page.keyboard.press('r')
+    await afterPaint(page)
+    save('reset-noon.png',await pixels())
+  }
+  assert(noon===restored,'Dry noon did not restore the original frame')
   await page.keyboard.press('Escape')
   // Escape returns focus to the options button, which consumes Space.
   await page.locator('#more').blur()

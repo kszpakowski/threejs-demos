@@ -1,10 +1,11 @@
+import {buildPool} from './stillWater.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
 import {bankTrail,clearing,riverBend,forestSlope,highlandRidge} from './riverTerrain.js'
 import {terraceBank} from './terraceTerrain.js'
 import {gorgeBlock,cascadeBoulder,terraceCobble,roundIronStone,travertine} from './riverStone.js'
-import {basin,curtain,spills,mainChannel,sideChannel,trickle,channel,outlets,waterGrid,scatterLitter} from './riverWater.js'
+import {curtain,spills,mainChannel,sideChannel,trickle,channel,leafDrift} from './riverWater.js'
 import {limestoneGeometry} from './stone.js'
 import {detailMaterial} from './detailMaps.js'
 
@@ -49,25 +50,6 @@ function blockUV(g){
   return g
 }
 
-// Open-water terms of waterline.poolHeight at t=0. Rock proximity requires
-// the rendered shore map, so omit the shore wave and raised meniscus.
-function poolHeight(x,z){
-  const distance=p=>Math.hypot(x-p.x,z-p.y)
-  const hit=Math.min(distance(outlets[0]),distance(outlets[1])+.4)
-  const chop=Math.sin(4.7*x+2.9*z)+.6*Math.sin(8.7*z-3.1*x)
-  const swell=Math.sin(5.2*z+1.5*x+.47*chop)
-  return .006*chop+.005*swell+.053*Math.sin(hit*12+.79*chop+.45*swell)*Math.exp(-.91*hit)
-}
-
-function leafDrift(full){
-  const blades=[]
-  scatterLitter((color,x,y,z,sx,sy,sz,rx,ry)=>{
-    const g=new T.SphereGeometry(1,7,3).scale(sx,sy,sz).rotateY(ry).translate(x,y,z)
-    blades.push(paint(g,color))
-  },full)
-  return mergeGeometries(blades)
-}
-
 function ironStone(){
   const g=roundIronStone(limestoneGeometry(17,false,true))
   const noise=new ImprovedNoise()
@@ -101,13 +83,10 @@ export function buildTerrainImport(local,id,{variant=0}){
     mesh.name=id
     local.add(mesh)
   }
-  function water(g,sheet=false){
-    add(paint(g,sheet?0xb7e6df:0x438e89,(c,i,x,y,z)=>{
-      const height=id==='poolSurface'?poolHeight(x,z):.018*Math.sin(13*x+5*z+7*y)
-      c.multiplyScalar(1+height*7)
-      if(id==='poolSurface')g.attributes.position.setY(i,height)
-    }),'silk',sheet?.86:.72)
-    if(id==='poolSurface')g.computeVertexNormals()
+  function water(g){
+    add(paint(g,0xb7e6df,(c,i,x,y,z)=>{
+      c.multiplyScalar(1+.126*Math.sin(13*x+5*z+7*y))
+    }),'silk',.86)
   }
   switch(id){
     case 'bankTrail':
@@ -122,23 +101,21 @@ export function buildTerrainImport(local,id,{variant=0}){
     case 'riverBend':return add(paint(project(riverBend(),.21),0x616942),'soil')
     case 'forestSlope':return add(paint(project(forestSlope(side),.21),0x616942),'soil')
     case 'highlandRidge':return add(paint(highlandRidge(cenoteDistance).ridge,0x616942),'soil')
-    case 'poolSurface':return water(project(waterGrid(),.25))
-    case 'poolLitter':return add(leafDrift(variant),'rubber')
+    case 'poolSurface':return buildPool(local,id)
+    case 'poolLitter':return add(leafDrift(variant),'drift')
     case 'cascadeSheet':
     case 'cascadeBed': {
       const bed=id==='cascadeBed'
       const g=mergeGeometries([mainChannel,sideChannel,trickle].map((rows,i)=>channel(rows,i,bed)))
-      return bed?add(paint(g,0x65675c),'flowstone'):water(g,true)
+      return bed?add(paint(g,0x65675c),'flowstone'):water(g)
     }
     case 'gorgeBlock':return add(paint(blockUV(gorgeBlock()),0x75786b),'gravel')
     case 'cascadeBoulder':return add(paint(cascadeBoulder(),0x716e63),'gravel')
     case 'terraceBank':return add(paint(project(terraceBank(cenoteDistance),.35),0x817557),'soil')
-    case 'terraceBasin':
-      add(paint(project(basin(variant,true),.68),0x938265),'soil')
-      return water(project(basin(variant,false),.68))
+    case 'terraceBasin':return buildPool(local,variant?'upper':'lower')
     case 'terraceSpill': {
       const i=variant?3:0
-      return water(curtain(spills[i],i),true)
+      return water(curtain(spills[i],i))
     }
     case 'travertine':return add(paint(project(travertine(),.55,.7),0xb29974),'flowstone')
     case 'terraceCobble': {

@@ -1,15 +1,18 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.19.0'
+export const reviewVersion='0.21.0'
 // Unchanged defaults retain earlier reviews. See the 0.17 report for scope.
 export const pendingReviews=[]
 export const reviews={
+  poolSurface:{photo:73,upper:84,lower:86,note:'Broken bankstones reveal the bed. Rounded boulders still repeat along the edge.'},
+  cenotePool:{photo:73,upper:84,lower:85,note:'The root bundle connects the shelf and island. Vary its diagonal profile.'},
+  poolLitter:{photo:70,upper:86,lower:81,note:'Wet veins and curled margins catch the light. Further vary the blade silhouettes.'},
+  ravineSpill:{photo:73,upper:86,lower:86,note:'Separate plumes follow the cliff. Some thin ribbons still end abruptly on ledges.'},
+  terraceBasin:{photo:74,upper:85,lower:85,note:'Both levels have supported lips. Vary the turquoise upper surface.'},
   bankTrail:{photo:38,upper:46,lower:43,note:'The banked tread reads clearly. Blend the hanging side points into the slope and reduce vertical streaks.'},
   riverBend:{photo:22,upper:48,lower:38,note:'Break up the rectangular channel strip with changing widths and irregular shore bends.'},
   forestSlope:{photo:29,upper:43,lower:33,note:'Stagger the repeated wave crests and ease the abrupt transition into the foothills.'},
   highlandRidge:{photo:34,upper:49,lower:45,note:'Vary the scalloped skyline and soften the pinched inner walls of the ridge.'},
-  poolSurface:{photo:25,upper:51,lower:36,note:'Break up the regular ripple grid with localized disturbance around banks and rocks.'},
-  poolLitter:{photo:43,upper:50,lower:39,note:'The scattered chips read as leaves from above. Curl their edges and vary how deeply they sit in the water.'},
   clearing:{photo:44,upper:59,lower:58,note:'The shallow depression fits the station. Soften the parallel ridges and blend the perimeter into the slope.'},
   branchFork:{photo:47,upper:61,lower:65,note:'Thicken the fork junction and vary the straight prongs and blunt ends.'},
   forestBush:{photo:53,upper:69,lower:67,note:'The outer leaves separate well. Spread the compressed central stems across several heights.'},
@@ -28,12 +31,10 @@ export const reviews={
   wallRosette:{photo:47,upper:65,lower:61,note:'Separate the leaf stems and give the central attachment a broader base.'},
   rimFern:{photo:35,upper:49,lower:43,note:'Divide the three broad blades into distinct fronds and build out the crown.'},
   floatingLeaf:{photo:48,upper:61,lower:54,note:'Lift an edge of the flat blade and vary wear along the pointed margin.'},
-  cenotePool:{photo:26,upper:55,lower:46,note:'Blend the straight water boundary into the basin and vary clarity across the submerged bed.'},
   supportTree:{photo:52,upper:64,lower:65,note:'Vary the long straight shaft and open up the tightly grouped branch tiers.'},
   accessLimb:{photo:32,upper:49,lower:45,note:'The bent limb reads in profile. Close the exposed polygonal end or seat it inside the support.'},
   wingLiana:{photo:44,upper:58,lower:59,note:'Curve the hanging stem under its own weight and vary leaf angles at the nodes.'},
   wingTuft:{photo:58,upper:74,lower:74,note:'The fronds arch apart clearly. Break up the repeated leaflet spacing and vary edge damage.'},
-  ravineSpill:{photo:39,upper:57,lower:57,note:'Separate the continuous ribbon into uneven streams and vary the pool disturbance beneath them.'},
   shutter:{photo:69,upper:79,lower:79,note:'The slats have clear depth. Vary wear along their edges and detail the frame fasteners.'},
   dishLead:{photo:55,upper:67,lower:63,note:'Smooth the abrupt cable turns and add visible fittings at the endpoints.'},
   mastConduit:{photo:68,upper:81,lower:81,note:'The three nested bends stay separate. Add localized wear around the clamp and exits.'},
@@ -55,7 +56,6 @@ export const reviews={
   gorgeBlock:{photo:46,upper:52,lower:52,note:'Break up the flat crown and triangular side planes with irregular fractures and smaller ledges.'},
   cascadeBoulder:{photo:61,upper:71,lower:73,note:'The shoulder and hollow give the rock depth. Vary the blocky back and uniform grain.'},
   terraceBank:{photo:42,upper:59,lower:64,note:'The saddle reads well. Blend the abrupt skirts into the bank and reduce vertical texture stretching.'},
-  terraceBasin:{photo:35,upper:60,lower:62,note:'The bed has a clear lip. Trim the hanging slivers and vary the regular surface ripples.'},
   terraceSpill:{photo:36,upper:64,lower:59,note:'The crest rolls over clearly. Vary the flutes and break up the straight lower edge.'},
   travertine:{photo:55,upper:74,lower:75,note:'The notches separate the chutes. Soften the sawtooth crest and vary sediment color across the ribs.'},
   terraceCobble:{photo:44,upper:49,lower:57,note:'Round the angular sides and correct the streaks across the flattened stone.'},

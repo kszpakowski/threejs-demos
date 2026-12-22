@@ -136,6 +136,10 @@ function section(shape,left,right,n,m,length){
 }
 
 
+export function basinLip(upper){
+  return upper?section(shelf,4.1,9.98,68,22,1):section(sill,3.8,10.1,82,18,10)
+}
+
 export function travertine(){
   const geo=mergeGeometries([section(sill,3.8,10.1,242,60,10),section(shelf,4.1,9.98,148,88,1)])
   return geo

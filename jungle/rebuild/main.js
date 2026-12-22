@@ -373,6 +373,9 @@ export async function start(report,reveal){
   }
   detail.add(landscape)
   interactions.reset()
+  flutter(0)
+  updateWind(0)
+  updateWater(0)
   await waitForMaterials(phase)
   await phase(68,'Compiling shaders')
   // Hold the environment at time zero for matched bridge load captures.
@@ -388,6 +391,12 @@ export async function start(report,reveal){
   if(!still)await prepareRoutes(report)
   ready=true
   openStudy(false)
+  // Still mode skips route warm-up. Resolve the water reflection once
+  // with the initial shadow and lighting buffers populated, as on reset.
+  if(still){
+    renderer.shadowMap.needsUpdate=true
+    frames.select()
+  }
   // Crossfade over the first complete frame before starting continuous rendering.
   await reveal()
   playback(autoplay,true)

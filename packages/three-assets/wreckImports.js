@@ -1,13 +1,13 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {airframe,canopyBuilders,spillGeometry} from './wreckCanopy.js'
+import {airframe,canopyBuilders,spillGeometry,spillSpray} from './wreckCanopy.js'
 import {wingPoint} from './wreckWing.js'
 import {sampleGround} from './terraceTerrain.js'
 import {frondGeometry} from './botany.js'
 import {heartBlade} from './leaves.js'
 import {sprayGeometry,crownPlacement} from './forestGeometry.js'
 import {foliage} from './forestImports.js'
-import {limestoneGeometry} from './stone.js'
+import {buildPool} from './stillWater.js'
 import {detailMaterial} from './detailMaps.js'
 import {finishMaps} from './jungleFinishes.js'
 
@@ -21,25 +21,27 @@ const options={side:T.DoubleSide,vertexColors:true}
 
 export function buildWreckLandscape(local,id,{seed,variant},batch){
   if(id==='ravineSpill'){
-    const water=painted(spillGeometry(),0xc5e8e4)
-    // The standalone crop needs a receiving surface at the foot of the ribbons.
-    const pool=new T.CircleGeometry(3.1,48).rotateX(-Math.PI/2).translate(7.44,-4.25,-39.55)
-    const surface=mergeGeometries([water,painted(pool,0x598d82)])
-    local.add(new T.Mesh(surface,detailMaterial('silk',{...options,roughness:.36,opacity:.8,transparent:true})))
-    const ledges=[
-      [7.44,4.6,-42.9,1.3,.99,1.24],[7.53,4.56,-41.37,1.15,.84,.68]
-    ]
-    for(const sign of [-1,1])for(let i=0;i<6;i++)
-      ledges.push([7.44+sign*.89,5.02-i*.16,-41.53+i*.26,.36,.45,.38])
-    // Keep the central three pillars and a compact rim around the landing.
-    for(let i=-1;i<=1;i++)ledges.push([7.44+i*1.52,-1.06+Math.abs(i)*.78,-42.86,1.71,6,1.5])
-    for(let i=0;i<13;i++){
-      const a=i*2*Math.PI/13
-      ledges.push([7.44+3.1*Math.cos(a),-4.64+.16*Math.sin(5*a),-39.55+3.1*Math.sin(a),1,.8,1])
+    buildPool(local,id)
+    const water=painted(spillGeometry(),0xcdf2fa)
+    const material=detailMaterial('ravineWater',{...options,roughness:.56,transparent:true,depthWrite:false})
+    const veil=new T.Mesh(water,material)
+    veil.name='Falling threads'
+    veil.renderOrder=1
+    const {position,trajectory}=spillSpray().attributes
+    const drops=[]
+    for(let i=0;i<position.count;i+=4){
+      const v=new T.Vector3().fromBufferAttribute(trajectory,i)
+      const t=trajectory.getW(i)*2*v.y/9.81
+      const center=new T.Vector3().fromBufferAttribute(position,i).addScaledVector(v,t)
+      center.y-=4.905*t*t
+      const size=.009+.012*Math.abs(Math.sin(i*2.7))
+      const drop=new T.TetrahedronGeometry(size).scale(1,1.67,1).translate(...center)
+      drops.push(painted(drop,0xc0e2e8))
     }
-    const stone=limestoneGeometry(7,false,true)
-    const bed=ledges.map(([x,y,z,w,h,d])=>painted(stone.clone().scale(w,h,d).translate(x,y,z),0x6a7556))
-    local.add(new T.Mesh(mergeGeometries(bed),detailMaterial('karst',options)))
+    const droplets=new T.Mesh(mergeGeometries(drops),detailMaterial('whitewater',{...options,roughness:.36,transparent:true,opacity:.76,depthWrite:false}))
+    droplets.name='Impact spray'
+    droplets.renderOrder=2
+    local.add(veil,droplets)
     return
   }
   let state=seed===42?341:1+seed%2147483646

@@ -179,6 +179,22 @@ The [individual ratings and summarized findings](../catalog/visualReviews.js) ap
 
 The [0.19 aircraft component review](ASSET-REVIEW-0.19-AIRCRAFT.md) covers five of the 66 imports. The [bridge component review](ASSET-REVIEW-0.19-BRIDGE.md) covers five more. The [waterfall and terrace review](ASSET-REVIEW-0.19-FALLS.md) adds ten ratings, leaving 46 pending. The [0.19 equipment and vine review](ASSET-REVIEW-0.19-EQUIPMENT.md) tracks two passes on five previously rated models.
 
+### Water exports and animation in 0.21.0
+
+The [seven-round review](ASSET-REVIEW-0.21-WATER.md) records independent export and installed scores, reference coverage and camera settings. The five assemblies include contoured beds, fractured banks, root and leaf contact details and layered cascades. The animated scene retains its elapsed-time clock. Catalog GLBs capture a fixed instant.
+
+### Water exports in 0.20.0
+
+The [shaded renders](../catalog/review/water-0.20/sheet-0.jpg) and [shape checks](../catalog/review/water-0.20/shape-0.jpg) show the five lowest previously rated Water defaults from revision 3403c33. The [independent water review](ASSET-REVIEW-0.20-WATER.md) records the new votes and live checks. All other votes carry forward.
+
+- **poolSurface** keeps the scene grid and uses both channel outlets for static chop and aeration. The outer rectangle normally extends beneath the banks.
+- **cenotePool** uses a scalloped shelf and a matching water perimeter. The submerged contour and depth variation are inferred from the [chamber study](../jungle/reference/study/extensions/02-cenota-a.png). Two radial grids use 3,402 source vertices in place of the live scene's overlapping planes and disk.
+- **poolLitter** keeps both drift layouts and varies blade curl, twist and immersion at each placement.
+- **ravineSpill** spreads three streams below the crest. A displaced landing pool replaces the flat disk, bringing the assembly to 20,573 source vertices.
+- **terraceBasin** uses the [terrace study](../jungle/reference/study/extensions/01-tarasy-a.png) for the placement of turbulent water beneath the falls. The lower bed excludes the buried tips of the channel skirt.
+
+Jungle shares the leaf blades, waterfall ribbons and impact pool. Its two river outlets and five terrace contacts drive animated waves. The cenote retains the reflector and tunnel extension over a contoured floor. The first export check exposed diagonal fabric stripes and hanging terrace tips. The saved second pass uses a seamless ripple map and trims the skirt. The underlying banks and water clarity beneath the surface remain uncertain.
+
 ### Shape review
 
 Before changing materials, compare the reloaded GLB against real photographs in at least two directions. Save full views, overlapping crops, two solid outlines and a neutral clay view. Use `REVIEW_SHAPES=1 node catalog/reviewExports.mjs id1 id2` with Vite running and the environment in the [audit skill](../.agents/skills/audit-model-quality/SKILL.md). The neutral pass preserves map alpha cutouts. Verify other transparency, deformation and scene lighting separately. A clay image cannot establish ground contact on a sloping site.

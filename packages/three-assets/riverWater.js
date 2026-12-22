@@ -1,3 +1,4 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 
 // x, receiving water level, impact z, width, source height, source z
@@ -38,10 +39,10 @@ export const outlets=[mainChannel,sideChannel].map(path=>{
   return new T.Vector2(x,z)
 })
 
-export function channel(rows,index,bed){
+export function channel(rows,index,bed,compact=false){
   const curve=new T.CatmullRomCurve3(rows.map(([x,y,z])=>new T.Vector3(x,y,z)))
   const w=new T.CatmullRomCurve3(rows.map(([,,,width],i)=>new T.Vector3(width,i,0)))
-  const g=new T.PlaneGeometry(1,1,bed?26:44,rows.length*13)
+  const g=new T.PlaneGeometry(1,1,compact?14:bed?26:44,rows.length*(compact?6:13))
   const {position,uv}=g.attributes
   for(let i=0;i<position.count;i++){
     const t=1-uv.getY(i), u=uv.getX(i)-0.5
@@ -93,6 +94,52 @@ export function waterGrid(){
   return g
 }
 
+
+export const bladeRows=19,bladeCols=9,stemVertices=30
+export function leafDrift(full=true){
+  const blades=[]
+  let index=0
+  scatterLitter((color,x,y,z,sx,sy,sz,rx,ry)=>{
+    const k=index++,phase=4.31*k
+    const twist=Math.sin(phase),roll=Math.cos(phase*1.83)
+    const length=sx*(1+.23*roll),width=sz*(.92+.28*Math.sin(k*7.9))
+    const g=new T.PlaneGeometry(1,1,bladeCols-1,bladeRows-1)
+    const {position:p,uv}=g.attributes
+    const colors=new T.BufferAttribute(new Float32Array(p.count*3),3)
+    const base=new T.Color([0xc47529,0x995025,0xd7ac39,0x956b32,0xc3531d,0x9b962b,0x894122,color][k%8])
+    for(let i=0;i<p.count;i++){
+      const u=2*uv.getX(i)-1,t=uv.getY(i)
+      const skew=.46+.49*roll
+      const w=.009+Math.sin(Math.PI*t)**(.68+.21*twist)*(1+skew*(.5-t))
+      const nick=Math.exp(-((t-.49-.26*roll)**2)*590)
+      const bite=Math.exp(-((t-.62+.21*twist)**2)*282)*(roll<-.2&&u>0?.31:0)
+      const scar=k%3===0?.34:.17
+      const edge=1+Math.abs(u)**4*(.048*Math.sin(58*t+u*5+phase)-bite-scar*nick*(u*roll>0?1:0))
+      const curl=u*u*(1.06+.69*twist)+twist*u*(t-.5)+.21*Math.sin(t*15+phase)*u*u
+      const spine=(1.71+1.17*roll)*t**5+.66*(1-t)**5+.42*Math.sin(6*t+phase)
+      const rib=Math.exp(-260*u*u)
+      p.setXYZ(i,length*(2*t-1),sy*(spine+w*curl+.12*rib),width*w*(edge*u+.42*twist+.16*Math.sin(5*t+phase)))
+      const c=base.clone().lerp(new T.Color(0x48220e),.39*Math.abs(u)**3+.13*nick)
+      c.lerp(new T.Color(0x482308),Math.min(.7,bite+Math.abs(u)**4*nick))
+      c.multiplyScalar(.94+.09*Math.sin(t*37+phase)+.19*rib)
+      colors.setXYZ(i,c.r,c.g,c.b)
+    }
+    g.setAttribute('color',colors)
+    g.computeVertexNormals()
+    const basePoint=new T.Vector3().fromBufferAttribute(p,p.count-5)
+    const stem=new T.TubeGeometry(new T.QuadraticBezierCurve3(basePoint,
+      basePoint.clone().add(new T.Vector3(-length*.19,-.003,.003*roll)),
+      basePoint.clone().add(new T.Vector3(-length*(.33+.13*twist),.007*twist,.008*roll))),4,.0011,5,false)
+    const stalk=new T.BufferAttribute(new Float32Array(stemVertices*3),3)
+    for(let i=0;i<stalk.count;i++)stalk.setXYZ(i,.22,.094,.021)
+    stem.setAttribute('color',stalk)
+    for(const piece of [g,stem]){
+      piece.rotateY(ry).translate(x,y-sy*(1.28+.27*twist),z)
+      blades.push(piece)
+    }
+  },full)
+  return mergeGeometries(blades)
+}
 
 export function scatterLitter(litter,full=true){
   if(full)for(let i=0;i<36;i++) {

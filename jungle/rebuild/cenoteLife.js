@@ -4,9 +4,9 @@ import {fish as makeFish,bat as makeBat,flap} from '@jungle/three-assets/wildlif
 import * as T from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {cenoteRoots} from '@jungle/three-assets/cenoteRoots'
-import {poolSheet,poolBed,poolExtension} from '@jungle/three-assets/chamberGeometry'
+import {poolSheet,poolBed,poolExtension,shelfHeight} from '@jungle/three-assets/chamberGeometry'
 import {layers} from './surfaceMaps.js'
-import {anchors,bedLevel,origin} from './cenoteLayout.js'
+import {anchors,origin} from './cenoteLayout.js'
 const {sin,cos,PI}=Math
 const v=(...p)=>new T.Vector3(...p)
 function water(group){
@@ -40,6 +40,12 @@ function water(group){
       vec2 chop=texture2D(rippleMap,q.yx*.114+t*vec2(.009,-.005)).gr;
       vec2 ripple=vec2(sin(q.y*13.+t*1.9+sin(q.x*4.)+chop.r*7.),
         cos(q.x*8.+q.y*17.-t*1.4+swell.g*6.))+3.*(swell-chop);
+      // A slow train spreads from the submerged root island. Keep the
+      // interactive ripple independent so it can cross the smaller rings.
+      vec2 radial=q-vec2(-.37,.52);
+      float radius=length(radial);
+      float train=sin(21.*radius-2.67*t+2.35*chop.r);
+      ripple+=radial/max(.08,radius)*train*exp(-.48*radius)*1.21;
       float d=distance(q,vec2(2.1,-.7))-wave*1.75;
       float crest=wave>0.?exp(-d*d*3.-wave*.65)*sin(21.*d):0.;
       vec2 uv=vUv.xy/vUv.w+ripple*vec2(.003,.008)+crest*.055;
@@ -58,9 +64,11 @@ function water(group){
       reflection+=gleam*vec3(.5,.62,.56);
       vec3 tint=mix(vec3(.006,.041,.032)+windowLight*vec3(.004,.085,.081),reflection,f)+max(crest,0.)*.35;
       tint+=scatter*vec3(.045,.31,.215);
+      float shelf=smoothstep(2.4,8.2,length(q)+1.8*(swell.r-.5))*(1.-tunnel);
+      tint=mix(tint,vec3(.035,.18,.124),.22*shelf*(1.-fresnel));
       float edge=smoothstep(16.,19.4,q.y);
       tint=mix(tint,vec3(.002,.006,.005)+min(reflection,vec3(.08))*.26,tunnel);
-      gl_FragColor=vec4(tint*(1.-edge*.93),mix(.27+.73*f,1.,smoothstep(7.,10.,q.y)));
+      gl_FragColor=vec4(tint*(1.-edge*.93),mix(.27+.73*f-.12*shelf*(1.-fresnel),1.,smoothstep(7.,10.,q.y)));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`
@@ -186,7 +194,9 @@ export function waterAndWildlife(group,actions,rand,shore,rocks,rimPoint){
       float t=seconds*.48;
       vec2 q=9.*p+1.5*sin(4.*p.yx+t)+.67*cos(9.*p+t)+.47*sin(p.yx*18.-t);
       q+=bedPoint.y*vec2(.9,1.7);
-      float lines=pow(1.-abs(.49*sin(q.x+t)+.51*sin(q.y-t)),12.);
+      float cell=texture2D(map,p*.18+vec2(.007,-.009)*t).r;
+      float lines=pow(1.-abs(.49*sin(q.x+t+cell)+.51*sin(q.y-t+1.4*cell)),16.);
+      lines*=.66+.85*cell;
       // Offset the footprint toward the beach and scatter light across
       // the shallows. All receivers share the same moving wave field.
       vec2 offset=(p-vec2(.35,.38))*vec2(.39,.42);
@@ -204,7 +214,8 @@ export function waterAndWildlife(group,actions,rand,shore,rocks,rimPoint){
   const pose=new T.Object3D()
   for(let i=0;i<stones.count;i++){
     const a=rand()*2*PI,r=7.6*Math.sqrt(rand()),s=.036+.29*rand()**4
-    pose.position.set(r*cos(a),bedLevel+.01,r*sin(a))
+    const x=r*cos(a),z=r*sin(a)
+    pose.position.set(x,shelfHeight(x,z)+.005,z)
     pose.scale.set(s,s*(.27+.54*rand()),s*1.42)
     pose.rotation.set(.16*rand(),rand()*PI,.2*rand())
     pose.updateMatrix()

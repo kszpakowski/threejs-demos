@@ -1,3 +1,4 @@
+import {buildPool} from './stillWater.js'
 import * as T from 'three'
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
 import {detailMaterial} from './detailMaps.js'
@@ -7,7 +8,7 @@ import {caveVault} from './caveVault.js'
 import {bedLevel} from './cenoteStone.js'
 import {
   chamberShell,passageShell,flowstone,gravelBeach,foldedLeaf,rimSample,rimBranch,
-  wallSockets,crownPose,rosettePose,litterPose,fringePose,poolSheet,poolBed,poolExtension
+  wallSockets,crownPose,rosettePose,litterPose,fringePose
 } from './chamberGeometry.js'
 
 const options={side:T.DoubleSide,vertexColors:true}
@@ -130,17 +131,7 @@ export function buildChamberImport(local,id,{variant=0}={}){
     case 'chamberShell':add(local,chamberShell(),rock('flowstone',0xeee5ce));break
     case 'flowstone':add(local,flowstone(384,96),calcite());break
     case 'gravelBeach':add(local,shelf(),rock('gravel',0xe8edeb));break
-    case 'cenotePool': {
-      const surface=rock('gravel',0x328c84)
-      Object.assign(surface,{transparent:true,opacity:.58,depthWrite:false,roughness:.21})
-      surface.normalScale.setScalar(.23)
-      add(local,poolSheet().rotateX(-Math.PI/2),surface)
-      add(local,poolBed(),rock('gravel',0x507765))
-      const extension=poolExtension(rock('gravel',0x183630))
-      extension.updateMatrix()
-      add(local,extension.geometry.applyMatrix4(extension.matrix),extension.material)
-      break
-    }
+    case 'cenotePool':return buildPool(local,id)
     default:foliage(local,id,variant)
   }
 }

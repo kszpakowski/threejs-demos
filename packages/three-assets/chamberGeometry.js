@@ -183,11 +183,24 @@ export function poolSheet(){
   return new T.PlaneGeometry(26,reach+13).translate(0,-(reach-13)/2,0)
 }
 
+// Keep the tunnel approach and central root footings at the surveyed level.
+export function shelfHeight(x,z){
+  const r=Math.hypot(x,z)
+  const shelf=T.MathUtils.smoothstep(r+noise.noise(x*.6,z*.6,.37),2.3,8.2)
+  const taper=1-T.MathUtils.smoothstep(r,8.2,11.8)
+  const passage=T.MathUtils.smoothstep(z,5,8)*(1-T.MathUtils.smoothstep(Math.abs(x-3),2,5))
+  return bedLevel+shelf*taper*(1-passage)*(.38+.22*noise.noise(x*.47,z*.47,.65))
+}
+
 export function poolBed(){
-  const bed=new T.CircleGeometry(12,64)
-  const uv=bed.attributes.uv
-  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*8,uv.getY(i)*8)
-  bed.rotateX(-PI/2).translate(0,bedLevel,0)
+  const bed=new T.RingGeometry(0,12,96,44).rotateX(-PI/2)
+  const {position:p,uv}=bed.attributes
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i)
+    p.setY(i,shelfHeight(x,z))
+    uv.setXY(i,4+x/3,4-z/3)
+  }
+  bed.computeVertexNormals()
   return bed
 }
 
