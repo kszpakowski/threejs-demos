@@ -10,7 +10,7 @@ import {branchBatches} from './limbs.js'
 import {elevation,trailZ} from './stationGround.js'
 import {world,origin,yaw} from './stationLayout.js'
 
-export function stationForest(group,redraw){
+export function stationForest(group,redraw,soil){
   const first=group.children.length
   let seed=41474
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
@@ -119,6 +119,12 @@ export function stationForest(group,redraw){
   const timber=new T.MeshStandardMaterial({color:0x71503a})
   textureSurface(timber,'trailRiser')
   group.add(new T.Mesh(steps.timber,timber))
+  // Continue the station soil and its verge coordinate across every tread.
+  const {position,uv}=steps.beds.attributes
+  for(let i=0;i<position.count;i++){
+    uv.setX(i,.5+(position.getZ(i)-trailZ(position.getX(i)))/18.48)
+  }
+  group.add(new T.Mesh(steps.beds,soil))
   const cord=new T.MeshStandardMaterial({color:0x9c8359})
   textureSurface(cord,'trailCord')
   group.add(new T.Mesh(steps.cord,cord))

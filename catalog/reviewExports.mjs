@@ -17,15 +17,19 @@ try{
   const requested=process.argv.slice(2)
   const ids=requested.length?requested:Object.keys(models)
   for(const id of ids)if(!Object.hasOwn(models,id))throw Error('Unknown model '+id)
-  for(const [index,id] of ids.entries()){
-    const images=await page.evaluate(async ({index,id})=>{
-      const review=await import('/catalog/reviewExports.js')
-      await review.load(id)
-      return review.row(id,index%5)
-    },{index,id})
-    images.forEach((url,i)=>save(id+'-'+'ABC'[i],url))
-    if(index%5===4||index===ids.length-1)
-      save('sheet-'+Math.floor(index/5),await page.evaluate(async ()=>(await import('/catalog/reviewExports.js')).contactSheet()))
-    console.log(id)
+  for(const shapes of [false,true]){
+    if(shapes&&!process.env.REVIEW_SHAPES)continue
+    for(const [index,id] of ids.entries()){
+      const images=await page.evaluate(async ({index,id,shapes})=>{
+        const review=await import('/catalog/reviewExports.js')
+        await review.load(id)
+        if(shapes)return review.shapeRow(id,index%5)
+        return review.row(id,index%5)
+      },{index,id,shapes})
+      images?.forEach((url,i)=>save(id+'-'+'ABC'[i],url))
+      if(index%5===4||index===ids.length-1)
+        save((shapes?'shape-':'sheet-')+Math.floor(index/5),await page.evaluate(async ()=>(await import('/catalog/reviewExports.js')).contactSheet()))
+      console.log(id)
+    }
   }
 }finally{await browser.close()}

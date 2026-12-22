@@ -30,10 +30,14 @@ try{
   // Optional close inspection in the isolated Vite tab only. Restore the
   // shared shot array before moving on to another camera or action.
   const lenses={
+    'terraces-b':process.env.IMPACT_TREE?[[7.99,8.85,-13.75],[10.28,8.33,-16.52],61]:[[8.1,7.44,-13.68],[9.85,6.56,-14.86],51],
+    'view-2':[[-3.4,1.56,-.52],[-3.62,2.46,-3.22],52],
+    'station-a':[[23,11.98,6.04],[24.93,10.96,8.48],48],
+    'interior-a':[world(.59,1.62,-2.36).toArray(),world(.2,3.15,-3.19).toArray(),54],
+    'interior-b':[world(1.48,1.92,-2.79).toArray(),world(3.35,2.28,-2.86).toArray(),61],
     'view-3':[[5.32,6.12,.28],[4.83,5.78,-.51],40],
     'cenote-b':[[-13.65,.43,-27.1],[-11,-.33,-27],51],
     'cenote-c':[[-7.91,1.08,-30.31],[-6.05,.46,-29.8],50],
-    'terraces-b':[[8.1,7.44,-13.68],[9.85,6.56,-14.86],51],
     'view-4':[[7.61,5.97,-.36],[6.99,5.29,.49],47],
     'interior-c':[world(1.41,2.52,-3.04).toArray(),world(2.03,2.8,-4.43).toArray(),40],
     'terraces-a':[[8.44,9.81,-16.68],[6.9,9.1,-20.3],62],

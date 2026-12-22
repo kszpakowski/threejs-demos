@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.10.0'
+export const reviewVersion='0.11.0'
 export const reviews={
   palm:{photo:75,upper:81,lower:81,note:'Drooping leaflets and a shaggy crown read well. Taper the blunt trunk base into roots.'},
   fern:{photo:72,upper:77,lower:77,note:'Vary the repeated rounded leaflet pairs along the arching fronds.'},
@@ -39,18 +39,18 @@ export const reviews={
   mug:{photo:57,upper:61,lower:65,note:'Fix the vertical seam and vary the cloudy finish around the rim.'},
   lockers:{photo:64,upper:65,lower:64,note:'Vary wear around the identical handles and flat doors.'},
   cot:{photo:66,upper:73,lower:79,note:'The sagging fabric works well. Vary the pillow ridges and folds.'},
-  sillVines:{photo:50,upper:47,lower:54,note:'Replace the flat disc-like leaves with folded blades along the hanging stems.'},
-  fan:{photo:42,upper:48,lower:54,note:'Shape the slab blades and add mounting hardware to the plain housing.'},
+  sillVines:{photo:80,upper:83,lower:82,note:'Heart-shaped leaves overlap well. Vary bends near the sill and spacing at the tips.'},
+  fan:{photo:84,upper:88,lower:86,note:'Three rounded blades and fastened brackets read well. Vary wear on the clean motor trim.'},
   wreck:{photo:67,upper:76,lower:77,note:'Exposed ribs read well. Carry damage and wear across the clean underside panels.'},
   cargo:{photo:62,upper:68,lower:68,note:'Break up the smooth wood and ruler-straight board edges under the straps.'},
   bridge:{photo:70,upper:78,lower:78,note:'The sag and ropes read well. Vary plank spacing and the straight underside supports.'},
   limestone:{photo:80,upper:88,lower:83,note:'Slab split and pits read well. Vary the looping hairline fractures and add depth to cavities.'},
-  stalactite:{photo:43,upper:46,lower:52,note:'Soften the planar taper and add layered mineral deposits.'},
+  stalactite:{photo:82,upper:80,lower:82,note:'Rounded shoulders and secondary flows match the profile. Soften the small tips and vary the streaks.'},
   chair:{photo:53,upper:66,lower:66,note:'Round the faceted seat rim and bring out the weave.'},
   toolbox:{photo:79,upper:91,lower:91,note:'Credible lid ribs and clasp. Refine the soft enamel mottling and vary wear on the pair.'},
   chart:{photo:74,upper:79,lower:80,note:'The river and stains read well. Thin and roughen the perfectly straight paper edges.'},
   coil:{photo:64,upper:66,lower:67,note:'Smooth the cable kinks and detail the top binding.'},
-  steps:{photo:50,upper:49,lower:48,note:'Check tread support against the earthen slope. The isolated logs have large gaps.'},
+  steps:{photo:81,upper:84,lower:83,note:'Sleeper and soil contacts read in both views. Tone down the mottling and weather the timber faces.'},
   web:{photo:61,upper:58,lower:66,note:'Break up the evenly spaced angular rings while retaining thread sag.'},
   pilotSeat:{photo:60,upper:64,lower:69,note:'Check the rear-facing buckles from the seated side and soften the rigid harness bends.'},
   yoke:{photo:46,upper:51,lower:56,note:'Round the angular wheel and detail the plain center disc.'},
@@ -65,6 +65,6 @@ export const reviews={
   pendant:{photo:75,upper:87,lower:85,note:'The cap is closed. Soften the angular ceiling rim and texture distortion on the flutes.'},
   cenoteRoots:{photo:60,upper:67,lower:73,note:'Blend the cut root tops into their support and reduce pinching on the stones.'},
   looseRock:{photo:74,upper:89,lower:90,note:'The seam and smearing are gone. Deepen the pits and chip the smoother edges.'},
-  bankTree:{photo:49,upper:54,lower:51,note:'Keep the fine root spread and split the long pointed branches into secondary forks.'},
+  bankTree:{photo:82,upper:81,lower:79,note:'The buttresses descend into forked roots. Widen the roots and vary the crown clusters.'},
   log:{photo:76,upper:86,lower:86,note:'Moss and split ends read well. Vary blunt stubs and add bark fissures along smooth sections.'},
 }

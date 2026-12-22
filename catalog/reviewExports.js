@@ -54,3 +54,42 @@ export function row(id,i){
   })
 }
 export const contactSheet=()=>sheet.toDataURL('image/jpeg',.92)
+
+// Compare outlines and interior voids before judging surface detail.
+const clay=new T.MeshStandardMaterial({color:0xaaaaaa,roughness:.92,side:T.DoubleSide})
+const ink=new T.MeshBasicMaterial({color:0x192125,side:T.DoubleSide})
+export function shapeRow(id,i){
+  const pitch=id==='fan'?-.94:id==='steps'?.51:.04
+  const views=[[0,pitch,2.55],[Math.PI/2,.08,2.55],[.55,.59,2.55]]
+  const originals=new Map()
+  current.traverse(mesh=>{
+    if(mesh.isMesh)originals.set(mesh,mesh.material)
+  })
+  const masks=[]
+  try{
+    for(const [col,view] of views.entries()){
+      for(const [mesh,material] of originals){
+        mesh.material=col<2?ink:clay
+        if(material.alphaTest&&material.map){
+          const masked=mesh.material.clone()
+          masked.map=material.map
+          masked.alphaTest=material.alphaTest
+          masked.onBeforeCompile=shader=>{
+            shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+              'diffuseColor.a *= texture2D(map, vMapUv).a;')
+          }
+          masks.push(masked)
+          mesh.material=masked
+        }
+      }
+      frame(...view)
+      ctx.drawImage(renderer.domElement,col*400,i*400,400,400)
+      ctx.fillStyle='#192e26'
+      ctx.font='bold 16px sans-serif'
+      ctx.fillText(id,col*400+8,i*400+19)
+    }
+  }finally{
+    for(const [mesh,material] of originals)mesh.material=material
+    for(const m of masks)m.dispose()
+  }
+}

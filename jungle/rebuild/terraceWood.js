@@ -5,7 +5,7 @@ import { woodMaps } from './surfaceMaps.js'
 import { limestone } from './limestone.js'
 import { terraceGround } from './terraceBanks.js'
 
-// 01-tarasy-a/b/c. Static, world-space, two draws. The 48 cm bole rises
+// 01-tarasy-a/b/c. Static, world-space, three draws. The tapered bole rises
 // from the right bank, ~1.5 m from the nearest lens. Its upper forks are
 // inferred inside the canopy. The fallen trunk spans just over six metres.
 export function terraceWood(group){
@@ -78,7 +78,7 @@ export function terraceWood(group){
       }
     `)
   }
-  const mesh=new T.Mesh(terraceTimber({base:terraceGround(10.3,-16.5),support}),material)
+  const mesh=new T.Mesh(terraceTimber({crown:group,base:terraceGround(10.3,-16.5),support}),material)
   mesh.name='Terrace buttresses and fallen trunk'
   mesh.castShadow=mesh.receiveShadow=true
   group.add(mesh)

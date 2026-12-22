@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {launchBrowser} from '../jungle/rebuild/browser.mjs'
+import {reviews} from './visualReviews.js'
 import {groups,groupFor} from './quality.js'
 import {models} from '@jungle/three-assets'
 
@@ -26,12 +27,12 @@ try{
   assert.equal(await page.locator('nav button').count(),Object.keys(models).length)
   await page.click('#quality summary')
   assert.equal(await page.locator('#breakdown div').count(),5)
-  await page.selectOption('#group','Rocks & minerals')
+  await page.selectOption('#group','Wildlife')
   await page.click('#work')
-  assert(await page.isHidden('[data-id=beachRock]'))
-  await page.click('[data-id=stalactite]')
+  assert(await page.isHidden('[data-id=butterfly]'))
+  await page.click('[data-id=web]')
   assert(Number(await page.textContent('#score'))<70)
-  assert.match(await page.textContent('#finding'),/mineral/)
+  assert.equal(await page.textContent('#finding'),reviews.web.note)
   await shot('quality')
   await page.fill('input[type=search]','fish')
   await page.selectOption('#group','Furniture')
@@ -113,7 +114,7 @@ try{
         assert(gltf.nodes.some(n=>n.name==='Fan'))
       }
       if(id==='bridge')assert(gltf.materials.some(m=>m.alphaMode==='MASK'))
-      if(!['stalactite','pebble'].includes(id))assert(gltf.meshes.some(m=>m.primitives.some(p=>p.attributes.COLOR_0!==undefined)),id)
+      if(!['pebble'].includes(id))assert(gltf.meshes.some(m=>m.primitives.some(p=>p.attributes.COLOR_0!==undefined)),id)
     }else{
       assert(gltf.materials.some(m=>m.normalTexture && m.occlusionTexture && m.pbrMetallicRoughness.metallicRoughnessTexture))
       if(id!=='butterfly')assert(gltf.materials.every(m=>m.pbrMetallicRoughness.metallicFactor===0))

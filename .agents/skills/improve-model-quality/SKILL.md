@@ -26,3 +26,9 @@ A missing score calls for a review. For ties keep registry order. Freeze the cho
 2. Follow [build-asset](../build-asset/SKILL.md). Improve silhouettes, contacts and articulation first. Preserve stable IDs, units, seeds, scene anchors and animation pivots. Use portable PBR maps for surface detail. Keep repeated scene geometry within budget and measure any increased cost.
 3. After each pass audit changed exports and scene consumers again. Record actual votes, score and unresolved issues before the next change. Keep the rubric fixed. Resolve defects visible at scene scale even when the overall target passes. Repeat where a concrete improvement is supported by evidence.
 4. Version changed generators consistently with package metadata and the lockfile. Preserve earlier catalog preset keys and import paths. Carry over unchanged reviews only with documented scope. Run the tests from the audit skill and update English documentation. Report remaining defects and distinguish overall scores from photorealism. Merge and push only when authorized.
+
+## Prove the shape before polishing
+
+For each asset choose real photographs showing comparable poses and at least two useful directions. Mark primary landmarks and record two proportion or attachment checks. Use the [shape review](../../../docs/3D-MODELS.md#shape-review) on the current GLB before committing to its existing topology. Rebuild the outline if its major masses, cross sections or negative spaces disagree. An older mesh, even one rated above target, is a hypothesis.
+
+Capture the revised form in neutral lighting and as a silhouette alongside the finished export. Carry a failed or uncertain shape finding into the next pass regardless of score. Ask for explicit independent shape verdicts and store the evidence. Revisit the source from a matching angle before deciding whether a disagreement comes from perspective. Disclose any unresolved shape failure separately from the numerical result.

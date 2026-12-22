@@ -123,7 +123,7 @@ Color uses sRGB. Height differences between neighboring pixels produce a linear 
 
 ## 8. Export quality
 
-For project quality work, start with [improve-model-quality](../.agents/skills/improve-model-quality/SKILL.md) and [audit-model-quality](../.agents/skills/audit-model-quality/SKILL.md). The [0.10 review](ASSET-REVIEW-0.10.md) follows the [0.9 review](ASSET-REVIEW-0.9.md) and records the current batch, per-round votes, photo sources and Jungle checks. Recompute the ranking before selecting another batch.
+For project quality work, start with [improve-model-quality](../.agents/skills/improve-model-quality/SKILL.md) and [audit-model-quality](../.agents/skills/audit-model-quality/SKILL.md). The [0.11 review](ASSET-REVIEW-0.11.md) follows [0.10](ASSET-REVIEW-0.10.md) and [0.9](ASSET-REVIEW-0.9.md) and records the current batch, per-round votes, photo sources and Jungle checks. Recompute the ranking before selecting another batch.
 
 Choose a collection in **All groups**. Search matches model names, group names and scientific names. **Needs work** lists models with a combined score below 70, photorealism or visual quality below 60, or a pending review. Within each group pending reviews come first, followed by the lowest scores. Card ratings always use the default preset.
 
@@ -136,6 +136,15 @@ Expand **Model quality** for the review findings and technical breakdown. [Scori
 | Technical checks | 20% | The current variant’s visible, nonzero-area triangles and texture resources, measured as described below. |
 
 The [individual ratings and summarized findings](../catalog/visualReviews.js) apply to the **default GLB, seed 42**. Changing settings updates only the technical component. A pending review has no combined score. The ratings are subjective priorities for the next round of work. The [0.8 review record](ASSET-REVIEW-0.8.md) tracks three rounds of scores, photo references and scene checks.
+
+### Shape review
+
+Before changing materials, compare the reloaded GLB against real photographs in at least two directions. Save full views, overlapping crops, two solid outlines and a neutral clay view. Use `REVIEW_SHAPES=1 node catalog/reviewExports.mjs id1 id2` with Vite running and the environment in the [audit skill](../.agents/skills/audit-model-quality/SKILL.md). The neutral pass preserves map alpha cutouts. Verify other transparency, deformation and scene lighting separately. A clay image cannot establish ground contact on a sloping site.
+
+1. Match the pose and camera angle. Record two observable proportions or attachment checks per model. Compare major masses, notches, taper, asymmetry and empty space between parts before examining color. A close crop can hide an incorrect overall outline.
+2. Ask every reviewer for a separate shape verdict with evidence before the numerical vote. A stylized silhouette, invented anatomy or a floating join needs another modeling pass regardless of surface quality. If the necessary angle is missing, mark that check uncertain and seek another photograph. Preserve the actual votes and record disagreements.
+3. For example, the butterfly in 0.10 earned 85 overall while the user still recognized a cartoon-like outline. At matched wing spread, compare the [open morpho](https://commons.wikimedia.org/wiki/File:Blue_Morpho_butterfly_(Morpho_peleides)_wings_open.jpg) with the overhead export. Trace the leading edge, forewing apex, hindwing overlap, scalloping and body length relative to span. Verify the [folded profile](https://commons.wikimedia.org/wiki/File:Morpho_peleides_wings_closed_(blue_morpho_butterfly)_(3355325172).jpg) separately. Rebuild the contours and hinge geometry when those landmarks disagree. Eyespots and iridescence cannot fix anatomy. The historical vote predates this check.
+4. Verify the same parts in context. A joist can hide the fan hub, soil can mask a missing tread and a forest can hide missing forks. Check moving parts at rest and in motion. Compare the parent assembly whenever a shared child changes.
 
 ### Review evidence and repeatability
 

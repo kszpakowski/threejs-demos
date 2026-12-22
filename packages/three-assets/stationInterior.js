@@ -1,3 +1,4 @@
+import {maps} from './maps.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -371,26 +372,80 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     }
   }
   if(!only||only==='sillVines'){
-    // Epiphytes rooted in the sill.
+    const foliage=[]
+    // Each heart-shaped blade starts at the end of a separate petiole.
+    // Keep four random draws per node so the clearing layout stays stable.
     for(const z of [-4.04,-3.878,-1.85,-2.75,-1.96]){
       const x=3.302+.06*rnd(),length=.47+rnd()*1.08
-      const stem=Array.from({length:15},(_,j)=>[x+.044*Math.sin(j),2.932-length*j/14,z+.069*Math.cos(j*.54)])
+      const stem=Array.from({length:15},(_,j)=>[x+.057*Math.sin(j*.53+z),2.932-length*j/14,z+.092*Math.cos(j*.46+z)])
       pipe(0x53532a,.005,[3.46,2.94,z],...stem)
       for(const [i,[a,b,c]] of stem.entries()){
-        const s=i%2?1:-1,size=.55+.65*rnd()
-        const leaf=new T.SphereGeometry(1,10,7).scale(.008,.076*size,.039*size).rotateX(-s*(.35+.68*rnd())).rotateY(.31*rnd())
-        add(leaf.translate(a,b-.04,c+.04*s),rnd()<.5?0x819c31:0x42581b,0)
+        const size=(.78+.48*rnd())*(1.12-.43*i/14)
+        const side=i%2?1:-1,lean=side*(.29+1.01*rnd()),twist=rnd()-.5
+        const hue=rnd()
+        if(i%3===1&&length<.98||i>4&&hue<.16)continue
+        const origin=V(a-.062-.069*twist,b-.026+.047*twist,c+(.061+.036*twist)*side)
+        pipe(0x698038,.003,[a,b,c],origin.toArray())
+        const leaf=new T.PlaneGeometry(1,1,6,10)
+        const {position:p,uv}=leaf.attributes
+        const colors=new T.BufferAttribute(new Float32Array(p.count*3),3)
+        const tint=new T.Color(hue<.32?0x92ad39:hue<.66?0x4e7622:0x305827)
+        for(let k=0;k<p.count;k++){
+          const t=uv.getY(k),u=uv.getX(k)*2-1
+          const w=.083*Math.sin(pi*(.17+.83*t))**.77*(1.32-.76*t)
+          const l=.207*t-.043*Math.sin(pi*Math.abs(u)*.86)*(1-t)**8
+          p.setXYZ(k,size*((.039+.04*twist)*t*t+(.023+.017*twist)*Math.abs(u)*w/.08),-l*size,w*u*size)
+          colors.setXYZ(k,tint.r,tint.g,tint.b)
+          uv.setXY(k,.5+u*w*4.7,.2+.8*t)
+        }
+        leaf.setAttribute('color',colors)
+        leaf.rotateX(-lean).rotateY(twist*1.72).translate(...origin)
+        leaf.computeVertexNormals()
+        foliage.push(leaf)
       }
     }
+    const leaves=new T.Mesh(mergeGeometries(foliage),new T.MeshStandardMaterial({
+      ...maps('heart'),vertexColors:true,side:T.DoubleSide
+    }))
+    leaves.name='Sill foliage'
+    room.add(leaves)
   }
   if(!only||only==='fan'){
-    box(dark,.2,3.52,-3.58,.12,.1,2.16)
-    pipe(iron,.021,[.2,3.56,fanZ],[.2,3.149,fanZ])
+    // The joist belongs to the building. Keep it out of the portable fan.
+    if(!only)box(dark,.2,3.52,-3.58,.12,.1,2.16)
+    const drum=(top,bottom,h,y,c)=>add(new T.CylinderGeometry(top,bottom,h,28).translate(0,y,0),c,2)
+    pipe(iron,.013,[.2,3.5,fanZ],[.2,3.149,fanZ])
+    add(new T.CylinderGeometry(.087,.029,.08,24).translate(.2,3.433,fanZ),iron,2)
     const fan=mount('Fan',[.2,3.147,fanZ],()=>{
-      ball(0xdac393,0,0,0,.146,.084,.146)
+      drum(.054,.121,.046,.069,iron)
+      drum(.137,.137,.067,.013,0x64503a)
+      drum(.146,.146,.012,.046,brass)
+      drum(.145,.141,.014,-.023,brass)
+      drum(.138,.097,.038,-.049,iron)
+      drum(.099,.086,.013,-.073,brass)
+      drum(.066,.043,.023,-.087,iron)
       for(let i=0;i<3;i++){
         const a=i*2*pi/3
-        add(new RoundedBoxGeometry(.646,.023,.148,2,.011).rotateX(.16).translate(.415,0,0).rotateY(a),0xe2cca1,2)
+        const part=(g,x,y,z,c)=>add(g.translate(x,y,z).rotateY(a),c,2)
+        part(new T.BoxGeometry(.164,.019,.061),.163,-.009,0,iron)
+        const shape=new T.Shape()
+        shape.moveTo(.185,-.081)
+        shape.lineTo(.705,-.059)
+        shape.quadraticCurveTo(.741,-.058,.741,-.026)
+        shape.lineTo(.741,.031)
+        shape.quadraticCurveTo(.741,.059,.708,.06)
+        shape.lineTo(.19,.084)
+        shape.quadraticCurveTo(.16,.084,.16,.053)
+        shape.lineTo(.16,-.05)
+        shape.quadraticCurveTo(.16,-.081,.185,-.081)
+        const blade=new T.ExtrudeGeometry(shape,{depth:.006,curveSegments:4,
+          bevelSize:.002,bevelThickness:.002,bevelSegments:1})
+        part(blade.rotateX(pi/2+.19),0,-.013,0,0xbda577)
+        part(new T.BoxGeometry(.084,.014,.066).rotateX(.19),.19,-.028,0,iron)
+        for(const z of [-.022,.022]){
+          part(new T.CylinderGeometry(.009,.009,.012,8),.21,-.039-.19*z,z,brass)
+          part(new T.CylinderGeometry(.01,.011,.016,8),.205,-.009-.19*z,z,brass)
+        }
       }
     })
     actions.add('fan',5,t=>fan.rotation.y=6*pi*(t/5-Math.sin(2*pi*t/5)/(2*pi)))

@@ -1,5 +1,6 @@
+import {trailSteps} from '@jungle/three-assets/steps'
 import {strict as assert} from 'node:assert'
-import {CatmullRomCurve3,Group,Vector3,Raycaster,PerspectiveCamera} from 'three'
+import {Box3,CylinderGeometry,CatmullRomCurve3,Group,Vector3,Raycaster,PerspectiveCamera} from 'three'
 import {banks} from './banks.js'
 import {stationGround,trailZ,elevation} from './stationGround.js'
 import {stationHouse} from './stationHouse.js'
@@ -138,3 +139,24 @@ for(let i=0;i<fixtures.count;i++){
   lidSamples++
 }
 assert(lidSamples>0,'Missing trunk leaves')
+
+// Both retaining pegs of each sleeper must cross the actual terrain.
+ray.ray.direction.set(0,-1,0)
+ray.far=Infinity
+const risers=trailSteps({trailZ,elevation,post:()=>{}})
+const positions=risers.timber.attributes.position
+const pegVertices=new CylinderGeometry(.036,.042,.32,9).attributes.position.count
+const stride=positions.count/4
+let minBurial=Infinity
+for(let step=0;step<4;step++)for(let side=0;side<2;side++){
+  const center=new Vector3()
+  const offset=(step+1)*stride-(side+1)*pegVertices
+  const points=Array.from({length:pegVertices},(_,j)=>new Vector3().fromBufferAttribute(positions,offset+j))
+  const bounds=new Box3().setFromPoints(points)
+  bounds.getCenter(center)
+  const soil=height(mesh,center.x,center.z)
+  const burial=soil-bounds.min.y
+  minBurial=Math.min(minBurial,burial)
+  assert(burial>.02,'Retaining peg above trail at '+center.toArray())
+}
+console.log('Minimum peg burial (m)',minBurial)

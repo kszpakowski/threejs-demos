@@ -317,7 +317,7 @@ export async function start(phase){
   const house=stationHouse(building)
   stationInterior(building,interactions,house,draw)
   updateDoor=stationProps(building,interactions,house.userData.rattle)
-  stationForest(extension,draw)
+  stationForest(extension,draw,clearing.material)
   await phase(59,'Building upstream terraces')
   const terraces=new T.Group()
   terraces.name='Upstream terraces 01'

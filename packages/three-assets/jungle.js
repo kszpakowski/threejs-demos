@@ -120,7 +120,7 @@ export function buildJungleModel(root,id,config){
   }else if(id==='limestone'||id==='stalactite'){
     const geometry=limestoneGeometry(config.seed,id==='stalactite')
     geometry.scale(1,config.aspect,1)
-    local.add(new T.Mesh(geometry,id==='limestone'?detailMaterial('karst',{vertexColors:true}):material('calcite',{vertexColors:false,color:0x998e7b})))
+    local.add(new T.Mesh(geometry,id==='limestone'?detailMaterial('karst',{vertexColors:true}):detailMaterial('dripstone',{vertexColors:true})))
   }else if(id==='beachRock'||id==='pebble'){
     const geometry=id==='beachRock'?beachRock(config.erosion):pebble(config.radius)
     local.add(new T.Mesh(geometry,id==='pebble'?detailMaterial('gravel'):detailMaterial('limestone',{vertexColors:true})))
@@ -129,7 +129,7 @@ export function buildJungleModel(root,id,config){
     local.add(stone)
   }else if(id==='bankTree'||id==='log'){
     const seed=config.seed===42?8736:1+config.seed%2147483646
-    local.add(new T.Mesh(terraceTimber({only:id,seed}),material('bark')))
+    local.add(new T.Mesh(terraceTimber({only:id,seed,crown:local}),material('bark')))
   }else if(id==='bridge'){
     crossing(local,{batch:bakedBatch,timber:material('wood'),cutoutLeaf:fernCutout,
       cables:material('hemp',{vertexColors:false,color:0x957554})})

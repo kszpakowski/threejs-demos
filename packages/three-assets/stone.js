@@ -1,3 +1,4 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {detailMaterial} from './detailMaps.js'
 import {weldRings} from './cenoteGrid.js'
 import * as T from 'three'
@@ -52,19 +53,39 @@ export function limestoneGeometry(seed,pendant=false,scatter=false){
     const c=.76+.15*warp+.17*crack-.48*joint+.07*y+.055*bed
     return [x*r+.13*y,y*r+.11*x,z*r,c,c*.97,c*.91]
   })
-  const geo=new T.IcosahedronGeometry(1,4)
-  const p=geo.attributes.position
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-    const warp=noise.noise(x*1.6+seed,y*2.7,z*1.8)
-    const fracture=noise.noise(x*4.8,y*3.1+seed,z*4.1)
-    const radius=1+0.29*warp+0.094*fracture
-    const width=0.68+0.51*y
-    const shape=a=>Math.sign(a)*Math.abs(a)**0.71*radius
-    p.setXYZ(i,width*shape(x)+0.13*y,shape(y)+0.11*x,width*shape(z))
-  }
-  geo.computeVertexNormals()
-  return geo
+  // Secondary deposits start inside the flared roof and descend vertically.
+  const pieces=[
+    [0,0,1,-1],[-.31,.08,.42,-.07],[.26,.19,.36,-.23],[.06,-.34,.49,-.41],
+    [.34,-.24,.27,.25],[-.23,.33,.31,.16]
+  ]
+  return mergeGeometries(pieces.map(([cx,cz,size,tip],i)=>{
+    const sides=i?(scatter?5:13):(scatter?10:29)
+    const rows=i?(scatter?6:17):(scatter?14:35)
+    const g=new T.SphereGeometry(1,sides,rows)
+    const {position:p,uv}=g.attributes
+    const colors=new T.BufferAttribute(new Float32Array(p.count*3),3)
+    const end=tip+(i?.14*Math.sin(seed+7*i):0)
+    for(let k=0;k<p.count;k++){
+      const v=uv.getY(k),a=2*Math.PI*uv.getX(k)
+      // Spread the ceiling cap across several rings and avoid a polar fan.
+      const t=v<.84?v:.84+.16*Math.sin((v-.84)*Math.PI/.32)
+      const x=-Math.cos(a),z=Math.sin(a)
+      const flow=noise.noise(2*x+seed,1.3*t+i,2*z)
+      const rim=noise.noise(4*x,6*t,4*z+seed)
+      const flute=Math.sin(9*a+2.7*flow+.47*Math.sin(13*t))
+      const neck=.048+.31*t+.47*t**3+.041*Math.sin(19*t+i+flow)*t
+      const r=size*neck*(1+.37*flow+.09*flute+.12*rim)*Math.min(1,Math.sqrt(t*rows))*Math.sqrt(Math.max(0,1-t**18))
+      const y=end+(1-end)*t+.12*flow*Math.sin(Math.PI*t)
+      uv.setY(k,v<.84?v:.84+.16*((v-.84)/.16)**1.35)
+      const shade=.84+.26*flow+.13*flute+.2*rim-.11*Math.exp(-15*t)
+      p.setXYZ(k,cx+x*r+.057*Math.sin(4*t+seed+i),y,cz+z*r+.06*Math.cos(6*t+i))
+      colors.setXYZ(k,shade,shade*(.94+.08*rim),shade*(.85+.11*rim))
+    }
+    g.setAttribute('color',colors)
+    g.computeVertexNormals()
+    weldRings(g,sides,rows+1)
+    return g
+  }))
 }
 
 export function looseRock(){

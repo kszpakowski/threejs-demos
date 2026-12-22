@@ -8,7 +8,7 @@ const byte=x=>Math.max(0,Math.min(255,Math.round(x)))
 // Cache pixel buffers, not GPU objects. The catalog disposes each model independently.
 function bake(kind){
   const karst=kind==='karst'
-  const limestone=karst||kind==='limestone',stone=kind==='gravel',mineral=kind==='flowstone'
+  const limestone=karst||kind==='limestone',stone=kind==='gravel',mineral=kind==='flowstone'||kind==='dripstone'
   const w=limestone?768:stone||mineral?512:256,h=limestone?512:stone?256:w
   const color=new Uint8Array(w*h*4),normal=color.slice(),packed=color.slice()
   const height=new Float32Array(w*h)
@@ -62,6 +62,21 @@ function bake(kind){
       relief=.53*run+.09*band+.23*grit
       blue=31+26*run
       rough=182+46*run
+      if(kind==='dripstone'){
+        const wet=Math.exp(-14*v)
+        const ridge=Math.sin(23*u*tau+run*4)*Math.sin(Math.PI*v)
+        light+=17*ridge-31*wet
+        rough-=104*wet+24*ridge
+        relief+=.093*ridge
+      }
+    }else if(kind==='soil'){
+      const clod=noise.noise(13*u,8*v,9)+.45*noise.noise(56*u,33*v,11)
+      const gravel=T.MathUtils.smoothstep(clod+grit*.24,.31,.63)
+      const humus=noise.noise(5*u,5*v,3)
+      light=151+51*humus+58*clod+67*grit+41*gravel
+      blue=31+26*humus-29*gravel
+      relief=.32*clod+.44*grit+.46*gravel
+      rough=212+32*grit-30*gravel
     }else if(kind==='scales'){
       const row=Math.floor(v*42),dx=(u*56+row*.5)%1,dy=(v*42)%1-.5
       const arc=Math.cos(tau*(dx+dy*dy*.72))*(1-T.MathUtils.smoothstep(u,.65,.73))

@@ -1,8 +1,9 @@
+import {maps} from './maps.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 // The full assembly follows a sampled bank. Isolated roots rest on level ground.
-export function terraceTimber({base=7.879,support=()=>base,only,seed=8736}={}){
+export function terraceTimber({base=7.879,support=()=>base,only,seed=8736,crown}={}){
   const {sin,cos}=Math
   const random=()=> (seed=seed*16807%2147483647)/2147483647
   const parts=[]
@@ -83,13 +84,57 @@ export function terraceTimber({base=7.879,support=()=>base,only,seed=8736}={}){
   const v=(...args)=>new T.Vector3(...args)
   if(only!=='log'){
     const y=base
-    const trunk=stem([v(10.3,y-0.42,-16.5),v(10.3,y+1,-16.5),v(10.05,10.6,-16.64),
+    // Isolated trees expose the whole root plate. Model a sloping eroded
+    // surface there while the scene continues to sample its actual bank.
+    if(only==='bankTree'){
+      support=(x,z)=>base-.105*Math.hypot(x-10.3,z+16.5)+.058*sin(3*x+z)+.037*cos(4*z)
+    }
+    const trunk=stem([v(10.3,y-(only==='bankTree'?.02:.42),-16.5),v(10.3,y+1,-16.5),v(10.05,10.6,-16.64),
       v(10.36,13,-16.3),v(10.06,15,-16.2),v(10.72,18.3,-16.8)],
-      t=>0.245*(1-0.68*t)+0.32*Math.exp(-15*t),0x706347,40,104)
-    for(let i=0;i<5;i++){
-      const p=trunk.getPointAt(0.44+i*0.105),a=2.4*i
-      const offset=(d,h)=>p.clone().add(v(d*Math.cos(a),h,d*Math.sin(a)))
-      stem([p,offset(0.55,0.55),offset(1.47,1.08),offset(2.4,2.4)],t=>0.115*(1-t)+0.005,0x574b36,10,16)
+      t=>0.29*(1-0.72*t)+0.42*Math.exp(-13*t),0x706347,40,104)
+    // Keep the five original random draws independent of fork density.
+    const tips=[]
+    const state=seed
+    for(let i=0;i<8;i++){
+      const p=trunk.getPointAt(.48+i*.069),a=2.4*i+sin(i)*.45
+      const offset=(d,h,r=a)=>p.clone().add(v(d*cos(r),h,d*sin(r)))
+      const reach=2.94+.72*sin(8*i)
+      const main=stem([p,offset(.48,.66),offset(1.38,1.22,a+.14),offset(reach,1.95+.49*cos(i))],
+        t=>.162*(1-t)**1.48+.024,0x685535,9,13)
+      tips.push(main.getPointAt(1))
+      for(let j=0;j<5;j++){
+        const start=main.getPointAt(.32+.144*j),angle=a+(j%2?1:-1)*(.46+.52*random())
+        const shift=(d,h,r)=>start.clone().add(v(d*cos(r),h,d*sin(r)))
+        const limb=stem([start,shift(.45,.32,angle),shift(.83,.51,angle+.18),
+          shift(.94+.62*random(),.69+.66*random(),angle)],t=>.053*(1-t)+.009,0x645133,6,7)
+        tips.push(limb.getPointAt(1))
+      }
+    }
+    seed=state
+    for(let i=0;i<5;i++)random()
+    tips.push(trunk.getPointAt(1))
+    if(crown){
+      const sprays=[]
+      for(const [i,tip] of tips.entries())for(let j=0;j<4;j++){
+        const w=2.69+.67*cos(i*27+j)
+        const spray=new T.PlaneGeometry(w,w*(.74+.18*sin(i+j)),2,2)
+        const p=spray.attributes.position
+        const colors=new T.BufferAttribute(new Float32Array(p.count*3),3)
+        for(let k=0;k<p.count;k++){
+          const x=p.getX(k),y=p.getY(k)
+          p.setZ(k,.27*(x*x+y*y))
+          const c=.48+.22*sin(i+j)+.08*y
+          colors.setXYZ(k,c*.63,c,c*.39)
+        }
+        spray.setAttribute('color',colors)
+        spray.computeVertexNormals()
+        sprays.push(spray.rotateX(-.52-.43*j).rotateY(i*2.4+j*1.71).translate(...tip))
+      }
+      const canopy=new T.Mesh(mergeGeometries(sprays),new T.MeshStandardMaterial({
+        ...maps('sprig'),side:T.DoubleSide,alphaTest:.38,vertexColors:true
+      }))
+      canopy.name='Bank tree crown'
+      crown.add(canopy)
     }
 
     // Branches inherit a point on the parent's centerline. Bury each tip
@@ -131,8 +176,27 @@ export function terraceTimber({base=7.879,support=()=>base,only,seed=8736}={}){
       [[10.53,-16.26],[10.76,-15.88],[11.43,-15.55],[11.7,-14.63]]
     ]
     paths.forEach((path,index)=>{
-      const a=trunk.getPointAt(0.094+0.04*random())
-      const parent=root(a,path,0.079+random()*0.036)
+      const a=trunk.getPointAt(.126+.073*random())
+      const parent=root(a,path,.095+random()*.048)
+      // Blade-like buttress rising from the winding anchor root.
+      const flank=parent.getPointAt(.32)
+      const shoulder=trunk.getPointAt(.19+.037*sin(index*11))
+      const side=v(flank.z-shoulder.z,0,shoulder.x-flank.x).normalize()
+      const fin=new T.SphereGeometry(1,12,12)
+      const {position,uv}=fin.attributes
+      const color=new T.BufferAttribute(new Float32Array(position.count*3),3)
+      for(let k=0;k<position.count;k++){
+        const t=uv.getY(k),point=shoulder.clone().lerp(flank,t**1.53)
+        const height=parent.getPointAt(t*.32).y
+        const rise=point.y
+        point.y=T.MathUtils.lerp(height-.09,rise,.5+.49*position.getX(k))
+        point.addScaledVector(side,.144*position.getZ(k))
+        position.setXYZ(k,...point)
+        color.setXYZ(k,.23,.17,.086)
+      }
+      fin.setAttribute('color',color)
+      fin.computeVertexNormals()
+      parts.push(fin)
       // A lateral fork runs over the upstream shoulder of the ironstone.
       if(index===1){
         const fork=root(parent.getPointAt(.36),[
