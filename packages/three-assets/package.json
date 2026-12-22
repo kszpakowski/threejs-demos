@@ -1,6 +1,6 @@
 {
   "name": "@jungle/three-assets",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "type": "module",
   "exports": { ".": "./index.js", "./*": "./*.js" },
   "peerDependencies": { "three": "^0.180.0" }

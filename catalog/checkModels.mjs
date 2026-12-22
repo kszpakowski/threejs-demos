@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 const budgets={
   // Standalone parts inherit the tessellation of the scene assemblies.
   bridgePlank:1200,bridgePost:270,postHitch:1800,hanger:1450,deckFern:200,
-  shutter:1550,dishLead:1450,mastConduit:8600,roomWiring:7300,tapeReel:4700,windowPatch:18100,
+  shutter:1550,dishLead:1450,mastConduit:8600,roomWiring:7300,tapeReel:5200,windowPatch:18100,
   fuselage:201000,windscreen:1250,propeller:5700,flightGauge:5300,beacon:1900,
   supportTree:16500,accessLimb:2100,wingLiana:900,wingTuft:220,ravineSpill:20100,
   bankTrail:9300,riverBend:15400,forestSlope:3000,highlandRidge:3050,clearing:13000,
@@ -22,15 +22,15 @@ const budgets={
   caveVault:27300,passageShell:9000,chamberShell:29100,flowstone:37500,gravelBeach:18500,
   cenotePool:80,rimBranch:2200,wallRosette:430,rimFern:110,floatingLeaf:24,
   beachRock:2200,pebble:1450,chair:2600,toolbox:10100,chart:17300,coil:11700,steps:4600,web:12600,
-  pilotSeat:5500,yoke:8100,panel:91000,throttle:17500,engine:26000,wing:22500,
+  pilotSeat:11400,yoke:8100,panel:91000,throttle:17500,engine:26000,wing:22500,
   boulder:4800,outcrop:6500,pendant:2350,cenoteRoots:56000,
-  cargo:4100,limestone:3200,stalactite:2400,looseRock:2200,bankTree:26500,log:6300,
+  cargo:7200,limestone:3200,stalactite:2400,looseRock:2200,bankTree:26500,log:6300,
   fish:4400,bat:5400,station:139000,door:10000,chest:22000,dish:13000,mast:23000,
-  desk:13500,transmitter:11000,recorder:14500,receiver:42500,microphone:7000,lamp:7800,
-  pencil:560,cotPillow:3400,cotBlanket:10800,journal:1800,mug:2200,lockers:37500,cot:16000,sillVines:32000,fan:5600,wreck:245000,bridge:163000,
+  desk:13500,transmitter:11000,recorder:26500,receiver:42500,microphone:7000,lamp:7800,
+  pencil:560,cotPillow:3400,cotBlanket:10800,journal:1800,mug:2200,lockers:33500,cot:16000,sillVines:32000,fan:5600,wreck:245000,bridge:163000,
   palm:17500,fern:8600,broad:9000,heart:4900,monstera:3700,nest:3000,
   heliconia:3700,ceiba:11400,trunk:5900,
-  shrub:6300,forest:7200,vine:3300,roots:6400,groundRoot:3300,epiphyte:4200,moss:12000,shelf:5700,litter:3500,fallen:2400}
+  shrub:6300,forest:7200,vine:3800,roots:6400,groundRoot:3300,epiphyte:4200,moss:12000,shelf:5700,litter:3500,fallen:2400}
 for(const [id,{params}] of Object.entries(models)){
   const signature=model=>{
     model.updateMatrixWorld(true)

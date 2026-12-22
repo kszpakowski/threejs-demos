@@ -33,24 +33,46 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
   const disc=(c,x,y,z,r,d)=>add(c,new T.CylinderGeometry(r,r,d,32),x,y,z,pi/2)
   function cargo(x,z){
     surface=finish.plank
-    pad(0x806039,x,-.538,z,.555,.548,.82,.018)
+    const ironBand=0x423827
+    pad(0x845d36,x,-.532,z,.504,.494,.786,.009)
     for(let i=0;i<5;i++){
-      box(i%2?0x936035:0x80552f,x+(i-2)*.108,-.538,z+.413,.104,.53,.012)
-      box(0x8f6031,x+(i-2)*.108,-.26,z,.104,.012,.81)
+      const board=i%2?0xa27242:0x956537
+      add(board,new RoundedBoxGeometry(.098,.019,.79,1,.003),x+(i-2)*.1,-.276,z)
     }
-    for(const h of [-.755,-.32])box(0x996c3c,x,h,z+.42,.56,.066,.028)
-    surface=finish.metal
-    for(const side of [-1,1]){
-      box(alloy,x+side*.252,-.54,z+.435,.043,.55,.013)
-      for(const h of [-.75,-.53,-.32])disc(dark,x+side*.252,h,z+.445,.011,.01)
-      box(0x423827,x,-.54,z+side*.29,.574,.58,.046)
-    }
-    box(0x726437,x,-.53,z,.061,.581,.899)
     for(const d of [-1,1]){
-      box(brass,x+d*.041,-.57,z+.46,.009,.093,.017)
-      box(brass,x,-.57+d*.041,z+.46,.081,.009,.017)
+      surface=finish.plank
+      for(const h of [-.745,-.315]){
+        box(0xb88751,x,h,z+d*.405,.55,.069,.026)
+        box(0x976937,x+d*.264,h,z,.024,.069,.784)
+      }
+      for(const side of [-1,1]){
+        box(0x996c41,x+side*.241,-.53,z+d*.405,.065,.36,.025)
+        box(0xb18050,x+d*.264,-.53,z+side*.359,.024,.36,.065)
+      }
+      box(0x724b28,x+d*.19,-.8,z,.071,.042,.8)
+      surface=finish.metal
+      for(const side of [-1,1])for(const h of [-.756,-.728,-.332,-.301]){
+        add(dark,new T.CylinderGeometry(.005,.005,.005,8),x+side*.24,h,z+d*.419,pi/2)
+        add(dark,new T.CylinderGeometry(.005,.005,.005,8),x+d*.278,h,z+side*.36,0,0,pi/2)
+      }
+      const band=z+d*.29
+      box(ironBand,x,-.264,band,.558,.005,.036)
+      box(ironBand,x,-.783,band,.558,.005,.036)
+      for(const side of [-1,1]){
+        box(ironBand,x+side*.278,-.523,band,.005,.52,.036)
+        box(alloy,x+side*.282,-.477,band,.006,.078,.042)
+      }
     }
-    box(dark,x,-.57,z+.47,.061,.013,.012)
+    surface=finish.cloth
+    for(const h of [-.258,-.789])box(0x726437,x,h,z,.061,.007,.846)
+    for(const d of [-1,1])box(0x726437,x,-.524,z+d*.421,.061,.53,.007)
+    box(0x918352,x,-.627,z+.428,.052,.18,.007)
+    surface=finish.metal
+    for(const d of [-1,1]){
+      box(brass,x+d*.035,-.57,z+.432,.009,.093,.017)
+      box(brass,x,-.57+d*.041,z+.432,.071,.009,.017)
+    }
+    box(alloy,x,-.57,z+.436,.061,.013,.012)
   }
   function pipe(c,r,...points){
     add(c,new T.TubeGeometry(new T.CatmullRomCurve3(points),points.length*3,r,6))
@@ -70,24 +92,57 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
       const x=seat+d*.195
       box(alloy,x,-.79,-1.47,.071,.06,.65)
       for(const q of [-1,1])pipe(dark,.029,v(x,-.78,-1.47+.23*q),v(x,-.45,-1.47-.23*q))
-      pipe(alloy,.021,v(x,-.42,-1.16),v(x,-.31,-1.018),v(x,.32,-1.048))
+      pipe(alloy,.021,v(x,-.42,-1.16),v(x,-.31,-1.018),v(x,.114,-1.031))
     }
     box(dark,seat,-.451,-1.47,.49,.035,.56)
     surface=finish.leather
     pad(leather,seat,-.36,-1.49,.62,.18,.62,.08)
     pad(leather,seat,.015,-1.16,.64,.8,.17,.078)
     pad(0x453526,seat,.47,-1.16,.4,.23,.18,.07)
-    surface=finish.cloth
+    // The cockpit faces -Z. Route webbing over the crown and down to
+    // the lap, retaining the attachment tabs on the aisle side.
     for(const sign of [-1,1]){
-      box(0xa58c60,seat+sign*.118,.066,-1.158,.063,.74,.19,0,0,-sign*.29)
-      box(0x433927,seat+sign*.064,-.136,-1.05,.078,.073,.018)
+      const side=seat+sign*.195
+      surface=finish.metal
+      for(const [y,z] of [[-.613,-1.47],[-.773,-1.7],[-.773,-1.24],[-.45,-1.7],[-.45,-1.24]]){
+        add(alloy,new T.CylinderGeometry(.038,.038,.079,12),side,y,z,0,0,pi/2)
+        add(brass,new T.CylinderGeometry(.019,.019,.089,6),side,y,z,0,0,pi/2)
+      }
+      box(alloy,side,.125,-1.048,.106,.067,.067)
+      disc(dark,side,.125,-1.009,.014,.019)
+      surface=finish.cloth
+      const path=new T.CatmullRomCurve3([
+        [.195,.125,-1.028],[.227,.345,-1.051],[.227,.423,-1.11],
+        [.222,.423,-1.21],[.194,.34,-1.263],[.135,.015,-1.268],
+        [.078,-.19,-1.29],[.054,-.252,-1.36],[.043,-.26,-1.438]
+      ].map(([x,y,z])=>v(seat+sign*x,y,z)))
+      const belt=new T.BoxGeometry(.061,1,.011,1,36,1)
+      const pos=belt.attributes.position
+      for(let i=0;i<pos.count;i++){
+        const t=pos.getY(i)+.5
+        const point=path.getPointAt(t),axis=path.getTangentAt(t)
+        const normal=v(0,-axis.z,axis.y).normalize()
+        point.addScaledVector(normal,pos.getZ(i)).addScaledVector(axis.cross(normal),pos.getX(i))
+        pos.setXYZ(i,point.x,point.y,point.z)
+      }
+      belt.computeVertexNormals()
+      add(0xa58c60,belt)
+      // Fold the lap belt down around the seat edge to the pan fitting.
+      box(0x887349,seat+sign*.142,-.264,-1.439,.216,.013,.063)
+      box(0x887349,seat+sign*.28,-.282,-1.439,.078,.013,.063,0,0,-sign*.51)
+      box(0x887349,seat+sign*.315,-.344,-1.439,.013,.095,.063)
+      surface=finish.metal
+      box(alloy,seat+sign*.287,-.408,-1.439,.08,.08,.076)
+      add(brass,new T.CylinderGeometry(.017,.017,.016,8),seat+sign*.33,-.391,-1.439,0,0,pi/2)
       for(const d of [-1,1]){
-        box(brass,seat+sign*.064+d*.034,-.136,-1.034,.009,.073,.017)
-        box(brass,seat+sign*.064,-.136+.031*d,-1.034,.076,.011,.017)
+        box(brass,seat+sign*.135+d*.036,.015,-1.271,.009,.072,.022,0,0,-sign*.19)
+        box(brass,seat+sign*(.135+d*.006),.015+.031*d,-1.278,.08,.011,.017,0,0,-sign*.19)
       }
       pipe(0x392513,.008,v(seat+sign*.27,-.28,-1.08),v(seat+sign*.27,.17,-1.08),v(seat+sign*.238,.38,-1.08))
     }
-    surface=finish.metal
+    add(alloy,new T.CylinderGeometry(.064,.064,.029,24),seat,-.241,-1.44)
+    add(brass,new T.CylinderGeometry(.044,.044,.014,24),seat,-.22,-1.44)
+    box(dark,seat,-.208,-1.44,.067,.011,.016)
   }
   function yoke(seat){
     add(alloy,new RoundedBoxGeometry(.198,.078,.213,1,.012),seat,-.785,-2.15)

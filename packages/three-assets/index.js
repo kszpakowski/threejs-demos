@@ -31,7 +31,7 @@ function add(group,geometry,color,options={}){
   return mesh
 }
 
-export const generatorVersion='0.18.0'
+export const generatorVersion='0.19.0'
 export function modelPreset(id,options={}){
   if(typeof id!=='string')throw new TypeError('Expected model ID')
   if(!Object.hasOwn(models,id))throw new RangeError('Unknown model '+id)

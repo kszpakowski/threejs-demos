@@ -216,11 +216,18 @@ export function grow(group,id,c,mesh){
     })
     const axis=stem(points,l*.007,l*.001,0x859343,22)
     for(let j=0;j<count;j++){
-      const yaw=(j%2?1:-1)*(0.72+rand(j,5))
-      const b=axis.getPointAt((j+0.15)/count)
-      const tip=b.clone().add(radial(yaw,0.069*l,-0.044*l))
-      stem([b,b.clone().lerp(tip,0.45),tip],0.003*l,0.001*l,0x88aa46,3)
-      blade(tip,yaw,l*(0.125+0.12*rand(j)),-0.64,0.9,j,'heart')
+      const t=(j+.08+.68*rand(j,6))/count
+      const yaw=2.4*j+.85*rand(j,5)
+      const b=axis.getPointAt(t)
+      const reach=l*(.029+.061*rand(j,8))
+      const tip=b.clone().add(radial(yaw,reach,l*(.018-.071*rand(j,9))))
+      const elbow=b.clone().lerp(tip,.5).add(radial(yaw+.8,.012*l,.014*l))
+      stem([b,elbow,tip],.0037*l,.0016*l,0x88aa46,5)
+      const node=l*(.008-.005*t)
+      stem([b,b.clone().addScaledVector(axis.getTangentAt(t),.012*l)],node,node*.79,0x728137,2)
+      const size=l*(.143+.102*rand(j))*(1-.46*t**4)
+      const leaf=blade(tip,yaw,size,.13-.99*rand(j,10),.54+.81*rand(j,11),j,'heart',.87+.34*rand(j,12))
+      leaf.rotateZ(.96*(rand(j,13)-.5))
     }
   }else if(id==='groundRoot'){
     // Sample all forks on their parent curve, including the low feeder roots.

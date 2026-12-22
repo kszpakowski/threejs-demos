@@ -242,19 +242,52 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
   if(!only||only==='recorder'||only==='tapeReel'){
     const shafts=only==='tapeReel'?[-.895]:[-.895,-.599]
     const reels=shafts.map(x=>mount('Tape reel',[x,1.936,-4.2],()=>{
-      disc(iron,0,0,-.025,.138,.05)
-      disc(0xd0c8b7,0,0,0,.143,.009)
+      // Open flange windows reveal unequal tape packs on the two spindles.
+      disc(iron,0,0,-.045,.143,.008)
+      disc(0x482519,0,0,-.022,x<-.75?.129:.102,.037)
+      const face=new T.Shape()
+      face.absarc(0,0,.143,0,2*pi,false)
+      for(let i=0;i<3;i++){
+        const a=i*2*pi/3+(x<-.75?.24:1.04)
+        const hole=new T.Path()
+        hole.absarc(.088*Math.cos(a),.088*Math.sin(a),.039,0,2*pi,true)
+        face.holes.push(hole)
+      }
+      add(new T.ExtrudeGeometry(face,{depth:.006,curveSegments:18,bevelEnabled:false}),0xd0c8b7,2)
       disc(iron,0,0,.008,.035,.017)
       disc(brass,0,0,.021,.012,.02)
       for(let i=0;i<3;i++){
         const a=i*2*pi/3
-        box(black,.091*Math.cos(a),.091*Math.sin(a),.005,.074,.042,.005,2,.002,a)
+        disc(nickel,.024*Math.cos(a),.024*Math.sin(a),.017,.003,.003)
       }
     }))
     actions.add('tape',5,t=>{for(const r of reels)r.rotation.z=2*pi*(2*t-Math.sin(2*pi*t/5)*5/pi)})
     if(only==='tapeReel')return room
-    for(let i=0;i<6;i++)disc(i%2?nickel:iron,-.965+.087*i,1.59,-4.206,.024,.048)
-    pipe(0x583524,.005,[-.895,1.812,-4.22],[-.81,1.72,-4.22],[-.674,1.72,-4.22],[-.599,1.812,-4.22])
+    box(0x766e59,-.747,1.87,-4.246,.595,.422,.009,2)
+    for(const x of [-.951,-.543]){
+      disc(black,x,1.725,-4.225,.028,.04)
+      disc(nickel,x,1.725,-4.2,.018,.012)
+      disc(iron,x,1.725,-4.192,.006,.008)
+    }
+    pipe(0x482418,.003,[-1.021,1.91,-4.222],[-.978,1.719,-4.222])
+    for(const d of [-1,1]){
+      const x=-.747+d*.204
+      pipe(0x482418,.003,[x+d*.027,1.719,-4.222],[x+d*.019,1.704,-4.222],[x,1.697,-4.222])
+    }
+    pipe(0x482418,.003,[-.951,1.697,-4.222],[-.543,1.697,-4.222])
+    pipe(0x482418,.003,[-.516,1.719,-4.222],[-.497,1.927,-4.222])
+    box(iron,-.747,1.718,-4.216,.308,.106,.064,2,.014)
+    box(nickel,-.747,1.723,-4.182,.271,.06,.008,2)
+    for(let i=-5;i<=5;i++)box(black,-.747+i*.019,1.723,-4.177,.006,.038,.003)
+    for(const x of [-.977,-.517]){
+      disc(iron,x,1.59,-4.206,.037,.048)
+      disc(nickel,x,1.59,-4.181,.029,.006)
+      box(black,x,1.607,-4.177,.003,.019,.002)
+      for(let i=-4;i<=4;i++)box(black,x+.046*Math.sin(i*.4),1.59+.046*Math.cos(i*.4),-4.225,.002,.009,.002,2,0,-i*.4)
+    }
+    for(let i=-2;i<=2;i++)box(i===2?0xa13319:black,-.747+i*.052,1.59,-4.204,.046,.048,.054,2,.004)
+    for(let i=0;i<9;i++)box(iron,-.747,1.92-i*.026,-4.6,.41,.012,.005,2)
+    pipe(iron,.013,[-.93,2.088,-4.42],[-.907,2.145,-4.42],[-.747,2.15,-4.42],[-.587,2.145,-4.42],[-.564,2.088,-4.42])
 
   }
   if(!only||only==='receiver'){
@@ -448,17 +481,30 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     // Two lockers, vent slots, catches, tool boxes.
     for(const x of [1.777,2.288]){
       box(iron,x,1.713,-4.434,.51,1.946,.61,7,.012)
-      box(0x69734d,x,1.723,-4.113,.489,1.902,.034,7,.009)
-      for(let i=0;i<6;i++){
-        const y=2.57-i*.035
-        box(black,x,y,-4.092,.27,.012,.014)
-        box(0x838356,x,y+.012,-4.09,.272,.017,.024,2,.005)
+      box(black,x,1.75,-4.12,.496,1.84,.022,7)
+      const enamel=x<2?0x737d56:0x69734d
+      box(enamel,x,1.75,-4.106,.468,1.81,.021,7,.006)
+      box(0x484b36,x,.791,-4.13,.51,.102,.037,7)
+      for(const d of [-1,1]){
+        box(enamel,x+d*.245,1.754,-4.106,.02,1.86,.049,7)
+        for(let i=0;i<5;i++){
+          const y=1.75+d*(.62+i*.036)
+          box(black,x,y,-4.095,.27,.016,.004,7)
+          add(new T.BoxGeometry(.278,.023,.006).rotateX(-.72).translate(x,y+.011,-4.087),enamel,7)
+        }
       }
+      box(iron,x,2.247,-4.091,.15,.062,.012,2)
+      box(nickel,x,2.247,-4.084,.13,.042,.005,2)
+      for(let i=0;i<(x<2?1:2);i++)box(iron,x+.014*i,2.247,-4.08,.005,.028,.004,2)
       for(const dy of [-.76,.76]){
         const hinge=x+Math.sign(x-2)*.24
         pipe(iron,.011,[hinge,1.68+dy,-4.087],[hinge,1.78+dy,-4.087])
       }
       const edge=x+.15*Math.sign(2-x)
+      box(iron,edge,1.605,-4.091,.077,.29,.014,2,.006)
+      disc(nickel,edge,1.497,-4.079,.024,.016)
+      box(black,edge,1.497,-4.07,.006,.024,.003,2)
+      for(const y of [1.56,1.71])disc(brass,edge,y,-4.08,.021,.018)
       pipe(brass,.012,[edge,1.56,-4.1],[edge,1.58,-4.046],[edge,1.692,-4.046],[edge,1.71,-4.1])
       toolbox(x)
     }

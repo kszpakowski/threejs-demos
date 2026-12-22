@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.18.0'
+export const reviewVersion='0.19.0'
 // Unchanged defaults retain earlier reviews. See the 0.17 report for scope.
 export const pendingReviews=[
   'bankTrail','riverBend','forestSlope','highlandRidge','poolSurface','poolLitter','clearing',
@@ -45,7 +45,7 @@ export const reviews={
   butterfly:{photo:86,upper:89,lower:88,note:'Open taper, folded overlap and eyespot order match the photos. Thin the ventral bands and soften the jointed legs.'},
   shrub:{photo:73,upper:87,lower:84,note:'Varied pointed leaves and pale spikes hold in the Jungle trial. Surface detail still soft.'},
   forest:{photo:80,upper:85,lower:86,note:'Varied crown lobes reveal the spreading fork structure. Some outer limbs remain straight.'},
-  vine:{photo:64,upper:64,lower:68,note:'Vary leaf spacing and the predictable alternating bends of the stem.'},
+  vine:{photo:82,upper:85,lower:76,note:'Varied nodes and blade curl read well. Soften the cut at the upper stem.'},
   roots:{photo:78,upper:85,lower:85,note:'A shared parent branch supports the hanging clusters. Bury its ends in the host.'},
   groundRoot:{photo:77,upper:89,lower:90,note:'The grounded base and fine forks read well. Vary the taper of the remaining sharp feeder tips.'},
   epiphyte:{photo:68,upper:74,lower:72,note:'Smooth the angular red center and pointed green blade outlines.'},
@@ -62,18 +62,18 @@ export const reviews={
   mast:{photo:70,upper:73,lower:76,note:'The bracing reads well. Detail the blunt crossbar ends.'},
   desk:{photo:74,upper:87,lower:83,note:'Clear stepped plinth, kneehole and drawer fittings. Top grain still uniform.'},
   transmitter:{photo:78,upper:89,lower:85,note:'Grouped instruments, switches and grab handles read well. Soften uniform side vents.'},
-  recorder:{photo:61,upper:62,lower:65,note:'Offset reel rotation and detail the smooth tape mechanism.'},
+  recorder:{photo:79,upper:84,lower:79,note:'Open reels and guided tape read well. Add transport legends and finer winding lines.'},
   receiver:{photo:79,upper:82,lower:82,note:'Scales and knurled controls hold up close. Reduce oversized bumps on the rear casing.'},
   microphone:{photo:81,upper:86,lower:86,note:'Wrapped mesh grille and pivot hold up. The desk cable now seats at the rim.'},
   lamp:{photo:64,upper:69,lower:72,note:'Detail the solid elbow joint and the attachment to the base.'},
   journal:{photo:65,upper:78,lower:83,note:'Loosen the regular writing and separate the rigid page edges.'},
   mug:{photo:79,upper:89,lower:85,note:'Seated welds, rolled rim and clear interior. Slight vertical seam remains.'},
-  lockers:{photo:64,upper:65,lower:64,note:'Vary wear around the identical handles and flat doors.'},
+  lockers:{photo:80,upper:83,lower:75,note:'Bent vents show relief from below. Strengthen contrast from above.'},
   cot:{photo:66,upper:73,lower:79,note:'The sagging fabric works well. Vary the pillow ridges and folds.'},
   sillVines:{photo:80,upper:83,lower:82,note:'Heart-shaped leaves overlap well. Vary bends near the sill and spacing at the tips.'},
   fan:{photo:84,upper:88,lower:86,note:'Three rounded blades and fastened brackets read well. Vary wear on the clean motor trim.'},
   wreck:{photo:76,upper:86,lower:86,note:'Rounded nose and inset swept glazing. Rear tear still looks uniform.'},
-  cargo:{photo:62,upper:68,lower:68,note:'Break up the smooth wood and ruler-straight board edges under the straps.'},
+  cargo:{photo:82,upper:84,lower:79,note:'The runners now clear the binding. Refine the lid grain and soften the band corners.'},
   bridge:{photo:70,upper:78,lower:78,note:'The sag and ropes read well. Vary plank spacing and the straight underside supports.'},
   limestone:{photo:80,upper:88,lower:83,note:'Slab split and pits read well. Vary the looping hairline fractures and add depth to cavities.'},
   stalactite:{photo:82,upper:80,lower:82,note:'Rounded shoulders and secondary flows match the profile. Soften the small tips and vary the streaks.'},
@@ -83,7 +83,7 @@ export const reviews={
   coil:{photo:87,upper:87,lower:87,note:'Loose tails and ribbed plugs frame a dense hanging bundle. Inner loops merge at distance.'},
   steps:{photo:81,upper:84,lower:83,note:'Sleeper and soil contacts read in both views. Tone down the mottling and weather the timber faces.'},
   web:{photo:82,upper:85,lower:84,note:'Bowed capture threads and uneven dew glint in Jungle. Soften the angular outer frame and improve light transmission in droplets.'},
-  pilotSeat:{photo:60,upper:64,lower:69,note:'Check the rear-facing buckles from the seated side and soften the rigid harness bends.'},
+  pilotSeat:{photo:81,upper:85,lower:80,note:'Shoulder and lap anchors are visible. Vary the stiff, symmetrical webbing.'},
   yoke:{photo:84,upper:85,lower:85,note:'Rounded grips, separated spokes and hub depth hold from behind. Finish still uniform.'},
   panel:{photo:70,upper:77,lower:81,note:'The gauge faces hold up close. Soften angular green fragments and detail the blank rear shell.'},
   throttle:{photo:83,upper:94,lower:91,note:'The grips, lever positions and tracks now match the cockpit. Add deeper slots and localized wear.'},
