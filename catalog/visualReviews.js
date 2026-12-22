@@ -4,12 +4,22 @@ export const reviewVersion='0.18.0'
 // Unchanged defaults retain earlier reviews. See the 0.17 report for scope.
 export const pendingReviews=[
   'bankTrail','riverBend','forestSlope','highlandRidge','poolSurface','poolLitter','clearing',
-  'timberRiser','trailGravel','bankLedge','dryLeaf','trailStick','buttressFan','landingRoot','groveTrunk','canopyTree','crownSpray','branchFork','forestBush','climber','barkRosette','rockFern','heartRosette','rockRoots','caveVines',
+  'branchFork','forestBush','climber','barkRosette','rockFern','heartRosette','rockRoots','caveVines',
   'caveVault','passageShell','chamberShell','flowstone','gravelBeach','rimBranch','wallRosette','rimFern','floatingLeaf','cenotePool',
   'supportTree','accessLimb','wingLiana','wingTuft','ravineSpill',
   'shutter','dishLead','mastConduit','roomWiring','tapeReel','windowPatch',
 ]
 export const reviews={
+  timberRiser:{photo:63,upper:69,lower:74,note:'The bowed riser fits the trail. Add cut grain and vary wear and burial along the steps.'},
+  trailGravel:{photo:54,upper:65,lower:64,note:'The sizes vary well. Mix narrow chips and fine grit into the repeated flattened stones.'},
+  bankLedge:{photo:29,upper:48,lower:44,note:'Break up the oval outline with fractured shelves, uneven edges and an undercut lip.'},
+  dryLeaf:{photo:58,upper:58,lower:52,note:'The blade curls clearly. Replace the repeated bands with branching veins and soften the angular folds.'},
+  trailStick:{photo:50,upper:61,lower:61,note:'The fork reads well from above. Stagger the pointed tips and add snapped ends and nodes.'},
+  buttressFan:{photo:42,upper:64,lower:66,note:'Broaden the radial roots into uneven vertical webs where they meet the trunk.'},
+  landingRoot:{photo:37,upper:49,lower:47,note:'The arch fits the landing. Branch the taper and blend the exposed polygonal socket into the bank.'},
+  groveTrunk:{photo:54,upper:57,lower:59,note:'The lean is clear. Widen the basal flare and break up the bare shaft with scars and branch sockets.'},
+  canopyTree:{photo:62,upper:70,lower:68,note:'The crown has distinct tiers. Add secondary twigs and fill the sparse center from below.'},
+  crownSpray:{photo:57,upper:75,lower:65,note:'The pointed leaves read well face-on. Stagger petiole depth and leaf angles to keep volume in profile.'},
   cascadeSheet:{photo:43,upper:76,lower:74,note:'The split channels read clearly. Break up the repeated ripple grid and taper the parallel tips.'},
   cascadeBed:{photo:51,upper:72,lower:71,note:'The stepped forks support the flow. Soften the tooth-like outlets and vary the long grooves.'},
   gorgeBlock:{photo:46,upper:52,lower:52,note:'Break up the flat crown and triangular side planes with irregular fractures and smaller ledges.'},

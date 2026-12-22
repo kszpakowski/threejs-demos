@@ -190,6 +190,8 @@ Before changing materials, compare the reloaded GLB against real photographs in 
 
 ### Review evidence and repeatability
 
+The [trail and forest review](ASSET-REVIEW-0.18-FOREST.md) adds first ratings for ten more imports after the waterfall batch, bringing coverage to 98 of 134 models with 36 pending.
+
 For generator 0.7.0 three independent agents reviewed [195 views of 65 reloaded GLBs](../catalog/review/exports/). The [capture script](../catalog/reviewExports.js) exports each default model, loads its binary with GLTFLoader, and renders two opposing angles plus an elevated close view under neutral studio lighting. Each reviewer saw all frames. The two general reviewers also covered overlapping upper and lower regions with a 10% overlap. One inspected additional side views of every reloaded GLB. The others checked selected side, rear and underside angles in the catalog or on reloaded exports.
 
 The [location studies](../jungle/reference/study/extensions/), [crossing frames](../jungle/reference/study/crossing/supplied/) and [botanical references](../packages/three-assets/REFERENCES.md) provide context. Confidence is highest for silhouette, repetition and detached parts. Lighting affects judgments of gloss and color. The references leave animal anatomy, underground contacts, cockpit mounting and equipment backs uncertain. Obtain species profiles, terrain sections, seated cockpit views and rear close-ups before deciding those details.
