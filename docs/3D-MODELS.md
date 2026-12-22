@@ -20,7 +20,7 @@ Placeholders represent distinct reusable scene models, environment meshes and se
 
 The [66 imported models](../catalog/review/imports-0.16/sheet.png) bring the library to 134 IDs. The audit identifies 124 used in Jungle, 10 unused and no remaining placeholders. The [import ledger](../catalog/review/imports-0.16/README.md) retains the original fitting notes. Use the [review](../packages/three-assets/REVIEW.md#016-jungle-imports) to check which parts need adjoining geometry and which surfaces use static materials.
 
-Version 0.18 combines the 66 imports with the [0.17 model revisions and ratings](ASSET-REVIEW-0.17.md). Those 66 imports await numerical visual reviews. The other 68 models retain their ratings.
+Version 0.18 combines the 66 imports with the [0.17 model revisions and ratings](ASSET-REVIEW-0.17.md). All 134 defaults now have numerical ratings. The [final import review](ASSET-REVIEW-0.18-IMPORTS.md) covers the last 36 models.
 
 ### First import batch · 0.15.0
 
@@ -190,7 +190,7 @@ Before changing materials, compare the reloaded GLB against real photographs in 
 
 ### Review evidence and repeatability
 
-The [trail and forest review](ASSET-REVIEW-0.18-FOREST.md) adds first ratings for ten more imports after the waterfall batch, bringing coverage to 98 of 134 models with 36 pending.
+The [trail and forest review](ASSET-REVIEW-0.18-FOREST.md) adds first ratings for ten more imports after the waterfall batch, bringing coverage at that stage to 98 of 134 models.
 
 For generator 0.7.0 three independent agents reviewed [195 views of 65 reloaded GLBs](../catalog/review/exports/). The [capture script](../catalog/reviewExports.js) exports each default model, loads its binary with GLTFLoader, and renders two opposing angles plus an elevated close view under neutral studio lighting. Each reviewer saw all frames. The two general reviewers also covered overlapping upper and lower regions with a 10% overlap. One inspected additional side views of every reloaded GLB. The others checked selected side, rear and underside angles in the catalog or on reloaded exports.
 
