@@ -55,13 +55,32 @@ export function litterBlade(detailed=true){
 }
 
 
-export function timberGeometry(){
-  const log=new T.CylinderGeometry(0.055,0.047,1,10,14)
-  const vertices=log.attributes.position
-  for(let i=0;i<vertices.count;i++){
-    const t=vertices.getY(i)
-    vertices.setZ(i,vertices.getZ(i)+0.012*Math.sin(t*9)+0.004*Math.cos(t*21))
-    vertices.setX(i,vertices.getX(i)+0.018*Math.cos(t*8)+0.006*Math.sin(t*24))
+export function timberGeometry(detailed=true){
+  const sides=detailed?80:10,rows=detailed?52:14
+  const log=new T.CylinderGeometry(.055,.047,1,sides,rows)
+  const {position:p,uv}=log.attributes
+  for(let i=0;i<p.count;i++){
+    const t=p.getY(i),x=p.getX(i),z=p.getZ(i),a=Math.atan2(x,z)
+    if(!detailed){
+      p.setXYZ(i,x+.018*Math.cos(t*8)+.006*Math.sin(t*24),t,z+.012*Math.sin(t*9)+.004*Math.cos(t*21))
+      continue
+    }
+    const end=i>=(rows+1)*(sides+1)
+    const edge=Math.pow(2*t,12)
+    const split=Math.exp(-150*(1-Math.cos(a-2.67+.1*Math.sin(41*t))))
+    const fissure=Math.sin(9*a+.86*Math.sin(14*t+2*a)+.47*Math.sin(33*t))
+    const knot=Math.exp(-380*(t+.14)**2-6*(1+Math.sin(a)))
+    const bark=.55+.35*Math.sin(3*a+17*t)+.1*Math.cos(9*a-46*t)
+    const chip=edge*(.065+.16*Math.max(0,Math.sin(5*a+2*t))**7+.21*split)
+    const ridge=1-chip+.025*Math.cos(5*a+9*t)+.16*knot+
+      bark*(.023*Math.sin(19*a+55*t)-.042*Math.exp(-10*fissure*fissure))
+    const wear=Math.max(0,-z/.055)**4*Math.exp(-13*t*t)
+    const cut=.004*Math.sin(13*a)+.002*Math.sin(21*a)-t*(.047*split+.026*Math.max(0,Math.cos(3*a))**7)
+    p.setXYZ(i,x*ridge+.018*Math.cos(t*8)+.006*Math.sin(t*24),
+      t+cut*edge*Math.hypot(x,z)/.055,
+      z*(ridge-.17*wear)+.012*Math.sin(t*9)+.004*Math.cos(t*21))
+    if(end)uv.setXY(i,.5+x*8,.15+z*2.45)
+    else uv.setXY(i,uv.getX(i)+.051*knot+.014*Math.sin(4*a+19*t)+.004*Math.sin(7*a-53*t),.31+.69*uv.getY(i))
   }
   log.computeVertexNormals()
   return log

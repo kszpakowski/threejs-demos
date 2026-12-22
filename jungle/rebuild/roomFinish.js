@@ -5,7 +5,7 @@ import {origin,yaw,sideOpening} from './stationLayout.js'
 
 // Local lighting in the station frame. Keep the jungle's exposure and shadow
 // volume unchanged. The occlusion terms follow the desk, lockers and sill.
-export function roomFinish(open,draw){
+export function roomFinish(open,draw,climate){
   const atlas=materialMap('station-finishes.jpg',new URL('./assets/station-finishes.jpg',import.meta.url),draw)
   atlas.colorSpace=T.SRGBColorSpace
   atlas.anisotropy=4
@@ -27,6 +27,8 @@ export function roomFinish(open,draw){
     s.uniforms.grit={value:field}
     s.uniforms.room={value:frame}
     s.uniforms.opening=open
+    s.uniforms.roomSky=climate.daylight
+    s.uniforms.roomSun=climate.beam
     s.vertexShader='uniform mat4 room; attribute float finish; varying float kind; varying vec3 roomP; varying vec3 restP;\n'+s.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       kind=finish;
@@ -39,6 +41,8 @@ export function roomFinish(open,draw){
       uniform vec2 sill;
       uniform sampler2D grit;
       uniform float opening;
+      uniform vec3 roomSky;
+      uniform float roomSun;
       varying vec3 roomP;
       varying vec3 restP;
       varying float kind;
@@ -101,6 +105,7 @@ export function roomFinish(open,draw){
       normal=normalize(normal+vec3(-dFdx(micro),-dFdy(micro),0.)*.63);
     `).replace('#include <opaque_fragment>',`
       // Project each louvre onto surfaces along a common afternoon sun ray.
+      vec3 exteriorLight=outgoingLight;
       float run=3.45-p.x;
       float h=p.y+.48*run-1.65;
       float along=p.z+.47*run-sill.x;
@@ -163,7 +168,7 @@ export function roomFinish(open,draw){
         contact*=.24+.76*smoothstep(.05,.101,distance(p.xz,vec2(-.38,-4.056)));
         contact*=.23+.77*smoothstep(.0,.044,length(max(abs(p.xz-vec2(.11,-4.073))-vec2(.266,.136),vec2(0.))));
       }
-      float roomBeam=sunPatch*max(0.,dot(facing,normalize(vec3(1.,.48,.47))));
+      float roomBeam=roomSun*sunPatch*max(0.,dot(facing,normalize(vec3(1.,.48,.47))));
       outgoingLight=outgoingLight*.43+diffuseColor.rgb*(base*vec3(.88,.77,.62)+warmth*(3.25*lamp+7.7*roomBeam));
       float sheenMask=mix(.08+.19*smoothstep(.35,.68,grain(p.xz*.011)),1.,step(.751,p.y));
       outgoingLight+=wood*warmth*(.014+.14*roomAperture)*sheenMask*(.62+.36*streak)*max(0.,facing.y);
@@ -187,13 +192,20 @@ export function roomFinish(open,draw){
         outgoingLight+=warmth*(.025+stripe*.45)*(.4+.56*speck)*max(.18,diffuseColor.r);
       }
       if(linen>.5)outgoingLight*=.79+.41*speck;
+      // Tint the baked window and bounce contributions independently of
+      // the physically lit surfaces and the local desk lamp.
+      outgoingLight=exteriorLight*.43+(outgoingLight-exteriorLight*.43)*roomSky;
+      outgoingLight+=contact*diffuseColor.rgb*warmth*lamp*3.25*(vec3(1.)-roomSky);
       if(kind>4.5 && kind<5.5){
         float rim=smoothstep(.47,.80,grain(uv*.017));
         float rib=1.-smoothstep(.004,.024,abs(meshUV.x-.5));
         float vein=pow(.5+.5*cos(104.*meshUV.y-18.*abs(meshUV.x-.5)),8.);
         float light=1.07+2.35*rim+1.9*max(0.,facing.y)+.41*vein+rib;
-        if(p.x>4.)light*=mix(.24,.54,smoothstep(.15,3.2,p.y))*(.74+.32*speck);
-        outgoingLight=diffuseColor.rgb*light;
+        // The tall plants are outside the shutters and receive real
+        // forest shadows. Keep the sill foliage inside the window fill.
+        outgoingLight=p.x>4.
+          ? exteriorLight*(.86+.14*speck+.08*vein+.16*rib)
+          : diffuseColor.rgb*light*roomSky;
       }
       #include <opaque_fragment>
     `)

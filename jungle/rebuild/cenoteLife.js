@@ -9,7 +9,7 @@ import {layers} from './surfaceMaps.js'
 import {anchors,origin} from './cenoteLayout.js'
 const {sin,cos,PI}=Math
 const v=(...p)=>new T.Vector3(...p)
-function water(group){
+function water(group,daylight){
   const sheet=poolSheet()
   const surface=new Reflector(sheet,{textureWidth:640,textureHeight:640,multisample:0})
   surface.rotation.x=-PI/2
@@ -18,6 +18,7 @@ function water(group){
   m.transparent=true
   m.depthWrite=false
   const u=m.uniforms
+  u.caveSky=daylight
   u.center={value:v(...origin)}
   u.clock={value:0}
   u.wave={value:-1}
@@ -30,7 +31,7 @@ function water(group){
     uniform sampler2D tDiffuse,rippleMap;
     uniform float clock,wave;
     uniform bool mirror;
-    uniform vec3 center;
+    uniform vec3 center,caveSky;
     void main(){
       vec2 q=point;
       if(q.x+center.x> -1.)discard;
@@ -49,7 +50,7 @@ function water(group){
       float d=distance(q,vec2(2.1,-.7))-wave*1.75;
       float crest=wave>0.?exp(-d*d*3.-wave*.65)*sin(21.*d):0.;
       vec2 uv=vUv.xy/vUv.w+ripple*vec2(.003,.008)+crest*.055;
-      vec3 reflection=mirror?texture2D(tDiffuse,uv).rgb:mix(vec3(.07,.12,.1),vec3(.008,.025,.02),smoothstep(7.,12.,q.y));
+      vec3 reflection=mirror?texture2D(tDiffuse,uv).rgb:caveSky*mix(vec3(.07,.12,.1),vec3(.008,.025,.02),smoothstep(7.,12.,q.y));
       float fresnel=pow(1.-clamp(cameraPosition.y/length(cameraPosition-center-vec3(q.x,0.,q.y)),0.,1.),4.);
       // Preserve the grazing reflection in the passage. Under the opening
       // let the illuminated floor show through the broken reflection.
@@ -61,13 +62,13 @@ function water(group){
       float scatter=exp(-.52*dot(shaft,shaft))*(.62+.38*smoothstep(-1.,1.,ripple.y));
       float gleam=smoothstep(.35,1.1,dot(swell+chop,vec2(.59)))*smoothstep(.85,1.9,ripple.y);
       reflection*=.89+.15*chop.r;
-      reflection+=gleam*vec3(.5,.62,.56);
-      vec3 tint=mix(vec3(.006,.041,.032)+windowLight*vec3(.004,.085,.081),reflection,f)+max(crest,0.)*.35;
-      tint+=scatter*vec3(.045,.31,.215);
+      reflection+=caveSky*gleam*vec3(.5,.62,.56);
+      vec3 tint=mix(caveSky*(vec3(.006,.041,.032)+windowLight*vec3(.004,.085,.081)),reflection,f)+caveSky*max(crest,0.)*.35;
+      tint+=caveSky*scatter*vec3(.045,.31,.215);
       float shelf=smoothstep(2.4,8.2,length(q)+1.8*(swell.r-.5))*(1.-tunnel);
-      tint=mix(tint,vec3(.035,.18,.124),.22*shelf*(1.-fresnel));
+      tint=mix(tint,caveSky*vec3(.035,.18,.124),.22*shelf*(1.-fresnel));
       float edge=smoothstep(16.,19.4,q.y);
-      tint=mix(tint,vec3(.002,.006,.005)+min(reflection,vec3(.08))*.26,tunnel);
+      tint=mix(tint,caveSky*vec3(.002,.006,.005)+min(reflection,vec3(.08))*.26,tunnel);
       gl_FragColor=vec4(tint*(1.-edge*.93),mix(.27+.73*f-.12*shelf*(1.-fresnel),1.,smoothstep(7.,10.,q.y)));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -174,12 +175,13 @@ function wildlife(group,actions){
   })
 }
 
-export function waterAndWildlife(group,actions,rand,shore,rocks,rimPoint){
-  const u=water(group)
+export function waterAndWildlife(group,actions,rand,shore,rocks,rimPoint,daylight){
+  const u=water(group,daylight)
   // The same caustics cross the floor and individual submerged cobbles.
   const floor=new T.MeshStandardMaterial({color:0x507765,map:layers.gravel,roughness:.82})
   shore.onBeforeCompile=floor.onBeforeCompile=shader=>{
     shader.uniforms.seconds=u.clock
+    shader.uniforms.caveSky=daylight
     shader.vertexShader='varying vec3 bedPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',`
       #include <project_vertex>
       #ifdef USE_INSTANCING
@@ -188,7 +190,7 @@ export function waterAndWildlife(group,actions,rand,shore,rocks,rimPoint){
         bedPoint=position;
       #endif
     `)
-    shader.fragmentShader='varying vec3 bedPoint; uniform float seconds;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    shader.fragmentShader='varying vec3 bedPoint; uniform vec3 caveSky; uniform float seconds;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
       vec3 dry=outgoingLight;
       vec2 p=bedPoint.xz;
       float t=seconds*.48;
@@ -203,8 +205,8 @@ export function waterAndWildlife(group,actions,rand,shore,rocks,rimPoint){
       float pool=exp(-1.48*dot(offset,offset))*(.89+.31*sin(p.x*3.+sin(p.y*4.)));
       float fleck=texture2D(map,p*.31).g;
       outgoingLight*=.45+pool*3.;
-      outgoingLight+=vec3(.035,.46,.39)*pool*(.13+fleck*3.);
-      outgoingLight+=vec3(2.48,3.36,1.37)*lines*(.009+pool)*(.34+fleck*4.);
+      outgoingLight+=caveSky*vec3(.035,.46,.39)*pool*(.13+fleck*3.);
+      outgoingLight+=caveSky*vec3(2.48,3.36,1.37)*lines*(.009+pool)*(.34+fleck*4.);
       outgoingLight=mix(outgoingLight,dry,smoothstep(-.19,0.,bedPoint.y));
       #include <opaque_fragment>
     `)

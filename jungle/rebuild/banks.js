@@ -105,7 +105,7 @@ export function banks(scene) {
     }
     for(const {d,skew} of posts){
       const r=0.78+0.37*rnd()
-      const color=rnd()<0.5?0x76604d:0x65513f
+      const color=rnd()<0.5?0xb49675:0x937b65
       const length=1.18+0.60*rnd(),x=side*(5.99+d),z=pathZ(d,side)
       const burial=0.052*Math.max(0,Math.sin(d*3.58+side))**3
       steps(color,x,pathY(d)+0.018-burial,z,r,length,r,Math.PI/2,skew,0.098*(rnd()-0.5))
@@ -233,16 +233,18 @@ export function banks(scene) {
   }
   ledges.finish()
   cutoutLeaf(fronds.finish(),'fern')
-  applyTexture(steps.finish().material,'step-wood',`
-    float groove=texture(noiseVolume,localPoint*vec3(3.2,0.23,3.2)).r;
+  applyTexture(Object.assign(steps.finish().material,maps('timber')),'step-wood',`
+    float groove=texture(noiseVolume,localPoint*vec3(3.2,1.18,3.2)).r;
     float wear=texture(noiseVolume,worldPoint*1.36).r;
     float split=texture(noiseVolume,localPoint*vec3(11.0,0.58,11.0)).r;
-    diffuseColor.rgb*=(0.24+groove*1.06+0.67*wear)*smoothstep(0.08,0.49,split);
-    diffuseColor.rgb*=mix(1.0,0.52,smoothstep(0.22,0.5,abs(localPoint.y)));
+    float soil=smoothstep(.43,.64,wear+.18*split-.12*groove);
+    diffuseColor.rgb*=(0.38+groove*.83+0.51*wear)*smoothstep(.06,.43,split);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.074,.042,.019),soil*.58);
+    diffuseColor.rgb*=mix(1.0,0.91,smoothstep(0.22,0.5,abs(localPoint.y)));
     float crest=smoothstep(0.0,0.85,inverseTransformDirection(normal,viewMatrix).y);
     float scuff=smoothstep(8.1,10.4,abs(worldPoint.x))*crest*(0.44+wear);
     diffuseColor.rgb*=1.+0.6*scuff;
-    totalEmissiveRadiance+=vec3(0.019,0.016,0.011)*scuff;
+    diffuseColor.rgb+=vec3(.044,.033,.016)*scuff;
     roughnessFactor=0.73+0.19*groove;
   `)
   const stone=detailMaterial('gravel',{color:new T.Color(2.4,2.38,2.25)})

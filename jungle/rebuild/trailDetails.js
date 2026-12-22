@@ -65,6 +65,16 @@ function understory(scene,hosts){
   const cap=batch(scene,bracket(1,1,.61,24),null,true)
   hosts.forEach(({x,z,r,trunk,offset},i)=>{
     const yaw=Math.atan2(-Math.sign(x),-Math.sign(offset)*0.68)
+    if(i%4===0){
+      const plant=createModel('epiphyte',{seed:42+i})
+      plant.position.copy(trunk(2.5))
+      plant.rotation.order='YXZ'
+      plant.rotation.x=.37
+      plant.position.x+=r*1.12*Math.sin(yaw)
+      plant.position.z+=r*1.12*Math.cos(yaw)
+      plant.rotation.y=yaw
+      scene.add(plant)
+    }
     if(i%3!==1){
       const o=trunk(1.46+0.76*Math.sin(x))
       o.x+=r*.995*Math.sin(yaw)

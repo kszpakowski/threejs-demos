@@ -42,21 +42,36 @@ export function gorgeBlock(){
   g.computeVertexNormals()
   return g
 }
-export function cascadeBoulder(){
+export function cascadeBoulder(base=0xffffff){
   // More subdivisions and smaller fractures on stones that frame the water.
-  const stone=new T.IcosahedronGeometry(1,6)
+  const stone=new T.IcosahedronGeometry(1,19)
   const pos=stone.attributes.position
   for(let i=0;i<pos.count;i++){
     const v=new T.Vector3().fromBufferAttribute(pos,i)
-    const h=1+0.22*noise.noise(v.x*1.6,v.y*2.2,v.z*1.9)+0.07*noise.noise(v.x*5,v.y*6,v.z*5)
-    const shape=a=>Math.sign(a)*Math.abs(a)**0.67*h
+    const band=v.y+.19*v.x-.08*v.z
+    const joint=band+.1*noise.noise(v.x*4,v.y*3,v.z*5)
+    const chip=Math.exp(-1100*(joint+.27)**2)*smooth(v.x,-.4,.15)
+    const h=1-.056*chip+.036*noise.noise(v.x*10,v.y*12,v.z*11)+0.17*noise.noise(v.x*1.6,v.y*2.2,v.z*1.9)+0.07*noise.noise(v.x*5,v.y*6,v.z*5)
+    const shape=a=>Math.sign(a)*Math.abs(a)**0.88*h
     const cut=v.y+0.22*v.x+0.07*v.z
     const seam=0.5+0.5*Math.tanh(24*(cut-0.22))
     const y=shape(v.y)-0.18*Math.max(0,cut-0.32)
     pos.setXYZ(i,shape(v.x)+0.082*seam,y,shape(v.z)*(1-0.092*seam))
   }
   // Water-polished faces share smooth normals. Retain sharp edges at larger fractures.
-  return toCreasedNormals(stone,0.62)
+  const colors=new T.BufferAttribute(new Float32Array(pos.count*3),3)
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+    const dust=noise.noise(11*x,9*y,11*z),mottle=noise.noise(x*3,y*4,z*3)
+    const bed=y+.19*x-.08*z+.04*mottle
+    const moss=smooth(y+.85*mottle+.84*dust,.48,.84)
+    const vein=Math.exp(-900*(bed-.19)**2)*smooth(x,-.4,.1)
+    const c=new T.Color(base).multiply(new T.Color(1,1,.95).lerp(new T.Color(.35,.68,.12),moss))
+    c.multiplyScalar((.38+.78*smooth(y+.13*dust,-.28,.13))*(1.12+.61*mottle+.4*dust+.8*vein))
+    colors.setXYZ(i,c.r,c.g,c.b)
+  }
+  stone.setAttribute('color',colors)
+  return toCreasedNormals(stone,.91)
 }
 
 // 01-tarasy A/C define the crest and divider. B sees the undercut from

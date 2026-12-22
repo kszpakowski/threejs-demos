@@ -2,7 +2,8 @@ import {cordate} from './canopyLeaves.js'
 import {woodTint} from './woodAxis.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {airframe,canopyBuilders,spillGeometry,spillSpray} from './wreckCanopy.js'
+import {maps} from './maps.js'
+import {wingFrond,airframe,canopyBuilders,spillGeometry,spillSpray} from './wreckCanopy.js'
 import {wingPoint} from './wreckWing.js'
 import {sampleGround} from './terraceTerrain.js'
 import {frondGeometry} from './botany.js'
@@ -55,14 +56,14 @@ export function buildWreckLandscape(local,id,{seed,variant},batch){
     let used=false
     draws.push(()=>{
       if(!used)return
-      if(!profiles.has(kind))profiles.set(kind,foliage(kind))
+      if(!profiles.has(kind))profiles.set(kind,kind==='shoot'?{...maps(kind),side:T.DoubleSide}:foliage(kind))
       Object.assign(place.finish().material,profiles.get(kind))
     })
     return (...args)=>{used=true;place(...args)}
   }
   const fern=leaves('fern',frondGeometry()),heart=leaves('heart',id==='wingLiana'?cordate(true):heartBlade())
   const crowns=[0,1,2,3].map(i=>leaves('sprigs',sprayGeometry(i)))
-  const {wood,support,access,tuft,vine}=canopyBuilders(rnd,green,fern,heart,crownPlacement(crowns))
+  const {wood,support,access,tuft,vine}=canopyBuilders(rnd,green,fern,heart,crownPlacement(crowns),heart,id==='wingTuft'?leaves('shoot',wingFrond()):fern)
   if(id==='supportTree'){
     support(variant)
     local.userData.contact=airframe(0,-1.59,variant===0?2.57:variant===1?-2.25:-.3).toArray()
@@ -74,7 +75,7 @@ export function buildWreckLandscape(local,id,{seed,variant},batch){
     const anchor=airframe(...wingPoint(1,hanging?4.87:1.55,.31,hanging?-1:1).toArray())
     local.userData.contact=anchor.toArray()
     if(hanging)vine(anchor,1.2+3.4*rnd(),true)
-    else tuft(anchor,.38)
+    else tuft(anchor,.38,10,false,true)
   }
   for(const finish of draws)finish()
   if(wood.length){

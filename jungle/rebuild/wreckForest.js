@@ -1,6 +1,7 @@
 import {cordate} from '@jungle/three-assets/canopyLeaves'
 import {addSpray} from '../spray.js'
-import {canopyBuilders,spillGeometry,spillPool,spillSpray} from '@jungle/three-assets/wreckCanopy'
+import {maps} from '@jungle/three-assets/maps'
+import {wingFrond,canopyBuilders,spillGeometry,spillPool,spillSpray} from '@jungle/three-assets/wreckCanopy'
 import {wingPoint} from '@jungle/three-assets/wreckWing'
 import {limestone} from './limestone.js'
 import {waterTime} from './cascade.js'
@@ -41,10 +42,11 @@ export function canopy(parent){
     const width=Math.min(size,clearance*.67,Math.max(.15,(free-2.8)*.58))
     foliage(color,x,y,z,width,width,width,...args.slice(2))
   }
+  const wingFern=batch(group,wingFrond(),null,true)
   const fern=batch(group,frondGeometry(),'leaf',true)
   const leaf=batch(group,heartBlade(),'leaf',true)
   const hanging=batch(group,cordate(true),'leaf',true)
-  const {tuft,v,wood,stem,vine,support,access}=canopyBuilders(rnd,green,fern,leaf,shoots,hanging)
+  const {tuft,v,wood,stem,vine,support,access}=canopyBuilders(rnd,green,fern,leaf,shoots,hanging,wingFern)
   for(const i of supports.keys())support(i)
   access(terraceGround(8.7,-26))
   for(let i=0;i<178;i++){
@@ -88,7 +90,7 @@ export function canopy(parent){
   }
   for(const z of [-1.12,-.89,-.63,.18,.27]){
     vine(airframe(...wingPoint(1,4.87,(z+1.35)/2.12,-1).toArray()),1.2+3.4*rnd(),true)
-    tuft(airframe(...wingPoint(1,1.35+rnd()*.7,(z+1.6)/2.55).toArray()),.38)
+    tuft(airframe(...wingPoint(1,1.35+rnd()*.7,(z+1.6)/2.55).toArray()),.38,10,false,true)
   }
   for(let i=0;i<8;i++){
     const a=1.1+.63*rnd()
@@ -205,6 +207,7 @@ export function canopy(parent){
   trunks.finish()
   foliage.finish()
   limbs.finish()
+  Object.assign(wingFern.finish().material,maps('shoot'))
   cutoutLeaf(fern.finish(),'fern')
   cutoutLeaf(leaf.finish(),'heart')
   cutoutLeaf(hanging.finish(),'heart')

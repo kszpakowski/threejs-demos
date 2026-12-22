@@ -34,3 +34,11 @@ Report missing angles and insufficient detail in writing, including on rechecks.
 3. The coordinator runs [marker navigation checks](../blockout-scene/references/navigation.md#browser-acceptance) separately from independent visual review, including for the first single-zone viewer. Require evidence of real clicks, camera changes and return before accepting the build.
 4. For each issue identify the location, visible effect and confidence. Include supporting evidence, a possible cause if known and a visible pass condition. Report what works as well.
 5. On a targeted recheck inspect the updated scene and classify your earlier findings. On a fresh review report observations independently. The coordinator tracks unresolved issues.
+
+## Time-of-day rechecks
+
+For lighting changes, lock the camera and rendering settings. Set the scene clock explicitly after assets load. In Jungle, dispatch the hour slider input and capture noon (720 minutes), sunset (1080), night (1436) and noon again. Repeat a representative view in rain. Record the actual time, weather and pose with each capture. Check the restored frame for drift. Inspect local contrast across the boundary even when average frame brightness passes.
+
+Follow the visible route when testing markers. Enter a remote zone through its first marker before selecting local views, for example station A before station C. See the [production actions test](../../../jungle/rebuild/checkActions.mjs). Keep diagnostic camera overrides separate from route acceptance.
+
+If an obstruction hides the subject, record the missing evidence and move sideways or below it to establish contact. Compare matched rest, moving, paused and held frames. Reuse unchanged reference files and show only new comparisons or unresolved areas in progress updates.

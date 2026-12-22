@@ -23,3 +23,11 @@ If a highlight fails on one surface under otherwise correct light, isolate rough
 Give a reviewer the reference and matched full render, plus crops of a bright and dark material. Ask them to rank contrast and color errors independently. Return a fixed-exposure comparison after the correction, including the protected dark region.
 
 For delegated work follow the [review protocol](../review-scene/references/protocol.md). If working alone, apply the same check and label it a self-review.
+
+## Daylight across connected spaces
+
+Trace each contribution from source to final frame. Inventory scene lights separately from shader terms such as `totalEmissiveRadiance`, additive `outgoingLight`, unlit materials, reflection textures and baked highlights. A final color grade can darken an image while leaving a daylight stripe or glint visible at midnight. Separate intentional lamps, instruments and loading previews from simulated daylight.
+
+In Jungle, use the [weather controls](../../../jungle/rebuild/weather.js) as the common source. Use `climate.daylight` for diffuse fill and `climate.beam` for direct sun visibility. Check directional alignment separately. For local lights, use `onDaylight` to initialize late-loaded groups and recompute from immutable colors and intensities. Avoid cumulative multiplication. Retain the renderer's lighting and shadows on exterior foliage even when it shares a material with interior objects. Avoid tinting live reflections twice.
+
+Inspect through openings in both directions. Compare the nearest foliage, sill, interior wall and an outdoor control. At a cave, include the opening, shaded rock, wet edge and pool. Keep artificial sources recognizable and check that motion continues after a lighting change. Record unverified shader contributions separately from visible defects.

@@ -7,7 +7,7 @@ Standalone Three.js model factories. Each call creates an independent group in m
 Run `npm pack ./packages/three-assets` from the demo repository. Copy the resulting archive into your project and run
 
 ```sh
-npm install three@^0.180.0 ./jungle-three-assets-0.30.0.tgz
+npm install three@^0.180.0 ./jungle-three-assets-0.31.0.tgz
 ```
 
 For local development you can also install the folder directly with `npm install /path/to/packages/three-assets`. Keep a single copy of Three.js in the consuming app.
@@ -115,7 +115,7 @@ The high-level factories use compact plant meshes for the catalogue and export. 
 | vine | Trailing vine | 3199 | 2 |
 | roots | Hanging roots | 6245 | 1 |
 | groundRoot | Exposed surface root | 3274 | 1 |
-| epiphyte | Epiphyte | 4067 | 3 |
+| epiphyte | Epiphyte | 11586 | 3 |
 | moss | Cushion moss | 11844 | 3 |
 | shelf | Shelf fungi | 5610 | 1 |
 | litter | Leaf litter | 3388 | 2 |

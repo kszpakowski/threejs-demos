@@ -330,7 +330,7 @@ export async function start(report,reveal){
   layout.add(new T.Mesh(clearing.geometry,new T.MeshLambertMaterial({color:0x735e43})))
   const building=site(extension)
   const house=stationHouse(building)
-  stationInterior(building,interactions,house,draw)
+  stationInterior(building,interactions,house,draw,climate)
   updateDoor=stationProps(building,interactions,house.userData.rattle)
   stationForest(extension,draw,clearing.material)
   await phase(34,'Building upstream terraces',47)
@@ -360,7 +360,7 @@ export async function start(report,reveal){
   catalogPlants(detail,trails)
   await phase(54,'Lighting the cave',62)
   effects=lightModels(scene,detail,camera,sun,renderer,draw,limestone=>{
-    chamber=cenote(interactions,shell,limestone)
+    chamber=cenote(interactions,shell,limestone,climate)
     detail.add(chamber.group)
     layout.add(chamber.simple)
     camera.layers.enable(3)

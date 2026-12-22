@@ -12,13 +12,13 @@ const budgets={
   bridgePlank:1200,bridgePost:270,postHitch:1800,hanger:1450,deckFern:200,
   shutter:1550,dishLead:7200,mastConduit:8600,roomWiring:15500,tapeReel:5200,windowPatch:56000,
   fuselage:201000,windscreen:5400,propeller:23000,flightGauge:5300,beacon:9800,
-  supportTree:20700,accessLimb:7100,wingLiana:10000,wingTuft:220,ravineSpill:50000,
+  supportTree:20700,accessLimb:7100,wingLiana:10000,wingTuft:12500,ravineSpill:50000,
   bankTrail:37000,riverBend:49000,forestSlope:56000,highlandRidge:80500,clearing:36000,
   poolSurface:53000,poolLitter:9300,cascadeSheet:25400,cascadeBed:31100,
-  gorgeBlock:4200,cascadeBoulder:3000,terraceBank:83000,terraceBasin:35000,terraceSpill:17800,
+  gorgeBlock:4200,cascadeBoulder:24000,terraceBank:83000,terraceBasin:35000,terraceSpill:17800,
   travertine:79300,terraceCobble:3400,ironStone:610,
-  timberRiser:210,trailGravel:25000,bankLedge:10600,dryLeaf:410,trailStick:1270,buttressFan:2700,
-  landingRoot:6100,groveTrunk:6000,canopyTree:3800,crownSpray:2250,branchFork:1400,
+  timberRiser:4700,trailGravel:25000,bankLedge:10600,dryLeaf:410,trailStick:1270,buttressFan:2700,
+  landingRoot:6100,groveTrunk:6000,canopyTree:20500,crownSpray:2250,branchFork:1400,
   forestBush:730,climber:3450,barkRosette:11700,rockFern:220,heartRosette:5400,rockRoots:32500,caveVines:21500,
   caveVault:73000,passageShell:49000,chamberShell:29100,flowstone:42100,gravelBeach:67000,
   cenotePool:41500,rimBranch:3300,wallRosette:2270,rimFern:12000,floatingLeaf:680,
@@ -31,7 +31,7 @@ const budgets={
   pencil:560,cotPillow:3400,cotBlanket:10800,journal:1800,mug:2200,lockers:33500,cot:16000,sillVines:32000,fan:5600,wreck:256000,bridge:163000,
   palm:17500,fern:8600,broad:9000,heart:4900,monstera:3700,nest:3000,
   heliconia:3700,ceiba:11400,trunk:5900,
-  shrub:6300,forest:7200,vine:3800,roots:6400,groundRoot:3300,epiphyte:4200,moss:12000,shelf:5700,litter:3500,fallen:2400}
+  shrub:6300,forest:7200,vine:3800,roots:6400,groundRoot:3300,epiphyte:11700,moss:12000,shelf:5700,litter:3500,fallen:2400}
 for(const [id,{params}] of Object.entries(models)){
   const signature=model=>{
     model.updateMatrixWorld(true)

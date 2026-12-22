@@ -8,12 +8,14 @@ export const origin=new T.Vector3(10,11.35,-35)
 export const airframe=(x,y,z)=>new T.Vector3(x,y,z).applyEuler(rotation).add(origin)
 export const supports=[[5.15,-34],[15.15,-41.28],[26.3,-39.75],[3,-39]]
 
-export function canopyBuilders(rnd,green,fern,leaf,shoots,hangingLeaf=leaf){
-  function tuft(p,size,n=10,roof=false){
+export function canopyBuilders(rnd,green,fern,leaf,shoots,hangingLeaf=leaf,wing=fern){
+  function tuft(p,size,n=10,roof=false,onWing=false){
     for(let i=0;i<n;i++){
       const s=size*(.52+.55*rnd())
       const tint=green(),pitch=rnd()-.43,roll=rnd()-.5
-      fern(tint,p.x,p.y-(roof?.005:.04),p.z,s,s,s,
+      const add=onWing?wing:fern
+      if(onWing)tint.lerp(new T.Color(i%3?0x47832a:0x9ea237),.42)
+      add(tint,p.x,p.y-(roof?.005:.04),p.z,s,s,s,
         roof?-.2+pitch*.28:pitch,i*2.39,roof?roll*.24:roll)
     }
   }
@@ -239,4 +241,34 @@ export function spillSpray(){
   geo.setAttribute('trajectory',new T.Float32BufferAttribute(trajectory,4))
   geo.boundingSphere=new T.Sphere(new T.Vector3(7.44,-.7,-39.45),5.4)
   return geo
+}
+
+// Paired pinnae grow from a continuous arched rachis. The last pairs
+// converge on the growing tip instead of stopping at a rectangular edge.
+export function wingFrond(){
+  const axis=t=>new T.Vector3(.025*Math.sin(t*5),1.69*t-1.36*t*t,.46*t+t*t*.47)
+  const path=new T.CatmullRomCurve3(Array.from({length:31},(_,i)=>axis(i/30)))
+  const stalk=new T.TubeGeometry(path,36,.009,5)
+  const {position:p,uv}=stalk.attributes
+  for(let i=0;i<p.count;i++){
+    const t=uv.getX(i)
+    const v=new T.Vector3().fromBufferAttribute(p,i).lerp(path.getPointAt(t),.79*t)
+    p.setXYZ(i,v.x,v.y,v.z)
+  }
+  const parts=[stalk]
+  for(let i=0;i<38;i++){
+    const s=i%2?1:-1,t=.13+.022*i
+    const length=.184*Math.sin(Math.PI*t)**.62*(1+.19*Math.sin(i*4.1))
+    const g=new T.PlaneGeometry(1,1,2,8)
+    const {position,uv}=g.attributes
+    for(let k=0;k<position.count;k++){
+      const u=uv.getY(k),a=2*uv.getX(k)-1
+      const w=.033*(.11+.89*Math.sin(Math.PI*u**1.26)**.28)*(1+.094*Math.cos(25*u+i))
+      const q=axis(t+u*(.025+.102*t**4+.019*Math.cos(i*3.6))+w*a)
+      position.setXYZ(k,q.x+s*length*(u-.075*a*a*u**4),q.y+length*u*(.48-.83*u+.21*Math.cos(i))-.39*w*Math.abs(a),q.z)
+    }
+    g.computeVertexNormals()
+    parts.push(g)
+  }
+  return mergeGeometries(parts)
 }

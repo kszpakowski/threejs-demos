@@ -156,6 +156,15 @@ function blade(kind,u,t,windows){
 }
 
 function wood(kind,u,t){
+  if(kind==='timber'&&t<.3){
+    const v=(t-.15)*6.53
+    const radius=Math.hypot(u+.08,v-.035)+.012*sin(14*u+9*v)+.008*cos(11*v)
+    const angle=Math.atan2(v-.035,u+.08)
+    const check=bell(32*sin(3*angle+.1*sin(9*radius)))*clamp(3*radius-.65+sin(5*angle))
+    const ring=bell(3*sin(42*radius+sin(12*radius)))
+    const grain=.049*sin(338*u+6*v)-.23*ring-.64*check-.22*clamp(14*radius-11)
+    return [1+grain,.89+grain,.65+grain,true,grain]
+  }
   if(kind==='cut'){
     const v=t*2-1,radial=Math.hypot(u,v)+0.011*sin(9*u+3*v)+0.007*cos(12*v)
     const pores=bell(9*sin(u*157+sin(25*v)))*bell(6*sin(163*v+23*u))
@@ -170,6 +179,15 @@ function wood(kind,u,t){
   const ring=bell(6*sin(PI*6*t+0.46*sin(3*a+2*PI*t)+0.13*streak))
   const groove=bell((streak+1.12)*5)
   let c=0.61+0.083*patch+0.24*lichen+0.12*grit-0.24*groove
+  if(kind==='timber'){
+    const scar=clamp(sin(3*a+12*t)+cos(31*t-2*a)+.3*grit-.67)
+    const stain=clamp(.65*cos(4*a+5*t)+sin(18*t+streak*.25)-.77)
+    const knot=Math.hypot((u-.5)*2,(t-.56)*5)
+    const eye=clamp(2-9*knot)
+    const value=.57+.08*patch+.16*grit-.18*groove+.32*scar-.28*stain+
+      eye*(.18*cos(127*knot)-.21)-.21*clamp(1.7-18*min(t-.3,1-t)+grit)
+    return [value,value*(.94+.28*stain),value*.81,true,.21*grit+.12*patch-.34*groove+.21*scar-.23*eye]
+  }
   if(kind==='shaft'){
     const thread=bell(3.2*sin(85*a+0.39*streak+sin(47*t+3*a)))*clamp(0.56+0.31*patch)
     c+=0.04-0.31*ring+0.17*thread+0.16*patch
@@ -184,7 +202,7 @@ function wood(kind,u,t){
 
 function bake(kind,windows){
   if(kind==='sprig')return bakeSpray()
-  const woody=['bark','shaft','sheath','cut'].includes(kind)
+  const woody=['bark','shaft','sheath','cut','timber'].includes(kind)
   const narrow=['catkin','pinna','leaflet','bract','dry','tuft','fruit'].includes(kind)
   const w=narrow?128:512,h=narrow?256:512
   const orm=new Uint8Array(w*h*4)
@@ -197,7 +215,7 @@ function bake(kind,windows){
     const variation=(sample[coord]-(woody?95:88))/128
     const contrast=sample[coord]-(sample[(coord+5)&262143]+sample[(coord-5)&262143]+
       sample[(coord+2048)&262143]+sample[(coord-2048)&262143])*0.25
-    const grain=kind==='cut'?0.18*variation:woody?variation:variation*(kind==='heart'||kind.startsWith('monstera')?0.88:0.49)
+    const grain=kind==='cut'||(kind==='timber'&&j/h<.3)?0.18*variation:woody?variation:variation*(kind==='heart'||kind.startsWith('monstera')?0.88:0.49)
     const light=woody?0.92+1.46*grain:0.94+grain
     color.set([255*clamp(r*light+grain*0.26),255*clamp(g*light),255*clamp(b*(light-grain*0.23)),mask?255:0],4*k)
     // Encode albedo for glTF. The packed channels are linear,
@@ -230,7 +248,7 @@ export function maps(kind,windows=1){
   const {color,normal,orm,w,h}=cache.get(key)
   function texture(pixels){
     const map=new T.DataTexture(pixels,w,h)
-    if(kind==='bark'||kind==='shaft')map.wrapS=map.wrapT=T.RepeatWrapping
+    if(kind==='bark'||kind==='shaft'||kind==='timber')map.wrapS=map.wrapT=T.RepeatWrapping
     map.generateMipmaps=true
     map.magFilter=T.LinearFilter
     map.minFilter=T.LinearMipmapLinearFilter

@@ -275,14 +275,63 @@ export function grow(group,id,c,mesh){
       }
     }
   }else if(id==='epiphyte'){
+    function cup(base,yaw,size,width,start,bend,i,shade,bract=false){
+      const g=new T.PlaneGeometry(1,1,10,bract?13:18)
+      const {uv,position:p}=g.attributes
+      const pigment=new T.BufferAttribute(new Float32Array(p.count*3),3)
+      for(let j=0;j<p.count;j++){
+        const t=uv.getY(j),a=uv.getX(j)*2-1
+        const hue=new T.Color(shade)
+        const rim=Math.abs(a)**5
+        if(bract)hue.lerp(new T.Color(0xff9f45),(.38*rim+.17*t*t)*t)
+        else{
+          hue.lerp(new T.Color(0xc0df69),.23*rim+.14*Math.exp(-96*a*a))
+          const mottling=sin(21*a+19*t+i)+cos(45*t+4*a+i*i)
+          const age=T.MathUtils.smoothstep(i/count,.46,1)
+          hue.lerp(new T.Color(0xb27634),age*T.MathUtils.smoothstep(t+.084*mottling,.86,1.08))
+          hue.multiplyScalar(.98+.086*mottling)
+        }
+        hue.multiplyScalar((bract?2.16:1.69)*(.37+.72*Math.sqrt(t))*(1+.11*sin(23*a+3*t)))
+        pigment.setXYZ(j,hue.r,hue.g,hue.b)
+        const arc=start-bend*t*.5
+        const reach=2*size*sin(bend*t*.5)/bend
+        const w=width*(bract?.46+.66*sin(PI*t):.82+.19*sin(PI*t))*(1-.97*t**(bract?4.7:7))
+        const fold=w*a*a*(bract?.83:.65-.42*t)+w*a*t*(.46*sin(i+5*t)+.09*sin(22*t+i))
+        const angle=start-bend*t+.25*sin(i*3)*t
+        p.setXYZ(j,a*w+.14*size*t*t*sin(i+t*3),reach*sin(arc)+fold*cos(angle),
+          reach*cos(arc)-fold*sin(angle)+.035*l)
+      }
+      g.computeVertexNormals()
+      g.setAttribute('color',pigment)
+      const m=mesh(group,g,0xffffff,{...surface('shoot'),vertexColors:true,roughness:bract?.58:.76})
+      m.rotation.y=yaw
+      m.position.copy(base)
+    }
     for(let i=0;i<count;i++){
       const t=i/count
-      blade(vec(),2.4*i+rand(i)*0.25,l*(0.62+0.49*rand(i)),1.54-t*0.89,0.24+t*1.54,i,'nest',0.46)
+      cup(vec(),2.4*i+rand(i)*.27,l*(.55+.38*t+.24*rand(i)),l*(.064+.026*rand(i,2)),
+        1.53-.48*t,.44+t*1.94,i,tint(i).lerp(new T.Color(0x9ca433),.34*(1-t)))
+    }
+    for(let j=0;j<12;j++){
+      const a=2.4*j,reach=l*(.11+.13*rand(j,6))
+      const end=radial(a+.47,reach,-l*(.04+.19*rand(j,4)))
+      end.z-=reach*.74
+      if(j%3===0){
+        const root=vec(.09*l*cos(a),-.13*l,-.23*l)
+        stem([vec(),radial(a,.067*l,-.04*l),root,vec(.16*l*cos(a),-.24*l,-.58*l)],
+          .035*l,.009*l,0x885327,10,'sheath')
+      }
+      stem([vec(),radial(a,.075*l,.016*l),radial(a+.2,.107*l,-.036*l),end],.023*l,.002*l,0x96602a,8,'sheath')
     }
     if(c.spike){
       const size=l*c.spike
-      const axis=stem([vec(),vec(0,size*0.63,0),vec(size*0.31,size,0)],0.019*l,0.007*l,0xbd5030,10,'sheath')
-      for(let j=0;j<15;j++)blade(axis.getPointAt(0.42+0.038*j),2.4*j,l*0.29,1.06,0.18,j,'broad',0.63,tint(j,0xee4424))
+      const axis=stem([vec(),vec(.03*size,.73*size,0),vec(.16*size,1.19*size,0)],.046*l,.018*l,0xb54418,14,'sheath')
+      for(let j=0;j<24;j++){
+        const t=j/24
+        cup(axis.getPointAt(.46+.51*t+.022*rand(j,5)),2.4*j+.46*rand(j),l*(.36+.19*rand(j,2)-.28*t),l*(.136-.066*t),
+          .61+.97*t+.34*rand(j,7),.56-.39*t+.45*rand(j,8),j,new T.Color(0xff2717).lerp(new T.Color(0xff7932),t*rand(j)),true)
+      }
+      for(let j=0;j<7;j++)cup(axis.getPointAt(.99),2.4*j,l*(.17+.12*rand(j)),.025*l,1.37,.28,j,0xffd758,true)
     }
   }else if(id==='shelf'){
     for(let i=0;i<c.tiers;i++){

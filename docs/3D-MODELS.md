@@ -18,7 +18,7 @@ Placeholders represent distinct reusable scene models, environment meshes and se
 
 ### Remaining Jungle imports · 0.16.0
 
-The [66 imported models](../catalog/review/imports-0.16/sheet.png) bring the library to 134 IDs. The audit identifies 124 used in Jungle, 10 unused and no remaining placeholders. The [import ledger](../catalog/review/imports-0.16/README.md) retains the original fitting notes. Use the [review](../packages/three-assets/REVIEW.md#016-jungle-imports) to check which parts need adjoining geometry and which surfaces use static materials.
+The [66 imported models](../catalog/review/imports-0.16/sheet.png) bring the library to 134 IDs. The audit identifies 125 used in Jungle, 9 unused and no remaining placeholders. The [import ledger](../catalog/review/imports-0.16/README.md) retains the original fitting notes. Use the [review](../packages/three-assets/REVIEW.md#016-jungle-imports) to check which parts need adjoining geometry and which surfaces use static materials.
 
 Version 0.18 combines the 66 imports with the [0.17 model revisions and ratings](ASSET-REVIEW-0.17.md). All 134 defaults now have numerical ratings. The [final import review](ASSET-REVIEW-0.18-IMPORTS.md) covers the last 36 models.
 
@@ -178,6 +178,10 @@ Open **Quality** for the review findings and technical breakdown. Use **Geometry
 The [individual ratings and summarized findings](../catalog/visualReviews.js) apply to the **default GLB, seed 42**. Changing settings updates only the technical component. A pending review has no combined score. The ratings are subjective priorities for the next round of work. The [0.8 review record](ASSET-REVIEW-0.8.md) tracks three rounds of scores, photo references and scene checks.
 
 The [0.19 aircraft component review](ASSET-REVIEW-0.19-AIRCRAFT.md) covers five of the 66 imports. The [bridge component review](ASSET-REVIEW-0.19-BRIDGE.md) covers five more. The [waterfall and terrace review](ASSET-REVIEW-0.19-FALLS.md) adds ten ratings, leaving 46 pending. The [0.19 equipment and vine review](ASSET-REVIEW-0.19-EQUIPMENT.md) tracks two passes on five previously rated models.
+
+### Trail, forest and cascade in 0.31.0
+
+The [trail and lighting review](ASSET-REVIEW-0.31-TRAIL.md) records catalog and installed votes, inspection cameras and time-of-day checks.
 
 ### Terrace limestone, forest plants, roots and propeller in 0.30.0
 

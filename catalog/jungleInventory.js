@@ -31,7 +31,7 @@ const usage=[
   ['stationGround','clearing','Shared scene geometry'],
   ['wreckForest','ravineSpill','Shared streams and landing pool. Jungle animates the foam and falling water.'],
   ['wreckForest','supportTree accessLimb wingLiana wingTuft','Shared scene geometry'],
-  ['trailDetails','trailStick buttressFan landingRoot barkRosette','Shared scene geometry'],
+  ['trailDetails','trailStick buttressFan landingRoot barkRosette epiphyte','Shared scene geometry'],
   ['timberline','groveTrunk','Shared scene geometry'],
   ['crowns','crownSpray','Shared scene geometry'],
   ['limbs','branchFork','Shared scene geometry'],
@@ -51,7 +51,7 @@ const usage=[
   [null,'ceiba trunk','The forest uses a separate trunk and crown system'],
   [null,'monstera','No split-leaf plant generator used in the rebuild'],
   [null,'forest shrub','The scene assembles its own instanced vegetation'],
-  [null,'vine roots epiphyte','The scene uses surface-fitted growth and local leaf clusters']
+  [null,'vine roots','The scene uses surface-fitted growth and local leaf clusters']
 ]
 export const usageEntries=usage.flatMap(([file,ids,note])=>
   ids.split(' ').map(id=>[id,{used:!!file,file,note:file?note+' · jungle/rebuild/'+file+'.js':note}]))

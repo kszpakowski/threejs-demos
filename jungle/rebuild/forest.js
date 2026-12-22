@@ -1,4 +1,4 @@
-import {bushBlades,trunkClimber,canopyLayers} from '@jungle/three-assets/forestGeometry'
+import {bushBlades,trunkClimber,canopyLeaders,canopyLayers} from '@jungle/three-assets/forestGeometry'
 import {bankShelf,riverBend,shoreline,shoreHeight,forestSlope,approachHeight} from '@jungle/three-assets/riverTerrain'
 import {catalogPalm} from './catalogPlants.js'
 import {trailZ} from './stationGround.js'
@@ -122,6 +122,7 @@ export function forest(scene,redraw,cliff,trails) {
       fork(near?limbs.near:limbs,shoots,bark,color,base,a,tilt,length,r)
     }
     seed=state
+    if(h>6&&Math.abs(x)<16&&Math.abs(z)<7)canopyLeaders(attach,h,r,limbs,shoots,bark)
     canopyLayers(shoots,color,rnd,x,y,z,h,lean)
   }
   for(const s of [-1,1]){

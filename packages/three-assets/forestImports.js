@@ -9,7 +9,7 @@ import {maps} from './maps.js'
 import {sprigs} from './sprigs.js'
 import {trunkGeometry} from './trunkGeometry.js'
 import {bankShelf,trailChip,litterBlade,timberGeometry} from './riverTerrain.js'
-import {bushBlades,trunkClimber,canopyLayers,crownPlacement,axis,shapes,limbGeometry,branchPlan,fork,sprayGeometry,crownShoot} from './forestGeometry.js'
+import {bushBlades,trunkClimber,canopyLeaders,canopyLayers,crownPlacement,axis,shapes,limbGeometry,branchPlan,fork,sprayGeometry,crownShoot} from './forestGeometry.js'
 import {appendRoot,appendVine,rosetteNest,strapLeaf,barkRosette,buttressFan,landingRoot,trailStick,
   traceRockRoots,traceCaveVines,rockRosette} from './trailGeometry.js'
 import {variation} from './variation.js'
@@ -85,7 +85,7 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
   const limbs=[false,true].map(primary=>batch('bark',()=>limbGeometry(primary)))
   if(id==='timberRiser'){
     const r=.78+.37*rnd(),length=1.18+.6*rnd()
-    place('bark',timberGeometry(),0x76604d,0,.018,0,r,length,r,Math.PI/2,0,.098*(rnd()-.5))
+    place('timber',timberGeometry(),0xb49675,0,.018,0,r,length,r,Math.PI/2,0,.098*(rnd()-.5))
   }else if(id==='trailGravel'){
     // Fit a small patch of the bank scatter to level ground.
     const sites=[]
@@ -158,7 +158,7 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
     const bark=new T.Color().setHSL(.063+rnd()*.076,.24+rnd()*.28,.027+rnd()*.088)
     if(id==='climber')trunkClimber(attach,r,0,leaf,branch)
     else{
-      const g=trunkGeometry(shape,axis,true,id==='groveTrunk'),uv=g.attributes.uv
+      const g=trunkGeometry(shape,axis,true,true),uv=g.attributes.uv
       for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*(h+.7)*.82)
       place('bark',g,bark.clone().lerp(new T.Color(.11,.11,.11),.56),x,y,0,w,h+.7,w,0,0,lean)
       const plan=branchPlan(h,rnd)
@@ -166,6 +166,7 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
       if(id==='canopyTree'){
         const shoots=crownPlacement([0,1,2,3].map(i=>batch('sprigs',()=>sprayGeometry(i))))
         for(const {t,a,tilt,length} of plan)fork(limbs,shoots,bark,color,attach(t),a,tilt,length,r)
+        canopyLeaders(attach,h,r,limbs,shoots,bark)
         state=saved
         canopyLayers(shoots,color,rnd,0,0,0,h,lean)
       }
@@ -175,7 +176,7 @@ export function buildForestImport(local,id,{seed=42,variant=0,scale=1}){
   else for(const g of tubes)place('bark',g,0x665339)
   for(const [kind,parts] of batches){
     const opts={side:T.DoubleSide,vertexColors:true}
-    const surface=kind==='bark'||kind==='strap'||kind==='shoot'||kind==='litter'?maps(kind):kind==='gravel'||kind==='riverbed'?null:foliage(kind)
+    const surface=kind==='timber'||kind==='bark'||kind==='strap'||kind==='shoot'||kind==='litter'?maps(kind):kind==='gravel'||kind==='riverbed'?null:foliage(kind)
     const m=surface?new T.MeshStandardMaterial({...opts,...surface}):detailMaterial(kind,opts)
     if(kind==='litter')m.alphaTest=.4
     const g=mergeGeometries(parts)

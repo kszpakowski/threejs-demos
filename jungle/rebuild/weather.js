@@ -18,6 +18,10 @@ export function weather(scene,sun,sky,renderer,draw){
     blending:T.MultiplyBlending,premultipliedAlpha:true,transparent:true,depthTest:false,depthWrite:false
   }))
   const mix=T.MathUtils.lerp
+  // Local daylight effects share the sky cycle, including objects added
+  // after startup. White at clear noon preserves the reference exposure.
+  const daylight={value:new T.Color()},beam={value:1}
+  const receivers=[]
   function update(){
     const minutes=hour.valueAsNumber
     const h=minutes/60
@@ -50,6 +54,10 @@ export function weather(scene,sun,sky,renderer,draw){
       mix(.34,1,day)*(1-.15*wet),
       mix(.52,1,day)*(1-.11*warm)*(1-.07*wet),
       mix(.81,1,day)*(1-.24*warm),T.SRGBColorSpace)
+    daylight.value.setRGB(.16,.27,.39).lerp(new T.Color(1,1,1),day)
+      .lerp(new T.Color(1,.58,.34),warm*.52).multiplyScalar(1-.38*wet)
+    beam.value=day*T.MathUtils.smoothstep(height,0,.62)*(1-.91*wet)
+    for(const receive of receivers)receive(daylight.value,beam.value)
     renderer.shadowMap.needsUpdate=true
     draw()
   }
@@ -83,7 +91,11 @@ export function weather(scene,sun,sky,renderer,draw){
   rain.onchange=update
   startSync()
   return {
-    offset,
+    offset,daylight,beam,
+    onDaylight(receive){
+      receivers.push(receive)
+      receive(daylight.value,beam.value)
+    },
     finish(camera,seconds){
       if(!raining.value&&hour.valueAsNumber===720)return
       const clear=renderer.autoClear

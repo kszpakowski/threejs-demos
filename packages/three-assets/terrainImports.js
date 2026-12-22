@@ -159,7 +159,7 @@ export function buildTerrainImport(local,id,{variant=0}){
       return bed?add(paint(g,0x65675c),'flowstone'):water(g)
     }
     case 'gorgeBlock':return add(weatheredStone(gorgeBlock(),1,false),'riverbed')
-    case 'cascadeBoulder':return add(paint(cascadeBoulder(),0x716e63),'gravel')
+    case 'cascadeBoulder':return add(cascadeBoulder(0x958974),'gravel')
     case 'terraceBank':return landSection(id,1,terraceBank(cenoteDistance),add,paint)
     case 'terraceBasin':return buildPool(local,variant?'upper':'lower')
     case 'terraceSpill': {

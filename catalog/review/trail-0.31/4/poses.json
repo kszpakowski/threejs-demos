@@ -1,0 +1,945 @@
+{
+  "viewport": {
+    "width": 960,
+    "height": 680
+  },
+  "frames": [
+    {
+      "name": "wreck-a",
+      "shot": [
+        "Canopy wreck",
+        [
+          22.2,
+          12.85,
+          -28.3
+        ],
+        [
+          10.08,
+          9.94,
+          -35.05
+        ],
+        38.8,
+        "wreck-a"
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#wreck-a"
+    },
+    {
+      "name": "wreck-a-detail",
+      "shot": [
+        "Canopy wreck",
+        [
+          22.2,
+          12.85,
+          -28.3
+        ],
+        [
+          10.08,
+          9.94,
+          -35.05
+        ],
+        38.8,
+        "wreck-a"
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#wreck-a",
+      "pose": [
+        [
+          12.53,
+          11.36,
+          -34.53
+        ],
+        [
+          11.81,
+          10.64,
+          -34.71
+        ],
+        74
+      ]
+    },
+    {
+      "name": "wreck-a-moving",
+      "shot": [
+        "Canopy wreck",
+        [
+          22.2,
+          12.85,
+          -28.3
+        ],
+        [
+          10.08,
+          9.94,
+          -35.05
+        ],
+        38.8,
+        "wreck-a"
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#wreck-a"
+    },
+    {
+      "name": "wreck-a-paused",
+      "shot": [
+        "Canopy wreck",
+        [
+          22.2,
+          12.85,
+          -28.3
+        ],
+        [
+          10.08,
+          9.94,
+          -35.05
+        ],
+        38.8,
+        "wreck-a"
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#wreck-a"
+    },
+    {
+      "name": "wreck-a-held",
+      "shot": [
+        "Canopy wreck",
+        [
+          22.2,
+          12.85,
+          -28.3
+        ],
+        [
+          10.08,
+          9.94,
+          -35.05
+        ],
+        38.8,
+        "wreck-a"
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#wreck-a"
+    },
+    {
+      "name": "view-5",
+      "shot": [
+        "Facing east",
+        [
+          -8.3,
+          6.98,
+          -0.21
+        ],
+        [
+          0,
+          5.05,
+          0
+        ],
+        61
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-5"
+    },
+    {
+      "name": "view-5-detail",
+      "shot": [
+        "Facing east",
+        [
+          -8.3,
+          6.98,
+          -0.21
+        ],
+        [
+          0,
+          5.05,
+          0
+        ],
+        61
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-5",
+      "pose": [
+        [
+          7.94,
+          5.86,
+          0.34
+        ],
+        [
+          8.39,
+          5.29,
+          0.02
+        ],
+        70
+      ]
+    },
+    {
+      "name": "view-5-moving",
+      "shot": [
+        "Facing east",
+        [
+          -8.3,
+          6.98,
+          -0.21
+        ],
+        [
+          0,
+          5.05,
+          0
+        ],
+        61
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-5"
+    },
+    {
+      "name": "view-5-paused",
+      "shot": [
+        "Facing east",
+        [
+          -8.3,
+          6.98,
+          -0.21
+        ],
+        [
+          0,
+          5.05,
+          0
+        ],
+        61
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-5"
+    },
+    {
+      "name": "view-5-held",
+      "shot": [
+        "Facing east",
+        [
+          -8.3,
+          6.98,
+          -0.21
+        ],
+        [
+          0,
+          5.05,
+          0
+        ],
+        61
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-5"
+    },
+    {
+      "name": "view-7",
+      "shot": [
+        "Upstream",
+        [
+          5.38,
+          7.68,
+          -6.37
+        ],
+        [
+          0.55,
+          4.52,
+          -0.97
+        ],
+        66.5
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-7"
+    },
+    {
+      "name": "view-7-detail",
+      "shot": [
+        "Upstream",
+        [
+          5.38,
+          7.68,
+          -6.37
+        ],
+        [
+          0.55,
+          4.52,
+          -0.97
+        ],
+        66.5
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-7",
+      "pose": [
+        [
+          7.22,
+          12.42,
+          1.05
+        ],
+        [
+          12.52,
+          10.85,
+          -3.53
+        ],
+        77
+      ]
+    },
+    {
+      "name": "view-7-moving",
+      "shot": [
+        "Upstream",
+        [
+          5.38,
+          7.68,
+          -6.37
+        ],
+        [
+          0.55,
+          4.52,
+          -0.97
+        ],
+        66.5
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-7"
+    },
+    {
+      "name": "view-7-paused",
+      "shot": [
+        "Upstream",
+        [
+          5.38,
+          7.68,
+          -6.37
+        ],
+        [
+          0.55,
+          4.52,
+          -0.97
+        ],
+        66.5
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-7"
+    },
+    {
+      "name": "view-7-held",
+      "shot": [
+        "Upstream",
+        [
+          5.38,
+          7.68,
+          -6.37
+        ],
+        [
+          0.55,
+          4.52,
+          -0.97
+        ],
+        66.5
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-7"
+    },
+    {
+      "name": "view-6",
+      "shot": [
+        "Reverse approach",
+        [
+          6.92,
+          7.68,
+          -5.43
+        ],
+        [
+          1,
+          4.72,
+          0.61
+        ],
+        73
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-6"
+    },
+    {
+      "name": "view-6-detail",
+      "shot": [
+        "Reverse approach",
+        [
+          6.92,
+          7.68,
+          -5.43
+        ],
+        [
+          1,
+          4.72,
+          0.61
+        ],
+        73
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-6",
+      "pose": [
+        [
+          12.02,
+          9.73,
+          3.05
+        ],
+        [
+          12.41,
+          9.56,
+          3.75
+        ],
+        68
+      ]
+    },
+    {
+      "name": "view-6-moving",
+      "shot": [
+        "Reverse approach",
+        [
+          6.92,
+          7.68,
+          -5.43
+        ],
+        [
+          1,
+          4.72,
+          0.61
+        ],
+        73
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-6"
+    },
+    {
+      "name": "view-6-paused",
+      "shot": [
+        "Reverse approach",
+        [
+          6.92,
+          7.68,
+          -5.43
+        ],
+        [
+          1,
+          4.72,
+          0.61
+        ],
+        73
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-6"
+    },
+    {
+      "name": "view-6-held",
+      "shot": [
+        "Reverse approach",
+        [
+          6.92,
+          7.68,
+          -5.43
+        ],
+        [
+          1,
+          4.72,
+          0.61
+        ],
+        73
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-6"
+    },
+    {
+      "name": "view-3",
+      "shot": [
+        "East approach",
+        [
+          8.29,
+          6.68,
+          2.53
+        ],
+        [
+          1,
+          5.91,
+          -0.25
+        ],
+        72.4
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-3"
+    },
+    {
+      "name": "view-3-detail",
+      "shot": [
+        "East approach",
+        [
+          8.29,
+          6.68,
+          2.53
+        ],
+        [
+          1,
+          5.91,
+          -0.25
+        ],
+        72.4
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-3",
+      "pose": [
+        [
+          4.21,
+          1.5,
+          4.27
+        ],
+        [
+          5.53,
+          0.39,
+          2.28
+        ],
+        64
+      ]
+    },
+    {
+      "name": "view-3-moving",
+      "shot": [
+        "East approach",
+        [
+          8.29,
+          6.68,
+          2.53
+        ],
+        [
+          1,
+          5.91,
+          -0.25
+        ],
+        72.4
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-3"
+    },
+    {
+      "name": "view-3-paused",
+      "shot": [
+        "East approach",
+        [
+          8.29,
+          6.68,
+          2.53
+        ],
+        [
+          1,
+          5.91,
+          -0.25
+        ],
+        72.4
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-3"
+    },
+    {
+      "name": "view-3-held",
+      "shot": [
+        "East approach",
+        [
+          8.29,
+          6.68,
+          2.53
+        ],
+        [
+          1,
+          5.91,
+          -0.25
+        ],
+        72.4
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-3"
+    },
+    {
+      "name": "wreck-b",
+      "shot": [
+        "Cargo bay",
+        [
+          5.956526727581212,
+          10.875700243843966,
+          -32.412286021109516
+        ],
+        [
+          10.728907032040947,
+          11.125965848869475,
+          -35.780898993320186
+        ],
+        68,
+        "wreck-b"
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#wreck-b"
+    },
+    {
+      "name": "wreck-b-detail",
+      "shot": [
+        "Cargo bay",
+        [
+          5.956526727581212,
+          10.875700243843966,
+          -32.412286021109516
+        ],
+        [
+          10.728907032040947,
+          11.125965848869475,
+          -35.780898993320186
+        ],
+        68,
+        "wreck-b"
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#wreck-b",
+      "pose": [
+        [
+          11.79,
+          11.94,
+          -33.16
+        ],
+        [
+          11.81,
+          10.64,
+          -34.71
+        ],
+        61
+      ]
+    },
+    {
+      "name": "wreck-b-moving",
+      "shot": [
+        "Cargo bay",
+        [
+          5.956526727581212,
+          10.875700243843966,
+          -32.412286021109516
+        ],
+        [
+          10.728907032040947,
+          11.125965848869475,
+          -35.780898993320186
+        ],
+        68,
+        "wreck-b"
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#wreck-b"
+    },
+    {
+      "name": "wreck-b-paused",
+      "shot": [
+        "Cargo bay",
+        [
+          5.956526727581212,
+          10.875700243843966,
+          -32.412286021109516
+        ],
+        [
+          10.728907032040947,
+          11.125965848869475,
+          -35.780898993320186
+        ],
+        68,
+        "wreck-b"
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#wreck-b"
+    },
+    {
+      "name": "wreck-b-held",
+      "shot": [
+        "Cargo bay",
+        [
+          5.956526727581212,
+          10.875700243843966,
+          -32.412286021109516
+        ],
+        [
+          10.728907032040947,
+          11.125965848869475,
+          -35.780898993320186
+        ],
+        68,
+        "wreck-b"
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#wreck-b"
+    },
+    {
+      "name": "view-4",
+      "shot": [
+        "Facing west",
+        [
+          8.3,
+          6.98,
+          -0.21
+        ],
+        [
+          0,
+          5.05,
+          0
+        ],
+        61
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-4"
+    },
+    {
+      "name": "view-4-detail",
+      "shot": [
+        "Facing west",
+        [
+          8.3,
+          6.98,
+          -0.21
+        ],
+        [
+          0,
+          5.05,
+          0
+        ],
+        61
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-4",
+      "pose": [
+        [
+          9.07,
+          5.74,
+          -0.85
+        ],
+        [
+          8.39,
+          5.29,
+          -0.49
+        ],
+        55
+      ]
+    },
+    {
+      "name": "view-4-moving",
+      "shot": [
+        "Facing west",
+        [
+          8.3,
+          6.98,
+          -0.21
+        ],
+        [
+          0,
+          5.05,
+          0
+        ],
+        61
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-4"
+    },
+    {
+      "name": "view-4-paused",
+      "shot": [
+        "Facing west",
+        [
+          8.3,
+          6.98,
+          -0.21
+        ],
+        [
+          0,
+          5.05,
+          0
+        ],
+        61
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-4"
+    },
+    {
+      "name": "view-4-held",
+      "shot": [
+        "Facing west",
+        [
+          8.3,
+          6.98,
+          -0.21
+        ],
+        [
+          0,
+          5.05,
+          0
+        ],
+        61
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-4"
+    },
+    {
+      "name": "view-2",
+      "shot": [
+        "East bank",
+        [
+          5.65,
+          7.65,
+          14.8
+        ],
+        [
+          1.35,
+          4.29,
+          0
+        ],
+        51
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-2"
+    },
+    {
+      "name": "view-2-detail",
+      "shot": [
+        "East bank",
+        [
+          5.65,
+          7.65,
+          14.8
+        ],
+        [
+          1.35,
+          4.29,
+          0
+        ],
+        51
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-2",
+      "pose": [
+        [
+          4.13,
+          1.68,
+          1.12
+        ],
+        [
+          5.96,
+          1.06,
+          0.21
+        ],
+        66
+      ]
+    },
+    {
+      "name": "view-2-moving",
+      "shot": [
+        "East bank",
+        [
+          5.65,
+          7.65,
+          14.8
+        ],
+        [
+          1.35,
+          4.29,
+          0
+        ],
+        51
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-2"
+    },
+    {
+      "name": "view-2-paused",
+      "shot": [
+        "East bank",
+        [
+          5.65,
+          7.65,
+          14.8
+        ],
+        [
+          1.35,
+          4.29,
+          0
+        ],
+        51
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-2"
+    },
+    {
+      "name": "view-2-held",
+      "shot": [
+        "East bank",
+        [
+          5.65,
+          7.65,
+          14.8
+        ],
+        [
+          1.35,
+          4.29,
+          0
+        ],
+        51
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-2"
+    },
+    {
+      "name": "view-8",
+      "shot": [
+        "Return",
+        [
+          0.42,
+          5.87,
+          18.62
+        ],
+        [
+          0,
+          3.91,
+          0
+        ],
+        48
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-8"
+    },
+    {
+      "name": "view-8-detail",
+      "shot": [
+        "Return",
+        [
+          0.42,
+          5.87,
+          18.62
+        ],
+        [
+          0,
+          3.91,
+          0
+        ],
+        48
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-8",
+      "pose": [
+        [
+          12.58,
+          10.06,
+          3.15
+        ],
+        [
+          12.41,
+          9.48,
+          3.75
+        ],
+        68
+      ]
+    },
+    {
+      "name": "view-8-moving",
+      "shot": [
+        "Return",
+        [
+          0.42,
+          5.87,
+          18.62
+        ],
+        [
+          0,
+          3.91,
+          0
+        ],
+        48
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-8"
+    },
+    {
+      "name": "view-8-paused",
+      "shot": [
+        "Return",
+        [
+          0.42,
+          5.87,
+          18.62
+        ],
+        [
+          0,
+          3.91,
+          0
+        ],
+        48
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-8"
+    },
+    {
+      "name": "view-8-held",
+      "shot": [
+        "Return",
+        [
+          0.42,
+          5.87,
+          18.62
+        ],
+        [
+          0,
+          3.91,
+          0
+        ],
+        48
+      ],
+      "url": "http://localhost:5174/jungle/rebuild/?still#view-8"
+    }
+  ]
+}

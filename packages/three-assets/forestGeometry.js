@@ -263,3 +263,25 @@ export function crownPlacement(variants){
   }
   return place
 }
+
+// Secondary leaders share the trunk axis. Keep the scatter sequence for
+// surrounding trees independent of the number of leaves on each leader.
+export function canopyLeaders(attach,h,r,limbs,shoots,bark){
+  for(let i=0;i<13;i++){
+    const a=2.4*i+h
+    const base=attach(.52+.035*i+.028*Math.sin(a*7))
+    const length=h*(.34-.013*i+.035*Math.sin(a*3))
+    let n=0
+    const flush=()=>new T.Color().setHSL(.218+.041*Math.sin(a),.51,.116+.048*Math.cos(a*4+n++))
+    const cluster=(color,x,y,z,size,sy,sz,pitch,yaw,roll)=>{
+      for(let j=0;j<6;j++){
+        const s=size*(.87+.34*Math.cos(4*j+a))
+        shoots(j?flush():color,x,y,z,s,s,s,pitch*.68+.51*Math.sin(j+a),yaw+2.4*j,roll+.66*Math.cos(j*2.7))
+      }
+    }
+    fork(limbs,cluster,bark,flush,base,a,1.12-.047*i+.16*Math.cos(a*4),length,r*(1.34-.054*i))
+    if(i===2||i===6||i===10){
+      fork(limbs,cluster,bark,flush,attach(.41+i*.032),a+.84,.93+.17*Math.sin(a),length*.89,r*.91)
+    }
+  }
+}

@@ -66,6 +66,7 @@ export function gorge(group) {
   boulder(0x42433f,5.13,4.94,-8.71,0.69,0.63,0.76,0.37,-0.2,0.31)
   const stones=boulder.finish()
   const material=stones.material
+  material.vertexColors=true
   material.side=T.DoubleSide
   cave(group,[banks,stones])
   cascade(group)

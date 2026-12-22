@@ -359,7 +359,7 @@ export function landSection(id,side,source,add,paint){
   if(rocks.length)add(mergeGeometries(rocks),'riverbed')
   if(trees.length)add(mergeGeometries(trees),'sprigs')
   if(trail){
-    const logs=source.posts.map(({d,skew},i)=>paint(timberGeometry().scale(1,1.38+.32*sin(i),1)
+    const logs=source.posts.map(({d,skew},i)=>paint(timberGeometry(false).scale(1,1.38+.32*sin(i),1)
       .rotateX(Math.PI/2).rotateY(skew).translate(side*(5.99+d),pathY(d)+.018-.049*max(0,sin(d*3.58+side))**3,pathZ(d,side)),0x805038))
     add(mergeGeometries(logs),'bark')
   }

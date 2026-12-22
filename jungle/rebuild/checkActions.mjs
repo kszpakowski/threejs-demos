@@ -84,6 +84,32 @@ try{
     if(id==='door')await select('view-1')
   }
   await select('view-1')
+  const initialHour=await page.locator('#hour').inputValue()
+  async function exposure(minutes){
+    await page.locator('#hour').evaluate((slider,value)=>{
+      slider.value=value
+      slider.dispatchEvent(new Event('input'))
+    },minutes)
+    await step(100)
+    return page.locator('canvas').evaluate(canvas=>{
+      const sample=document.createElement('canvas').getContext('2d')
+      sample.drawImage(canvas,0,0,48,32)
+      const pixels=sample.getImageData(0,0,48,32).data
+      let light=0
+      for(let i=0;i<pixels.length;i+=4)light+=.21*pixels[i]+.72*pixels[i+1]+.07*pixels[i+2]
+      return light/(48*32)
+    })
+  }
+  await select('station-a')
+  for(const shot of ['station-c','interior-a','cenote-a','cenote-b']){
+    await select(shot)
+    const noon=await exposure(720),night=await exposure(1436),restored=await exposure(720)
+    console.log(shot,'mean brightness',noon,night,restored)
+    assert(night>2&&night<noon*.55,shot+' night exposure')
+    assert(Math.abs(restored-noon)<1,shot+' daylight restoration')
+  }
+  await exposure(initialHour)
+  await select('view-1')
   await page.setViewportSize({width:320,height:568})
   await step(100)
   for(const shot of ['station-a','station-b','interior-a','interior-b','interior-c','terraces-a','terraces-c','wreck-a','wreck-b','wreck-c','cenote-a','cenote-b','cenote-c','view-1']){

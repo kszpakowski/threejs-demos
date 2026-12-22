@@ -40,7 +40,8 @@ const {sin,cos,PI}=Math
 const tau=2*PI
 const v=(...p)=>new T.Vector3(...p)
 
-export function cenote(actions,edge,limestone){
+export function cenote(actions,edge,limestone,climate){
+  const daylight=climate?.daylight??{value:new T.Color()}
   const group=new T.Group(),simple=proxy()
   group.name='Cenote 02'
   group.position.set(...origin)
@@ -84,6 +85,19 @@ export function cenote(actions,edge,limestone){
   const glow=new T.PointLight(0x9fe5d6,2.7,6,1.6)
   glow.position.set(1.46,1.15,10.72)
   group.add(glow)
+  // The vault has no independent sun. Scale each local approximation
+  // from its original value, so time scrubbing never accumulates a tint.
+  const lights=[sky,bounce,fill,skylight,shoreLight,glow].map(light=>({
+    light,color:light.color.clone(),power:light.intensity
+  }))
+  const skyColor=opening.material.color.clone()
+  climate?.onDaylight((ambient,direct)=>{
+    opening.material.color.copy(skyColor).multiply(ambient)
+    for(const {light,color,power} of lights){
+      light.color.copy(color).multiply(ambient)
+      light.intensity=power*(light===skylight?direct:1)
+    }
+  })
   const curtain=flowstone()
   const calcite=new T.MeshPhysicalMaterial({
     map:layers.calcite,normalMap:layers['calcite-normal'],
@@ -95,7 +109,8 @@ export function cenote(actions,edge,limestone){
   // Use the wet mask for coverage. A finer sample breaks the reflected
   // skylight up into small highlights on the water film between runnels.
   calcite.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader
+    shader.uniforms.caveSky=daylight
+    shader.fragmentShader='uniform vec3 caveSky;\n'+shader.fragmentShader
       .replace('#include <clearcoat_normal_fragment_maps>',`
         #include <clearcoat_normal_fragment_maps>
         vec3 film=texture2D(clearcoatNormalMap,vClearcoatNormalMapUv*2.83).xyz*2.-1.;
@@ -115,7 +130,7 @@ export function cenote(actions,edge,limestone){
         vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),clearcoatNormal),viewMatrix);
         float sky=pow(max(0.,dot(ray,normalize(vec3(.81,.99,-.12)))),19.);
         float bounce=pow(max(0.,dot(ray,normalize(vec3(.84,-.36,.32)))),32.);
-        outgoingLight+=wet*wet*(.14+1.32*coverage)*(vec3(.86,.95,1.)*sky+vec3(.42,.56,.52)*bounce);
+        outgoingLight+=caveSky*wet*wet*(.14+1.32*coverage)*(vec3(.86,.95,1.)*sky+vec3(.42,.56,.52)*bounce);
         #include <opaque_fragment>
       `)
   }
@@ -228,7 +243,7 @@ export function cenote(actions,edge,limestone){
     fringe.setColorAt(i/14,new T.Color(.29+tone*.24,.34+tone*.24,.21+tone*.21))
   }
   group.add(fringe)
-  const animate=waterAndWildlife(group,actions,rand,shore,rocks,rimPoint)
+  const animate=waterAndWildlife(group,actions,rand,shore,rocks,rimPoint,daylight)
   // Register the local mirror and lights on a layer shared with the main
   // camera. The exterior mirrors omit this water to prevent recursive draws.
   const materials=new Set()

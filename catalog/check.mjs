@@ -226,8 +226,8 @@ try{
     }
     if(!models[id].category&&!['trunk','butterfly','moss','shelf','groundRoot','roots'].includes(id)){
       assert(gltf.images[0].bufferView!==undefined)
-      // Pepper blades have modeled contours instead of alpha-cut planes.
-      if(id==='shrub'){
+      // Pepper and bromeliad blades have modeled contours with opaque edges.
+      if(id==='shrub'||id==='epiphyte'){
         assert(gltf.materials.some(m=>m.doubleSided && (m.alphaMode??'OPAQUE')==='OPAQUE' &&
           m.normalTexture && m.pbrMetallicRoughness.baseColorTexture),id)
       }else assert(gltf.materials.some(m=>m.alphaMode==='MASK'),id)
