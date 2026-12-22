@@ -71,7 +71,19 @@ try{
   assert(dragged!==cave&&dragged===await read())
   await page.keyboard.press('1')
   await page.clock.fastForward(2200)
+  const go=key=>page.locator('[data-shot="'+key+'"]').evaluate(b=>b.click())
+  for(const id of [2,3,4,5,6,7,8,1,8,7,6,5,4,3,2,1]){
+    const pin=page.locator('[data-shot="'+id+'"]')
+    assert(await pin.isVisible())
+    await pin.evaluate(button=>button.click())
+    await page.clock.fastForward(2200)
+    assert(page.url().endsWith('#view-'+id))
+    const settled=await read()
+    await page.keyboard.press('r')
+    assert(settled===await read(),'Bridge endpoint '+id)
+  }
   for(const key of ['cenote-a','1','cenote-a','cenote-b','cenote-c','1']){
+    if(page.url().endsWith('#cenote-a')&&key==='cenote-b')await checkLoop('cenote')
     const start=await read()
     await page.locator('[data-shot="'+key+'"]').evaluate(b=>b.click())
     if(key==='cenote-a'||key==='1'){
@@ -96,8 +108,8 @@ try{
     const result=await read()
     await page.keyboard.press('r')
     assert.equal(result===await read(),true,key)
+    if(key==='wreck-a')await checkLoop('wreck')
   }
-  const go=key=>page.locator('[data-shot="'+key+'"]').evaluate(b=>b.click())
   await go('wreck-a')
   await page.clock.fastForward(1450)
   const crossing=await read()
@@ -106,8 +118,27 @@ try{
   const returned=await read()
   await page.keyboard.press('r')
   assert(returned!==crossing&&returned===await read())
+  async function checkLoop(zone){
+    for(const key of ['b','c','a','c','b','a']){
+      const id=zone+'-'+key
+      const before=await read()
+      await go(id)
+      await page.clock.fastForward(600)
+      const middle=await read()
+      await page.clock.fastForward(2200)
+      const end=await read()
+      assert(before!==middle&&middle!==end,id+' continuous pan')
+      await page.keyboard.press('r')
+      assert(end===await read(),id+' endpoint')
+    }
+  }
+  await checkLoop('terraces')
+  await go('station-a')
+  await page.clock.fastForward(4200)
+  await checkLoop('station')
   await go('interior-a')
   await page.clock.fastForward(5900)
+  await checkLoop('interior')
   const room=await read()
   await page.keyboard.press('r')
   assert(room===await read())

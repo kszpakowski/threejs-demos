@@ -5,6 +5,8 @@ description: Fit camera poses, fields of view and detail framing to photographs 
 
 # Match 3D Cameras
 
+Pair every interactive pose with [movement limits and verified routes](../blockout-scene/references/navigation.md#camera-clearance). Preserve calibrated framing while enforcing clearance during manual control, transitions and interruptions.
+
 Reference edits describe the source footage. For connected gameplay cameras map a clear route around barriers or open the intended passage during blockout. Follow [connected locations](../expand-scene/SKILL.md#connected-locations).
 
 For visual refinement after the first working version, the main agent runs [iterate-scene](../iterate-scene/SKILL.md) once across all disciplines. Assign independent review subagents and use [inspect-closeup](../inspect-closeup/SKILL.md) for details after each pass. Reviewers and specialists already in that loop stay in their assigned role.

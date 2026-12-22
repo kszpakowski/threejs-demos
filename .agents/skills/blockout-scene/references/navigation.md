@@ -10,6 +10,15 @@ Implement this in the first working blockout, including a single location with s
 - Transform anchors into camera space each frame. Project front-facing points to viewport coordinates relative to the canvas. For off-screen or rear targets use directional edge buttons, accounting for reversed projection behind the eye. Keep buttons separated and inside safe margins during motion, orbit and resizing. Never leave the user without a return control.
 - On selection update the active view, zone, URL and available buttons together. Move the camera smoothly from its current pose along a clear path in the same scene. Allow retargeting mid-flight. Direct links, reset, still capture and reduced motion may snap to the destination. Restore markers after clean captures.
 
+## Camera clearance
+
+Apply this to every interactive viewpoint, including changes to existing locations.
+
+1. Record each saved pose and a region the eye can safely occupy. Fit it to local obstacles in the same coordinate system as the scene. Constrain orbit, pan, touch and zoom at every change. When limiting the eye, translate its target by the same correction to preserve heading. Keep the saved pose inside the limits.
+2. Connect those regions in both directions. Use a straight pan only where the whole sweep is clear. Otherwise follow open space with smooth bends and check spline overshoot. Preserve the current pose when interrupted. Never clamp a moving camera into a distant destination. Test a new selection after a drag and mid-flight reversal.
+3. Measure the eye and all near-plane corners at the widest supported framing, or enclose them in a conservative volume. Check between samples. Include walls, furniture, rocks, terrain, instanced trees, animated props and the highest water surface. Allow submersion only for an intentional underwater route. Keep real obstacles in place and fix the camera route or limits.
+4. Add repeatable tests for saved poses, bounds and their extremes, travel from the edges, local loops and transfers to adjacent zones. Check proxy and production geometry. Record minimum gaps, viewport and any unverified paths. Repeat after changing scenery, field of view or navigation.
+
 ## Browser acceptance
 
 Run on the working proxy before detail work and again on the integrated build. Save a repeatable browser test with the project.

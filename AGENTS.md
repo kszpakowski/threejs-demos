@@ -21,6 +21,10 @@ When the user asks to work on project quality, improve assets or continue with t
 
 Before detailing and after integration, click markers in both directions, A → B → C → A and A → C → B → A. Check the framing and available destinations after every click. Record results and screenshots with visible markers. A missing return route or inaccessible view means the blockout is incomplete.
 
+## Camera movement
+
+Every new or revised public camera point must support [bounded movement and clear travel](.agents/skills/blockout-scene/references/navigation.md#camera-clearance) from the first interactive blockout through integration. Apply cockpit-style limits to dragging, panning and zooming. Keep the requested heading at the limit and preserve the saved framing. Route both directions from reachable positions, including interrupted moves. Keep the eye and near plane clear of scenery, furniture and moving objects and above water unless an underwater view is explicitly intended. Add repeatable geometry and browser checks to QA. Recheck affected paths after scenery changes.
+
 ## New locations
 
 **First establish whether the location is real or fictional.** Record the decision and its basis in the scene description. For mixed projects, distinguish existing surroundings from invented additions. Stylization does not change provenance. In both cases, [search for and inspect additional photographs online](.agents/skills/prepare-references/SKILL.md#references-before-generation), even when the user provides material.

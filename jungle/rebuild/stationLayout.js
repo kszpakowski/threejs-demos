@@ -20,6 +20,27 @@ export const stationShots=[
   shot('Veranda',[1.77,1.59,1.75],[-1.46,1.71,-.61],71,'c')
 ]
 
+// The approach follows the trail, the mast overlooks the clearing and
+// the veranda stays in front of the posts in the building's own frame.
+export function stationOrbit(eye,target,shot){
+  const clamp=T.MathUtils.clamp
+  let safe
+  if(shot===stationShots[0]){
+    const x=clamp(eye.x,21.5,23.5)
+    const center=5.82+.67*(x-22.22)
+    safe=new T.Vector3(x,clamp(eye.y,12.2,13.7),clamp(eye.z,center-.55,center+.55))
+  }else if(shot===stationShots[1]){
+    safe=new T.Vector3(clamp(eye.x,24,26),clamp(eye.y,12.95,14.4),clamp(eye.z,17,19.5))
+  }else{
+    const p=local(eye)
+    safe=world(clamp(p.x,.85,2.85),clamp(p.y,1.35,2.42),clamp(p.z,1.68,2.85))
+  }
+  if(safe.distanceToSquared(eye)>1e-12){
+    target.add(safe.clone().sub(eye))
+    eye.copy(safe)
+  }
+}
+
 export function stationProxy(parent){
   const g=site(parent)
   for(const x of [-1.88,2.12])box(g,0x848765,x,2.1,0,x<0?3.24:2.76,2.76,.08)
@@ -59,6 +80,24 @@ export const interiorShots=[
   const eye=world(...p),target=world(...t).sub(eye).setLength(5).add(eye)
   return [name,eye.toArray(),target.toArray(),fov,'interior-'+id]
 })
+// Keep the lens on the aisle side of the bentwood chair and desk.
+// Each box includes its saved eye. Straight pans stay inside their convex hull.
+export const roomOrbits=[
+  [[.09,1.66,-1.35],[.39,2.52,-.08]],
+  [[.16,1.62,-3.48],[1.14,2.48,-2.36]],
+  [[.16,1.55,-3.25],[1.52,2.48,-1.85]]
+].map(([min,max])=>new T.Box3(new T.Vector3(...min),new T.Vector3(...max)))
+
+export function interiorOrbit(eye,target,shot){
+  const p=local(eye)
+  roomOrbits[interiorShots.indexOf(shot)].clampPoint(p,p)
+  const safe=world(p.x,p.y,p.z)
+  if(safe.distanceToSquared(eye)>1e-12){
+    target.add(safe.clone().sub(eye))
+    eye.copy(safe)
+  }
+}
+
 export const equipment={
   tune:[.08,1.66,-4.2],tape:[-.74,1.83,-4.21],chart:[.1,2.62,-4.77],
   fan:[.2,3.147,fanZ],shutters:[3.38,2.3,sideOpening(1).center]

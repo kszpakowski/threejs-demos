@@ -6,7 +6,8 @@ import {layers} from './surfaceMaps.js'
 import {cenote,partitionChamber} from './cenote.js'
 import {gorge} from './gorge.js'
 import {shots,zones} from './cameras.js'
-import {caveFlight} from './travel.js'
+import {cenoteOrbit,cenoteOrbits} from './cenoteLayout.js'
+import {flight,caveFlight} from './travel.js'
 import {framing} from './viewer.js'
 import {passageTime} from './passage.js'
 
@@ -94,3 +95,87 @@ const eye=Math.min(...samples.map(s=>s.gap))
 const lens=Math.min(...samples.map(s=>s.gap-s.radius))
 assert(lens>.05,'Insufficient passage clearance '+lens)
 console.log('Passage seams and clearance in metres', {eye,lens})
+
+// Test the full swept lens against the detailed chamber, including the
+// instanced shore rocks. Reserve the maximum shader swing for the roots.
+const radius=.22
+const cells=new Map(),cell=(x,y,z)=>x+64*y+4096*z
+const region=new T.Box3(new T.Vector3(-19,.24,-35),new T.Vector3(-5,3.3,-18))
+room.traverse(m=>{
+  if(!m.isMesh||m.isReflector)return
+  const g=m.geometry,p=g.attributes.position
+  const swing=m.material.bumpMap===layers.bark ? .49 : 0
+  g.computeBoundingBox()
+  for(let k=0;k<(m.isInstancedMesh?m.count:1);k++){
+    const matrix=new T.Matrix4()
+    if(m.isInstancedMesh)m.getMatrixAt(k,matrix)
+    matrix.premultiply(m.matrixWorld)
+    if(!box.copy(g.boundingBox).applyMatrix4(matrix).intersectsBox(region))continue
+    const vertex=(v,i)=>v.fromBufferAttribute(p,g.index?g.index.getX(i):i).applyMatrix4(matrix)
+    for(let i=0;i<(g.index??p).count;i+=3){
+      vertex(face.a,i)
+      vertex(face.b,i+1)
+      vertex(face.c,i+2)
+      box.setFromPoints([face.a,face.b,face.c])
+      if(!box.intersectsBox(region))continue
+      const {min,max}=box.expandByScalar(radius+swing)
+      for(const orbit of cenoteOrbits){
+        if(orbit.intersectsBox(box)&&orbit.clone().expandByScalar(radius+swing).intersectsTriangle(face))
+          assert.fail('Cenote orbit near '+face.a.toArray())
+      }
+      const entry={triangle:face.clone(),swing}
+      for(let x=Math.floor(min.x);x<=max.x;x++)
+        for(let y=Math.floor(min.y);y<=max.y;y++)
+          for(let z=Math.floor(min.z);z<=max.z;z++){
+            const id=cell(x,y,z)
+            if(!cells.has(id))cells.set(id,[])
+            cells.get(id).push(entry)
+          }
+    }
+  }
+})
+let waterGap=Infinity
+for(const [i,shot] of zones.cenote.entries()){
+  const bounds=cenoteOrbits[i]
+  const starts=[new T.Vector3(...shot[1])]
+  for(const x of [-50,50])for(const y of [-50,50])for(const z of [-50,50]){
+    const p=new T.Vector3(x,y,z),aim=p.clone().addScalar(1)
+    cenoteOrbit(p,aim,shot)
+    assert(aim.sub(p).distanceTo(new T.Vector3(1,1,1))<1e-8)
+    starts.push(p)
+  }
+  for(const start of starts)assert(bounds.containsPoint(start))
+  // Redirect from intermediate positions, including a reversal by the column.
+  for(const via of zones.cenote){
+    if(shot===via)continue
+    const c=new T.PerspectiveCamera(shot[3])
+    c.position.copy(starts[0])
+    const move=flight(c,new T.Vector3(...shot[2]),null,via)
+    const {duration}=move(0)
+    for(let i=1;i<10;i++){
+      move(duration*i/10)
+      starts.push(c.position.clone())
+    }
+  }
+  for(const start of starts)for(const end of zones.cenote){
+    const c=new T.PerspectiveCamera(shot[3],1,.055,135)
+    c.position.copy(start)
+    const move=flight(c,new T.Vector3(...shot[2]),null,end)
+    const prev=start.clone()
+    for(let ms=0;ms<2500;ms+=5){
+      const {done}=move(ms),p=c.position
+      assert(p.distanceTo(prev)<.1&&region.containsPoint(p))
+      prev.copy(p)
+      waterGap=Math.min(waterGap,p.y-radius)
+      const id=cell(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z))
+      for(const {triangle,swing} of cells.get(id)??[]){
+        const d=triangle.closestPointToPoint(p,nearest).distanceTo(p)
+        if(d<radius+swing)assert.fail([shot[0],end[0],start.toArray(),p.toArray(),nearest.toArray(),d,swing].join(' '))
+      }
+      if(done)break
+    }
+    assert.deepEqual(c.position.toArray(),end[1])
+  }
+}
+assert(waterGap>.25)
+console.log('Cenote lens clearance above water (m)',waterGap)

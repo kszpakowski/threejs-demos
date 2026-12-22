@@ -1,6 +1,8 @@
 import {wreck} from './wreck.js'
 import {canopy} from './wreckForest.js'
-import {cabinOrbit,canopyOrbit,wreckProxy} from './wreckLayout.js'
+import {cabinOrbit,canopyOrbit,cargoOrbit,wreckProxy} from './wreckLayout.js'
+import {bridgeOrbit} from './bridgeCamera.js'
+import {cenoteOrbit} from './cenoteLayout.js'
 import {cenote,partitionChamber} from './cenote.js'
 import {actions} from './actions.js'
 import {graphicsSettings} from './graphics.js'
@@ -34,8 +36,8 @@ import { stationForest } from './stationForest.js'
 import { stationHouse } from './stationHouse.js'
 import { stationProps } from './stationProps.js'
 import {stationInterior} from './stationInterior.js'
-import {local,world,site,stationProxy} from './stationLayout.js'
-import { terraceProxy } from './terraceLayout.js'
+import {local,interiorOrbit,site,stationOrbit,stationProxy} from './stationLayout.js'
+import { terraceProxy,terraceOrbit } from './terraceLayout.js'
 import { shots,shotCode,conceptPath,zones } from './cameras.js'
 import { blockout } from './layout.js'
 
@@ -81,21 +83,26 @@ const draw=()=>{if(ready)frames.invalidate()}
 const climate=weather(scene,sun,sky,renderer,draw)
 let sizeDirty=false
 window.addEventListener('resize',()=>{sizeDirty=true;draw()})
+// An interrupted flight may still be far outside the destination's orbit.
+let interruptedEye
+const boundedOrbit=new Map([
+  [zones.wreck[0],canopyOrbit],
+  [zones.wreck[1],cargoOrbit],
+  [zones.wreck[2],cabinOrbit],
+  ...zones.bridge.map(shot=>[shot,bridgeOrbit]),
+  ...zones.station.map(shot=>[shot,stationOrbit]),
+  ...zones.interior.map(shot=>[shot,interiorOrbit]),
+  ...zones.cenote.map(shot=>[shot,cenoteOrbit]),
+  ...zones.terraces.map(shot=>[shot,terraceOrbit])
+])
 // A tap starts an orbit gesture but only a camera change takes over the flight.
 orbit.addEventListener('change',()=>{
-  if(!travel&&shots[current]===zones.wreck[0])canopyOrbit(camera,orbit.target)
-  if(!travel&&shots[current]===zones.wreck[2])cabinOrbit(camera.position,orbit.target)
-  // Keep the eye in the clear aisle when looking around a small room.
-  // Translate the target equally so the requested heading is preserved.
-  if(!travel&&zones.interior.includes(shots[current])){
-    const p=local(camera.position)
-    const eye=world(T.MathUtils.clamp(p.x,-2.7,2.24),T.MathUtils.clamp(p.y,1.04,2.8),
-      T.MathUtils.clamp(p.z,-3.14-.35*T.MathUtils.smoothstep(p.x,0,.4),-.08))
-    if(eye.distanceToSquared(camera.position)>1e-12){
-      orbit.target.add(eye.clone().sub(camera.position))
-      camera.position.copy(eye)
-    }
-  }
+  // During entry the eye may be outside the destination's bounds.
+  // Pivot at the interrupted position until the next selection.
+  if(interruptedEye){
+    orbit.target.add(interruptedEye.clone().sub(camera.position))
+    camera.position.copy(interruptedEye)
+  }else boundedOrbit.get(shots[current])?.(camera.position,orbit.target,shots[current])
   travel=null
   draw()
 })
@@ -108,7 +115,9 @@ function advance(now){
   }
   viewCrop=window
   framing(camera,viewCrop,innerWidth,innerHeight)
+  if(interruptedEye)interruptedEye.copy(camera.position)
   if(done){
+    interruptedEye=null
     travel=null
     orbit.update()
   }else draw()
@@ -269,6 +278,7 @@ function select(i,crop,animate=true){
   const enter=!!extension?.startsWith('cenote-')
   const crossing=inside!==enter||passage!==undefined
   const moving=animate&&!parameters.has('still')&&!reducedMotion.matches
+  interruptedEye=moving&&(crossing||boundedOrbit.has(shots[i]))?camera.position.clone():null
   if(moving){
     const sample=crossing?caveFlight(camera,orbit.target,viewCrop,shots[i],study,enter,passage)
       :flight(camera,orbit.target,viewCrop,shots[i],study)

@@ -47,7 +47,8 @@ export function blockout() {
   box(cave,0x6a7267,-3,5.32,-6.8,7.3,5,3)
   box(cave,0x5a6056,-6.9,2,-6.6,2.1,6,3)
   box(cave,0x5a6056,1.25,2.85,-6,3.3,7,4)
-  box(cave,0x52584c,6,4.3,-10,11,11,3)
+  // Match the six-metre terrace outlet and its open east bank.
+  box(cave,0x52584c,6,2.4,-10,11,7.2,3)
   const cascade=group('cascade')
   for(let i=0;i<6;i++) {
     box(cascade,0x434a46,4+i*0.28,0.39*i-0.1,-3.3-i*0.77,3.45,1.3+i*0.78,1)
@@ -57,7 +58,10 @@ export function blockout() {
   const woods=group('forest')
   for(let i=0;i<35;i++) {
     const x=17*Math.sin(i*17),z=-12-2*Math.cos(i)
-    box(woods,0x354c36,x,x<0?13:10,z,4,13+4*Math.sin(i*3),4)
+    // Keep the coarse four-metre forest blocks on either side of the
+    // terrace channel, including the route from the upstream viewpoint.
+    const bank=x>1.8&&x<12.8?(x<7?1.8:12.8):x
+    box(woods,0x354c36,bank,x<0?13:10,z,4,13+4*Math.sin(i*3),4)
   }
   box(woods,0x354c36,0,8,24,55,22,4)
   for(const side of [-1,1]) {
@@ -68,6 +72,7 @@ export function blockout() {
     const d=i*0.78
     for(const bank of [-1,1]) {
       if(bank===1 && d<5)continue
+      if(side===1&&bank===-1&&d<3.6)continue
       box(woods,0x354b33,side*(6+d),8+d*0.31,pathZ(d,side)+bank*(3.7+Math.sin(i)*0.65),1.25,8+Math.cos(i)*2,2)
     }
   }

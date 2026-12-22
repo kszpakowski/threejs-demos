@@ -6,6 +6,20 @@ export const terraceShots=[
   ['Travertine lip',[4.18,7.02,-13.62],[8.48,5.25,-16.51],83,'terraces-b'],
   ['Upper pool',[10.11,9.63,-13.06],[7.57,6.76,-17.89],68,'terraces-c']
 ]
+// Stay over the outlet, inside the left bank at the lip, and above
+// the right root shelf. Keep the requested heading when the eye stops.
+export const terraceOrbits=[
+  [[5.85,7.95,-9.6],[7.35,9.5,-8.05]],
+  [[4.16,7,-14.02],[5.6,8.18,-13.38]],
+  [[8.81,8.67,-13.94],[10.45,10.36,-12.47]]
+].map(([min,max])=>new T.Box3(new T.Vector3(...min),new T.Vector3(...max)))
+
+export function terraceOrbit(eye,target,shot){
+  const safe=terraceOrbits[terraceShots.indexOf(shot)].clampPoint(eye,new T.Vector3())
+  target.add(safe.clone().sub(eye))
+  eye.copy(safe)
+}
+
 export {spills,lipOffset,chuteDrift}
 export function terraceProxy(group){
   const box=(color,x,y,z,w,h,d)=>{

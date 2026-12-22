@@ -1,6 +1,8 @@
 import {trailSteps} from '@jungle/three-assets/steps'
 import {strict as assert} from 'node:assert'
-import {Box3,CylinderGeometry,CatmullRomCurve3,Group,Vector3,Raycaster,PerspectiveCamera} from 'three'
+import {stationForest} from './stationForest.js'
+import {stationOrbit} from './stationLayout.js'
+import {TextureLoader,Texture,Matrix4,Triangle,Box3,CylinderGeometry,CatmullRomCurve3,Group,Vector3,Raycaster,PerspectiveCamera} from 'three'
 import {banks} from './banks.js'
 import {stationGround,trailZ,elevation} from './stationGround.js'
 import {stationHouse} from './stationHouse.js'
@@ -45,7 +47,7 @@ for(const shot of stationShots)for(const [a,b] of [[shots[4],shot],[shot,shots[4
   camera.position.set(...a[1])
   const target=new Vector3(...a[2])
   const move=flight(camera,target,null,b)
-  for(let t=0;t<=1900;t+=10){
+  for(let t=0;t<=4000;t+=10){
     move(t)
     const {x,y,z}=camera.position
     if(x>=23)assert(y>elevation(x,z)+0.4,'Camera below trail')
@@ -60,7 +62,7 @@ for(const a of [shots[4],...stationShots])for(const b of [shots[4],...stationSho
   camera.position.set(...a[1])
   const target=new Vector3(...a[2])
   const move=flight(camera,target,null,b)
-  for(let t=10;t<=1900;t+=10){
+  for(let t=10;t<=4000;t+=10){
     ray.ray.origin.copy(camera.position)
     const {done}=move(t)
     ray.ray.direction.subVectors(camera.position,ray.ray.origin)
@@ -74,6 +76,59 @@ for(const a of [shots[4],...stationShots])for(const b of [shots[4],...stationSho
   }
 }
 console.log('Verified camera paths against the station shell and equipment.')
+
+// Use the production placement seed without loading browser textures.
+const forest=new Group(),load=TextureLoader.prototype.load
+try{
+  TextureLoader.prototype.load=()=>new Texture()
+  stationForest(forest,()=>{},mesh.material)
+}finally{
+  TextureLoader.prototype.load=load
+}
+const obstacles=[]
+for(const m of forest.children){
+  if(!m.isInstancedMesh)continue
+  const g=m.geometry
+  g.computeBoundingBox()
+  for(let i=0;i<m.count;i++){
+    const matrix=new Matrix4()
+    m.getMatrixAt(i,matrix)
+    const bounds=g.boundingBox.clone().applyMatrix4(matrix)
+    if(bounds.max.y<11.8||bounds.min.y>15||bounds.min.x>31||bounds.max.x<21)continue
+    obstacles.push({bounds,g,matrix})
+  }
+}
+// A sphere around the eye includes the wide near-plane corners.
+const closest=new Vector3()
+let gap=.4
+for(const shot of stationShots)for(const x of [-50,50])for(const y of [-50,50])for(const z of [-50,50]){
+  const eye=new Vector3(x,y,z),aim=eye.clone().add(new Vector3(1,2,3))
+  stationOrbit(eye,aim,shot)
+  assert(aim.clone().sub(eye).distanceTo(new Vector3(1,2,3))<1e-10)
+  for(const end of stationShots){
+    const c=new PerspectiveCamera(shot[3])
+    c.position.copy(eye)
+    const sample=flight(c,aim.clone(),null,end)
+    for(let ms=0;ms<4000;ms+=10){
+      const {done}=sample(ms)
+      for(const item of obstacles){
+        if(item.bounds.distanceToPoint(c.position)>=gap)continue
+        if(!item.triangles){
+          const {g,matrix}=item,p=g.attributes.position
+          const v=i=>new Vector3().fromBufferAttribute(p,g.index?g.index.getX(i):i).applyMatrix4(matrix)
+          item.triangles=[]
+          for(let i=0;i<(g.index??p).count;i+=3)item.triangles.push(new Triangle(v(i),v(i+1),v(i+2)))
+        }
+        for(const tri of item.triangles){
+          gap=Math.min(gap,tri.closestPointToPoint(c.position,closest).distanceTo(c.position))
+          assert(gap>.16,[shot[0],end[0],c.position.toArray(),gap].join(' '))
+        }
+      }
+      if(done)break
+    }
+  }
+}
+console.log('Station forest eye clearance (m, capped at 0.4)',gap)
 
 // A clear camera path alone does not ensure a readable facade. Test the
 // projected landmarks against the porch posts and braces in the final shell.
