@@ -20,19 +20,21 @@ Placeholders represent distinct reusable scene models, environment meshes and se
 
 The [66 imported models](../catalog/review/imports-0.16/sheet.png) bring the library to 134 IDs. The audit identifies 124 used in Jungle, 10 unused and no remaining placeholders. The [import ledger](../catalog/review/imports-0.16/README.md) retains the original fitting notes. Use the [review](../packages/three-assets/REVIEW.md#016-jungle-imports) to check which parts need adjoining geometry and which surfaces use static materials.
 
-The 69 models imported across 0.15 and 0.16 await numerical visual reviews. Keep their review status separate from inventory coverage.
+Version 0.18 combines the 66 imports with the [0.17 model revisions and ratings](ASSET-REVIEW-0.17.md). Those 66 imports await numerical visual reviews. The other 68 models retain their ratings.
 
 ### First import batch · 0.15.0
 
 See the [import review and captures](../packages/three-assets/REVIEW.md#015-standalone-radio-room-imports) for shape limitations. The [station interior builder](../packages/three-assets/stationInterior.js) now exposes three existing parts as individual props. The [desk](../jungle/reference/study/extensions/05-wnetrze-b.png) and [sleeping area](../jungle/reference/study/extensions/05-wnetrze-c.png) establish the context. The source triangles define each standalone shape. The catalog centers the base at Y = 0 and keeps the original orientation, atlas coordinates, scale and tint controls.
 
+The table reflects the revised 0.17 geometry.
+
 | ID | Parent | Default bounds in meters (X × Y × Z) | Source vertices | Placement |
 | --- | --- | --- | ---: | --- |
-| `pencil` | `journal` | 0.192 × 0.010 × 0.155 | 216 | Retains the diagonal resting angle across the page. |
-| `cotPillow` | `cot` | 0.707 × 0.173 × 0.531 | 24,648 | Rest the piped seam on a mattress. The underside is open. |
-| `cotBlanket` | `cot` | 0.960 × 0.460 × 0.724 | 39,528 | The fringe reaches the base. Allow clearance below the fixed folds on both sides. |
+| `pencil` | `journal` | 0.177 × 0.011 × 0.142 | 523 | Retains the diagonal resting angle across the page. |
+| `cotPillow` | `cot` | 0.671 × 0.168 × 0.478 | 3,134 | Rest the piped seam on a mattress. The underside is closed. |
+| `cotBlanket` | `cot` | 1.030 × 0.465 × 0.712 | 10,353 | The fringe reaches the base. Allow clearance below the fixed folds on both sides. |
 
-`node catalog/checkModels.mjs` checks each part against its parent’s vertex positions. The 65 previous ratings carry over with unchanged geometry. Leave new IDs in `pendingReviews` until the independent scoring process in section 8 is complete. For unchanged generator versions, pass selected IDs to `node catalog/bakeThumbnails.mjs pencil cotPillow cotBlanket` to refresh only those cards. Omit IDs for a full bake.
+`node catalog/checkModels.mjs` checks each part against its parent’s vertex positions. Leave new IDs in `pendingReviews` until the independent scoring process in section 8 is complete. For unchanged generator versions, pass selected IDs to `node catalog/bakeThumbnails.mjs pencil cotPillow cotBlanket` to refresh only those cards. Omit IDs for a full bake.
 
 ## 1. From references to parameters
 
@@ -155,7 +157,7 @@ Color uses sRGB. Height differences between neighboring pixels produce a linear 
 
 ## 8. Export quality
 
-For project quality work, start with [improve-model-quality](../.agents/skills/improve-model-quality/SKILL.md) and [audit-model-quality](../.agents/skills/audit-model-quality/SKILL.md). The [0.14 review](ASSET-REVIEW-0.14.md) follows [0.13](ASSET-REVIEW-0.13.md), [0.12](ASSET-REVIEW-0.12.md), [0.11](ASSET-REVIEW-0.11.md), [0.10](ASSET-REVIEW-0.10.md) and [0.9](ASSET-REVIEW-0.9.md) and records the current batch, per-round votes, photo sources and Jungle checks. Recompute the ranking before selecting another batch.
+For project quality work, start with [improve-model-quality](../.agents/skills/improve-model-quality/SKILL.md) and [audit-model-quality](../.agents/skills/audit-model-quality/SKILL.md). The [0.17 review](ASSET-REVIEW-0.17.md) follows [0.14](ASSET-REVIEW-0.14.md), [0.13](ASSET-REVIEW-0.13.md), [0.12](ASSET-REVIEW-0.12.md), [0.11](ASSET-REVIEW-0.11.md), [0.10](ASSET-REVIEW-0.10.md) and [0.9](ASSET-REVIEW-0.9.md) and records the current batch, per-round votes, photo sources and Jungle checks. Recompute the ranking before selecting another batch.
 
 Choose a collection in **All groups**. Search matches model names, group names and scientific names. **Needs work** lists models with a combined score below 70, photorealism or visual quality below 60, or a pending review. Pending reviews come first, followed by the lowest scores across groups. Use **By group** to restore collection order. Sorting by photorealism, visual quality or technical score shows that component on each card. Card ratings always use the default preset. Score filters use the cached technical measurements and current review votes, independently of image loading. **Clear filters** restores the full list and preserves the current variant.
 

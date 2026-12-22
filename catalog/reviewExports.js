@@ -43,6 +43,8 @@ export function row(id,i){
   if(!i)ctx.clearRect(0,0,sheet.width,sheet.height)
   const front=['engine','wing','wreck'].includes(id)?Math.PI:0
   const views=id==='butterfly'?[[0,1.569,2.1],[.3,-1.31,2.13],[.79,.39,1.23]]:[[front+.42,.36,2.42],[front-2.6,-.19,2.45],[front-.55,.74,1.18]]
+  if(id==='wreck')views[2]=[Math.PI-.42,.28,.53,[.056,.045,-.236]]
+  if(id==='pencil')views[2]=[.7,.48,.54,[-.34,0,-.28]]
   return views.map((view,col)=>{
     const image=frame(...view)
     ctx.drawImage(renderer.domElement,col*400,i*400,400,400)
@@ -63,6 +65,8 @@ export function shapeRow(id,i){
   if(!i)ctx.clearRect(0,0,sheet.width,sheet.height)
   const pitch=id==='butterfly'?1.569:id==='fan'?-.94:id==='steps'?.51:.04
   const views=[[0,pitch,2.55],[Math.PI/2,.08,2.55],[.55,.59,2.55]]
+  if(id==='wreck')views[2]=[Math.PI-.42,.28,.53,[.056,.045,-.236]]
+  if(id==='wing')views[1]=[0,1.569,2.4]
   const originals=new Map()
   current.traverse(mesh=>{
     if(mesh.isMesh)originals.set(mesh,mesh.material)

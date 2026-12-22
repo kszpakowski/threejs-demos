@@ -1,9 +1,8 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.16.0'
-// The original 65 generators retain their 0.14 votes. Newly isolated parts await review.
+export const reviewVersion='0.18.0'
+// Unchanged defaults retain earlier reviews. See the 0.17 report for scope.
 export const pendingReviews=[
-  'pencil','cotPillow','cotBlanket',
   'bankTrail','riverBend','forestSlope','highlandRidge','poolSurface','poolLitter','cascadeSheet','cascadeBed','gorgeBlock','cascadeBoulder','terraceBank','terraceBasin','terraceSpill','travertine','terraceCobble','ironStone','clearing',
   'timberRiser','trailGravel','bankLedge','dryLeaf','trailStick','buttressFan','landingRoot','groveTrunk','canopyTree','crownSpray','branchFork','forestBush','climber','barkRosette','rockFern','heartRosette','rockRoots','caveVines',
   'caveVault','passageShell','chamberShell','flowstone','gravelBeach','rimBranch','wallRosette','rimFern','floatingLeaf','cenotePool',
@@ -13,6 +12,9 @@ export const pendingReviews=[
   'fuselage','windscreen','propeller','flightGauge','beacon'
 ]
 export const reviews={
+  pencil:{photo:76,upper:83,lower:86,note:'Tapered graphite and a crimped ferrule. Exposed wood remains uniform.'},
+  cotBlanket:{photo:75,upper:82,lower:84,note:'Continuous folds and a weighted hem. Uneven fringe clusters.'},
+  cotPillow:{photo:76,upper:83,lower:82,note:'Soft loft and matte weave. Edge wrinkles repeat.'},
   palm:{photo:75,upper:81,lower:81,note:'Drooping leaflets and a shaggy crown read well. Taper the blunt trunk base into roots.'},
   fern:{photo:72,upper:77,lower:77,note:'Vary the repeated rounded leaflet pairs along the arching fronds.'},
   broad:{photo:74,upper:82,lower:84,note:'The leaf tears work well. Stagger fruit lengths and angles to break up the cylindrical bunch.'},
@@ -21,7 +23,7 @@ export const reviews={
   monstera:{photo:78,upper:84,lower:84,note:'The openings and curled edges read well. Vary leaf size and droop across the plant.'},
   nest:{photo:68,upper:76,lower:73,note:'Break up the uniform lime color and soften the angular leaf ridges.'},
   heliconia:{photo:65,upper:77,lower:76,note:'Vary the stem curve and spacing of the repeating red bracts.'},
-  trunk:{photo:57,upper:68,lower:72,note:'Reduce stretched bark streaks and blend the pointed buttress ends into the ground.'},
+  trunk:{photo:76,upper:86,lower:81,note:'Continuous flare and forked roots with damp bark. Some tips look angular overhead.'},
   butterfly:{photo:86,upper:89,lower:88,note:'Open taper, folded overlap and eyespot order match the photos. Thin the ventral bands and soften the jointed legs.'},
   shrub:{photo:73,upper:87,lower:84,note:'Varied pointed leaves and pale spikes hold in the Jungle trial. Surface detail still soft.'},
   forest:{photo:80,upper:85,lower:86,note:'Varied crown lobes reveal the spreading fork structure. Some outer limbs remain straight.'},
@@ -52,7 +54,7 @@ export const reviews={
   cot:{photo:66,upper:73,lower:79,note:'The sagging fabric works well. Vary the pillow ridges and folds.'},
   sillVines:{photo:80,upper:83,lower:82,note:'Heart-shaped leaves overlap well. Vary bends near the sill and spacing at the tips.'},
   fan:{photo:84,upper:88,lower:86,note:'Three rounded blades and fastened brackets read well. Vary wear on the clean motor trim.'},
-  wreck:{photo:67,upper:76,lower:77,note:'Exposed ribs read well. Carry damage and wear across the clean underside panels.'},
+  wreck:{photo:76,upper:86,lower:86,note:'Rounded nose and inset swept glazing. Rear tear still looks uniform.'},
   cargo:{photo:62,upper:68,lower:68,note:'Break up the smooth wood and ruler-straight board edges under the straps.'},
   bridge:{photo:70,upper:78,lower:78,note:'The sag and ropes read well. Vary plank spacing and the straight underside supports.'},
   limestone:{photo:80,upper:88,lower:83,note:'Slab split and pits read well. Vary the looping hairline fractures and add depth to cavities.'},
@@ -68,7 +70,7 @@ export const reviews={
   panel:{photo:70,upper:77,lower:81,note:'The gauge faces hold up close. Soften angular green fragments and detail the blank rear shell.'},
   throttle:{photo:83,upper:94,lower:91,note:'The grips, lever positions and tracks now match the cockpit. Add deeper slots and localized wear.'},
   engine:{photo:62,upper:74,lower:74,note:'The cylinder fins read well. Smooth the hard facets on the rear cone and cowling.'},
-  wing:{photo:57,upper:70,lower:67,note:'Shape the blunt end and vary the regular seams on the smooth wing skin.'},
+  wing:{photo:78,upper:85,lower:82,note:'Round tapered tip with continuous seams. Aft nacelle still pointed.'},
   beachRock:{photo:82,upper:89,lower:84,note:'Rounded water-worn profile. Reduce the cloudy pigment on polished faces.'},
   pebble:{photo:88,upper:91,lower:89,note:'The flattened grain and vein work well. Check the smaller texture pinch underneath.'},
   boulder:{photo:78,upper:84,lower:85,note:'Chipped sloping beds hold up in profile. The roots follow both ledges. Some edges remain soft.'},

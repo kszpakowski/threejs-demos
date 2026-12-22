@@ -360,11 +360,27 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     sheet('log',.11,1.542,-4.073,.535,.274,-pi/2)
   }
   if(!only||only==='journal'||only==='pencil'){
-    // Tangent to the crest of the right-hand page.
-    pipe(0x465432,.005,[.16,1.566,-4.121],[.314,1.566,-3.998])
-    pipe(0xb9874a,.005,[.314,1.566,-3.998],[.327,1.566,-3.988])
-    pipe(0xa04537,.005,[.327,1.566,-3.988],[.336,1.566,-3.981])
-    pipe(0xcca476,.003,[.16,1.566,-4.121],[.149,1.566,-4.13])
+    // A flat of the hexagon rests on the page. All dimensions in metres.
+    const axis=V(.176,0,.14).normalize(),start=V(.149,1.566,-4.13)
+    const rotation=new T.Quaternion().setFromUnitVectors(V(0,1,0),axis)
+    function section(from,to,r1,r2,color,sides=16,k=2){
+      const shape=new T.CylinderGeometry(r2,r1,to-from,sides,1,true)
+      shape.translate(0,(from+to)/2,0).applyQuaternion(rotation).translate(...start)
+      add(shape,color,k)
+    }
+    section(0,.0055,.00017,.00114,0x29282a)
+    section(.0055,.023,.00114,.0044,0xe2af74,12,1)
+    section(.023,.199,.005,.005,0x374b26,6,1)
+    // Gold grade bands under the ferrule.
+    for(const t of [.181,.184,.194])section(t,t+.001,.00508,.00508,0xecc679,6)
+    section(.199,.214,.005,.005,0xb38b55)
+    for(const t of [.2,.202,.21,.212]){
+      section(t,t+.0006,.005,.0054,0xf2cc87)
+      section(t+.0006,t+.0012,.0054,.005,0x825c31)
+    }
+    section(.214,.222,.00492,.00483,0xaf5846,16,4)
+    section(.222,.223,.00483,.0042,0xbe6452,16,4)
+    section(.223,.2232,.0042,0,0x9d4639,16,4)
   }
   if(!only||only==='mug'){
     // Closed enamel profile, including the foot, inner wall and turned lip.
@@ -456,23 +472,28 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     box(0x888052,2.967,1.181,-3.12,.69,.105,2.04,4,.048)
   }
   if(!only||only==='cot'||only==='cotPillow'){
-    // Pin the piped seam to the canvas and pull the corners outward.
-    const pillow=new T.PlaneGeometry(1,1,44,32)
-    function cushion(u,v){
-      const puff=Math.pow(Math.max(0,(1-u*u)*(1-v*v)),.34)
-      const crease=Math.sin(20*u+6*v)*Math.abs(v)+.75*Math.sin(16*v-5*u)*Math.abs(u)
-      const hollow=Math.exp(-5*((u-.21)**2+(v+.1)**2))
-      return [2.945+u*(.29+.031*v*v)+.028*v,
-        1.235+puff*(.182+.023*crease-.068*hollow+.018*u),
-        -3.847+v*(.193+.036*u*u)-.032*u]
+    // Both halves share the same lifted corners and compressed welt.
+    function cushion(u,v,side=1){
+      const fill=Math.max(0,(1-u*u)*(1-v*v))**.45
+      const hollow=Math.exp(-6*((u-.21)**2+(v+.1)**2))
+      const pull=.024*Math.sin(28*u+9*v)*v**6+.024*Math.sin(31*v-6*u)*u**6
+      const seam=1.279+.038*(u*v)**2+.008*Math.sin(4*u-3*v)
+      return [2.945+u*(.29+.022*v*v)+.02*v,
+        side>0?seam+fill*(.137-.049*hollow+.018*u+pull):Math.max(1.233,seam-fill*.082),
+        -3.847+v*(.18+.029*u*u)-.027*u]
     }
-    const points=pillow.attributes.position
-    for(let i=0;i<points.count;i++)points.setXYZ(i,...cushion(points.getX(i)*2,points.getY(i)*2))
-    pillow.computeVertexNormals()
-    add(pillow,0xbca888,4)
+    for(const side of [1,-1]){
+      const pillow=new T.PlaneGeometry(1,1,40,28)
+      const points=pillow.attributes.position
+      for(let i=0;i<points.count;i++)points.setXYZ(i,...cushion(points.getX(i)*2,-side*points.getY(i)*2,side))
+      pillow.computeVertexNormals()
+      add(pillow,0xe0d4bc,4)
+    }
     for(const s of [-1,1]){
-      pipe(0x887355,.005,...Array.from({length:15},(_,i)=>cushion(s,i/7-1)))
-      pipe(0x887355,.005,...Array.from({length:15},(_,i)=>cushion(i/7-1,s)))
+      const edge=fn=>add(new T.TubeGeometry(new T.CatmullRomCurve3(
+        Array.from({length:21},(_,i)=>V(...fn(i/10-1)))),26,.0034,6),0xb29973,4)
+      edge(t=>cushion(s,t))
+      edge(t=>cushion(t,s))
     }
   }
   if(!only||only==='cot'||only==='cotBlanket'){
@@ -483,22 +504,33 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
       const x=u*.705,edge=Math.abs(x),drop=Math.max(0,edge-.366)
       const fold=Math.sin(19*v+8*x+1.4*Math.sin(12*x+3*v))+.58*Math.sin(33*v-6*x)
       const bunch=Math.exp(-((x+.18)**2)*57)*(.5+.5*Math.cos(4*v+1.2))
-      const fall=drop*(1+.09*fold+.105*Math.sin(v*3.4))
-      const y=1.236+.006*(1+fold*.61)+.033*bunch+.008*v*v
-      const radius=.044
+      const fall=drop*(1+.027*fold+.116*Math.sin(v*3.4+2*x))
+      const ripple=drop*(.095*Math.sin(10*v+4*x)+.042*Math.sin(19*v-3*x))
+      const y=1.236+.006*(1+fold*.61)+.063*bunch+.012*v*v+.016*Math.exp(-70*(x+.07+.046*Math.sin(v*5))**2)
+      const radius=.062
       const bend=Math.min(drop/radius,pi/2)
-      const out=Math.min(edge,.366)+radius*Math.sin(bend)+drop*(.095+.061*fold)
+      const out=Math.min(edge,.366)+radius*Math.sin(bend)+drop*.114+ripple
       return [2.967+Math.sign(x)*out,
         y-radius*(1-Math.cos(bend))-Math.max(0,fall-radius*pi/2),
-        -2.459+.319*v+.031*Math.sin(x*5+.68*v)+.012*fold]
+        -2.459+.319*v+.031*Math.sin(x*5+.68*v)+.003*fold]
     }
     const cloth=blanket.attributes.position
     for(let i=0;i<cloth.count;i++)cloth.setXYZ(i,...drape(2*cloth.getX(i),2*cloth.getY(i)))
     blanket.computeVertexNormals()
     add(blanket,0x948271,6)
+    for(const side of [-1,1]){
+      for(const path of [t=>drape(side,t),t=>drape(t,side)]){
+        const line=new T.CatmullRomCurve3(Array.from({length:97},(_,i)=>V(...path(i/48-1))))
+        add(new T.TubeGeometry(line,88,.004,5),0x876944,4)
+      }
+    }
     for(let i=0;i<92;i++){
       const [x,y,z]=drape(-1,2*i/91-1)
-      pipe(i%6?0xa69379:0x69543a,.0018,[x,y,z],[x-.012*Math.sin(i),y-.027-.03*rnd(),z+.009*Math.cos(17*i)])
+      const length=.032+.034*rnd()
+      const curl=.009*Math.cos(17*i)
+      const path=new T.CatmullRomCurve3([V(x,y,z),V(x-.005,y-length*.52,z+curl*.3),
+        V(x-.012*Math.sin(i),y-length,z+curl)])
+      add(new T.TubeGeometry(path,4,.0021,4),i%6?0xb7a990:0x765844,4)
     }
   }
   if(!only||only==='cot'){
@@ -628,7 +660,7 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
   const shell=mergeGeometries(fixed)
   // Reuse vertices along the curved rails and ribs. Finish, normal and
   // UV boundaries remain split for the portable station atlas.
-  const detailed=!only||['chair','desk','microphone','mug','transmitter'].includes(only)
+  const detailed=!only||['chair','desk','microphone','mug','transmitter','pencil','journal','cotPillow','cotBlanket','cot'].includes(only)
   const mesh=new T.Mesh(detailed?mergeVertices(shell,1e-6):shell,material)
   mesh.name='Station | Room and furniture'
   room.add(mesh)

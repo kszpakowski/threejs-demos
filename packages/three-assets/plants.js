@@ -329,15 +329,15 @@ export function ceiba(group,{height,radius,bend,color,count,seed:key,buttress,fl
   const tree=Boolean(count),phase=variation(key,1,4)*2*PI
   const bark={...maps('bark'),side:both}
   const tint=tree?0x95816e:color
-  const sides=80,rows=22
+  const sides=tree?80:112,rows=tree?22:30
   const g=new T.CylinderGeometry(1,1,1,sides,rows,true)
   const p=g.attributes.position
   // Five unequal fins flare out from the shaft, with more rings near ground.
   for(let i=0;i<p.count;i++){
     const t=(p.getY(i)+0.5)**2
     const a=Math.atan2(p.getX(i),p.getZ(i))
-    const ridge=(0.5+0.5*cos(flutes*a+phase+0.94*sin(2*a)+0.48*cos(3*a)+0.7*t+0.44*sin(16*t+3*a)))**6.3
-    const rib=buttress*ridge*(2.84+0.9*cos(3*a))*Math.max(0,1-t*(tree?2.15:0.99))**2.5
+    const ridge=(0.5+0.5*cos(flutes*a+phase+0.94*sin(2*a)+0.48*cos(3*a)+0.7*t+0.44*sin(16*t+3*a)))**(tree?6.3:10)
+    const rib=buttress*ridge*(2.84+0.9*cos(3*a))*Math.max(0,1-t*(tree?2.15:1.13))**(tree?2.5:3.1)
     const r=radius*(1-0.39*t+rib+0.08*sin(4*a+5*t)+0.026*sin(14*a+13*t))
     p.setXYZ(i,r*p.getX(i)+bend*radius*sin(t*4),t*height,r*p.getZ(i))
 
@@ -368,12 +368,53 @@ export function ceiba(group,{height,radius,bend,color,count,seed:key,buttress,fl
     }
   }
   g.computeVertexNormals()
+  // Damp discoloration and irregular lichen follow the same local field
+  // on the flutes and the smaller roots, including at the junctions.
+  function weather(geometry){
+    const p=geometry.attributes.position,col=new T.Color(tint)
+    const rgb=new T.BufferAttribute(new Float32Array(3*p.count),3)
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i)/radius,y=p.getY(i)/radius,z=p.getZ(i)/radius
+      const mottling=sin(9*x+2*z+cos(6*y))+cos(8*z+3*y)+.46*sin(31*y+16*x)
+      const moss=T.MathUtils.smoothstep(mottling-.26*y,.18,1.42)
+      const light=.84+.19*mottling+.29*T.MathUtils.smoothstep(y,0,1.87)
+      rgb.setXYZ(i,col.r*light*(1-.28*moss),col.g*light*(1+.58*moss),col.b*light*(1+.17*moss))
+    }
+    geometry.setAttribute('color',rgb)
+  }
+  if(!tree)weather(g)
   mesh(group,g,tint,bark)
   // Short secondary buttresses follow the flared ridges into the ground.
   for(let i=0;i<flutes;i++){
     let a=(2*PI*i-phase)/flutes
     for(let k=0;k<4;k++)a=(2*PI*i-phase-0.94*sin(2*a)-0.48*cos(3*a))/flutes
     const reach=buttress*(2.92+0.76*cos(3*a))
+    if(!tree){
+      // A broad root spine sinks into the soil and splits before its tip.
+      const offset=1.6*variation(key,i,7)-.8
+      const at=(d,h,w)=>vec(radius*(d*sin(a)+w*cos(a)+bend*sin(4*h)),height*h,radius*(d*cos(a)-w*sin(a)))
+      const curve=new T.CatmullRomCurve3([at(.24,.54,0),at(.73,.32,.11),at(1+.36*reach,.108,-.07),
+        at(.79+.69*reach,.049,.65*offset+.14),at(.91+reach,.018,offset*1.32),at(1.35+reach,0,offset*1.6+.24)])
+      const root=tube(curve,radius*.39,.105*radius,23,9)
+      const ground=g=>{
+        const p=g.attributes.position
+        for(let j=0;j<p.count;j++){
+          const t=g.attributes.uv.getX(j)
+          p.setY(j,Math.max(0,p.getY(j)-radius*.16*t**8))
+          const ripple=1+.022*sin(t*24+i)+.017*cos(t*41-i)
+          p.setX(j,p.getX(j)*ripple)
+          g.attributes.uv.setXY(j,g.attributes.uv.getY(j),t*2.7)
+        }
+        g.computeVertexNormals()
+        weather(g)
+        mesh(group,g,tint,bark)
+      }
+      ground(root)
+      const fork=new T.CatmullRomCurve3([curve.getPointAt(.48),at(.58+.73*reach,.049,offset*.58-.38),
+        at(.86+.84*reach,.021,offset*.84-.92),at(.99+reach,0,offset-1.42)])
+      ground(tube(fork,radius*.31,radius*.076,13,7))
+      continue
+    }
     const root=new T.CylinderGeometry(0.07,0.24,1,9,9,true)
     const pos=root.attributes.position
     for(let j=0;j<pos.count;j++){

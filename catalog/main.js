@@ -50,6 +50,7 @@ const names={
   limestone:'Limestone',stalactite:'Stalactite',looseRock:'Loose rock',bankTree:'Rooted trunk',log:'Fallen log',cargo:'Cargo crate',
   fish:'Fish',bat:'Bat',station:'Radio station',door:'Station door',chest:'Steamer trunk',dish:'Satellite dish',mast:'Radio mast',
   desk:'Desk and chair',transmitter:'Transmitter',recorder:'Tape recorder',receiver:'Radio receiver',microphone:'Microphone',
+  pencil:'Journal pencil',cotPillow:'Cot pillow',cotBlanket:'Draped blanket',
   lamp:'Desk lamp',journal:'Field journal',mug:'Mug',lockers:'Lockers',cot:'Field cot',sillVines:'Window vines',
   fan:'Ceiling fan',wreck:'Aircraft wreck',bridge:'Suspension bridge',
   palm:'Palm tree',fern:'Fern',broad:'Banana plant',heart:'Philodendron',ceiba:'Kapok tree',monstera:'Monstera',
@@ -407,10 +408,10 @@ let saved=[]
 try{saved=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>typeof x==='string')}catch{}
 function decode(hash){
   const preset=JSON.parse(decodeURIComponent(hash))
-  if(![generatorVersion,'0.15.0','0.14.0','0.13.0','0.12.0','0.11.0','0.10.0','0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'].includes(preset.version)||!/^#[0-9a-f]{6}$/i.test(preset.options.color))throw Error('Preset')
+  if(![generatorVersion,'0.17.0','0.16.0','0.15.0','0.14.0','0.13.0','0.12.0','0.11.0','0.10.0','0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'].includes(preset.version)||!/^#[0-9a-f]{6}$/i.test(preset.options.color))throw Error('Preset')
   return modelPreset(preset.id,preset.options)
 }
-for(const version of ['0.15.0','0.14.0','0.13.0','0.12.0','0.11.0','0.10.0','0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'])try{
+for(const version of ['0.17.0','0.16.0','0.15.0','0.14.0','0.13.0','0.12.0','0.11.0','0.10.0','0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0'])try{
   const prior=JSON.parse(localStorage.getItem('jungle-presets-'+version)||'[]')
   for(const entry of prior){
     const hash=encodeURIComponent(JSON.stringify(decode(entry)))

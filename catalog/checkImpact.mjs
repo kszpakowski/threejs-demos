@@ -21,12 +21,13 @@ try{
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   // Preview standalone vegetation in this browser only. The production
   // forest uses many batched shrubs with a different scale and budget.
-  if(process.env.IMPACT_SHRUB)await page.route('**/jungle/rebuild/forest.js*',async route=>{
+  const trial=process.env.IMPACT_TRUNK?'trunk':process.env.IMPACT_SHRUB?'shrub':null
+  if(trial)await page.route('**/jungle/rebuild/forest.js*',async route=>{
     const response=await route.fetch()
     const source=await response.text()
     const body="import {createModel as specimen} from '/packages/three-assets/index.js'\n"+
       source.replace('function forest(scene,redraw,cliff,trails) {',match=>match+
-        "\nconst test=specimen('shrub');test.position.set(7.5,5.2,.15);scene.add(test)\n")
+        "\nconst test=specimen('"+trial+"');test.position.set(7.5,5.2,.15);scene.add(test)\n")
     await route.fulfill({response,body})
   })
   const time=new Date('2026-01-02T10:00:00Z')
@@ -76,6 +77,15 @@ try{
     'cenote-c':[[-11.4,6.11,-30.13],[-11,7.88,-27],73]
   })
   if(process.env.IMPACT_SHRUB)lenses['view-7']=[[6.24,5.97,.83],[7.5,5.78,.15],54]
+  if(process.env.IMPACT_TRUNK)lenses['view-7']=[[5.64,6.41,2.38],[7.5,5.75,.15],66]
+  if(process.env.IMPACT_FLIGHT)Object.assign(lenses,{
+    'interior-a':[world(1.69,2.24,-3.04).toArray(),world(2.97,1.22,-3.14).toArray(),73],
+    'interior-b':[world(.32,1.99,-3.68).toArray(),world(.23,1.63,-4.11).toArray(),37],
+    'interior-c':[world(2.39,1.75,-2.14).toArray(),world(2.78,1.13,-2.49).toArray(),60],
+    'wreck-a':[airframe(1.48,1.24,-6.56).toArray(),airframe(0,.39,-3.02).toArray(),53],
+    'wreck-b':[airframe(-6.47,2.27,-4.18).toArray(),airframe(-4.14,-.27,-.7).toArray(),68],
+    'wreck-c':[airframe(.43,.58,-1.62).toArray(),airframe(.18,.55,-3).toArray(),80]
+  })
   const requested=process.argv.slice(2)
   for(const entry of requested.length?requested:['view-1','view-3','view-4','interior-a','interior-c','terraces-a','terraces-c','terraces-b:stone:700,1370,2090']){
     const [shot,action,times]=entry.split(':')

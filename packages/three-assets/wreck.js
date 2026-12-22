@@ -1,8 +1,8 @@
 import {wing as makeWing,wingPoint} from './wreckWing.js'
 import * as T from 'three'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-import {flightInstruments} from './wreckInstruments.js'
+import {flightInstruments,windscreen} from './wreckInstruments.js'
 
 // UV.x identifies the substrate inside the single static mesh. Dimensions
 // are in metres, so the scratches and paint flakes retain their scale.
@@ -196,7 +196,8 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
       case 'wing': wing(damaged?1:-1); break
       default: throw new RangeError(only)
     }
-    plane.add(new T.Mesh(mergeGeometries(parts),wreckSurface()))
+    const piece=mergeGeometries(parts)
+    plane.add(new T.Mesh(only==='wing'?mergeVertices(piece,1e-6):piece,wreckSurface()))
     return
   }
   // Developed skin panels. Window bays are holes between frames. The torn
@@ -250,29 +251,104 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
     }
     if(i%4===0&&(side<0||side>4))pipe(alloy,.016,skin(i,-2.5,1.29),skin(i,2.76,1.29))
     surface=finish.skin
-    // Round lower nose with an open, raked windscreen above the dash.
-    const ribs=[[1.34,0,-2.5],[1.08,-.13,-3.22],[1.01,-.15,-3.46],
-      [.905,-.19,-3.68],[.79,-.23,-3.86],[.704,-.248,-3.97],
-      [.57,-.27,-4.12],[.4,-.285,-4.24],[.24,-.3,-4.31],[.012,-.31,-4.35]]
-    const nose=(index,k)=>{
-      const [radius,y,z]=ribs[k]
-      const point=skin(index,z,radius)
-      point.y=Math.min(point.y+y,[1.34,.14,.14,.124,.103,.08,.045,-.02,-.11,-.3][k])
-      return point
-    }
-    for(let k=0;k<ribs.length-1;k++){
-      if(side>0&&k===0)continue
-      const band=side< -3?0x344c51:side< -1?oxide:side<0?0xc39543:paint
-      sheet(k>=5?0x303738:band,nose(i,k),nose(i+1,k),nose(i+1,k+1),nose(i,k+1))
+    if(side<0){
+      const chin=k=>skin(k,-3.22,1.08).add(v(0,-.13,0))
+      sheet(side< -3?0x344c51:side< -1?oxide:0xc39543,skin(i,-2.5),skin(i+1,-2.5),chin(i+1),chin(i))
     }
     if(i>=0){
-      const roof=k=>v(.985*Math.cos(k*pi/24),1.03+.09*Math.sin(k*pi/24),-2.85)
+      const roof=k=>{
+        const u=Math.cos(k*pi/24)
+        return v(.806*u,.935-.07*Math.abs(u),-3.045+.255*Math.abs(u))
+      }
       sheet(paint,skin(i,-2.5),skin(i+1,-2.5),roof(i+1),roof(i))
     }
   }
+  // Elliptical sections carry the waist stripe around the cheeks.
+  // Compute normals on the continuous shell before splitting paint panels.
+  const stations=[
+    [-3.22,1.08,-.13,.53],[-3.39,1.046,-.142,.512],[-3.56,1.006,-.155,.504],
+    [-3.73,.956,-.17,.493],[-3.90,.897,-.188,.479],[-4.07,.823,-.207,.46],
+    [-4.24,.736,-.225,.435],[-4.39,.637,-.24,.401],[-4.51,.532,-.255,.359],
+    [-4.61,.419,-.269,.302],[-4.68,.301,-.28,.234],[-4.73,.164,-.29,.138],[-4.75,.001,-.294,.001]
+  ]
+  const sections=[],faces=[]
+  for(const [j,[z,r,y,rise]] of stations.entries()){
+    for(let i=0;i<48;i++){
+      const angle=i*pi/24
+      sections.push(v(r*Math.cos(angle),y+(i<24?rise:r)*Math.sin(angle),z))
+      if(j){
+        const a=48*j+i,b=48*j+(i+1)%48
+        faces.push(a-48,a,b,b,b-48,a-48)
+      }
+    }
+  }
+  const shell=new T.BufferGeometry().setFromPoints(sections)
+  shell.setIndex(faces)
+  shell.computeVertexNormals()
+  const forward=shell.toNonIndexed()
+  add(paint,forward)
+  const tint=forward.attributes.color
+  for(let i=0;i<tint.count;i+=6){
+    const row=Math.floor(i/288),side=i/6%48
+    const stripe=side<24?paint:side>=27&&side<45?0x344c51:side===24||side===47?0xc39543:oxide
+    const color=new T.Color(row>=8?0x303738:stripe)
+    for(let k=i;k<i+6;k++)tint.setXYZ(k,color.r,color.g,color.b)
+  }
   surface=finish.metal
-  pipe(alloy,.049,v(-1,1.03,-2.85),v(0,1.12,-2.85),v(1,1.03,-2.85))
-  pipe(dark,.041,v(0,1.12,-2.85),v(0,.15,-3.21))
+  for(const j of [3,8]){
+    const loop=sections.slice(j*48,(j+1)*48)
+    pipe(alloy,.005,...loop,loop[0])
+    for(const point of loop)add(0x6a6051,new T.IcosahedronGeometry(.009),...point)
+  }
+  // Wrap the aluminum cowl up to the sill. The two panes sweep back
+  // separately, with a solid corner pillar between front and side windows.
+  for(const s of [-1,1]){
+    const [a,b,c,d]=windscreen(s)
+    const foot=v(s*1.067,.14,-3.22),shoulder=v(s*1.023,.698,-2.98)
+    surface=finish.skin
+    sheet(paint,a,b,foot,v(0,.32,-3.47))
+    sheet(paint,b,foot,v(s*1.08,-.13,-3.22),v(s*.98,.015,-3.46))
+    sheet(paint,b,c,shoulder,foot)
+    // Wiper pivot and parked arm follow each slanted pane.
+    const pivot=a.clone().lerp(b,.23).add(v(0,-.014,-.044))
+    const elbow=a.clone().lerp(b,.67).add(v(0,.071,-.034))
+    const blade=a.clone().lerp(b,.87).add(v(0,.068,-.034))
+    const heel=a.clone().lerp(b,.41).add(v(0,.072,-.034))
+    disc(dark,...pivot,.024,.044)
+    pipe(0x514c39,.009,pivot,elbow)
+    pipe(dark,.012,heel,blade)
+    surface=finish.metal
+    const corners=[a,b,c,d],center=a.clone().lerp(c,.5)
+    for(let i=0;i<4;i++){
+      const left=corners[i],right=corners[(i+1)%4]
+      // Quadratic corner returns around the recessed rubber channel.
+      const prev=corners[(i+3)%4],following=corners[(i+2)%4]
+      const path=(p,q,r,k)=>{
+        const vertex=q.clone().lerp(center,k)
+        const step=h=>vertex.clone().lerp(h.clone().lerp(center,k),.061/q.distanceTo(h))
+        return new T.QuadraticBezierCurve3(step(p),vertex,step(r)).getPoints(5)
+      }
+      const seal=path(prev,left,right,.093),trim=path(prev,left,right,-.025)
+      seal.push(path(left,right,following,.093)[0])
+      trim.push(path(left,right,following,-.025)[0])
+      for(let j=0;j<seal.length-1;j++){
+        sheet(0xa89876,trim[j],trim[j+1],seal[j+1],seal[j])
+      }
+      for(const [line,r,tone] of [[seal,.009,dark],[trim,.008,paint]]){
+        const end=line.pop()
+        pipe(tone,r,...line)
+        pipe(tone,r,line.at(-1),end)
+      }
+      for(let j=1;j<=7;j++){
+        const bolt=left.clone().lerp(right,j/8).lerp(center,.035)
+        add(0x5c5140,new T.IcosahedronGeometry(.009),...bolt)
+      }
+    }
+    pipe(alloy,.018,b,c)
+    pipe(alloy,.014,a,b)
+  }
+  const [keel,,,brow]=windscreen(1)
+  pipe(alloy,.021,keel,brow)
   box(alloy,0,.136,-3.04,2.1,.05,.38)
   for(let j=0;j<=6;j++){
     const z=-2.5+j*.84
@@ -302,7 +378,7 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
     const corners=[v(s*1.337,0,-2.5),v(s*1.07,-.13,-3.23),v(s*1.067,.14,-3.22),v(s*1.327,.15,-2.5)]
     surface=finish.skin
     sheet(paint,...corners)
-    const header=[v(s*1.157,.665,-2.5),v(s*1.023,.698,-2.98),v(s,1.03,-2.85),v(s*.94,.96,-2.5)]
+    const header=[v(s*1.157,.665,-2.5),v(s*1.023,.698,-2.98),windscreen(s)[2],v(s*.94,.96,-2.5)]
     sheet(paint,...header)
     surface=finish.metal
     pipe(alloy,.028,header[0],header[1])
@@ -325,7 +401,7 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
       }
     }
     pipe(dark,.024,corners[0],corners[1])
-    pipe(alloy,.05,v(s,1.03,-2.85),v(s*1.07,-.13,-3.22))
+    pipe(alloy,.03,header[1],corners[2])
     box(alloy,s*.94,-.77,.18,.056,.084,5.6)
     for(let i=0;i<4;i++){
       const dz=.16*wear(),x=s*(.88+.09*wear())
@@ -342,7 +418,7 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
   // Exposed longerons and the ragged remains of the roof overhang.
   for(let j=0;j<16;j++){
     const i=4+j,a=skin(i,3.01),b=skin(i+1,3.01)
-    const d=.32+.58*wear(),end=skin(i+.2,3.12+d,1.28+.105*wear())
+    const d=.12+.83*wear(),end=skin(i+.2,3.12+d,1.28+.105*wear())
     pipe(alloy,.013,a,skin(i,3.22),end)
     if(j%4===0)continue
     surface=finish.skin
@@ -371,13 +447,6 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
     wing(s)
     pilotSeat(s*.59)
     yoke(s*.59)
-  }
-  // Corroded windshield returns, seal, fasteners and dash gutter.
-  for(const x of [-1,0,1]){
-    const a=v(x,1.035,-2.85),b=v(x*1.045,.14,-3.22)
-    pipe(0x998360,.052,a,b)
-    for(const sign of [-1,1])pipe(dark,.01,a.clone().add(v(.045*sign,0,.025)),b.clone().add(v(.045*sign,0,.025)))
-    for(let j=0;j<9;j++)disc(0x473628,...a.clone().lerp(b,j*.117).add(v(0,0,.051)).toArray(),.012,.011)
   }
   if(!shellOnly){
     panel()
@@ -421,7 +490,7 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
     const a=2.4*i,z=-2.5+Math.floor(i/12)*.84
     add(alloy,new T.OctahedronGeometry(.019),1.222*Math.cos(a),1.222*Math.sin(a),z)
   }
-  const body=new T.Mesh(mergeGeometries(parts),wreckSurface())
+  const body=new T.Mesh(mergeVertices(mergeGeometries(parts),1e-6),wreckSurface())
   body.name='Airframe and flight deck'
   plane.add(body)
 }

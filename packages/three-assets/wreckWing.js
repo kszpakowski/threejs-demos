@@ -6,17 +6,18 @@ const v=(...p)=>new T.Vector3(...p)
 export const motor={span:2.47,y:-.45,front:-2.73,back:-1.55,radius:.48,hub:-3.08}
 export function wingPoint(side,x,t,face=1){
   const u=Math.max(0,x-1.08)
-  const lift=side>0?.108*u+.147*Math.max(0,x-2.82):.103*u+.206*Math.max(0,x-4.1)
-  const chord=2.63-.162*u
-  const z=-1.98+.071*u+t*chord
-  const thickness=(.184-.012*u)*Math.sqrt(Math.max(0,1-(2*t-1)**2))*(1.34-.82*t)
+  const lift=side>0?.108*u+.147*Math.max(0,x-2.82):.096*u+.067*Math.max(0,x-4.1)
+  const taper=side<0?.117*Math.max(0,x-3):0
+  const chord=2.63-.162*u-taper
+  const z=-1.98+.071*u+.53*taper+t*chord
+  const thickness=(.184-.012*u-.066*taper)*Math.sqrt(Math.max(0,1-(2*t-1)**2))*(1.34-.82*t)
   return v(side*x,-.855+lift+face*thickness+.054*Math.sin(t*Math.PI),z)
 }
 
 export function wing(side,{add,sheet,pipe,box,disc,ring,metal,skin,random,engineOnly=false,propellerOnly=false}){
   const dark=0x302a1f,alloy=0x82725b,paint=0xbcb89f
   if(!engineOnly){
-    const end=side>0?5.12:6.76
+    const end=side>0?5.12:7.68
     const point=(x,t,h)=>{
       const p=wingPoint(side,x,t,h)
       // Terminate each web between the skin (1.34 m) and the lining
@@ -26,10 +27,11 @@ export function wing(side,{add,sheet,pipe,box,disc,ring,metal,skin,random,engine
     }
     const N=32
     const tear=Array.from({length:N+1},(_,j)=>side>0?
-      .12*Math.sin(j*.55)+.15*random()-.34*(j>19&&j<24?1:0):-.12*(2*j/N-1)**4)
+      .12*Math.sin(j*.55)+.15*random()-.34*(j>19&&j<24?1:0):-.67*(1-Math.sqrt(1-(2*j/N-1)**2)))
     const edge=(j,h)=>{
-      const x=end+tear[j]*(h===1?1:.72)
+      const x=end+tear[j]*(side<0||h===1?1:.72)
       const p=point(x,j/N,h)
+      if(side<0)p.y=point(x,j/N,.22*h).y
       if(side>0)p.y+=.12*Math.sin(j*.81)*tear[j]-.04*random()
       return p
     }
@@ -39,7 +41,7 @@ export function wing(side,{add,sheet,pipe,box,disc,ring,metal,skin,random,engine
       const rows=18
       const verts=[],indices=[]
       for(let i=0;i<=rows;i++){
-        const x=1.02+(end-.58-1.02)*i/(rows-1)
+        const x=1.02+(end-.78-1.02)*i/(rows-1)
         for(let j=0;j<=N;j++){
           const p=i===rows?ends[k][j]:point(x,j/N,h)
           verts.push(p)
@@ -68,12 +70,16 @@ export function wing(side,{add,sheet,pipe,box,disc,ring,metal,skin,random,engine
       }
     }
     for(const t of [.18,.47,.77,.94]){
-      const rail=Array.from({length:18},(_,i)=>point(.96+(end-1.54)*i/17,t,1.015))
-      pipe(t===.77?dark:alloy,t===.77?.014:.006,...rail)
+      const rail=Array.from({length:18},(_,i)=>point(.96+(end-1.78)*i/17,t,1.015))
+      if(side<0){
+        const j=Math.round(t*N)
+        rail.push(ends[1][j])
+      }
+      pipe(t===.77?dark:alloy,t===.77?.009:.0035,...rail)
       if(side>0&&t<.8)pipe(alloy,.024,point(end-.76,t,0),point(end-.3,t,0),point(end+.09,t,0))
     }
-    for(let x=1.28;x<end-.5;x+=.57){
-      pipe(0x66573f,.005,...Array.from({length:13},(_,i)=>point(x,i/12,1.015)))
+    for(let x=1.28;x<end-.8;x+=.57){
+      pipe(0x857a63,.003,...Array.from({length:13},(_,i)=>point(x,i/12,1.015)))
       for(let j=1;j<22;j++)add(alloy,new T.OctahedronGeometry(.009),...point(x+.022,j/22,1.016).toArray())
     }
 
