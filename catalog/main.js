@@ -17,32 +17,37 @@ for(const el of document.querySelectorAll('[data-icon]')){
   if(el.title)el.setAttribute('aria-label',el.title)
 }
 const names={
-  beachRock:'Kamień plażowy',pebble:'Otoczak',steps:'Schody z poręczą',web:'Pajęczyna',chair:'Krzesło',toolbox:'Skrzynka narzędziowa',chart:'Mapa rzeki',coil:'Zwój kabla',
-  pilotSeat:'Fotel pilota',yoke:'Wolant',panel:'Tablica przyrządów',throttle:'Przepustnica',engine:'Silnik gwiazdowy',wing:'Skrzydło samolotu',
-  boulder:'Głaz cenoty',outcrop:'Wychodnia wapienia',pendant:'Naciek jaskiniowy',cenoteRoots:'Korzenie na głazach',
-  limestone:'Wapień',stalactite:'Stalaktyt',looseRock:'Luźny kamień',bankTree:'Pień z korzeniami',log:'Powalony pień',cargo:'Skrzynia ładunkowa',
-  fish:'Ryba',bat:'Nietoperz',station:'Budynek stacji',door:'Drzwi stacji',chest:'Kufer',dish:'Antena satelitarna',mast:'Maszt',
-  desk:'Biurko z krzesłem',transmitter:'Nadajnik',recorder:'Magnetofon',receiver:'Odbiornik',microphone:'Mikrofon',
-  lamp:'Lampa biurkowa',journal:'Dziennik',mug:'Kubek',lockers:'Szafki',cot:'Łóżko polowe',sillVines:'Pnącza okienne',
-  fan:'Wentylator',wreck:'Wrak samolotu',bridge:'Most wiszący',
-  palm:'Palma',fern:'Paproć',broad:'Bananowiec',heart:'Filodendron',ceiba:'Puchowiec',monstera:'Monstera',nest:'Zanokcica',heliconia:'Helikonia',trunk:'Pień drzewa',butterfly:'Motyl',
-  shrub:'Krzew podszytu',forest:'Drzewo leśne',vine:'Pnącze zwisające',roots:'Korzenie wiszące',groundRoot:'Korzeń naziemny',
-  epiphyte:'Epifit',moss:'Mech',shelf:'Huba',litter:'Ściółka',fallen:'Suchy liść palmy'}
+  beachRock:'Beach rock',pebble:'Pebble',steps:'Steps with handrail',web:'Spider web',chair:'Chair',toolbox:'Toolbox',chart:'River map',coil:'Cable coil',
+  pilotSeat:'Pilot seat',yoke:'Control yoke',panel:'Instrument panel',throttle:'Throttle',engine:'Radial engine',wing:'Aircraft wing',
+  boulder:'Cenote boulder',outcrop:'Limestone outcrop',pendant:'Cave pendant',cenoteRoots:'Roots on boulders',
+  limestone:'Limestone',stalactite:'Stalactite',looseRock:'Loose rock',bankTree:'Rooted trunk',log:'Fallen log',cargo:'Cargo crate',
+  fish:'Fish',bat:'Bat',station:'Radio station',door:'Station door',chest:'Steamer trunk',dish:'Satellite dish',mast:'Radio mast',
+  desk:'Desk and chair',transmitter:'Transmitter',recorder:'Tape recorder',receiver:'Radio receiver',microphone:'Microphone',
+  lamp:'Desk lamp',journal:'Field journal',mug:'Mug',lockers:'Lockers',cot:'Field cot',sillVines:'Window vines',
+  fan:'Ceiling fan',wreck:'Aircraft wreck',bridge:'Suspension bridge',
+  palm:'Palm tree',fern:'Fern',broad:'Banana plant',heart:'Philodendron',ceiba:'Kapok tree',monstera:'Monstera',
+  nest:"Bird's nest fern",heliconia:'Heliconia',trunk:'Tree trunk',butterfly:'Butterfly',
+  shrub:'Understory shrub',forest:'Forest tree',vine:'Hanging vine',roots:'Hanging roots',groundRoot:'Surface root',
+  epiphyte:'Epiphyte',moss:'Moss',shelf:'Bracket fungus',litter:'Leaf litter',fallen:'Dry palm frond'}
 const labels={
-  erosion:'Nieregularność',equipment:'Wyposażenie',dew:'Wielkość kropli',variant:'Wariant',looseRoots:'Wolne korzenie',loops:'Liczba zwojów',damaged:'Uszkodzenie',
-  aspect:'Wydłużenie w pionie',scale:'Skala',pose:'Faza animacji',shutters:'Otwarcie żaluzji',tail:'Kąt ogona',
-  branches:'Liczba gałęzi',blades:'Liście na gałąź',spikes:'Liczba kłosów',width:'Szerokość korony',lean:'Pochylenie',
-  sway:'Wygięcie pędu',strands:'Liczba korzeni',tangle:'Splątanie',forks:'Rozgałęzienia',spike:'Wysokość kwiatostanu',
-  pads:'Liczba poduszek',fuzz:'Włochatość',tiers:'Liczba owocników',fan:'Rozpiętość',crinkle:'Pofałdowanie',wear:'Uszkodzenia',dry:'Uszkodzenia suchych liści',
-  coconuts:'Liczba kokosów',fibres:'Włókna pnia',droop:'Zwis listków',
-  fiddleheads:'Zwinięte liście',curl:'Liczba zwojów',bunches:'Liczba kiści',hands:'Piętra w kiści',ripeness:'Dojrzałość',
-  internode:'Odstęp węzłów',rootlets:'Korzenie w wiązce',crown:'Zasięg korony',buttress:'Zasięg przypór',
-  windows:'Wielkość okien',aerial:'Korzenie powietrzne',ripple:'Falowanie brzegów',cup:'Wznios rozety',
-  blooms:'Liczba kwiatów',arch:'Łuk kwiatostanu',flutes:'Liczba przypór',scallop:'Falowanie skrzydeł',spots:'Jasność plamek',
-  flowers:'Liczba podsadek',height:'Wysokość pnia',length:'Długość liści',count:'Liczba liści',spread:'Rozłożystość',bend:'Wygięcie pnia',span:'Rozpiętość skrzydeł',angle:'Kąt skrzydeł',radius:'Promień pnia'}
+  erosion:'Surface irregularity',equipment:'Furnishings',dew:'Droplet size',variant:'Variant',looseRoots:'Free roots',loops:'Cable loops',damaged:'Damaged',
+  aspect:'Vertical stretch',scale:'Scale',pose:'Animation progress',shutters:'Shutter opening',tail:'Tail angle',
+  branches:'Branches',blades:'Leaves per branch',spikes:'Flower spikes',width:'Crown width',lean:'Lean',
+  sway:'Stem curve',strands:'Roots',tangle:'Entanglement',forks:'Forks',spike:'Flower spike height',
+  pads:'Moss cushions',fuzz:'Fuzz',tiers:'Tiers',fan:'Fan span',crinkle:'Wrinkling',wear:'Wear',dry:'Dry frond damage',
+  coconuts:'Coconuts',fibres:'Trunk fibers',droop:'Leaflet droop',
+  fiddleheads:'Fiddleheads',curl:'Turns',bunches:'Bunches',hands:'Hands per bunch',ripeness:'Ripeness',
+  internode:'Node spacing',rootlets:'Roots per cluster',crown:'Crown spread',buttress:'Buttress spread',
+  windows:'Opening size',aerial:'Aerial roots',ripple:'Edge ripples',cup:'Rosette lift',
+  blooms:'Blooms',arch:'Flower arch',flutes:'Buttresses',scallop:'Wing scalloping',spots:'Spot brightness',
+  flowers:'Bracts',height:'Trunk height',length:'Leaf length',count:'Leaves',spread:'Spread',bend:'Trunk bend',span:'Wingspan',angle:'Wing angle',radius:'Trunk radius'}
+const specific={
+  pebble:{radius:'Radius'},steps:{count:'Steps'},ceiba:{count:'Main branches'},fallen:{curl:'Curl'},shrub:{height:'Stem height'},
+  vine:{length:'Stem length'},groundRoot:{arch:'Arch height',length:'Root length'},roots:{length:'Root length'},
+  moss:{radius:'Patch radius'},shelf:{radius:'Cap radius'},litter:{radius:'Patch radius'}}
 const taxa={...Object.fromEntries(Object.entries(models).map(([id,m])=>[id,m.category])),
-  shrub:'Podszyt',forest:'Drzewa',vine:'Pnącza',roots:'Korzenie powietrzne',groundRoot:'Runo leśne',epiphyte:'Bromeliowate',
-  moss:'Mszaki',shelf:'Grzyby nadrzewne',litter:'Runo leśne',fallen:'Ściółka',palm:'Euterpe precatoria',fern:'Nephrolepis biserrata',broad:'Musa acuminata',heart:'Philodendron hederaceum',ceiba:'Ceiba pentandra',monstera:'Monstera deliciosa',nest:'Asplenium nidus',heliconia:'Heliconia rostrata',trunk:'Ceiba pentandra'}
+  butterfly:'Animals',shrub:'Understory',forest:'Trees',vine:'Vines',roots:'Aerial roots',groundRoot:'Forest floor',epiphyte:'Bromeliads',
+  moss:'Bryophytes',shelf:'Wood fungi',litter:'Forest floor',fallen:'Leaf litter',palm:'Euterpe precatoria',fern:'Nephrolepis biserrata',broad:'Musa acuminata',heart:'Philodendron hederaceum',ceiba:'Ceiba pentandra',monstera:'Monstera deliciosa',nest:'Asplenium nidus',heliconia:'Heliconia rostrata',trunk:'Ceiba pentandra'}
 let id,options
 const buttons=new Map()
 for(const key of Object.keys(models)){
@@ -56,7 +61,7 @@ viewer.init()
 function filter(){
   let count=0
   for(const [key,button] of buttons){
-    const visible=(names[key]+' '+(key==='palm'?'Euterpe precatoria Cocos nucifera kokosowa':taxa[key]||'')).toLowerCase().includes($('input').value.trim().toLowerCase())
+    const visible=(names[key]+' '+(key==='palm'?'Euterpe precatoria Cocos nucifera coconut':taxa[key]||'')).toLowerCase().includes($('input').value.trim().toLowerCase())
     button.style.display=visible?'':'none'
     if(visible)count++
   }
@@ -75,8 +80,8 @@ function update(reset=false,drag=false){
   else sync()
   $('#versions').value=saved.includes(hash)?hash:''
   const stats=viewer.show(id,options,reset)
-  for(const key of ['triangles','vertices'])$('#'+key).textContent=stats[key].toLocaleString('pl-PL')
-  $('#size').textContent=stats.height.toFixed(2).replace('.',',')+' m'
+  for(const key of ['triangles','vertices'])$('#'+key).textContent=stats[key].toLocaleString('en-US')
+  $('#size').textContent=stats.height.toFixed(2)+' m'
 }
 function select(key,preset={}){
   id=key
@@ -85,12 +90,10 @@ function select(key,preset={}){
   $('#seed').value=options.seed
   for(const [k,b] of buttons)b.setAttribute('aria-pressed',k===id)
   $('h1').textContent=names[id]
-  $('#category').textContent=id==='butterfly'?'Zwierzęta':taxa[id]
+  $('#category').textContent=taxa[id]
   $('#params').replaceChildren()
   for(const [name,[value,min,max,step]] of Object.entries(params)){
     const label=document.createElement('label')
-    const specific={pebble:{radius:'Promień'},steps:{count:"Liczba stopni"},ceiba:{count:'Liczba konarów'},fallen:{curl:'Podwinięcie'},shrub:{height:'Wysokość pędu'},
-      vine:{length:'Długość pędu'},groundRoot:{arch:'Wypiętrzenie',length:'Długość korzenia'},roots:{length:'Długość korzeni'}}
     label.innerHTML=(specific[id]?.[name]??labels[name])+'<b></b><input type="range">'
     const input=label.querySelector('input')
     Object.assign(input,{min,max,step,value:options[name]})
@@ -100,8 +103,9 @@ function select(key,preset={}){
       const suffix=['angle','tail'].includes(name)?'°':['pose','shutters'].includes(name)?'%':['aspect','scale'].includes(name)?'×':
         ['height','length','radius','span','internode','lean'].includes(name)||name==='bend'&&id==='palm'?' m':
         ['spread','droop','windows','crown','ripple','cup','buttress','scallop'].includes(name)?'×':''
-      label.querySelector('b').textContent=name==='equipment'?['Brak','Elewacja','Całość'][n]:
-        name==='damaged'?['Nie','Tak'][n]:n.toLocaleString('pl-PL')+suffix
+      label.querySelector('b').textContent=name==='equipment'?['None','Exterior','Full'][n]:
+        name==='damaged'?['No','Yes'][n]:n.toLocaleString('en-US')+suffix
+      input.setAttribute('aria-valuetext',label.querySelector('b').textContent)
       input.style.setProperty('--progress',100*(n-min)/(max-min)+'%')
     }
     input.oninput=()=>{read();update(false,true)}
@@ -116,7 +120,7 @@ function select(key,preset={}){
   for(const color of colors){
     const b=document.createElement('button')
     b.style.setProperty('--color',color)
-    b.setAttribute('aria-label','Kolor '+color)
+    b.setAttribute('aria-label','Color '+color)
     b.setAttribute('aria-pressed',color===options.color)
     b.onclick=()=>{
       options.color=color
@@ -144,7 +148,7 @@ for(const version of ['0.6.0','0.5.0','0.4.0'])try{
 }catch{}
 function list(){
   const select=$('#versions')
-  select.replaceChildren(new Option('Zapisane warianty',''))
+  select.replaceChildren(new Option('Saved variants',''))
   for(const hash of saved){
     try{
       const p=decode(hash)
@@ -173,8 +177,8 @@ $('#store').onclick=()=>{
     localStorage.setItem(key,JSON.stringify(saved))
     list()
     $('#versions').value=hash
-    notice('Zapisano w tej przeglądarce')
-  }catch{notice('Brak miejsca. Skopiuj adres wariantu.')}
+    notice('Variant saved in this browser')
+  }catch{notice('Unable to save. Copy the variant URL instead.')}
 }
 $('#seed').onchange=e=>{
   if(!e.target.reportValidity()){e.target.value=options.seed;return}
@@ -196,8 +200,14 @@ for(const key of ['wire','grid','rotate']){
     viewer.toggle(key,on)
   }
 }
-$('#full').onclick=()=>document.body.classList.toggle('expanded')
-document.onkeydown=e=>{if(e.key==='Escape')document.body.classList.remove('expanded')}
+function expandPreview(expanded){
+  document.body.classList.toggle('expanded',expanded)
+  const button=$('#full')
+  button.title=expanded?'Exit expanded preview':'Expand preview'
+  button.setAttribute('aria-label',button.title)
+}
+$('#full').onclick=()=>expandPreview(!document.body.classList.contains('expanded'))
+document.onkeydown=e=>{if(e.key==='Escape')expandPreview(false)}
 let timer
 function notice(message){
   clearTimeout(timer)
@@ -207,7 +217,7 @@ function notice(message){
 }
 $('#copy').onclick=async()=>{
   const code="import { createModel } from '@jungle/three-assets'\n\nscene.add(createModel('"+id+"', "+JSON.stringify(options,null,2)+"))"
-  try{await navigator.clipboard.writeText(code);notice('Skopiowano kod')}
+  try{await navigator.clipboard.writeText(code);notice('Code copied')}
   catch{$('pre').textContent=code;$('dialog').showModal()}
 }
 $('#save').onclick=async()=>{
@@ -220,6 +230,6 @@ $('#save').onclick=async()=>{
     link.download=exportModel.name+'.glb'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
-  }catch(error){console.error(error);notice('Nie udało się utworzyć pliku GLB')}
+  }catch(error){console.error(error);notice('Could not create the GLB file')}
   finally{disposeModel(exportModel)}
 }

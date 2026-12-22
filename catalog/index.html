@@ -1,48 +1,48 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Jungle · Biblioteka 3D</title>
+<title>Jungle · 3D Model Library</title>
 <link rel="stylesheet" href="./style.css">
 <header>
   <strong><svg width="32" height="34" viewBox="0 0 32 34" fill="#227445"><path d="M1 9 16 1l15 8-15 8zM1 12l14 7v14L1 25zM18 19l13-7v6l-13 7zm0 9 13-7v4l-13 8z"/></svg>Jungle</strong>
-  <span>Biblioteka 3D</span>
-  <button id="copy" data-icon="code" aria-label="Kopiuj kod"><span>Kopiuj kod</span></button>
-  <button id="save" data-icon="download">Pobierz GLB</button>
+  <span>3D Model Library</span>
+  <button id="copy" data-icon="code" aria-label="Copy code"><span>Copy code</span></button>
+  <button id="save" data-icon="download">Download GLB</button>
 </header>
 <main>
   <aside>
-    <h2>Modele <small id="total"></small></h2>
-    <label class="search" data-icon="search"><input type="search" placeholder="Szukaj modelu…" aria-label="Szukaj modelu"></label>
+    <h2>Models <small id="total"></small></h2>
+    <label class="search" data-icon="search"><input type="search" placeholder="Search models…" aria-label="Search models"></label>
     <nav></nav>
-    <p id="empty" hidden>Brak pasujących modeli</p>
+    <p id="empty" hidden>No matching models</p>
   </aside>
   <section id="stage">
-    <canvas title="Dwa kliknięcia przybliżają detal. Prawy przycisk myszy przesuwa widok." aria-label="Interaktywny model 3D"></canvas>
+    <canvas title="Double-click a detail to zoom in. Drag with the right mouse button to pan." aria-label="Interactive 3D model"></canvas>
     <div class="title"><small id="category"></small><h1></h1></div>
-    <button id="full" data-icon="full" title="Powiększ podgląd"></button>
+    <button id="full" data-icon="full" title="Expand preview"></button>
     <div class="tools">
-      <button id="rotate" data-icon="rotate" title="Automatyczny obrót" aria-pressed="false"></button>
-      <button id="wire" data-icon="box" title="Siatka modelu" aria-pressed="false"></button>
-      <button id="grid" data-icon="grid" title="Podłoże" aria-pressed="true"></button>
-      <button id="home" data-icon="home" title="Przywróć kamerę"></button>
+      <button id="rotate" data-icon="rotate" title="Auto-rotate" aria-pressed="false"></button>
+      <button id="wire" data-icon="box" title="Wireframe" aria-pressed="false"></button>
+      <button id="grid" data-icon="grid" title="Ground grid" aria-pressed="true"></button>
+      <button id="home" data-icon="home" title="Reset camera"></button>
     </div>
   </section>
   <article>
-    <h2>Konfiguracja<button id="reset" data-icon="reset">Resetuj</button></h2>
-    <div class="seedline"><label for="seed">Seed</label><input id="seed" type="number" min="0" max="4294967295" step="1" required><button id="random">Losuj</button></div>
-    <div class="versions"><select id="versions" aria-label="Zapisane warianty"></select><button id="store">Zapisz</button></div>
+    <h2>Settings<button id="reset" data-icon="reset">Reset</button></h2>
+    <div class="seedline"><label for="seed">Seed</label><input id="seed" type="number" min="0" max="4294967295" step="1" required><button id="random">Randomize</button></div>
+    <div class="versions"><select id="versions" aria-label="Saved variants"></select><button id="store">Save</button></div>
     <div id="params"></div>
-    <h3>Kolor</h3><div id="palette"></div>
-    <footer><h3 data-icon="box">Geometria</h3>
-      <div>Trójkąty <b id="triangles"></b></div>
-      <div>Wierzchołki <b id="vertices"></b></div>
-      <div>Wysokość <b id="size"></b></div>
+    <h3>Color</h3><div id="palette"></div>
+    <footer><h3 data-icon="box">Geometry</h3>
+      <div>Triangles <b id="triangles"></b></div>
+      <div>Vertices <b id="vertices"></b></div>
+      <div>Height <b id="size"></b></div>
     </footer>
   </article>
 </main>
 <output role="status" hidden></output>
-<dialog><form method="dialog"><button>Zamknij</button></form><pre></pre></dialog>
+<dialog><form method="dialog"><button>Close</button></form><pre></pre></dialog>
 <script type="module" src="./main.js"></script>
 </html>

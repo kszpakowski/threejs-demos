@@ -1,59 +1,63 @@
-# Praca w repozytorium Three.js
+# Working in the Three.js repository
 
-## Gdzie zacząć
+## Project language
 
-**Przed rozpoczęciem pracy nad każdym nowym modelem 3D lub zmianą istniejącego modelu w bibliotece albo scenie przeczytaj [Proces pracy nad modelami](docs/MODELE-3D.md).** Sprawdź wskazane tam referencje, parametry, zasady powtarzalności i testy.
+**Write all project code, user interfaces and documentation in English, regardless of the language used in conversation.** This includes identifiers, comments, filenames, examples, tests, model names, categories, controls, search terms, tooltips, accessibility labels, status messages, errors and screenshots. Use English number formatting in the catalog. Preserve scientific names, external source references, stable model IDs and saved preset keys. Check the rendered interface and documentation before merging.
 
-- [README](README.md) opisuje uruchamianie, sterowanie i publikację. Rozwijana scena Jungle działa pod `/jungle/rebuild/`. Pod `/` znajduje się pierwotne studium.
-- [Katalog 18 skilli](docs/SCENE-SKILLS.md) podaje zakresy, oczekiwane wyniki i linki do instrukcji w [.agents/skills](.agents/skills/). Przeczytaj wybrany `SKILL.md` przed pracą. Do lokalnej poprawki wybierz skill odpowiadający zmianie.
-- [Plan lokalizacji](jungle/reference/study/extensions/IMPLEMENTATION.md) określa zakres i status regionów. Numery lokalizacji są niezależne od numerów kamer. Sprawdź też zapisy wdrożeń [stacji](jungle/rebuild/STATION.md) i [tarasów](jungle/rebuild/TERRACES.md).
-- [Proces budowy i kontroli](jungle/rebuild/PROCESS.md) opisuje kolejne etapy. Szczegóły znajdziesz w [przygotowaniu referencji](jungle/reference/WORKFLOW.md), [technikach modelowania](jungle/rebuild/TECHNIQUES.md), [przeglądach wizualnych](jungle/rebuild/ART-REVIEW.md), [pomiarach kamer](jungle/rebuild/CAMERA-PERFORMANCE.md) i [backlogu](jungle/rebuild/BACKLOG.md).
+## Where to start
 
-**Klikalne znaczniki są wymagane już w pierwszej działającej makiecie**, także dla jednej lokalizacji i nieruchomych obiektów. Zastosuj [zasady nawigacji i test w przeglądarce](.agents/skills/blockout-scene/references/navigation.md). Udostępnij ujęcia A, B i C. Po zwykłym otwarciu A pokaż na scenie znaczniki B i C. Po każdej zmianie pokaż pozostałe cele, w tym powrót. Sam obrót, skróty lub adresy ujęć nie wystarczą. Odstąp od tego przy wyraźnym życzeniu innego sterowania, pojedynczego kadru lub zadaniu bez wdrożenia interaktywnej sceny.
+**Before starting a new 3D model or changing an existing model in the library or scene, read the [3D model workflow](docs/3D-MODELS.md).** Check the references, parameters, reproducibility rules and tests listed there.
 
-Przed detalami i po integracji kliknij znaczniki w obu kierunkach A → B → C → A oraz A → C → B → A. Sprawdź zmianę kadru i zestaw dostępnych celów po każdym kliknięciu. Zapisz wynik testu i zrzuty z widocznymi znacznikami. Brak działającego powrotu lub niedostępne ujęcie oznacza nieukończoną makietę.
+- The [README](README.md) covers startup, controls and deployment. The active Jungle scene is at `/jungle/rebuild/`. The original study is at `/`.
+- The [directory of 18 skills](docs/SCENE-SKILLS.md) lists scopes, expected outputs and instructions under [.agents/skills](.agents/skills/). Read the selected `SKILL.md` before starting. Choose the skill that matches a local change.
+- The [location plan](jungle/reference/study/extensions/IMPLEMENTATION.md) defines the scope and status of each region. Location numbers are independent of camera numbers. Check the implementation records for the [station](jungle/rebuild/STATION.md) and [terraces](jungle/rebuild/TERRACES.md).
+- The [build and verification process](jungle/rebuild/PROCESS.md) describes the stages. See [reference preparation](jungle/reference/WORKFLOW.md), [modeling techniques](jungle/rebuild/TECHNIQUES.md), [visual reviews](jungle/rebuild/ART-REVIEW.md), [camera measurements](jungle/rebuild/CAMERA-PERFORMANCE.md) and the [backlog](jungle/rebuild/BACKLOG.md).
 
-## Nowa lokalizacja
+**The first working blockout must already have clickable markers**, even for a single location or stationary objects. Follow the [navigation rules and browser test](.agents/skills/blockout-scene/references/navigation.md). Provide views A, B and C. Opening A normally must show markers for B and C in the scene. After each move, show the other destinations, including the return route. Orbit, shortcuts or view URLs alone are insufficient. Exceptions apply when the user explicitly requests other controls, a single frame or a task without interactive scene implementation.
 
-**Najpierw ustal, czy odtwarzasz realne miejsce, czy projektujesz fikcyjne.** Zapisz decyzję i jej podstawę w opisie sceny. Przy projekcie mieszanym osobno oznacz istniejące otoczenie i wymyślone dodatki. Stylizacja nie zmienia pochodzenia miejsca. W obu przypadkach [wyszukaj i obejrzyj dodatkowe zdjęcia w internecie](.agents/skills/prepare-references/SKILL.md#references-before-generation), nawet przy materiałach użytkownika.
+Before detailing and after integration, click markers in both directions, A → B → C → A and A → C → B → A. Check the framing and available destinations after every click. Record results and screenshots with visible markers. A missing return route or inaccessible view means the blockout is incomplete.
 
-- **Miejsce realne.** Wybierz trzy różne widoki A, B i C ze zdjęć miejsca. Możesz uzupełnić je sprawdzonymi klatkami autentycznego nagrania. Jeśli brakuje perspektywy, poszukaj kolejnych zdjęć lub zmień kadr na udokumentowany. Nie generuj panoram ani ujęć A–C. Dopiero po bezskutecznym wyszukaniu zdjęć konkretnego brakującego detalu możesz wygenerować jego zbliżenie. Oznacz je jako hipotezę. Nie ustalaj na tej podstawie układu ani wymiarów miejsca.
-- **Miejsce fikcyjne.** Po zbadaniu realnych odpowiedników wykonaj [trzy osobne generacje](.agents/skills/prepare-references/SKILL.md#concepts-before-blockout). Zapisz i sprawdź A, a następnie użyj pliku A jako wejścia do osobnych generacji B i C. Domyślnie zachowaj fotorealizm.
+## New locations
 
-Przed makietą i ustawianiem kamer [sprawdź komplet](.agents/skills/prepare-references/SKILL.md#before-handing-off-to-blockout). Podaj użytkownikowi źródła, ścieżki lub odnośniki do A, B i C oraz wynik porównania. Plansza i jej wycinki nie zastępują trzech perspektyw. Brak generatora nie blokuje rekonstrukcji ze zdjęć.
+**First establish whether the location is real or fictional.** Record the decision and its basis in the scene description. For mixed projects, distinguish existing surroundings from invented additions. Stylization does not change provenance. In both cases, [search for and inspect additional photographs online](.agents/skills/prepare-references/SKILL.md#references-before-generation), even when the user provides material.
 
-Stosuj [zasady ciągłości świata](.agents/skills/expand-scene/SKILL.md#connected-locations) jak przy stacji i tarasach. Każda dostępna lokalizacja należy do tej samej sceny Three.js. Osobne siatki mogą stykać się we wspólnych współrzędnych. Zachowaj ciągły ruch kamery przez rzeczywisty otwór w obu kierunkach. Osobna scena, teleport, cięcie lub wygaszenie wymagają wyraźnego życzenia użytkownika.
+- **Real location.** Choose three different views A, B and C from photographs of the site. Verified frames from authentic footage may supplement them. If a perspective is missing, find more photographs or switch to a documented view. Do not generate panoramas or views A–C. Only after an unsuccessful photo search for a particular missing detail may you generate its close-up. Label it as a hypothesis. Do not infer the layout or dimensions of the site from it.
+- **Fictional location.** After researching real counterparts, make [three separate generations](.agents/skills/prepare-references/SKILL.md#concepts-before-blockout). Save and check A, then provide the A file as input to separate generations for B and C. Default to photorealism.
 
-Już na makiecie i po integracji wykonaj [odbiór trasy](jungle/rebuild/NAVIGATION.md#odbiór). Przy zmianach w pobliżu przejścia dołącz recenzentom klatki pośrednie w obu kierunkach i pomiar prześwitu. Zachowaj natychmiastowy start z adresu, reset, tryb still i ograniczenie ruchu.
+Before blocking out the scene or positioning cameras, [check the complete set](.agents/skills/prepare-references/SKILL.md#before-handing-off-to-blockout). Give the user sources, paths or links for A, B and C and the comparison result. A board and its crops cannot replace three perspectives. An unavailable generator does not prevent reconstruction from photographs.
 
-Każda wdrażana lokalizacja wymaga działającej [nawigacji strefowej i obsługi interakcji](jungle/rebuild/NAVIGATION.md). Przy zadaniu ograniczonym do koncepcji lub planu opisz trasę i punkty w projekcie.
+Apply the [world continuity rules](.agents/skills/expand-scene/SKILL.md#connected-locations) as for the station and terraces. Every accessible location belongs to the same Three.js scene. Separate meshes may meet in shared coordinates. Maintain continuous camera motion through a physical opening in both directions. A separate scene, teleport, cut or fade requires an explicit user request.
 
-1. Prowadź rozbudowę według [expand-scene](.agents/skills/expand-scene/SKILL.md). W [map-scene](.agents/skills/map-scene/SKILL.md) określ wejście, widoki lokalne, powrót i obiekty interaktywne. Zachowaj istniejące adresy, skróty i kadry kontrolne.
-2. W [blockout-scene](.agents/skills/blockout-scene/SKILL.md) podłącz strefę do działającego widoku. Wejdź do niej i wróć przez punkty w scenie przed dopracowaniem modeli.
-3. Po integracji użyj [capture-scene](.agents/skills/capture-scene/SKILL.md) i [review-scene](.agents/skills/review-scene/SKILL.md). Oprócz renderów sprawdź interfejs z widocznymi znacznikami. Zapisz trasę, wyniki kontroli i ograniczenia w dokumentacji lokalizacji.
+Perform [route acceptance](jungle/rebuild/NAVIGATION.md#odbiór) at blockout and after integration. For changes near a passage, give reviewers intermediate frames in both directions and a clearance measurement. Preserve immediate startup from URLs, reset, still mode and reduced motion.
 
-## Chrome na macOS w Codex
+Every implemented location requires working [zone navigation and interactions](jungle/rebuild/NAVIGATION.md). For concept or planning tasks, describe the route and points in the design.
 
-Dotyczy głównego agenta i każdego recenzenta, również przy ponownej kontroli. Przekaż tę regułę wprost w każdym zleceniu z czystym kontekstem.
+1. Follow [expand-scene](.agents/skills/expand-scene/SKILL.md). In [map-scene](.agents/skills/map-scene/SKILL.md), specify the entrance, local views, return and interactive objects. Preserve existing URLs, shortcuts and control frames.
+2. In [blockout-scene](.agents/skills/blockout-scene/SKILL.md), connect the zone to the running view. Enter and return via in-scene points before refining models.
+3. After integration, use [capture-scene](.agents/skills/capture-scene/SKILL.md) and [review-scene](.agents/skills/review-scene/SKILL.md). Check renders and the interface with visible markers. Document the route, results and limitations in the location record.
 
-- W środowisku `workspace-write` już przy **pierwszym** poleceniu uruchamiającym zainstalowany Chrome przez Playwright użyj `sandbox_permissions: "require_escalated"` i krótkiego uzasadnienia. Obejmuje to tryb headless, własne skrypty, zrzuty i `npm run qa`. Zwykłe testy bez przeglądarki pozostają w sandboxie.
-- Start w sandboxie może zakończyć się `SIGABRT` w `_RegisterApplication` / `TransformProcessType`, zanim powstanie karta. Nie wykonuj próbnego startu w sandboxie ani ponowień w tych samych warunkach. Nie wyłączaj zabezpieczeń Chrome i nie używaj profilu użytkownika.
-- Po odmowie lub braku dostępu zgłoś ograniczenie koordynatorowi. Użyj dostępnych renderów i oznacz brak niezależnej kontroli na żywo. Jeśli mimo zgody uruchomienie zawiedzie, zapisz PID, sygnał i etap awarii. Odróżnij awarię startu od przekroczenia czasu renderowania już otwartej strony.
+## Chrome on macOS in Codex
 
-## Kolejne iteracje wizualne
+These rules apply to the main agent and every reviewer, including rechecks. State them explicitly in every assignment with a clean context.
 
-Po pierwszej działającej wersji prowadź poprawki według [iterate-scene](.agents/skills/iterate-scene/SKILL.md). Przy istniejącej scenie zacznij od aktualnego stanu.
+- In `workspace-write`, use `sandbox_permissions: "require_escalated"` with a brief justification on the **first** command that launches installed Chrome through Playwright. This includes headless runs, custom scripts, screenshots and `npm run qa`. Keep ordinary non-browser tests in the sandbox.
+- Sandbox startup may end with `SIGABRT` in `_RegisterApplication` or `TransformProcessType` before a tab opens. Do not attempt a sandbox trial or retry under the same conditions. Do not disable Chrome protections or use the user's profile.
+- If permission is denied or access is unavailable, report the limitation to the coordinator. Use available renders and flag the lack of independent live verification. If startup fails despite permission, record the PID, signal and failure stage. Distinguish a launch failure from a render timeout in an open page.
 
-W każdej rundzie, również przy ponownej kontroli, wyznacz dokładnie jednego [recenzenta fotorealizmu](.agents/skills/review-scene/references/protocol.md#photorealism-reviewer) dla całego zestawu ujęć. Tylko jemu nadaj ten kierunek oceny. Nie sugeruj konkretnych usterek. Zapisz osobno widoczne braki, kryteria poprawy i wynik ich weryfikacji. Pozostali recenzenci nadal samodzielnie oceniają wszystkie obszary zgodnie z poniższymi zasadami. Reguły pracy tylko do odczytu i samodzielnej eksploracji obowiązują wszystkich.
+## Visual iterations
 
-1. Przed poprawkami uruchom nowych, niezależnych recenzentów z czystym kontekstem (`fork_turns="none"`). Podziel każdą referencję na mniejsze obszary z niewielką zakładką. Każdy recenzent dostaje cały obraz, własny wycinek i dostęp do działającej wersji sceny. Pokryj wszystkie obszary, także granice między nimi. Nie sugeruj usterek, elementów do oceny ani metod badania.
-2. Recenzenci samodzielnie oglądają scenę i wybierają narzędzia. Aktywnie szukają niespójności przestrzennych z samodzielnie wybranych pozycji poza standardowymi kamerami. Przed zakończeniem recenzji pogłębiają niejednoznaczne obserwacje. W raporcie opisują dodatkowe widoki, wnioski i ograniczenia. Mogą robić własne ujęcia i [zbliżenia](.agents/skills/inspect-closeup/SKILL.md), korzystać z pomiarów i widoków diagnostycznych. Zapisują materiały robocze wyłącznie w osobnych katalogach tymczasowych. Zwracają tekstowe uwagi. **Recenzentom nie wolno wprowadzać poprawek, również próbnych, edytować projektu ani generować zasobów do sceny.** Poprawki wdraża główny agent.
-3. W każdej recenzji, także ponownej, recenzenci zgłaszają w tekście braki referencji. Opisują, czego nie da się ustalić i z jakiej perspektywy trzeba to pokazać. Grafiki generuje wyłącznie główny agent.
-4. Przed każdą iteracją przypisz detalom sprawdzone referencje. Główny agent [uzupełnia brakujące widoki](.agents/skills/prepare-references/SKILL.md#references-before-detail-modeling) zgodnie z pochodzeniem miejsca. Dla realnego detalu najpierw poszukaj zdjęć. Wstrzymaj tylko prace wymagające brakującego ujęcia.
-5. Użyj nowych grafik podczas modelowania i dołącz je do kolejnej recenzji wraz z renderami z odpowiadających im perspektyw. Po każdej iteracji, również ostatniej, wybierz weryfikację konkretnych poprawek przez ich pierwotnych recenzentów albo nową niezależną ocenę z czystym kontekstem. Nowym osobom nie przekazuj wcześniejszych uwag, listy zmian ani wskazówek, czego szukać. Główny agent porównuje wyniki i sprawdza pokrycie. Jeśli delegacja jest niedostępna, wyraźnie oznacz samokontrolę.
+After the first working version, follow [iterate-scene](.agents/skills/iterate-scene/SKILL.md) for improvements. Begin with the current state of an existing scene.
 
-## Weryfikacja
+In every round, including rechecks, assign exactly one [photorealism reviewer](.agents/skills/review-scene/references/protocol.md#photorealism-reviewer) for the full set of views. Give only that reviewer this focus. Do not suggest specific defects. Record visible gaps, improvement criteria and verification results separately. Other reviewers independently assess every area according to the rules below. All reviewers must work read-only and explore independently.
 
-Uruchamiaj polecenia z katalogu głównego. Po instalacji zależności przez `npm ci` uruchom `npm run dev`. Do kontroli stałego kadru użyj `/jungle/rebuild/?still#view-1`. Ruch kamery sprawdzaj bez `?still`.
+1. Before making corrections, start fresh independent reviewers with clean context (`fork_turns="none"`). Divide each reference into smaller areas with slight overlap. Give each reviewer the full image, their crop and access to the running scene. Cover every area and boundary. Do not suggest defects, subjects to assess or inspection methods.
+2. Reviewers independently explore the scene and choose their tools. They actively look for spatial inconsistencies from self-selected positions beyond the standard cameras. Investigate ambiguous observations before finishing. Report additional views, findings and limitations. Reviewers may capture their own frames and [close-ups](.agents/skills/inspect-closeup/SKILL.md), measure and use diagnostic views. Store working material only in separate temporary directories. Return written feedback. **Reviewers must not implement corrections, even experimental ones, edit the project or generate scene assets.** The main agent implements corrections.
+3. In every review, including rechecks, reviewers describe reference gaps in writing. State what cannot be determined and which perspective would show it. Only the main agent generates artwork.
+4. Before each iteration, assign verified references to details. The main agent [fills missing views](.agents/skills/prepare-references/SKILL.md#references-before-detail-modeling) according to the location's provenance. Search for photographs first for a real detail. Pause only the work that depends on a missing view.
+5. Use new images during modeling and include them in the next review with renders from matching perspectives. After every iteration, including the last, choose either verification of specific fixes by the original reviewers or a fresh independent review with clean context. Do not give new reviewers prior comments, a change list or hints about what to look for. The main agent compares findings and checks coverage. If delegation is unavailable, clearly label the self-review.
 
-Po zmianach nawigacji wykonaj testy z [listy odbioru](jungle/rebuild/NAVIGATION.md#odbiór). Przy pełnym odbiorze sceny uruchom `npm run qa` z zainstalowanym Chrome. [Runner](jungle/rebuild/qa.mjs) buduje projekt, uruchamia testy i zapisuje obrazy w katalogu tymczasowym. Edytuj źródła, pliki w `dist/` generuje Vite.
+## Verification
+
+Run commands from the repository root. After installing dependencies with `npm ci`, run `npm run dev`. Use `/jungle/rebuild/?still#view-1` for a fixed frame. Check camera motion without `?still`.
+
+After navigation changes, run the [acceptance checklist](jungle/rebuild/NAVIGATION.md#odbiór). For full scene acceptance, run `npm run qa` with installed Chrome. The [runner](jungle/rebuild/qa.mjs) builds the project, runs tests and writes images to a temporary directory. Edit source files. Vite generates `dist/`.

@@ -21,28 +21,28 @@ import {finishMaps,projectAtlas,fernCutout,chartMap} from './jungleFinishes.js'
 const palette=['#ffffff','#efcc99','#b8c6a5','#c6d6ee','#cea994']
 const pose=[0,0,100,1]
 const item=(category,params={},colors=palette)=>({category,colors,params:{scale:[1,.25,3,.05],...params}})
-const room=(params)=>item('Wnętrze stacji',params)
-const fixture=(params)=>item('Stacja',params)
+const room=(params)=>item('Station interior',params)
+const fixture=(params)=>item('Station',params)
 export const jungleModels={
-  fish:item('Cenota',{tail:[0,-30,30,1]},['#236357','#ffae38','#447b86']),
-  bat:item('Cenota',{angle:[0,-54,54,1]}),
+  fish:item('Cenote',{tail:[0,-30,30,1]},['#236357','#ffae38','#447b86']),
+  bat:item('Cenote',{angle:[0,-54,54,1]}),
   station:fixture({shutters:pose,equipment:[1,0,2,1]}),
   door:fixture({pose}),chest:fixture(),dish:fixture({pose}),mast:fixture(),
   desk:room(),transmitter:room(),recorder:room({pose}),receiver:room({pose}),
   microphone:room(),lamp:room(),journal:room(),mug:room(),lockers:room(),
   cot:room(),sillVines:room(),fan:room({pose}),
-  wreck:item('Wrak samolotu',{pose}),cargo:item('Ładownia'),bridge:item('Przeprawa'),
-  limestone:item('Skały',{aspect:[1,.3,2,.05]}),stalactite:item('Jaskinia',{aspect:[1.6,.5,4,.05]}),
+  wreck:item('Aircraft wreck',{pose}),cargo:item('Cargo bay'),bridge:item('Crossing'),
+  limestone:item('Rocks',{aspect:[1,.3,2,.05]}),stalactite:item('Cave',{aspect:[1.6,.5,4,.05]}),
   chair:room(),toolbox:room(),chart:room({pose:[40,0,100,1]}),
   coil:fixture({loops:[12,1,20,1]}),steps:fixture({count:[4,2,12,1]}),
-  web:item('Przeprawa',{dew:[1,0,2,.05]}),
-  pilotSeat:item('Kokpit'),yoke:item('Kokpit'),panel:item('Kokpit',{pose}),throttle:item('Kokpit'),
-  engine:item('Wrak samolotu',{damaged:[0,0,1,1]}),wing:item('Wrak samolotu',{damaged:[0,0,1,1]}),
-  beachRock:item('Cenota',{erosion:[.26,0,.5,.01]}),pebble:item('Cenota',{radius:[.125,.025,.5,.005]}),
-  boulder:item('Cenota',{variant:[0,0,2,1]}),outcrop:item('Cenota'),
-  pendant:item('Cenota',{variant:[0,0,2,1],aspect:[2,.5,5,.05]}),
-  cenoteRoots:item('Cenota',{looseRoots:[14,0,30,1]}),
-  looseRock:item('Tarasy'),bankTree:item('Tarasy'),log:item('Tarasy')
+  web:item('Crossing',{dew:[1,0,2,.05]}),
+  pilotSeat:item('Cockpit'),yoke:item('Cockpit'),panel:item('Cockpit',{pose}),throttle:item('Cockpit'),
+  engine:item('Aircraft wreck',{damaged:[0,0,1,1]}),wing:item('Aircraft wreck',{damaged:[0,0,1,1]}),
+  beachRock:item('Cenote',{erosion:[.26,0,.5,.01]}),pebble:item('Cenote',{radius:[.125,.025,.5,.005]}),
+  boulder:item('Cenote',{variant:[0,0,2,1]}),outcrop:item('Cenote'),
+  pendant:item('Cenote',{variant:[0,0,2,1],aspect:[2,.5,5,.05]}),
+  cenoteRoots:item('Cenote',{looseRoots:[14,0,30,1]}),
+  looseRock:item('Terraces'),bankTree:item('Terraces'),log:item('Terraces')
 }
 
 const standard=(options={})=>new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,...options})

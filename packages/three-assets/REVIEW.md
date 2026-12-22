@@ -2,6 +2,10 @@
 
 The catalogue is an isolated asset viewer. The original collection predates the 0.4 bridge planting described below. The [source log](REFERENCES.md) groups the photographs by species. Typical inspection distance is one to three model widths. The mesh budget favours silhouette and texture detail over macro inspection.
 
+## English catalog images
+
+Files in [catalog/review](../../catalog/review/) use stable model IDs. The English interface update refreshed the default and `-back` views of the original 20 entries at seed 42. The `-detail` and `-focus` close-ups have no visible headings and retain the original captures. The notes below describe the historical review passes.
+
 ## Capture and review
 
 The baseline, first pass, PBR pass and final pass used the default model parameters, deterministic construction, Chrome with Metal, 1250 × 760 CSS viewport, DPR 1 and the unchanged catalogue lights. The camera fits each model, so sizes across views are relative. All models were static. Each capture used the default view, an orbit from centre by −275, +68 CSS pixels and a zoom on that orbit by a −1300 wheel delta. The butterfly was the unaffected control. Final images are in the repository under catalog/review, with -back and -detail suffixes for the additional views.

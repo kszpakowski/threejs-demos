@@ -14,11 +14,19 @@ try{
   async function shot(name){
     if(process.env.QA_OUTPUT)await page.screenshot({path:process.env.QA_OUTPUT+'/'+name+'.png',fullPage:true})
   }
+  assert.equal(await page.locator('html').getAttribute('lang'),'en')
+  assert.equal(await page.title(),'Jungle · 3D Model Library')
+  assert.equal(await page.locator('#copy').getAttribute('aria-label'),'Copy code')
+  assert.equal(await page.locator('input[type=search]').getAttribute('placeholder'),'Search models…')
+  assert.match(await page.textContent('#size'),/^\d+\.\d{2} m$/)
+  assert.match(await page.textContent('#vertices'),/^\d{1,3}(,\d{3})+$/)
   await shot('desktop')
   await page.fill('#seed','4294967295')
   await page.press('#seed','Enter')
   await page.locator('[data-key=coconuts]').press('ArrowRight')
   await page.click('#store')
+  assert.equal(await page.textContent('output'),'Variant saved in this browser')
+  assert.match(await page.textContent('#versions option:checked'),/Palm tree/)
   const url=page.url()
   await page.click('#random')
   assert.notEqual(page.url(),url)
@@ -31,7 +39,14 @@ try{
   assert.equal(await page.inputValue('[data-key=coconuts]'),'7')
   for(const [i,id] of Object.keys(models).entries()){
     await page.locator('nav button').nth(i).click()
-    if(id==='station')await page.locator('[data-key=equipment]').press('End')
+    const text=await page.locator('main').innerText()
+    assert(!/undefined|[\u0100-\u017f]/i.test(text),id)
+    assert.equal(await page.locator('#params label').count(),Object.keys(models[id].params).length,id)
+    if(id==='station'){
+      await page.locator('[data-key=equipment]').press('End')
+      assert.equal(await page.locator('[data-key=equipment]').getAttribute('aria-valuetext'),'Full')
+      assert.equal(await page.textContent('#category'),'Station')
+    }
     if(['station','panel','fan','engine','chart','pebble'].includes(id))await shot(id)
     if(id==='trunk'){
       await page.locator('canvas').dblclick()
@@ -80,9 +95,15 @@ try{
     assert.equal(await page.locator('input[type=range]').first().inputValue(),String(Object.values(models[id].params)[0][0]))
     console.log(id,data.length)
   }
-  await page.fill('input[type=search]','pap')
+  await page.fill('input[type=search]','no matching name')
+  assert(await page.isVisible('#empty'))
+  assert.equal(await page.textContent('#empty'),'No matching models')
+  await page.fill('input[type=search]','coconut')
+  assert.equal(await page.textContent('nav button:visible'),'Palm tree')
+  await page.fill('input[type=search]','Nephrolepis')
   assert.equal(await page.locator('nav button:visible').count(),1)
   await page.click('nav button:visible')
+  assert.equal(await page.textContent('h1'),'Fern')
   await page.fill('input[type=search]','')
   for(const key of ['rotate','wire','grid']){
     await page.click('#'+key)

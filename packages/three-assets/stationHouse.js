@@ -2,7 +2,7 @@ import {sideOpening,ridge,frontPitch,rearPitch,supports} from './stationDimensio
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-// 04-stacja-a/b/c. Static shell, metres from the foot of the facade,
+// Station views 04A–C. Static shell, metres from the foot of the facade,
 // 7.78 × 4.88 × 7.86 incl. steps. Closest study is on the porch (~1 m).
 // Rear wall and back pitch are inferred. Both side windows open into room 05.
 export function stationHouse(group,finish){

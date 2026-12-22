@@ -3,7 +3,7 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
-// 04-stacja-a/b/c. Fixed fixtures in house metres, origin at facade grade.
+// Station views 04A–C. Fixed fixtures in house metres, origin at facade grade.
 // Close lens ~1 m from the 1 x 2.2 m door. Mast top and buried conduit inferred.
 // Separate damp threshold at the sill. One extra batch shares the 04C
 // trunk (1.35 x .76 x .72 m) and the 04B footing in stacked atlas tiles.
