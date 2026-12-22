@@ -1,3 +1,4 @@
+import {assess} from './quality.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createModel,disposeModel} from '@jungle/three-assets'
@@ -53,7 +54,7 @@ function mount(id,options){
   })
   centerY=size.y*stand.scale.x/2
   controls.target.set(0,centerY,0)
-  return {vertices,triangles,height:size.y}
+  return {vertices,triangles,height:size.y,quality:assess(model)}
 }
 function frame(distance,angle=elevation){
   camera.position.set(0.45,Math.tan(angle)*1.1,facing).setLength(distance).add(controls.target)
@@ -62,10 +63,10 @@ function frame(distance,angle=elevation){
 function render(){renderer.render(scene,camera)}
 export function thumbnail(id){
   renderer.setSize(300,300,false)
-  mount(id)
+  const {quality}=mount(id)
   frame(2.24)
   render()
-  return canvas.toDataURL()
+  return {url:canvas.toDataURL(),quality}
 }
 let distance
 export function init(){

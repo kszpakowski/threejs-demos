@@ -1,3 +1,5 @@
+import {groups,needsWork,tier} from './quality.js'
+import {prepareExport} from './export.js'
 import {modelPreset,generatorVersion,models,createModel,disposeModel} from '@jungle/three-assets'
 import * as viewer from './viewer.js'
 const $=s=>document.querySelector(s)
@@ -49,27 +51,96 @@ const taxa={...Object.fromEntries(Object.entries(models).map(([id,m])=>[id,m.cat
   butterfly:'Animals',shrub:'Understory',forest:'Trees',vine:'Vines',roots:'Aerial roots',groundRoot:'Forest floor',epiphyte:'Bromeliads',
   moss:'Bryophytes',shelf:'Wood fungi',litter:'Forest floor',fallen:'Leaf litter',palm:'Euterpe precatoria',fern:'Nephrolepis biserrata',broad:'Musa acuminata',heart:'Philodendron hederaceum',ceiba:'Ceiba pentandra',monstera:'Monstera deliciosa',nest:'Asplenium nidus',heliconia:'Heliconia rostrata',trunk:'Ceiba pentandra'}
 let id,options
-const buttons=new Map()
-for(const key of Object.keys(models)){
-  const button=document.createElement('button')
-  button.innerHTML='<img alt="" src="'+viewer.thumbnail(key)+'">'+names[key]
-  button.onclick=()=>select(key)
-  buttons.set(key,button)
-  $('nav').append(button)
+const buttons=new Map(),reports=new Map(),sections=new Map()
+const groupSelect=$('#group'),work=$('#work'),search=$('input[type=search]')
+function mark(button,report){
+  const badge=button.querySelector('small')
+  badge.textContent=report.score??'—'
+  badge.dataset.tier=tier(report)
+  badge.title=report.review
+    ? 'Default quality '+report.score+'/100 · Photorealism '+report.photo+' · Visual '+report.visual+' · Technical '+report.technical
+    : 'Awaiting visual review'
+  badge.setAttribute('aria-label',badge.title)
+}
+for(const [group,keys] of Object.entries(groups)){
+  groupSelect.add(new Option(group,group))
+  const section=document.createElement('section')
+  section.innerHTML='<h3><span></span><small></small></h3><div></div>'
+  section.querySelector('span').textContent=group
+  sections.set(group,section)
+  $('nav').append(section)
+  for(const key of keys){
+    const button=document.createElement('button')
+    const {url,quality}=viewer.thumbnail(key)
+    button.dataset.id=key
+    button.innerHTML='<img alt=""><span></span><small></small>'
+    button.querySelector('img').src=url
+    button.querySelector('span').textContent=names[key]
+    mark(button,quality)
+    reports.set(key,quality)
+    button.onclick=()=>select(key)
+    buttons.set(key,button)
+    section.querySelector('div').append(button)
+  }
 }
 viewer.init()
 function filter(){
-  let count=0
-  for(const [key,button] of buttons){
-    const visible=(names[key]+' '+(key==='palm'?'Euterpe precatoria Cocos nucifera coconut':taxa[key]||'')).toLowerCase().includes($('input').value.trim().toLowerCase())
-    button.style.display=visible?'':'none'
-    if(visible)count++
+  const query=search.value.trim().toLowerCase()
+  const flagged=work.getAttribute('aria-pressed')==='true'
+  let total=0
+  for(const [group,keys] of Object.entries(groups)){
+    const section=sections.get(group)
+    let count=0
+    for(const key of keys){
+      const button=buttons.get(key)
+      const terms=[names[key],group,taxa[key],key==='palm'?'Cocos nucifera coconut':''].join(' ')
+      const visible=(!groupSelect.value||groupSelect.value===group)&&terms.toLowerCase().includes(query)&&
+        (!flagged||needsWork(reports.get(key)))
+      button.hidden=!visible
+      button.style.order=flagged?(reports.get(key).score??-1):''
+      if(visible)count++
+    }
+    section.hidden=!count
+    section.querySelector('h3 small').textContent=count
+    total+=count
   }
-  $('#total').textContent=count
-  $('#empty').hidden=count>0
+  $('#total').textContent=total
+  $('#empty').hidden=total>0
 }
-$('input').oninput=filter
+search.oninput=groupSelect.onchange=filter
+work.onclick=()=>{
+  work.setAttribute('aria-pressed',work.getAttribute('aria-pressed')!=='true')
+  filter()
+}
 filter()
+function showQuality(report){
+  $('#quality').dataset.tier=tier(report)
+  const {review,photo,visual,technical,score}=report
+  $('#score').textContent=score??'—'
+  $('#ratings').textContent=review?'Photorealism '+photo+' · Visual '+visual:'Awaiting visual review'
+  $('.meter div').style.width=(score??0)+'%'
+  $('#visual').hidden=!review
+  if(review){
+    $('#votes').textContent='Visual ratings '+review.upper+' and '+review.lower
+    $('#finding').textContent=review.note
+  }
+  $('#technical').textContent='Technical checks · '+technical+'/100'
+  $('#breakdown').replaceChildren(...report.parts.map(([name,value,max])=>{
+    const row=document.createElement('div')
+    row.textContent=name
+    const points=document.createElement('b')
+    points.textContent=value+' / '+max
+    row.append(points)
+    return row
+  }))
+  $('#cost').textContent=report.triangles.toLocaleString('en-US')+' export triangles · '+report.mib.toFixed(1)+' MiB of decoded textures'
+  const tips=report.tips
+  $('#advice').replaceChildren(...tips.map(text=>{
+    const li=document.createElement('li')
+    li.textContent=text
+    return li
+  }))
+}
 let urlTimer
 function update(reset=false,drag=false){
   if(id==='palm')$('#category').textContent=options.coconuts?'Cocos nucifera':taxa.palm
@@ -80,6 +151,7 @@ function update(reset=false,drag=false){
   else sync()
   $('#versions').value=saved.includes(hash)?hash:''
   const stats=viewer.show(id,options,reset)
+  showQuality(stats.quality)
   for(const key of ['triangles','vertices'])$('#'+key).textContent=stats[key].toLocaleString('en-US')
   $('#size').textContent=stats.height.toFixed(2)+' m'
 }
@@ -136,10 +208,10 @@ let saved=[]
 try{saved=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>typeof x==='string')}catch{}
 function decode(hash){
   const preset=JSON.parse(decodeURIComponent(hash))
-  if(![generatorVersion,'0.6.0','0.5.0','0.4.0'].includes(preset.version)||!/^#[0-9a-f]{6}$/i.test(preset.options.color))throw Error('Preset')
+  if(![generatorVersion,'0.7.0','0.6.0','0.5.0','0.4.0'].includes(preset.version)||!/^#[0-9a-f]{6}$/i.test(preset.options.color))throw Error('Preset')
   return modelPreset(preset.id,preset.options)
 }
-for(const version of ['0.6.0','0.5.0','0.4.0'])try{
+for(const version of ['0.7.0','0.6.0','0.5.0','0.4.0'])try{
   const prior=JSON.parse(localStorage.getItem('jungle-presets-'+version)||'[]')
   for(const entry of prior){
     const hash=encodeURIComponent(JSON.stringify(decode(entry)))
@@ -224,6 +296,7 @@ $('#save').onclick=async()=>{
   const exportModel=createModel(id,options)
   try{
     const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js')
+    prepareExport(exportModel)
     const data=await new GLTFExporter().parseAsync(exportModel,{binary:true})
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([data],{type:'model/gltf-binary'}))

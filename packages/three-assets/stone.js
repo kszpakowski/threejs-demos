@@ -1,3 +1,4 @@
+import {weldRings} from './cenoteGrid.js'
 import * as T from 'three'
 import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js'
 
@@ -47,6 +48,18 @@ export function beachRock(erosion=.26){
   return stone
 }
 
-export function pebble(radius=.125){
-  return new T.IcosahedronGeometry(radius,1)
+export function pebble(radius=.125,scatter=false){
+  const g=scatter?new T.IcosahedronGeometry(1,1):new T.SphereGeometry(1,48,28).rotateZ(1.37)
+  const p=g.attributes.position
+  const noise=new ImprovedNoise()
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+    const r=radius*(1+.11*noise.noise(x+4,y,z)+.035*noise.noise(3*x,3*y,3*z))
+    p.setXYZ(i,r*(x+.13*z+.08*y*y),r*(y*(.57+.12*x)+.07*z),r*(.77*z+.12*x*x))
+  }
+  if(!scatter){
+    g.computeVertexNormals()
+    weldRings(g,48)
+  }
+  return g
 }

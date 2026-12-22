@@ -114,14 +114,45 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false){
     flightInstruments(plane,actions,{box,disc,ring},only!=='panel')
   }
   function throttle(){
-    pad(0x363834,0,-.56,-2.1,.32,.6,1.19,.04)
-    for(let i=-1;i<=1;i++){
-      box(0x11110c,i*.083,-.255,-1.92,.048,.019,.36)
-      for(const side of [-.026,.026])box(alloy,i*.083+side,-.246,-1.92,.008,.022,.38)
-      pipe(alloy,.012,v(i*.083,-.3,-1.9),v(i*.083,-.1,-1.84))
-      add(i?dark:oxide,new T.SphereGeometry(.038,10,6),i*.083,-.1,-1.84)
+    surface=finish.metal
+    pad(0x39403c,0,-.56,-2.1,.32,.6,1.19,.04)
+    box(alloy,0,-.84,-2.1,.35,.035,1.2)
+    box(dark,0,-.264,-2.36,.3,.03,.52)
+    for(const side of [-1,1]){
+      box(alloy,side*.156,-.47,-2.1,.014,.038,1.13)
+      for(let j=0;j<7;j++)box(dark,side*.16,-.6-j*.021,-1.79,.009,.009,.28)
     }
-    for(let i=-8;i<=8;i++)disc(i%4?alloy:oxide,i*.106,-.41,-2.54,.026,.097)
+    const arc=t=>-.219-.036*t*t
+    for(let i=-1;i<=1;i++){
+      const x=i*.091
+      function rail(c,offset,w,h,depth){
+        const g=new T.BoxGeometry(w,h,.472,1,1,24)
+        const p=g.attributes.position
+        for(let j=0;j<p.count;j++)p.setY(j,p.getY(j)+arc(p.getZ(j)/.236))
+        g.computeVertexNormals()
+        add(c,g,x+offset,depth,-1.91)
+      }
+      rail(0x101210,0,.091,.053,-.035)
+      for(const side of [-1,1])rail(0x616359,side*.031,.031,.029,0)
+      for(let j=0;j<16;j++){
+        const t=(j-7.5)/8
+        box(j<3?oxide:paint,x+.033,arc(t)+.015,-1.91+t*.236,j%4?.013:.024,.002,.006,-t*.29)
+      }
+      const z=-1.94+i*.067,h=-.04-(i===1?.053:0)
+      pipe(alloy,.012,v(x,-.25,-1.91),v(x,h,z))
+      add(i===1?0xce3519:0x171815,new T.SphereGeometry(.035,16,10).scale(.94,1.08,.94),x,h,z,0,0,pi/2)
+      for(const side of [-1,1])add(alloy,new T.CylinderGeometry(.009,.009,.005,10),x+.035*side,h,z,0,0,pi/2)
+    }
+    box(0x242522,0,-.465,-1.504,.275,.32,.018)
+    for(const x of [-.117,.117])for(const y of [-.33,-.60])disc(alloy,x,y,-1.492,.009,.008)
+    for(let i=-1;i<=1;i++){
+      const x=i*.071
+      disc(brass,x,-.413,-1.493,.024,.016)
+      disc(i===1?oxide:dark,x,-.413,-1.475,.018,.036)
+      box(paint,x,-.367,-1.493,.042,.008,.004)
+      add(alloy,new T.CylinderGeometry(.021,.021,.023,12),x,-.244,-2.38)
+      add(dark,new T.CylinderGeometry(.016,.016,.029,12),x,-.224,-2.38)
+    }
   }
   function wing(side,engineOnly=false){
     makeWing(side,{box,pipe,add,sheet,ring,disc,engineOnly,random:wear,

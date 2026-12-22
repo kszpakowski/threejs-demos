@@ -10,6 +10,8 @@ Use a WebGL 2 browser with hardware acceleration. The [Pages workflow](.github/w
 
 [3D model workflow](docs/3D-MODELS.md) · [Generator API](packages/three-assets/README.md)
 
+Use **All groups** to browse the nine collections or select **Needs work** for the lowest scores in each group. Expand **Model quality** for the three reviewers’ findings on the default GLB and technical checks on the current variant. Visual quality and photorealism contribute 80% of the score. See the [score and GLB export guide](docs/3D-MODELS.md#8-export-quality).
+
 Set a seed or use **Randomize**. **Save** stores the complete variant in this browser. Share the catalogue URL or copy the generated code to reproduce it with the same package version.
 
 Open [the catalogue](https://kszpakowski.github.io/threejs-demos/catalog/) or run `npm ci` and `npm run dev` and visit `/catalog/`. See the [botanical references](packages/three-assets/REFERENCES.md) for the tropical collection and Jungle growth forms. Select a model, drag to orbit, scroll to zoom, double-click a surface to focus, right-drag to pan and adjust its parameters. Copy the Three.js code or download a static GLB. The [shared package](packages/three-assets/README.md) includes installation instructions for other projects.

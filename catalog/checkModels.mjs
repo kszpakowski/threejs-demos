@@ -5,13 +5,13 @@ import assert from 'node:assert/strict'
 
 // Full crown, pinnae and curved attachments have different silhouette costs.
 const budgets={
-  beachRock:960,pebble:240,chair:6300,toolbox:1000,chart:17300,coil:18000,steps:2400,web:1800,
-  pilotSeat:5500,yoke:2600,panel:91000,throttle:9400,engine:26000,wing:58000,
-  boulder:13500,outcrop:6500,pendant:185,cenoteRoots:90000,
+  beachRock:960,pebble:1450,chair:6300,toolbox:1000,chart:17300,coil:18000,steps:2400,web:1800,
+  pilotSeat:5500,yoke:2600,panel:91000,throttle:17500,engine:26000,wing:58000,
+  boulder:13500,outcrop:6500,pendant:2350,cenoteRoots:90000,
   cargo:4100,limestone:3000,stalactite:1550,looseRock:450,bankTree:22000,log:1400,
-  fish:110,bat:300,station:139000,door:10000,chest:22000,dish:13000,mast:23000,
+  fish:4400,bat:5400,station:139000,door:10000,chest:22000,dish:13000,mast:23000,
   desk:28000,transmitter:14000,recorder:14500,receiver:42500,microphone:9800,lamp:7800,
-  journal:1800,mug:5500,lockers:19500,cot:70000,sillVines:49000,fan:4500,wreck:552000,bridge:153000,
+  journal:1800,mug:5500,lockers:19500,cot:70000,sillVines:49000,fan:4500,wreck:560000,bridge:153000,
   palm:17500,fern:8600,broad:9000,heart:4900,monstera:3700,nest:3000,
   heliconia:3700,ceiba:11400,trunk:2600,
   shrub:4800,forest:4700,vine:3300,roots:4400,groundRoot:600,epiphyte:4200,moss:5400,shelf:3000,litter:2400,fallen:850}
@@ -146,3 +146,31 @@ for(const palm of [true,false]){
   g.dispose()
 }
 console.log('Verified default and extreme models, PBR, vertex budgets, ground contact and midrib connectivity.')
+
+// The palm-sized controls and animated wildlife need more geometry than
+// the repeated cave scatter. Guard those costs independently.
+async function checkCenoteAssets(){
+  const {bat,flap}=await import('@jungle/three-assets/wildlife')
+  const {pendant}=await import('@jungle/three-assets/cenoteGrid')
+  const {pebble}=await import('@jungle/three-assets/stone')
+  const {Group}=await import('three')
+  assert.equal(pebble(1,true).attributes.position.count,240)
+  assert.equal(pendant(0,true).index.count,14*11*6)
+  const model=bat(new Group())
+  const rest=model.children.map(wing=>wing.geometry.attributes.position.array.slice())
+  for(let degrees=-54;degrees<=54;degrees+=3){
+    flap(model,degrees*Math.PI/180)
+    for(const [side,wing] of model.children.entries()){
+      const p=wing.geometry.attributes.position.array
+      assert(p.every(Number.isFinite))
+      for(let i=0;i<p.length;i+=3){
+        if(!degrees||rest[side][i]<=.04){
+          assert(Math.abs(rest[side][i]-p[i])<1e-7)
+          assert(Math.abs(rest[side][i+1]-p[i+1])<1e-7)
+        }
+      }
+    }
+  }
+  disposeModel(model)
+}
+await checkCenoteAssets()

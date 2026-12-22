@@ -15,7 +15,11 @@
   <aside>
     <h2>Models <small id="total"></small></h2>
     <label class="search" data-icon="search"><input type="search" placeholder="Search models…" aria-label="Search models"></label>
-    <nav></nav>
+    <div class="filters">
+      <select id="group" aria-label="Model group"><option value="">All groups</option></select>
+      <button id="work" aria-pressed="false" title="Show scores below 70, visual or realism ratings below 60 and pending reviews">Needs work</button>
+    </div>
+    <nav aria-label="Model groups"></nav>
     <p id="empty" hidden>No matching models</p>
   </aside>
   <section id="stage">
@@ -30,6 +34,21 @@
     </div>
   </section>
   <article>
+    <details id="quality">
+      <summary><span>Model quality<small id="ratings"></small></span><strong><span id="score"></span><small> / 100</small></strong></summary>
+      <div class="meter"><div></div></div>
+      <div id="visual">
+        <b>Review of default GLB · Seed 42</b>
+        <p id="finding"></p>
+        <p id="votes"></p>
+      </div>
+      <p>Photorealism and visual quality each count for 40%. Technical checks on your settings count for 20%.</p>
+      <h3 id="technical"></h3>
+      <div id="breakdown"></div>
+      <p id="cost"></p>
+      <ul id="advice"></ul>
+      <p>Needs work includes default scores below 70, either review category below 60 and pending reviews.</p>
+    </details>
     <h2>Settings<button id="reset" data-icon="reset">Reset</button></h2>
     <div class="seedline"><label for="seed">Seed</label><input id="seed" type="number" min="0" max="4294967295" step="1" required><button id="random">Randomize</button></div>
     <div class="versions"><select id="versions" aria-label="Saved variants"></select><button id="store">Save</button></div>

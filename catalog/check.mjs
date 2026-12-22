@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {launchBrowser} from '../jungle/rebuild/browser.mjs'
+import {groups,groupFor} from './quality.js'
 import {models} from '@jungle/three-assets'
 
 const browser=await launchBrowser()
@@ -21,6 +22,26 @@ try{
   assert.match(await page.textContent('#size'),/^\d+\.\d{2} m$/)
   assert.match(await page.textContent('#vertices'),/^\d{1,3}(,\d{3})+$/)
   await shot('desktop')
+  assert.equal(await page.locator('nav section').count(),Object.keys(groups).length)
+  assert.equal(await page.locator('nav button').count(),Object.keys(models).length)
+  await page.click('#quality summary')
+  assert.equal(await page.locator('#breakdown div').count(),5)
+  await page.selectOption('#group','Wildlife')
+  await page.click('#work')
+  assert(await page.isHidden('[data-id=fish]'))
+  await page.click('[data-id=butterfly]')
+  assert(Number(await page.textContent('#score'))<70)
+  assert.match(await page.textContent('#finding'),/wing/)
+  await shot('quality')
+  await page.fill('input[type=search]','fish')
+  await page.selectOption('#group','Furniture')
+  assert(await page.isVisible('#empty'))
+  await page.fill('input[type=search]','')
+  await page.click('#work')
+  assert.equal(await page.locator('nav button:visible').count(),groups.Furniture.length)
+  await page.selectOption('#group','')
+  await page.click('[data-id=palm]')
+  await page.click('#quality summary')
   await page.fill('#seed','4294967295')
   await page.press('#seed','Enter')
   await page.locator('[data-key=coconuts]').press('ArrowRight')
@@ -37,8 +58,9 @@ try{
   await page.waitForSelector('nav [aria-pressed=true]')
   assert.equal(await page.inputValue('#seed'),'4294967295')
   assert.equal(await page.inputValue('[data-key=coconuts]'),'7')
-  for(const [i,id] of Object.keys(models).entries()){
-    await page.locator('nav button').nth(i).click()
+  for(const id of Object.keys(models)){
+    await page.locator('[data-id="'+id+'"]').click()
+    assert.equal(await page.textContent('#score'),await page.textContent('[data-id="'+id+'"] small'),id)
     const text=await page.locator('main').innerText()
     assert(!/undefined|[\u0100-\u017f]/i.test(text),id)
     assert.equal(await page.locator('#params label').count(),Object.keys(models[id].params).length,id)
@@ -69,11 +91,20 @@ try{
     assert.equal(data.readUInt32LE(8),data.length)
     const gltf=JSON.parse(data.toString('utf8',20,20+data.readUInt32LE(12)))
     assert(gltf.meshes.length)
-    const preset=gltf.nodes.find(n=>n.extras?.preset)?.extras.preset
+    const {preset,catalog}=gltf.nodes.find(n=>n.extras?.preset).extras
+    assert.equal(catalog.group,groupFor[id])
+    assert.equal(catalog.reviewSeed,42)
+    assert.equal(catalog.quality,Math.round((2*catalog.photorealism+2*catalog.visualQuality+catalog.exportQuality)/5))
+    assert.equal(await page.textContent('#ratings'),'Photorealism '+catalog.photorealism+' · Visual '+catalog.visualQuality)
+    assert.equal(catalog.quality,Number(await page.textContent('#score')),id)
+    for(const primitive of gltf.meshes.flatMap(m=>m.primitives)){
+      assert(primitive.indices!==undefined,id)
+      assert(Object.keys(primitive.attributes).every(k=>!k.startsWith('_')),id)
+    }
     assert.deepEqual(preset,JSON.parse(decodeURIComponent(new URL(page.url()).hash.slice(1))))
     if(models[id].category){
       assert(gltf.materials.every(m=>m.pbrMetallicRoughness),id)
-      if(!['bat','fish','web'].includes(id)){
+      if(!['web'].includes(id)){
         assert(gltf.materials.some(m=>m.normalTexture && m.occlusionTexture &&
           m.pbrMetallicRoughness.baseColorTexture && m.pbrMetallicRoughness.metallicRoughnessTexture),id)
       }
@@ -82,7 +113,7 @@ try{
         assert(gltf.nodes.some(n=>n.name==='Fan'))
       }
       if(id==='bridge')assert(gltf.materials.some(m=>m.alphaMode==='MASK'))
-      if(!['bat','fish','limestone','stalactite','pebble','beachRock'].includes(id))assert(gltf.meshes.some(m=>m.primitives.some(p=>p.attributes.COLOR_0!==undefined)),id)
+      if(!['limestone','stalactite','pebble','beachRock'].includes(id))assert(gltf.meshes.some(m=>m.primitives.some(p=>p.attributes.COLOR_0!==undefined)),id)
     }else if(id!=='butterfly'){
       assert(gltf.materials.some(m=>m.normalTexture && m.occlusionTexture && m.pbrMetallicRoughness.metallicRoughnessTexture))
       assert(gltf.materials.every(m=>m.pbrMetallicRoughness.metallicFactor===0))
@@ -97,9 +128,10 @@ try{
   }
   await page.fill('input[type=search]','no matching name')
   assert(await page.isVisible('#empty'))
+  await page.fill('input[type=search]','')
   assert.equal(await page.textContent('#empty'),'No matching models')
   await page.fill('input[type=search]','coconut')
-  assert.equal(await page.textContent('nav button:visible'),'Palm tree')
+  assert.equal(await page.textContent('nav button:visible span'),'Palm tree')
   await page.fill('input[type=search]','Nephrolepis')
   assert.equal(await page.locator('nav button:visible').count(),1)
   await page.click('nav button:visible')

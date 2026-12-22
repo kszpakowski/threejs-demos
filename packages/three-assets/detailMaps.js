@@ -1,0 +1,80 @@
+import * as T from 'three'
+import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js'
+
+const cache=new Map()
+const tau=2*Math.PI
+const byte=x=>Math.max(0,Math.min(255,Math.round(x)))
+
+// Cache pixel buffers, not GPU objects. The catalog disposes each model independently.
+function bake(kind){
+  const stone=kind==='gravel',mineral=kind==='flowstone'
+  const w=stone||mineral?512:256,h=stone?256:w
+  const color=new Uint8Array(w*h*4),normal=color.slice(),packed=color.slice()
+  const height=new Float32Array(w*h)
+  const noise=new ImprovedNoise()
+  let seed=547
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const u=i/w,v=j/h,k=j*w+i
+    const a=tau*u,b=Math.PI*v
+    const r=stone?Math.sin(b):1
+    const x=r*Math.cos(a),y=stone?Math.cos(b):v*2,z=r*Math.sin(a)
+    const n=f=>noise.noise(x*f+2.7,y*f+1.6,z*f)
+    const grit=random()
+    let light=230,relief=0,rough=180,blue=0
+    if(stone){
+      const grain=n(53)+.6*n(114)+grit*Math.min(1,r*2)
+      const vein=Math.exp(-Math.abs(y+.29*x+.16*n(3)+.025*n(12)+.33)*85)
+      light=157+39*n(3)+21*n(11)+69*grain+63*vein
+      blue=18+14*n(4)-16*vein
+      relief=.23*grain+.05*n(19)
+      rough=178+grain*43
+    }else if(mineral){
+      const run=n(5)+.46*n(14)+.18*n(39)
+      const band=Math.sin(128*v+run*5+12*n(2))
+      light=197+65*run+17*band+42*grit
+      relief=.53*run+.09*band+.23*grit
+      blue=31+26*run
+      rough=182+46*run
+    }else if(kind==='scales'){
+      const row=Math.floor(v*42),dx=(u*56+row*.5)%1,dy=(v*42)%1-.5
+      const arc=Math.cos(tau*(dx+dy*dy*.72))*(1-T.MathUtils.smoothstep(u,.65,.73))
+      light=232+16*arc+18*grit
+      relief=.069*arc+.045*grit
+      rough=104+35*arc
+    }else{
+      const fur=kind==='fur'
+      const folds=noise.noise(88*u+2*Math.sin(7*v+u*5),v*(fur?11:3),3)
+      light=218+folds*(fur?89:55)+grit*32
+      relief=folds*(fur?.42:.18)+.08*grit
+      rough=fur?235:168
+    }
+    height[k]=relief
+    color.set([byte(light),byte(light-blue*.48),byte(light-blue),255],4*k)
+    packed.set([byte(244+relief*16),byte(rough),0,255],4*k)
+  }
+  for(let i=0;i<w*h;i++){
+    const dx=height[i%w?i-1:i+w-1]-height[i%w===w-1?i-w+1:i+1]
+    const dy=height[i<w?i:i-w]-height[i+w>=w*h?i:i+w]
+    const s=127/Math.hypot(dx,dy,1)
+    normal.set([128+dx*s,128+dy*s,128+s,255],4*i)
+  }
+  return {w,h,color,normal,packed}
+}
+
+export function detailMaterial(kind,options={}){
+  if(!cache.has(kind))cache.set(kind,bake(kind))
+  const {w,h,color,normal,packed}=cache.get(kind)
+  function texture(bytes){
+    const t=new T.DataTexture(bytes,w,h)
+    t.wrapS=T.RepeatWrapping
+    t.generateMipmaps=true
+    t.magFilter=T.LinearFilter
+    t.minFilter=T.LinearMipmapLinearFilter
+    t.needsUpdate=true
+    return t
+  }
+  const map=texture(color),orm=texture(packed)
+  map.colorSpace=T.SRGBColorSpace
+  return new T.MeshStandardMaterial({map,normalMap:texture(normal),aoMap:orm,metalnessMap:orm,roughnessMap:orm,...options})
+}

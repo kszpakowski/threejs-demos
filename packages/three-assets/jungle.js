@@ -1,3 +1,4 @@
+import {detailMaterial} from './detailMaps.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {stationHouse} from './stationHouse.js'
@@ -6,7 +7,7 @@ import {printedPaper} from './stationPaper.js'
 import {stationProps} from './stationProps.js'
 import {wreck} from './wreck.js'
 import {crossing} from './bridge.js'
-import {bat,fish} from './wildlife.js'
+import {bat,fish,flap} from './wildlife.js'
 import {terraceTimber} from './terraceWood.js'
 import {limestoneGeometry,looseRock,beachRock,pebble} from './stone.js'
 import {variation} from './variation.js'
@@ -96,7 +97,7 @@ export function buildJungleModel(root,id,config){
   }else if(id==='boulder'||id==='outcrop'||id==='pendant'){
     const geometry=id==='outcrop'?cenoteOutcrop():id==='boulder'?cenoteBoulder(config.variant):
       pendant(config.variant).scale(.25,.25*config.aspect,.25)
-    local.add(new T.Mesh(geometry,material('calcite')))
+    local.add(new T.Mesh(geometry,id==='pendant'?detailMaterial('flowstone',{vertexColors:true,side:T.DoubleSide}):material('calcite')))
   }else if(id==='cenoteRoots'){
     const rocks=new T.Mesh(mergeGeometries(rootStones.map((_,i)=>cenoteBoulder(i))),material('calcite'))
     let i=0
@@ -108,7 +109,7 @@ export function buildJungleModel(root,id,config){
     body.children[0].rotation.y=T.MathUtils.degToRad(config.tail)
     tint.set(0xffffff)
   }else if(id==='bat'){
-    for(const wing of bat(local).children)wing.rotation.z=wing.scale.x*T.MathUtils.degToRad(config.angle)
+    flap(bat(local),T.MathUtils.degToRad(config.angle))
   }else if(id==='station'){
     const shell=stationHouse(local,()=>material('station'))
     if(config.equipment>0)fixtures()
@@ -122,7 +123,7 @@ export function buildJungleModel(root,id,config){
     local.add(new T.Mesh(geometry,material('calcite',{vertexColors:false,color:0x998e7b})))
   }else if(id==='beachRock'||id==='pebble'){
     const geometry=id==='beachRock'?beachRock(config.erosion):pebble(config.radius)
-    local.add(new T.Mesh(geometry,material('calcite',{vertexColors:false,color:id==='pebble'?0x926142:0xbdb9a2})))
+    local.add(new T.Mesh(geometry,id==='pebble'?detailMaterial('gravel'):material('calcite',{vertexColors:false,color:0xbdb9a2})))
   }else if(id==='looseRock'){
     const stone=looseRock()
     Object.assign(stone.material,finishMaps('calcite'))

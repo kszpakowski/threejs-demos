@@ -1,5 +1,6 @@
+import {detailMaterial} from '@jungle/three-assets/detailMaps'
 import {pebble} from '@jungle/three-assets/stone'
-import {fish as makeFish,bat as makeBat} from '@jungle/three-assets/wildlife'
+import {fish as makeFish,bat as makeBat,flap} from '@jungle/three-assets/wildlife'
 import * as T from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {cenoteRoots} from '@jungle/three-assets/cenoteRoots'
@@ -108,7 +109,8 @@ function vines(group,actions,rand,rocks,rimPoint){
 }
 
 function toss(group,actions,u){
-  const stone=mesh(group,pebble(),0x926142)
+  const stone=new T.Mesh(pebble(),detailMaterial('gravel'))
+  group.add(stone)
   const start=local('pebble'),end=v(2.1,0,-.7)
   const spray=Array.from({length:33},()=>mesh(group,new T.SphereGeometry(.027,5,4),0xd2fff9))
   actions.add('pebble',6,t=>{
@@ -130,15 +132,31 @@ function toss(group,actions,u){
 function wildlife(group,actions){
   let alarm=0
   actions.add('shoal',5,t=>{alarm=(1-Math.exp(-7*t))*(1-T.MathUtils.smoothstep(t,2,5))})
-  const fish=Array.from({length:14},(_,i)=>makeFish(group,i%3?0x236357:0xffae38))
-  const bats=Array.from({length:9},()=>makeBat(group))
+  const prototypes=[makeFish(group,0xffae38),makeFish(group,0x236357)]
+  const fish=Array.from({length:14},(_,i)=>{
+    if(i<2)return prototypes[i]
+    const copy=prototypes[i%3?1:0].clone()
+    group.add(copy)
+    return copy
+  })
+  // Materials and bodies are immutable. Each flyer needs its own wing buffers.
+  const first=makeBat(group)
+  const bats=Array.from({length:9},(_,i)=>{
+    if(!i)return first
+    const copy=first.clone()
+    for(const wing of copy.children)wing.geometry=wing.geometry.clone()
+    group.add(copy)
+    return copy
+  })
   actions.add('bats',5,t=>bats.forEach((m,i)=>{
     const s=(t-i*.12)/3.9,a=6*s+i*.55
     const r=sin(PI*s)*4
     m.visible=s>0&&s<1
     m.position.set(.6+r*cos(a),8.3-5.1*sin(PI*s),-.6+r*sin(a))
+    m.rotation.order='YXZ'
     m.rotation.y=-a
-    m.children.forEach(wing=>{wing.rotation.z=wing.scale.x*.94*sin(42*t+i)})
+    if(m.visible)flap(m,.94*sin(42*t+i))
+    else flap(m,0)
   }))
   const center=local('shoal')
   return time=>fish.forEach((m,i)=>{
@@ -186,7 +204,7 @@ export function waterAndWildlife(group,actions,rand,shore,rocks,rimPoint){
   const uv=bed.geometry.attributes.uv
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*8,uv.getY(i)*8)
   bed.geometry.rotateX(-PI/2).translate(0,bedLevel,0)
-  const stones=new T.InstancedMesh(pebble(1),floor,1800)
+  const stones=new T.InstancedMesh(pebble(1,true),floor,1800)
   const pose=new T.Object3D()
   for(let i=0;i<stones.count;i++){
     const a=rand()*2*PI,r=7.6*Math.sqrt(rand()),s=.036+.29*rand()**4

@@ -113,10 +113,48 @@ The catalog contains 65 models. These 18 additions already had geometry in `/jun
 
 The earlier preview replaced scene finishes with flat colors. [Portable materials](../packages/three-assets/jungleFinishes.js) translate surface IDs into UVs. The [shared weathering generator](../packages/three-assets/weathering.js) provides color and relief for the door, metalwork, trunk and plinth. The [texture preparation script](../catalog/bakeJungle.mjs) crops the survey map from 05A and downsamples the existing [source materials](../jungle/rebuild/assets/prompts.md). Run `node catalog/bakeJungle.mjs` after changing those sources. Bark comes from `bakeDetail.mjs`.
 
-Color uses sRGB. Height differences between neighboring pixels produce a linear tangent-space normal map with positive Y. The ORM map stores estimated occlusion, roughness and metalness. These maps approximate the scene materials. Directional lighting, moisture changes, water reflections and shader animations remain in Jungle. The fish, bat and web use constant material properties.
+Color uses sRGB. Height differences between neighboring pixels produce a linear tangent-space normal map with positive Y. The ORM map stores estimated occlusion, roughness and metalness. These maps approximate the scene materials. Directional lighting, moisture changes, water reflections and shader animations remain in Jungle. The web uses constant material properties. The [detail maps](../packages/three-assets/detailMaps.js) add procedural PBR surfaces to fish, bats, pebbles and pendants.
 
 ### Remaining scene-specific work
 
 - [Forests](../jungle/rebuild/forest.js), [crowns](../jungle/rebuild/crowns.js) and [cave vegetation](../jungle/rebuild/cavePlants.js) have catalog equivalents. Local placement rules, forks and leaf clusters still use some scene generators.
 - [Trail roots and bracket fungi](../jungle/rebuild/trailDetails.js), [waterside rosettes](../jungle/rebuild/riparian.js) and vine networks fitted to rocks with raycasts still need alignment with library variants.
 - Banks, cave walls and ceilings, waterfall ledges, water simulation, weather particles and shader-driven fish schools belong to the world. The catalog count excludes them.
+
+## 8. Export quality
+
+Choose a collection in **All groups**. Search matches model names, group names and scientific names. **Needs work** lists models with a combined score below 70, photorealism or visual quality below 60, or a pending review. Within each group pending reviews come first, followed by the lowest scores. Card ratings always use the default preset.
+
+Expand **Model quality** for the review findings and technical breakdown. [Scoring](../catalog/quality.js) rounds the weighted total once. Each component uses a 0–100 scale.
+
+| Component | Weight | Evidence |
+| --- | ---: | --- |
+| Photorealism | 40% | One dedicated agent judged how believable the shapes, surfaces and details look in exported views. |
+| Visual quality | 40% | Mean of two independent agents’ ratings of the complete model, including silhouette, construction, connections and finish. |
+| Technical checks | 20% | The current variant’s visible, nonzero-area triangles and texture resources, measured as described below. |
+
+The [individual ratings and summarized findings](../catalog/visualReviews.js) apply to the **default GLB, seed 42**. Changing settings updates only the technical component. A pending review has no combined score. The ratings are subjective priorities for the next round of work. The [0.8 review record](ASSET-REVIEW-0.8.md) tracks three rounds of scores, photo references and scene checks.
+
+### Review evidence and repeatability
+
+For generator 0.7.0 three independent agents reviewed [195 views of 65 reloaded GLBs](../catalog/review/exports/). The [capture script](../catalog/reviewExports.js) exports each default model, loads its binary with GLTFLoader, and renders two opposing angles plus an elevated close view under neutral studio lighting. Each reviewer saw all frames. The two general reviewers also covered overlapping upper and lower regions with a 10% overlap. One inspected additional side views of every reloaded GLB. The others checked selected side, rear and underside angles in the catalog or on reloaded exports.
+
+The [location studies](../jungle/reference/study/extensions/), [crossing frames](../jungle/reference/study/crossing/supplied/) and [botanical references](../packages/three-assets/REFERENCES.md) provide context. Confidence is highest for silhouette, repetition and detached parts. Lighting affects judgments of gloss and color. The references leave animal anatomy, underground contacts, cockpit mounting and equipment backs uncertain. Obtain species profiles, terrain sections, seated cockpit views and rear close-ups before deciding those details.
+
+With Vite running, use `BASE_URL=http://127.0.0.1:5173/ node catalog/reviewExports.mjs` with the actual server port. The runner prints its temporary output directory. Follow the [independent review protocol](../.agents/skills/review-scene/references/protocol.md). Give reviewers the new renders without prior ratings. Record all three votes, summarize the findings, archive the sheets and verify the changes against the open findings. Invalidate changed entries until reviewed. A generator version mismatch automatically suspends the ratings.
+
+### Technical checks
+
+| Check | Points | How to interpret it |
+| --- | ---: | --- |
+| Surface maps | 40 | Area-weighted coverage by base color (16), normal (12) and roughness (12) maps. Vertex colors and constant factors alone earn no texture points. |
+| Usable UVs | 10 | Surface area with non-collapsed UV triangles. This does not check for overlapping islands. |
+| UV proportions | 15 | Area-weighted isotropy in normalized UV space. Orthogonal axes with equal scale score highest. Check deliberate stretching and non-square textures visually. |
+| Triangle budget | 20 | Full credit up to 8,000 triangles, counting each visible mesh instance. |
+| Texture budget | 15 | Full credit up to 3 MiB of decoded base-level textures, counting each distinct image once at four bytes per pixel. Actual compressed GLB size and GPU memory differ. |
+
+Each budget earns `maximum / (1 + 0.25 × max(0, usage / budget − 1))`. The catalog rounds each component before adding the points. These thresholds are project defaults. A large assembly can warrant a higher budget than a standalone prop.
+
+[GLB preparation](../catalog/export.js) operates on a fresh instance. It removes zero-area faces and shader-only attributes, normalizes normals and uses a surviving face normal where a normal has zero length. Indexing merges only vertices with identical exported attributes, preserving material boundaries, UV seams and sharp edges. The **Geometry** panel still reports the source preview. The GLB root stores the original preset and a separate `extras.catalog` object with the group, combined `quality`, default `photorealism`, `visualQuality`, `reviewSeed`, current technical `exportQuality` and `scoreVersion`.
+
+Run `node catalog/checkExport.mjs` to validate all groups and compare triangle order, positions, colors, UVs and unit normals. Its report lists default candidates for review. The browser test in section 4 also checks filtering, exported metadata and embedded materials. When adding an asset, list its ID exactly once in the group registry. Run the review before publishing the score.

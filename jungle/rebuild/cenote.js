@@ -220,7 +220,7 @@ export function cenote(actions,edge,limestone){
     const along=rand()*12-8,inward=rand()*4.1+2.9+.016*(along-1.1)**2
     return [(inward+along)*.707,(along-inward)*.707]
   }
-  scatter(pebble(1),5600,()=>{
+  scatter(pebble(1,true),5600,()=>{
     const [x,z]=bankPoint(),r=.009+.056*rand()**3
     return [x,beach(x,z),z,r,r*(.5+.45*rand()),r*1.27,rand()<.36?0x918572:0xfffbef]
   })
@@ -240,7 +240,7 @@ export function cenote(actions,edge,limestone){
     63+Math.floor(rand()*45),Math.floor(rand()*256),.07+.32*rand()**2
   ])
   for(let type=0;type<3;type++){
-    const fang=pendant(type)
+    const fang=pendant(type,true)
     const batch=scatter(fang,370,i=>{
       const [row,col,scale]=clusters[i%clusters.length]
       const k=(row+Math.floor(6*rand()-3))*257+(col+Math.floor(7*rand())+253)%256
