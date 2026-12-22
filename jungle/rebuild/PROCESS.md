@@ -221,3 +221,27 @@ Run `node jungle/rebuild/checkTravel.mjs` for every view pair and `node jungle/r
 3. Attach plants on rock by surface probes. Attach plants on moving seams to the same suspension station as the board. Keep delicate web strands between fixed supports.
 4. Compare the scale of lichen colonies on distant trunks and the near post. Inspect the wide views for repeated patterns and the tight views for floating edges. Review the strongest silhouettes before increasing scatter density.
 5. Keep inferred details separate from reference evidence. The fungi, epiphytes, fallen palm leaves, twigs and dew web are interpretive details. Preserve the existing boards.
+
+## Loading screen
+
+[Boot](boot.js) paints progress before starting the viewer. The optional [worker](loadingScene.js) renders the library butterfly, palm fronds and monstera blades on an OffscreenCanvas. The worker shares production module URLs with the viewer and stops on completion or failure. Regenerate the two small color maps with `node jungle/rebuild/bakeLoadingMaps.mjs` from the repository root using FFmpeg and cwebp.
+
+The illustrated baseline stretched silhouettes in narrow and wide views. Independent reviews of the overlapping left and right regions found that the perspective camera preserved proportions on recheck. Chrome captures covered desktop, portrait and landscape, including a long phase label, moving wings and a stationary reduced-motion frame. Blocking the wing map left progress and the handoff working. The gradient and text may appear alone for several hundred milliseconds while WebGL starts.
+
+The first frame used 14 draws, 12,500 triangles and 150 points. The worker caps rendering at one million pixels and 24 frames per second during loading, with no shadow maps or reflection passes. These limits apply only to the loading screen.
+
+The separate realism review found palm tips crossing the upper monstera blades during motion. Moving the palm planes back while scaling with camera distance kept the tips behind the blades in four motion samples and the live recheck. Oblique checks from (5, 4, 10), (−6, −4, 10) and (0, 6, 9) looked toward the origin at 42° vertical FOV. The composition is stylized and has no matched photograph.
+
+### Vine and handoff
+
+The initial timeline reached 95% with about 3.7 seconds of a 10.4 second load remaining. The revised interactive timeline reserves 31% for six warm-up views. Still mode rescales the earlier checkpoints. The native progress element records completed checkpoints. The [vine worker](loadingVine.js) estimates progress within each stage, using the same value for the tip and visible number. Only the ready signal permits 100%. Reduced motion uses discrete checkpoints and skips both fades.
+
+The two regional reviewers checked the center seam and outer edges on desktop and phones. They found the growing tip legible and the track clearer over dark leaves. The separate multi-angle review confirmed that the vine stays in screen space. Its repeated leaf shapes are stylized. The background may appear after the progress display, especially during concurrent browser runs.
+
+Once the first frame is ready, the butterfly banks and recedes in the loader’s perspective camera over 1.55 seconds. Its wings accelerate while the other layers clear. The viewer stays on the first frame until the handoff so the two WebGL renderers do not compete during flight. The butterfly remains in the overlay and has no depth interaction with the world. The fallback without a ready 3D worker uses a 720 ms fade. The controls become available when playback can start.
+
+### Landmark and route review
+
+Applied the navigation changes from c815148 on top of the current viewer. The first 32 px icon pass was too prominent. The final icons occupy 25 px within unchanged 44 px buttons. Chrome checks covered both local A–B–C–A and A–C–B–A loops at the terraces and wreck, plus the 360 px cockpit and radio room. The two regional reviewers checked the transition and both directions across the upper falls. The realism review flagged existing abrupt water sources and coarse bank textures in flight. These terrain details remain outside the navigation work.
+
+An elevated orbit exposed a return path through the wreck supports. Depth alone could misclassify the exterior camera as a cabin view. The revised path uses the exterior ridge when starting east of the fuselage. The [wreck test](checkWreck.mjs) samples 36 additional return poses at the default orbit radius. Minimum eye and near-plane corner clearance across the tested routes was 0.19 m. The [cave check](checkPassage.mjs) measured 0.50 m at the lens.

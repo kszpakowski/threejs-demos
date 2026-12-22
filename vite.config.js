@@ -3,13 +3,26 @@ import { resolve } from 'node:path'
 import { previousFolder, reviewFolder } from './jungle/rebuild/studies.js'
 import { defineConfig } from 'vite'
 
-export default defineConfig({
+export default defineConfig(({command}) => ({
   build: {
     rollupOptions: {
       input: { catalog: resolve("catalog/index.html"), reviews: resolve('jungle/rebuild/reviews/index.html'), main: resolve('index.html'), rebuild: resolve('jungle/rebuild/index.html') }
     }
   },
   plugins: [{
+    // Emit the worker in the same graph as the viewer so both fetch the
+    // same hashed Three.js and library chunks, even under a relative base.
+    name: 'loading-worker-url',
+    resolveId(id) {
+      if (id === 'virtual:loading-worker') return '\0' + id
+    },
+    load(id) {
+      if (id !== '\0virtual:loading-worker') return
+      if (command === 'serve') return 'export default "/jungle/rebuild/loadingScene.js"'
+      const ref = this.emitFile({ type: 'chunk', id: resolve('jungle/rebuild/loadingScene.js') })
+      return 'export default import.meta.ROLLUP_FILE_URL_' + ref
+    }
+  }, {
     name: 'jungle-reference-pages',
     apply: 'build',
     writeBundle({ dir }) {
@@ -29,4 +42,4 @@ export default defineConfig({
       }
     }
   }]
-})
+}))

@@ -1,4 +1,4 @@
-import {beacon} from './wreckLayout.js'
+import {airframe,beacon} from './wreckLayout.js'
 import {anchors} from './cenoteLayout.js'
 import {looseStone,spills} from './terraceLayout.js'
 import {Vector3,Vector4,MathUtils} from 'three'
@@ -16,16 +16,30 @@ export function framing(camera,study,width,height){
   camera.setViewOffset(resolution,resolution,x+(size-w)/2,y+(size-h)/2,w,h)
 }
 
+// Shared 24-unit stroke grid. The icon is decorative, the button carries
+// the full destination name for keyboard and screen-reader users.
+const destinations={
+  bridge:'M4 4v16M20 4v16M2 16h20M2 9l2-3q8 11 16 0l2 3M8 10v6m4-4v4m4-6v6',
+  station:'M2 11 12 3l10 8M5 10v10h14V10M10 20v-6h4v6M17 7V4',
+  terraces:'M2 4h12q4 0 4 4v7M2 8h7q4 0 4 4v4M2 12h4q2 0 2 3v1M2 19q2.5-2.5 5 0t5 0 5 0 5 0',
+  cenote:'M2 16 4 8l6-5 7 1 4 6 1 6h-5l-1-6-2 2-2-5-2 4-2-1-1 6ZM3 20q2.25-2 4.5 0t4.5 0 4.5 0 4.5 0',
+  wreck:'M10.5 9V5c0-4 3-4 3 0v4l8 5v2l-8-2.5V18l2.5 2v1.5l-4-1-4 1V20l2.5-2v-4.5L2.5 16v-2Z',
+  interior:'M5 8l13-6M4 8h16q1.5 0 1.5 1.5v9Q21.5 20 20 20H4q-1.5 0-1.5-1.5v-9Q2.5 8 4 8ZM11 14a2.8 2.8 0 1 1-5.6 0 2.8 2.8 0 1 1 5.6 0M15 12.5h3m-3 3h2'
+}
+
 export function cameraPoints(camera,select){
   const nav=document.querySelector('nav')
   const toggle=document.querySelector('#points')
   const pins=shots.map((shot,i)=>{
     const [name,eye]=shot
-    const zone=Object.values(zones).find(group=>group.includes(shot))
+    const [key,zone]=Object.entries(zones).find(([,group])=>group.includes(shot))
     const button=document.createElement('button')
     button.dataset.shot=shots[i][4]??i+1
     button.setAttribute('aria-label',name)
     const dot=document.createElement('b')
+    if(zone[0]===shot){
+      dot.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${destinations[key]}"/></svg>`
+    }
     button.append(dot)
     button.onclick=()=>select(i)
     nav.append(button)
@@ -46,7 +60,18 @@ export function cameraPoints(camera,select){
       button:document.querySelector('#'+id),eye:world(...p),zone:zones.interior
     })),
     ...pins]
-  const caveMouth=new Vector3(-3.55,1.05,-3.5)
+  // Remote pins point to landmarks. The exterior wreck camera sits far
+  // off to one side so that it can frame the whole aircraft.
+  const landmarks=new Map([
+    [zones.bridge,bridge.eye],
+    [zones.station,world(0,3.8,0)],
+    [zones.interior,world(.24,2.067,0)],
+    [zones.cenote,new Vector3(-3.55,1.05,-3.5)],
+    [zones.wreck,airframe(0,0,0)],
+    [zones.terraces,new Vector3(...zones.terraces[0][2])]
+  ])
+  // From the pools the way up is over the upper spillway.
+  const crest=new Vector3(spills[3][0],airframe(0,0,0).y,spills[3][5])
   let enabled=true
   function visible(reference){
     nav.hidden=reference||!enabled
@@ -64,7 +89,7 @@ export function cameraPoints(camera,select){
   }
   const clip=new Vector4()
   let previousZone
-  function update(active){
+  function update(active,moving=false){
     camera.updateMatrixWorld()
     const w=innerWidth,h=innerHeight
     const leftLimit=w/2-34-insetLeft,rightLimit=w/2-34-insetRight
@@ -82,17 +107,24 @@ export function cameraPoints(camera,select){
       previousZone=activeZone
     }
     markers.forEach(({button,eye,index,zone,entry})=>{
-      const hidden=index===active || (zone!==activeZone && !entry)
+      const hidden=(moving&&index===undefined) || index===active || (zone!==activeZone && !entry)
       if(button.hidden!==hidden)button.hidden=hidden
       if(hidden)return
-      if(entry&&zone===zones.cenote&&activeZone!==zone)eye=caveMouth
+      if(entry&&zone!==activeZone){
+        eye=zone===zones.wreck&&activeZone===zones.terraces?crest:landmarks.get(zone)??eye
+      }
       clip.set(eye.x,eye.y,eye.z,1).applyMatrix4(camera.matrixWorldInverse)
       const behind=clip.z>=-camera.near
-      const lateral=clip.x
+      const lateral=clip.x,depth=clip.z
       clip.applyMatrix4(camera.projectionMatrix)
       let x=clip.x*w/2/Math.max(0.001,clip.w),y=-clip.y*h/2/Math.max(0.001,clip.w)
-      // Cameras behind the viewer are reached by turning toward the nearer edge.
-      if(behind){x=Math.sign(lateral||1)*w;y=0.25*h}
+      // A destination directly behind belongs at the bottom, with the
+      // rear quarters leading back towards their respective side edges.
+      if(behind){
+        const scale=Math.max(w,h)/Math.max(.001,Math.hypot(lateral,depth))
+        x=lateral*scale
+        y=Math.max(.001,depth)*scale
+      }
       const fit=Math.max(1,Math.abs(x)/(x<0?leftLimit:rightLimit),Math.abs(y)/limitY)
       button.toggleAttribute('data-edge',fit>1)
       if(fit>1)button.style.setProperty('--angle',Math.atan2(y,x)+'rad')

@@ -28,7 +28,6 @@ export async function waitForMaterials(phase){
     const states=Object.values(status)
     const done=states.filter(state=>state!=='loading').length
     if(done===total)return
-    const name=Object.keys(status).find(key=>status[key]==='loading')
-    await phase(75+Math.floor(18*done/total),'Textures '+done+' / '+total+' · '+name)
+    await phase(62+Math.floor(6*done/total),'Preparing textures · '+done+' / '+total)
   }
 }

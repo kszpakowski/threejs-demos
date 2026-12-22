@@ -4,10 +4,12 @@
 <link rel="icon" href="data:,"><title>Jungle · Camera study</title>
 <link rel="stylesheet" href="./viewer.css">
 <section id="loader" role="status">
-  <div>
+  <div id="canopy" aria-hidden="true"></div>
+  <div class="loading-copy">
     <strong>Jungle</strong>
     <progress max="100" value="0" aria-label="Scene preparation"></progress>
-    <span id="phase">Loading scene modules…</span><output>0%</output>
+    <div id="vine" aria-hidden="true"></div>
+    <div class="loading-status"><span id="phase">Loading scene modules…</span><output>0%</output></div>
   </div>
 </section>
 <main inert>

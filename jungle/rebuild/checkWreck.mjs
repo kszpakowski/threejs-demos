@@ -82,25 +82,50 @@ group.traverse(m=>{
 const c=new T.PerspectiveCamera(60,1,.055,135)
 let gap=.3
 const near=new T.Vector3()
-for(const a of [...zones.terraces,...zones.wreck])for(const b of [...zones.terraces,...zones.wreck]){
+const [,eye,look,fov]=zones.wreck[0]
+const aim=new T.Vector3(...look)
+const orbitRadius=new T.Vector3(...eye).distanceTo(aim)
+const orbits=[]
+for(let i=0;i<6;i++)for(let j=0;j<6;j++){
+  const position=new T.Vector3().setFromSphericalCoords(orbitRadius,.72+j*.1534,.985+i*.09).add(aim)
+  orbits.push(['Wreck orbit '+i+'-'+j,position.toArray(),look,fov])
+}
+for(const a of [...zones.terraces,...zones.wreck,...orbits])for(const b of [...zones.terraces,...zones.wreck]){
+  if(orbits.includes(a)&&b!==zones.terraces[0])continue
   if(a===b||[a,b].every(s=>zones.terraces.includes(s)))continue
   c.position.set(...a[1])
   c.fov=a[3]
   const move=flight(c,new T.Vector3(...a[2]),null,b)
+  const transfer=zones.terraces.includes(a)||zones.terraces.includes(b)
+  const cabin=transfer&&[a,b].some(s=>zones.wreck.slice(1).includes(s))
+  let length=0
+  const previous=c.position.clone()
   for(let ms=0;;ms+=10){
     const {done}=move(ms)
+    const step=previous.distanceTo(c.position)
+    if(transfer)assert(step<.18,'Excessive camera speed on '+a[0]+' to '+b[0])
+    length+=step
+    previous.copy(c.position)
+    if(cabin)assert(c.position.x<14,'Unexpected detour to the exterior lookout')
     framing(c,null,1920,850)
     c.updateMatrixWorld()
     if(c.position.z< -18){
       const samples=[c.position]
       for(const x of [-1,1])for(const y of [-1,1])samples.push(new T.Vector3(x,y,-1).unproject(c))
-      for(const p of samples)gap=Math.min(gap,p.y-terraceGround(p.x,p.z))
+      // terraceBank ends at x=18 and z=-32. Extrapolation beyond the mesh
+      // would measure an imaginary slope underneath the exterior orbit.
+      for(const p of samples){
+        if(p.x>=-4&&p.x<=18&&p.z>=-32)gap=Math.min(gap,p.y-terraceGround(p.x,p.z))
+      }
       for(const {tri,bounds} of cells.get(key(...c.position.toArray().map(Math.floor)))??[]){
         if(bounds.distanceToPoint(c.position)>gap+.19)continue
         for(const p of samples)gap=Math.min(gap,p.distanceTo(tri.closestPointToPoint(p,near)))
       }
     }
-    if(done)break
+    if(done){
+      if(transfer)assert(ms<=3400&&length<42)
+      break
+    }
   }
 }
 console.log('Minimum eye and near corner clearance (m)',gap)

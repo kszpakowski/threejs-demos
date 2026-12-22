@@ -1,4 +1,4 @@
-import {approach} from './wreckLayout.js'
+import {wreckRoute,outsideWreck} from './wreckLayout.js'
 import {throughCave} from './passage.js'
 import {cenoteShots} from './cenoteLayout.js'
 import {local,world,interiorShots} from './stationLayout.js'
@@ -40,20 +40,32 @@ function leg(camera,target,source,shot,destination,indoors){
   const delta=to.yaw-from.yaw
   const yaw=Math.atan2(Math.sin(delta),Math.cos(delta))
   const distance=start.distanceTo(finish)
-  const duration=indoors?1150+100*distance:canopy?850+Math.min(2900,92*route.getLength()):560+Math.min(1260,54*distance+165*Math.abs(yaw))
+  // Cubic easing spends less time hovering at each end. Its peak slope
+  // is 1.5 instead of 1.875, leaving room to shorten the longer legs.
+  const length=route?.getLength()??distance
+  const duration=indoors?980+90*distance:canopy?800+Math.min(2550,78*length)
+    :560+Math.min(1260,54*distance+165*Math.abs(yaw))
   const f0=camera.fov,a=source??full,b=destination??full
   const window={...a}
+  // Keep the falls ahead until the climb, then turn to frame the plane.
+  // Mirror the pan on the return to keep the reveal continuous.
+  const arriving=outsideWreck(finish)&&start.z> -17
+  const leaving=outsideWreck(start)&&finish.z> -17
   const lift=canopy||indoors?0:Math.min(1.05,0.065*distance)
   return function sample(ms){
     const t=MathUtils.clamp(ms/duration,0,1)
-    const u=t*t*t*(10+t*(-15+6*t))
+    const u=t*t*(3-2*t)
     const mix=(x,y)=>MathUtils.lerp(x,y,u)
     const arch=4*u*(1-u)
     if(route)route.getPointAt(u,camera.position)
     else camera.position.lerpVectors(start,finish,u)
     camera.position.y+=lift*arch
-    const theta=from.yaw+yaw*u
-    const phi=mix(from.pitch,to.pitch)-arch*(canopy?-.16:Math.min(0.33,0.02*distance))
+    const pan=arriving?u*u:leaving?u*(2-u):u
+    const theta=from.yaw+yaw*pan
+    // Look up the rising bank before cresting it. Fade the correction
+    // at both endpoints so a redirected flight starts at its current pitch.
+    const climb=canopy?1-MathUtils.smoothstep(Math.abs(camera.position.z+21.5),0,6):0
+    const phi=mix(from.pitch,to.pitch)+arch*(canopy ? .16+.34*climb:-Math.min(.33,.02*distance))
     target.set(Math.sin(theta)*Math.cos(phi),Math.sin(phi),-Math.cos(theta)*Math.cos(phi))
       .multiplyScalar(mix(from.distance,to.distance)).add(camera.position)
     camera.fov=mix(f0,fov)
@@ -77,11 +89,14 @@ function canopyRoute(start,finish){
     const outlet=new Vector3(6.76,8.39,-10.65)
     points.push(...trailRoute(a,outlet).points.slice(1))
   }
-  for(const p of approach){
+  for(const p of wreckRoute(a,b)){
     if(p[2]<a.z-.05&&p[2]>b.z+.05)points.push(new Vector3(...p))
   }
   points.push(b)
-  return new CatmullRomCurve3(reverse?points.reverse():points)
+  const route=new CatmullRomCurve3(reverse?points.reverse():points)
+  // Sample the tight bends at the tail finely enough for even travel.
+  route.arcLengthDivisions=points.length*80
+  return route
 }
 
 // Route transfers through the turn on the east trail. A straight chord
@@ -102,7 +117,8 @@ function trailRoute(start,finish){
     const [upper,lower]=back?[finish,start]:[start,finish]
     const mouth=new Vector3(6.34,8.03,-6.7)
     const points=[upper]
-    if(upper.z< -10)points.push(new Vector3(6.76,8.39,-10.65))
+    const outlet=new Vector3(6.76,8.39,-10.65)
+    if(upper.z< -10&&upper.distanceTo(outlet)>.5)points.push(outlet)
     points.push(mouth)
     if(lower.x>20){
       points.push(new Vector3(7.21,7.51,-2.16))

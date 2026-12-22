@@ -18,10 +18,16 @@ W aktywnej strefie widać wszystkie cele poza bieżącą kamerą. Każda pozosta
 | Znacznik | Wygląd | Działanie |
 | --- | --- | --- |
 | Lokalne ujęcie | Pełna biała kropka | Zmienia kamerę w bieżącej strefie |
-| Inna lokalizacja | Złota pinezka z ciemnym środkiem | Przenosi do głównego widoku innej strefy |
+| Inna lokalizacja | Gold landmark icon | Przenosi do głównego widoku innej strefy |
 | Interakcja | Jasnozielony pierścień z ciemnym środkiem | Uruchamia akcję obiektu w aktywnej strefie |
 
-Kropki i pierścienie mają średnicę 10 px, a pinezki szerokość 18 px. Każdy przycisk ma obszar 44 × 44 px. Po wejściu do strefy jej widok główny staje się lokalnym ujęciem. Tylko pinezki mają etykietę „Go to …”. Nazwa z `aria-label` pojawia się po najechaniu lub uzyskaniu fokusu klawiaturą. Strzałka wskazuje cel poza kadrem. **V** przełącza widoczność wszystkich znaczników. Podgląd referencji je ukrywa.
+Dots and action rings are 10 px wide. Each marker has a 44 × 44 px hit area. Po wejściu do strefy jej widok główny staje się lokalnym ujęciem. Tylko pinezki mają etykietę „Go to …”. Nazwa z `aria-label` pojawia się po najechaniu lub uzyskaniu fokusu klawiaturą. Strzałka wskazuje cel poza kadrem. **V** przełącza widoczność wszystkich znaczników. Podgląd referencji je ukrywa.
+
+### Destination symbols
+
+The 25 px gold discs use a 44 px hit area. A suspension bridge marks Pool, a house marks Station approach, a cascade marks Terraces, a cave marks Cenote, a plane marks Canopy wreck and a receiver marks Radio room. Local shots keep their white dots. The edge arrow remains separate from the symbol.
+
+The marker layout projects landmarks before resolving overlaps. From the terraces, the plane points over the upper spillway. From elsewhere it points at the airframe. The bridge uses the center of the deck, the station uses the facade, and the radio room uses the threshold. During flight the green action rings hide and the destinations remain available for redirection.
 
 ## Dodawanie lokalizacji
 

@@ -34,12 +34,31 @@ export const wreckShots=[
   ['Cockpit',airframe(0,.465,-1.105).toArray(),airframe(0,-.98,-6).toArray(),73,'wreck-c']
 ]
 // Ordered by depth, so a redirected flight can rejoin from either side.
-export const approach=[
+const falls=[
   [7.6,8.85,-16.8],[7.42,8.28,-19.35],[7.42,8.44,-20.56],
-  [7.45,9.54,-22.18],[8.25,10.36,-24],[12.4,12.61,-26.6],[15.4,12.72,-27.6],
-  wreckShots[0][1],[12.04,12.42,-30.69],[8,11.83,-30.92],wreckShots[1][1],airframe(0,.27,3).toArray(),
+  [7.45,9.54,-22.18],[8.25,10.36,-24],[12.4,12.61,-26.6]
+]
+const lookout=[[15.4,12.72,-27.6],wreckShots[0][1]]
+const tail=[
+  [12.04,12.42,-30.69],[8,11.83,-30.92],wreckShots[1][1],airframe(0,.27,3).toArray(),
   airframe(0,.3,.2).toArray(),wreckShots[2][1]
 ]
+export const approach=[...falls,...lookout,...tail]
+const direct=[...falls,...tail]
+const exterior=[...falls,lookout[0]]
+// Orbiting the lookout can put the eye as far back as the cockpit in Z.
+// Stay on the open side of the trees until the path reaches the ridge.
+export const outsideWreck=p=>p.x>15&&p.z< -26.6
+// The lookout is a side trip. Stay above the ridge when travelling
+// directly between the falls and the open tail in either direction.
+export function wreckRoute(near,far){
+  if(near.z>lookout[0][2]&&outsideWreck(far)){
+    // Low orbits on the terrace side must rise before the terrain starts.
+    if(far.x>18&&far.z> -27.7)return [...falls,[17.8,13.6,-27.05]]
+    return exterior
+  }
+  return near.z>lookout[0][2]&&far.z<=tail[0][2]?direct:approach
+}
 export function mount(group){
   const plane=new T.Group()
   plane.position.copy(origin)

@@ -138,7 +138,7 @@ function render(now,dt,refreshView,playing){
   }
   if(travel)advance(now)
   updateDoor?.(local(camera.position))
-  if(refreshView)points.update(current)
+  if(refreshView)points.update(current,!!travel)
   if(!detail.visible){
     renderer.render(scene,camera)
     climate.finish(camera,elapsed)
@@ -296,19 +296,24 @@ const detail=new T.Group()
 scene.add(detail)
 const extension=new T.Group()
 let bridge,flutter,updateTerraces
-export async function start(phase){
+export async function start(report,reveal){
+  // The six warm-up views took about a third of a measured interactive
+  // startup. Still captures skip them, so use the full range for setup.
+  const still=parameters.has('still')
+  const weight=value=>still?Math.round(value*100/70):value
+  const phase=(percent,message,limit=percent+1)=>report(weight(percent),message,weight(limit))
   await phase(5,'Loading surface textures')
   loadSurfaces(draw)
-  await phase(15,'Building bridge and banks')
+  await phase(6,'Building bridge and banks',9)
   bridge=crossing(detail)
   const trails=banks(detail)
-  await phase(28,'Growing the forest')
+  await phase(9,'Growing the forest',20)
   const cliff=gorge(detail)
   forest(detail,()=>{renderer.shadowMap.needsUpdate=true;draw()},cliff,trails)
-  await phase(42,'Preparing river and wildlife')
+  await phase(20,'Preparing river and wildlife',24)
   flutter=butterflies(detail)
   reflection=pool(detail)
-  await phase(52,'Building the station')
+  await phase(24,'Building the station',34)
   extension.name='Station 04'
   detail.add(extension)
   const clearing=stationGround(detail,trails.get(1))
@@ -318,7 +323,7 @@ export async function start(phase){
   stationInterior(building,interactions,house,draw)
   updateDoor=stationProps(building,interactions,house.userData.rattle)
   stationForest(extension,draw,clearing.material)
-  await phase(59,'Building upstream terraces')
+  await phase(34,'Building upstream terraces',47)
   const terraces=new T.Group()
   terraces.name='Upstream terraces 01'
   detail.add(terraces)
@@ -329,7 +334,7 @@ export async function start(phase){
   terraceRock(terraces)
   updateTerraces=terraceMirrors(terraces,terraceWater(terraces,interactions),scene)
 
-  await phase(65,'Baking forest lighting')
+  await phase(47,'Baking forest lighting',54)
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFSoftShadowMap
   sun.castShadow=true
@@ -343,6 +348,7 @@ export async function start(phase){
   const shell=vault.geometry
   layout.add(new T.Mesh(shell,new T.MeshLambertMaterial({color:0x706959,side:T.DoubleSide})))
   catalogPlants(detail,trails)
+  await phase(54,'Lighting the cave',62)
   effects=lightModels(scene,detail,camera,sun,renderer,draw,limestone=>{
     chamber=cenote(interactions,shell,limestone)
     detail.add(chamber.group)
@@ -358,9 +364,9 @@ export async function start(phase){
   detail.add(landscape)
   interactions.reset()
   await waitForMaterials(phase)
-  await phase(94,'Compiling shaders and drawing the first frame')
+  await phase(68,'Compiling shaders')
   // Hold the environment at time zero for matched bridge load captures.
-  if(parameters.has('still') && parameters.has('load')){
+  if(still && parameters.has('load')){
     const seconds=Number(parameters.get('load'))
     if(Number.isFinite(seconds)&&seconds>0){
       bridge.cross()
@@ -369,9 +375,11 @@ export async function start(phase){
     }
   }
   applyGraphics()
-  if(!parameters.has('still'))await prepareRoutes(phase)
+  if(!still)await prepareRoutes(report)
   ready=true
   openStudy(false)
+  // Crossfade over the first complete frame before starting continuous rendering.
+  await reveal()
   playback(autoplay,true)
 }
 // Exercise the real shadow, depth and mirror paths under the loading screen.
@@ -379,15 +387,15 @@ export async function start(phase){
 // Do not change the selected view, animation clock or interaction state.
 async function prepareRoutes(phase){
   const poses=[
-    [zones.station[0],95,'Preparing the station'],
-    [['Trail',[10.9,9.1,.47],[25,4,-1],90],96,'Preparing the trail'],
-    [zones.terraces[0],96,'Preparing the terraces'],
-    [zones.cenote[0],97,'Preparing the chamber'],
-    [['Arch',[-4,.93,-6.5],[-5,.82,-10],90],98,'Preparing the arch'],
-    [['Passage',[-5.7,.81,-10.9],[-3.4,1,-4],94],99,'Preparing the passage']
+    [zones.station[0],69,'Preparing the station'],
+    [['Trail',[10.9,9.1,.47],[25,4,-1],90],78,'Preparing the trail'],
+    [zones.terraces[0],86,'Preparing the terraces'],
+    [zones.cenote[0],90,'Preparing the chamber'],
+    [['Arch',[-4,.93,-6.5],[-5,.82,-10],90],93,'Preparing the arch'],
+    [['Passage',[-5.7,.81,-10.9],[-3.4,1,-4],94],96,'Preparing the passage']
   ]
-  for(const [[,eye,look,fov],percent,label] of poses){
-    await phase(percent,label)
+  for(const [i,[[,eye,look,fov],percent,label]] of poses.entries()){
+    await phase(percent,label,poses[i+1]?.[1]??100)
     camera.position.set(...eye)
     camera.lookAt(...look)
     camera.fov=fov
