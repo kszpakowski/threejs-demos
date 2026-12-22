@@ -7,8 +7,8 @@ const byte=x=>Math.max(0,Math.min(255,Math.round(x)))
 
 // Cache pixel buffers, not GPU objects. The catalog disposes each model independently.
 function bake(kind){
-  const stone=kind==='gravel',mineral=kind==='flowstone'
-  const w=stone||mineral?512:256,h=stone?256:w
+  const limestone=kind==='limestone',stone=kind==='gravel',mineral=kind==='flowstone'
+  const w=limestone?768:stone||mineral?512:256,h=limestone?512:stone?256:w
   const color=new Uint8Array(w*h*4),normal=color.slice(),packed=color.slice()
   const height=new Float32Array(w*h)
   const noise=new ImprovedNoise()
@@ -22,7 +22,22 @@ function bake(kind){
     const n=f=>noise.noise(x*f+2.7,y*f+1.6,z*f)
     const grit=random()
     let light=230,relief=0,rough=180,blue=0
-    if(stone){
+    if(limestone){
+      // Six padded tiles sample one continuous field in cube directions.
+      // Tile order and orientation match BoxGeometry's original UVs.
+      const face=Math.floor(i/256)+3*Math.floor(j/256)
+      const a=((i%256)+.5-128)/120,b=((j%256)+.5-128)/120
+      const [dx,dy,dz]=[[1,b,-a],[-1,b,a],[a,1,-b],[a,-1,b],[a,b,1],[-a,b,-1]][face]
+      const scale=.68/Math.hypot(dx,dy,dz)
+      const rock=f=>noise.noise(dx*scale*f+3.72,dy*scale*f*1.42,dz*scale*f+7.64)
+      const crust=rock(7)+.62*rock(19)+.32*rock(38)
+      const pore=Math.max(0,rock(89)+.32*grit-.28)
+      const fault=Math.exp(-Math.abs(rock(6)+.14*rock(28))*54)
+      light=179+57*crust+29*rock(53)+39*grit-150*pore+43*fault
+      blue=11+31*crust
+      relief=.32*crust+.18*rock(53)-.66*pore+.16*grit+.12*fault
+      rough=188+grit*34
+    }else if(stone){
       const grain=n(53)+.6*n(114)+grit*Math.min(1,r*2)
       const vein=Math.exp(-Math.abs(y+.29*x+.16*n(3)+.025*n(12)+.33)*85)
       light=157+39*n(3)+21*n(11)+69*grain+63*vein

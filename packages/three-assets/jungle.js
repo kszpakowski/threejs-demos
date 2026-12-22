@@ -126,7 +126,6 @@ export function buildJungleModel(root,id,config){
     local.add(new T.Mesh(geometry,id==='pebble'?detailMaterial('gravel'):material('calcite',{vertexColors:false,color:0xbdb9a2})))
   }else if(id==='looseRock'){
     const stone=looseRock()
-    Object.assign(stone.material,finishMaps('calcite'))
     local.add(stone)
   }else if(id==='bankTree'||id==='log'){
     const seed=config.seed===42?8736:1+config.seed%2147483646

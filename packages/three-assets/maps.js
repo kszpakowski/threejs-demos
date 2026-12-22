@@ -19,14 +19,14 @@ function blade(kind,u,t,windows){
     return [c+rim,c+1.23*rim,c+1.61*rim,true,0.28*band+grain*0.09]
   }
   if(kind==='tuft'){
-    const n=(u+1)*5+0.32*t*sin(12*u+2*t)
-    const h=0.76+0.22*sin(17*Math.floor(n))
-    const shade=0.52+0.4*t+0.18*cos(Math.floor(n)*13)
-    return [shade,shade,0.8*shade,t<h&&abs(n%1-0.5)<0.39*(1-t*t),grain*0.06]
+    const n=(u+1)*3+.36*t*sin(7*u+2*t)
+    const h=.72+.27*sin(17*Math.floor(n))
+    const shade=.68+.3*t+.18*cos(Math.floor(n)*13)
+    return [shade,shade,0.8*shade,t<h&&abs(n%1-.5)<.44*(1-(t/h)**2),grain*0.06]
   }
   if(kind==='moss'){
-    const tuft=sin(238*u+3*wave)*cos(394*t+sin(77*u))+0.78*grain
-    const c=0.61+0.21*tuft+0.11*wave
+    const tuft=sin(238*u+3*grain)*cos(394*t+sin(77*u))+0.78*grain
+    const c=.61+.22*tuft+.13*sin(28*u+5*cos(31*t))*cos(39*t+u*13)
     return [c,1.14*c,0.82*c,true,tuft*0.53]
   }
   if(kind==='fruit'){

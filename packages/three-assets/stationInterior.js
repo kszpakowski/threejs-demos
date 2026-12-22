@@ -259,9 +259,40 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     ring(0xc9af88,-.445,1.596,-4.056,.036,.007)
   }
   function toolbox(x){
-      box(oak,x,2.765,-4.43,.418,.158,.463,2,.008)
-      box(dark,x,2.824,-4.43,.425,.014,.47)
-      box(brass,x,2.803,-4.19,.06,.049,.016,2)
+    const enamel=0x6a7057,edge=0x928670
+    // Rolled edges and worn raised ribs protect the sheet metal lid.
+    for(const s of [-1,1]){
+      box(edge,x+.201*s,2.85,-4.43,.006,.008,.438,2)
+      box(edge,x,2.85,-4.43+.22*s,.406,.008,.006,2)
+      for(const d of [.104,.179]){
+        box(0x7d8267,x,2.854,-4.43+d*s,.342,.008,.019,2,.003)
+      }
+      for(const d of [-.11,0,.11]){
+        box(0x60654c,x+.21*s,2.748,-4.43+d,.005,.076,.019,2)
+      }
+    }
+    box(enamel,x,2.744,-4.43,.418,.116,.463,2,.009)
+    box(iron,x,2.694,-4.43,.423,.013,.468,2)
+    box(black,x,2.804,-4.43,.42,.009,.465,2)
+    box(enamel,x,2.829,-4.43,.425,.046,.47,2,.009)
+    box(edge,x,2.812,-4.43,.427,.008,.472,2)
+    for(const s of [-1,1]){
+      const u=x+.119*s
+      box(iron,u,2.854,-4.43,.058,.009,.086,2)
+      box(edge,u,2.871,-4.43,.014,.039,.037,2)
+      box(iron,u,2.805,-4.665,.062,.071,.007,2)
+      pipe(edge,.008,[u-.038,2.805,-4.671],[u+.038,2.805,-4.671])
+      for(const z of [-4.46,-4.40])add(new T.CylinderGeometry(.005,.005,.005,8).translate(u,2.86,z),brass,2)
+      box(iron,x+.182*s,2.745,-4.196,.024,.094,.007,2)
+      for(const y of [2.713,2.78])add(new T.CylinderGeometry(.005,.005,.005,8).rotateX(pi/2).translate(x+.182*s,y,-4.19),nickel,2)
+    }
+    pipe(iron,.009,[x-.119,2.87,-4.43],[x-.108,2.916,-4.43],[x-.082,2.926,-4.43],
+      [x+.082,2.926,-4.43],[x+.108,2.916,-4.43],[x+.119,2.87,-4.43])
+    add(new T.CylinderGeometry(.016,.016,.16,16).rotateZ(pi/2).translate(x,2.927,-4.43),dark,2)
+    box(iron,x,2.79,-4.193,.067,.079,.012,2)
+    box(brass,x,2.785,-4.178,.037,.046,.013,2)
+    pipe(nickel,.004,[x-.024,2.782,-4.178],[x-.024,2.823,-4.179],[x+.024,2.823,-4.179],[x+.024,2.782,-4.178])
+    pipe(edge,.006,[x-.033,2.777,-4.17],[x+.033,2.777,-4.17])
   }
   if(only==='toolbox')toolbox(0)
   if(!only||only==='lockers'){

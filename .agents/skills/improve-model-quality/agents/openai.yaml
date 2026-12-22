@@ -1,0 +1,4 @@
+interface:
+  display_name: "Improve 3D Model Quality"
+  short_description: "Prioritize weak assets and iterate against photos"
+  default_prompt: "Use $improve-model-quality to improve the lowest scoring catalog assets and verify them in Jungle."

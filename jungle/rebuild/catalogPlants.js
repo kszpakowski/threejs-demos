@@ -4,6 +4,8 @@ import {applyTexture} from '../procedural.js'
 
 // Fixed specimen seeds, independent of planting order and forest density.
 const specimens=[
+  ['east-runners',6.56,.54,1.74,'groundRoot',{seed:137,length:1.04,arch:.065,forks:5}],
+  ['east-cushion',6.79,.61,0,'moss',{seed:617,radius:.19,pads:7}],
   ['east-bloom',6.18,1.30,1.38,'heliconia',{seed:217,length:0.55,count:7,blooms:5}],
   ['east-fronds',6.19,-1.12,0.67,'fern',{seed:5561,length:0.62,count:15,fiddleheads:4}],
   ['west-rosette',-6.10,1.28,1.2,'nest',{seed:912,length:0.55,count:17,ripple:1.35}],
@@ -16,7 +18,21 @@ export function catalogPlants(detail,trails){
     const plant=createModel(id,options)
     plant.name=name
     plant.position.copy(trail.ground(x,z))
-    plant.position.y-=0.015
+    if(id==='groundRoot'||id==='moss'){
+      // Drape the contact surface over the same bank samples used by the trail.
+      for(const {geometry} of plant.children){
+        const p=geometry.attributes.position
+        for(let i=0;i<p.count;i++){
+          const dx=Math.cos(yaw)*p.getX(i)+Math.sin(yaw)*p.getZ(i)
+          const dz=Math.cos(yaw)*p.getZ(i)-Math.sin(yaw)*p.getX(i)
+          const dy=trail.ground(x+dx,z+dz).y-plant.position.y
+          p.setY(i,p.getY(i)+dy)
+        }
+        geometry.computeVertexNormals()
+        geometry.computeBoundingSphere()
+      }
+      plant.position.y-=.006
+    }else plant.position.y-=.015
     plant.rotation.y=yaw
     trail.stamp(x,z,0.16,0.15,yaw,0.76)
     // Keep baked PBR inputs and use Jungle's world coordinates and bounce.

@@ -1,6 +1,6 @@
 # Reusable skills for building and expanding 3D worlds
 
-The project includes 18 skills. For every first scene or new location, [inspect additional web photographs](../.agents/skills/prepare-references/SKILL.md#references-before-generation) even with supplied photos or video. Before any blockout, verify the [source log and three distinct viewpoints](../.agents/skills/prepare-references/SKILL.md#before-handing-off-to-blockout). A contact sheet cannot replace the originals.
+The project includes 20 skills. For every first scene or new location, [inspect additional web photographs](../.agents/skills/prepare-references/SKILL.md#references-before-generation) even with supplied photos or video. Before any blockout, verify the [source log and three distinct viewpoints](../.agents/skills/prepare-references/SKILL.md#before-handing-off-to-blockout). A contact sheet cannot replace the originals.
 
 ## First working viewer
 
@@ -92,6 +92,8 @@ Collect a performance baseline before choosing a streaming strategy. The streami
 | --- | --- | --- |
 | 17. [`iterate-scene`](../.agents/skills/iterate-scene/SKILL.md) | Coordinate each subsequent visual iteration, including work on existing scenes. | Main agent assigns independent reviewers before changes and collects rechecks after every pass. |
 | 18. [`inspect-closeup`](../.agents/skills/inspect-closeup/SKILL.md) | Explore the live scene against a reference region. | Reviewers choose their own views and diagnostics, report textual findings and leave the project unchanged. |
+| 19. [`improve-model-quality`](../.agents/skills/improve-model-quality/SKILL.md) | Improve project quality or continue the weakest asset batch. | Photo references, iterative changes, scene checks and recorded scores. |
+| 20. [`audit-model-quality`](../.agents/skills/audit-model-quality/SKILL.md) | Assess export quality and downstream scene impact. | Independent visual ratings, GLB evidence and regression checks. |
 
 ## Shared handoff
 

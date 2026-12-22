@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audit 3D Model Quality"
+  short_description: "Review exported GLBs and verify scene impact"
+  default_prompt: "Use $audit-model-quality to review exported models and score them against visual references."

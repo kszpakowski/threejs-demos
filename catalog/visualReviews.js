@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.8.0'
+export const reviewVersion='0.9.0'
 export const reviews={
   palm:{photo:75,upper:81,lower:81,note:'Drooping leaflets and a shaggy crown read well. Taper the blunt trunk base into roots.'},
   fern:{photo:72,upper:77,lower:77,note:'Vary the repeated rounded leaflet pairs along the arching fronds.'},
@@ -16,9 +16,9 @@ export const reviews={
   forest:{photo:58,upper:61,lower:58,note:'Taper the pole-like trunk and vary the symmetric lower forks.'},
   vine:{photo:64,upper:64,lower:68,note:'Vary leaf spacing and the predictable alternating bends of the stem.'},
   roots:{photo:59,upper:56,lower:70,note:'Add fine branching and surface fibers to the smooth wire-like strands.'},
-  groundRoot:{photo:38,upper:43,lower:46,note:'Round the sharp elbows, taper the cut end and blend the conical offshoots.'},
+  groundRoot:{photo:77,upper:89,lower:90,note:'The grounded base and fine forks read well. Vary the taper of the remaining sharp feeder tips.'},
   epiphyte:{photo:68,upper:74,lower:72,note:'Smooth the angular red center and pointed green blade outlines.'},
-  moss:{photo:35,upper:46,lower:46,note:'Break up the striped domes with finer growth and ragged edges.'},
+  moss:{photo:75,upper:88,lower:90,note:'Leaning capsules and lighter shoots resolve the dark gaps. Vary the repeating fan shapes in close-ups.'},
   shelf:{photo:48,upper:68,lower:68,note:'Round the faceted rim and give the underside its own texture instead of repeating the cap bands.'},
   litter:{photo:40,upper:48,lower:49,note:'Curl and tear the flat oval leaves and vary their tone and vein relief.'},
   fallen:{photo:52,upper:57,lower:62,note:'Vary leaflet curl and aging along the arch to break up the flat brown silhouette.'},
@@ -47,7 +47,7 @@ export const reviews={
   limestone:{photo:41,upper:45,lower:50,note:'Break up triangular planes and sharpen the blurred stone grain.'},
   stalactite:{photo:43,upper:46,lower:52,note:'Soften the planar taper and add layered mineral deposits.'},
   chair:{photo:53,upper:66,lower:66,note:'Round the faceted seat rim and bring out the weave.'},
-  toolbox:{photo:40,upper:37,lower:45,note:'Define the lid seam, hinge and latch so the box looks functional.'},
+  toolbox:{photo:79,upper:91,lower:91,note:'Credible lid ribs and clasp. Refine the soft enamel mottling and vary wear on the pair.'},
   chart:{photo:74,upper:79,lower:80,note:'The river and stains read well. Thin and roughen the perfectly straight paper edges.'},
   coil:{photo:64,upper:66,lower:67,note:'Smooth the cable kinks and detail the top binding.'},
   steps:{photo:50,upper:49,lower:48,note:'Check tread support against the earthen slope. The isolated logs have large gaps.'},
@@ -64,7 +64,7 @@ export const reviews={
   outcrop:{photo:42,upper:44,lower:43,note:'Vary the repeated rounded flutes and correct radial texture stretching.'},
   pendant:{photo:75,upper:87,lower:85,note:'The cap is closed. Soften the angular ceiling rim and texture distortion on the flutes.'},
   cenoteRoots:{photo:60,upper:67,lower:73,note:'Blend the cut root tops into their support and reduce pinching on the stones.'},
-  looseRock:{photo:36,upper:40,lower:45,note:'Round the polygonal outline and correct the converging brown streaks.'},
+  looseRock:{photo:74,upper:89,lower:90,note:'The seam and smearing are gone. Deepen the pits and chip the smoother edges.'},
   bankTree:{photo:49,upper:54,lower:51,note:'Keep the fine root spread and split the long pointed branches into secondary forks.'},
-  log:{photo:44,upper:35,lower:35,note:'Vary the uniform tube diameter and add broken wood at the smooth ends.'},
+  log:{photo:76,upper:86,lower:86,note:'Moss and split ends read well. Vary blunt stubs and add bark fissures along smooth sections.'},
 }

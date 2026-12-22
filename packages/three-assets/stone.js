@@ -1,3 +1,4 @@
+import {detailMaterial} from './detailMaps.js'
 import {weldRings} from './cenoteGrid.js'
 import * as T from 'three'
 import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js'
@@ -21,17 +22,29 @@ export function limestoneGeometry(seed,pendant=false){
 }
 
 export function looseRock(){
-  const stone=new T.Mesh(new T.DodecahedronGeometry(.174,1),new T.MeshStandardMaterial({color:0xb69267,flatShading:true,vertexColors:true}))
-  const p=stone.geometry.attributes.position
+  // Cube-face UVs keep a similar texel density on every fracture plane.
+  const g=new T.BoxGeometry(2,2,2,19,17,18)
+  const stone=new T.Mesh(g,detailMaterial('limestone',{vertexColors:true}))
+  const {position:p,normal,uv}=g.attributes
+  const noise=new ImprovedNoise()
   const colors=new T.BufferAttribute(new Float32Array(p.count*3),3)
+  const direction=new T.Vector3()
   for(let i=0;i<p.count;i++){
-    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-    const r=1+.13*Math.sin(22*x+16*y)*Math.cos(31*z)
-    const shade=.77+.23*Math.sin(52*x+31*z-25*y)
-    colors.setXYZ(i,shade,shade,shade*.88)
-    p.setXYZ(i,x*r*1.14,y*r*.83,z*r)
+    const {x,y,z}=direction.fromBufferAttribute(p,i).normalize()
+    const warp=noise.noise(2*x+3,2*y,2*z),chip=noise.noise(8*x,8*y,8*z)
+    const r=(1+.09*warp+.048*chip)/Math.max(.82,x-.3*y,.8*y+.54*z,-x-.4*z,
+      .88*z-.6*x,-1.06*z+.24*y,-1.16*y+.31*x,1.35*y-.18*x,.48*x+.98*z+.8*y)
+    const band=Math.sin((y+.34*x-.09*z+.18*warp)*19)
+    const shade=.86+.36*warp+.24*chip+.1*y+.11*band
+    colors.setXYZ(i,shade,shade*.86,shade*.61)
+    p.setXYZ(i,.201*x*r,.139*y*r,.165*z*r)
+    const face=normal.getX(i)===1?0:normal.getX(i)===-1?1:
+      normal.getY(i)===1?2:normal.getY(i)===-1?3:normal.getZ(i)===1?4:5
+    uv.setXY(i,(face%3*256+8+240*uv.getX(i))/768,
+      (Math.floor(face/3)*256+8+240*uv.getY(i))/512)
   }
-  stone.geometry.setAttribute('color',colors)
+  g.setAttribute('color',colors)
+  g.computeVertexNormals()
   return stone
 }
 

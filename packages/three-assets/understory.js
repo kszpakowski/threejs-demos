@@ -107,15 +107,49 @@ export function grow(group,id,c,mesh){
       }
     }
   }else if(id==='groundRoot'){
-    const axis=stem(Array.from({length:12},(_,i)=>vec(0.057*l*sin(i+rand(i)),l*c.arch*sin(PI*i/11)**2,l*i/11)),0.069*l,0.005*l,color,28)
-    for(let i=0;i<c.forks;i++){
-      const b=axis.getPointAt(0.1+0.72*i/c.forks),sign=i%2?1:-1
-      stem([b,vec(b.x+sign*l*0.114,b.y*0.27,b.z+0.124*l),vec(b.x+sign*l*(0.18+0.15*rand(i)),0,b.z+0.29*l)],0.033*l,0.001*l,tint(i))
+    // Sample all forks on their parent curve, including the low feeder roots.
+    function strand(points,width,rows,sides,phase,shade){
+      const path=new T.CatmullRomCurve3(points)
+      const g=new T.TubeGeometry(path,rows,1,sides,false)
+      const {position:p,normal,uv}=g.attributes
+      const length=path.getLength()
+      for(let j=0;j<=rows;j++){
+        const t=j/rows,center=path.getPointAt(t)
+        const taper=(1-t)**.92*(.86+.36*Math.exp(-14*t))+.035
+        for(let i=0;i<=sides;i++){
+          const k=j*(sides+1)+i,a=2*PI*i/sides
+          const ridge=1+.088*sin(5*a+phase+t*8)+.065*cos(3*a-t*11)+.046*sin(28*t+a)
+          const q=vec().fromBufferAttribute(normal,k).multiplyScalar(width*ridge*taper*(1+.07*sin(8*t+phase))).add(center)
+          const soil=T.MathUtils.smoothstep(t,0,.115)*T.MathUtils.smoothstep(1-t,0,.2)
+          p.setXYZ(k,q.x,Math.max(0,q.y)*(rows===46?soil:T.MathUtils.smoothstep(1-t,0,.18)),q.z)
+          uv.setXY(k,i/sides,t*length/(6*width)+phase)
+        }
+      }
+      g.computeVertexNormals()
+      mesh(group,g,shade,surface('bark'))
+      return path
     }
-    for(const part of group.children){
-      const p=part.geometry.attributes.position
-      for(let j=0;j<p.count;j++)p.setY(j,Math.max(0,p.getY(j)))
-      part.geometry.computeVertexNormals()
+    const axis=strand(Array.from({length:13},(_,i)=>{
+      const t=i/12
+      return vec(l*(.04*sin(8*t)+.018*cos(18*t)+.019*rand(i)),l*(c.arch*sin(PI*t)**2+.019*(1-t)-.042*Math.exp(-22*t)),l*t)
+    }),.069*l,46,16,rand(3),color)
+    for(let i=0;i<c.forks;i++){
+      const t=.1+.76*(i+.22*rand(i))/c.forks
+      const b=axis.getPointAt(t),sign=i%2?1:-1
+      const reach=l*(.16+.2*rand(i,2))
+      const branch=strand(Array.from({length:8},(_,j)=>{
+        const u=j/7
+        return b.clone().add(vec(sign*reach*(u+.062*sin(9*u+i)*sin(PI*u)),
+          -b.y*(1-(1-u)**2)+l*(.012*sin(9*u+i)*sin(PI*u)-.015*u**5),
+          reach*(.85*u+.13*sin(8*u+i)*sin(PI*u))))
+      }),l*.037*(1-.65*t),23,10,i,tint(i))
+      for(let j=0;j<3;j++){
+        const base=branch.getPointAt(.29+.195*j),d=reach*(.32+.25*rand(i,j)),side=j%2?1:-1
+        strand(Array.from({length:6},(_,k)=>{
+          const u=k/5
+          return base.clone().add(vec(sign*d*(u*(.42+.45*rand(i,j))+.11*sin((5+rand(i,j)*7)*u)),u*(-base.y-.009*l)+.025*d*sin(PI*u),side*d*u*(.64+.65*rand(j,i))))
+        }),l*(.008-.0018*j),10,6,i+j,tint(i+j))
+      }
     }
   }else if(id==='epiphyte'){
     for(let i=0;i<count;i++){
@@ -131,7 +165,7 @@ export function grow(group,id,c,mesh){
     const moss=id==='moss'
     for(let i=0;i<(moss?c.pads:c.tiers);i++){
       const size=r*(0.61+0.45*rand(i))*(moss?0.49:1)
-      const g=moss?new T.SphereGeometry(size,14,9,0,2*PI,0,PI/2):new T.SphereGeometry(size,32,14,0,PI)
+      const g=moss?new T.SphereGeometry(size,20,12):new T.SphereGeometry(size,32,14,0,PI)
       const {position:p,uv}=g.attributes
       const rim=moss?null:new T.BufferAttribute(new Float32Array(p.count*3),3)
       const pigment=tint(i,i%3?color:0x877363)
@@ -141,7 +175,9 @@ export function grow(group,id,c,mesh){
         if(moss){
           // Project in XZ to keep the fine texture continuous over the pole.
           uv.setXY(j,0.5+x*0.49,0.5+z*0.49)
-          p.setY(j,size*y*(0.62+0.041*wave+0.023*c.fuzz*sin(39*x+29*z)))
+          p.setX(j,size*x*(1+.055*wave))
+          p.setZ(j,size*z*(1+.045*wave))
+          p.setY(j,size*Math.max(0,y)*(.53+.062*wave+.025*c.fuzz*sin(39*x+29*z)))
         }
         else{
           const d=Math.hypot(x,z)
@@ -159,30 +195,46 @@ export function grow(group,id,c,mesh){
       if(!moss){
         m.rotation.set(0.12*cos(i*14),0.71*sin(2.4*i),0.096*sin(9*i))
       }else if(c.fuzz){
+        for(let j=0;j<5;j++){
+          const a=rand(i,j)*PI*2,d=size*(.08+.39*rand(i,j+14))
+          const base=m.position.clone().add(radial(a,d,.22*size))
+          const end=base.clone().add(radial(a,(.1+.19*rand(j,i))*size,size*(.46+.37*rand(i,j+7))*c.fuzz))
+          stem([base,base.clone().lerp(end,.64).add(radial(a,-.045*size,0)),end],.008*size,.005*size,0x985e24,3)
+          mesh(group,new T.SphereGeometry(1,6,4).scale(.018*size,.051*size,.018*size),0xe0a642,surface('bark')).position.copy(end)
+        }
         // Short tapered shoots project above the cushion at grazing angles.
-        const n=Math.max(1,Math.floor(108*c.fuzz))
+        const n=Math.max(1,Math.floor(182*c.fuzz))
         const tips=new T.PlaneGeometry(1,1,1,n*2-1)
         const v=tips.attributes.position
         const indices=[]
         for(let j=0;j<n;j++){
-          const a=j*2.4,b=rand(j,11+i)*1.48
+          const a=j*2.4+rand(j,21+i),b=Math.acos(.04+.96*rand(j,11+i))
           const x=sin(a)*sin(b),z=cos(a)*sin(b)
           const wave=sin(9*x+2*i)*cos(8*z)+0.4*cos(19*x-9*z+i)
-          const y=cos(b)*(0.62+0.041*wave)
-          const base=vec(x,y,z).multiplyScalar(size*0.91)
-          const tip=vec(x,y,z).multiplyScalar(size*(1.045+0.065*rand(i,j)))
-          const offset=radial(a+1.57,size*0.094,0)
+          const y=cos(b)*(.53+.062*wave)
+          const base=vec(x*(1+.055*wave),y,z*(1+.045*wave)).multiplyScalar(size*.95)
+          const tip=base.clone().addScaledVector(vec(x,.8+y,z),size*(.08+.105*rand(i,j)))
+          const offset=radial(a+3.14*rand(i,j),size*.063,0)
           for(let k=0;k<4;k++){
             const q=(k<2?base:tip).clone().addScaledVector(offset,(k%2?1:-1)*(k<2?1:0.88))
             v.setXYZ(j*4+k,q.x,q.y,q.z)
             tips.attributes.uv.setXY(j*4+k,k%2,k<2?0:1)
           }
           const k=4*j
-          indices.push(k,k+1,k+2,k+2,k+1,k+3)
+          // Face both ways with the same upward tuft normals. Back-side
+          // normal inversion on two-sided cards creates dark combs.
+          indices.push(k,k+1,k+2,k+2,k+1,k+3,k+2,k+1,k,k+3,k+1,k+2)
         }
         tips.setIndex(indices)
-        tips.computeVertexNormals()
-        mesh(group,tips,tint(i,0x94b84d),{...surface('tuft'),alphaTest:0.42}).position.copy(m.position)
+        // Shade as a continuous canopy of tiny shoots at grazing angles.
+        const normals=tips.attributes.normal
+        for(let k=0;k<v.count;k++){
+          const normal=vec().fromBufferAttribute(v,k)
+          normal.y+=size*.6
+          normal.normalize()
+          normals.setXYZ(k,...normal)
+        }
+        mesh(group,tips,tint(i,0xa7c850),{...surface('tuft'),side:T.FrontSide,alphaTest:0.42}).position.copy(m.position)
       }
     }
   }else if(id==='litter'){

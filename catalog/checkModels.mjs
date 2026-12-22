@@ -5,16 +5,16 @@ import assert from 'node:assert/strict'
 
 // Full crown, pinnae and curved attachments have different silhouette costs.
 const budgets={
-  beachRock:960,pebble:1450,chair:6300,toolbox:1000,chart:17300,coil:18000,steps:2400,web:1800,
+  beachRock:960,pebble:1450,chair:6300,toolbox:10100,chart:17300,coil:18000,steps:2400,web:1800,
   pilotSeat:5500,yoke:2600,panel:91000,throttle:17500,engine:26000,wing:58000,
   boulder:13500,outcrop:6500,pendant:2350,cenoteRoots:90000,
-  cargo:4100,limestone:3000,stalactite:1550,looseRock:450,bankTree:22000,log:1400,
+  cargo:4100,limestone:3000,stalactite:1550,looseRock:2200,bankTree:22000,log:6300,
   fish:4400,bat:5400,station:139000,door:10000,chest:22000,dish:13000,mast:23000,
   desk:28000,transmitter:14000,recorder:14500,receiver:42500,microphone:9800,lamp:7800,
-  journal:1800,mug:5500,lockers:19500,cot:70000,sillVines:49000,fan:4500,wreck:560000,bridge:153000,
+  journal:1800,mug:5500,lockers:37500,cot:70000,sillVines:49000,fan:4500,wreck:560000,bridge:153000,
   palm:17500,fern:8600,broad:9000,heart:4900,monstera:3700,nest:3000,
   heliconia:3700,ceiba:11400,trunk:2600,
-  shrub:4800,forest:4700,vine:3300,roots:4400,groundRoot:600,epiphyte:4200,moss:5400,shelf:3000,litter:2400,fallen:850}
+  shrub:4800,forest:4700,vine:3300,roots:4400,groundRoot:3300,epiphyte:4200,moss:12000,shelf:3000,litter:2400,fallen:850}
 for(const [id,{params}] of Object.entries(models)){
   const signature=model=>{
     model.updateMatrixWorld(true)
@@ -78,18 +78,30 @@ for(const fuzz of [0,1,2]){
   const m=createModel('moss',{fuzz})
   const p=m.children.find(c=>!c.material.alphaTest).geometry.attributes.position
   const gap=(i,j)=>new Vector3().fromBufferAttribute(p,i).distanceTo(new Vector3().fromBufferAttribute(p,j))
-  for(let base=0;base<p.count;base+=150){
-    for(let i=1;i<=14;i++)assert(gap(base,base+i)<1e-6,'moss pole')
-    for(let i=base;i<base+150;i+=15)assert(gap(i,i+14)<1e-6,'moss seam')
+  assert.equal(p.count,9*273)
+  for(let base=0;base<p.count;base+=273){
+    for(let i=1;i<=20;i++){
+      assert(gap(base,base+i)<1e-6,'moss pole')
+      assert(gap(base+252,base+252+i)<1e-6,'moss bottom')
+    }
+    for(let i=base;i<base+273;i+=21)assert(gap(i,i+20)<1e-6,'moss seam')
   }
   disposeModel(m)
 }
 const root=createModel('groundRoot')
 const positions=root.children[0].geometry.attributes.position
 // Last section of the primary stem and every fork touches the substrate.
-for(let end=29*7;end<=positions.count;end+=10*7){
-  assert(Array.from({length:7},(_,i)=>positions.getY(end-i-1)).some(y=>y<0.001))
+let end=0
+function checkTip(rows,sides){
+  end+=(rows+1)*(sides+1)
+  assert(Array.from({length:sides+1},(_,i)=>positions.getY(end-i-1)).some(y=>y<.001))
 }
+checkTip(46,16)
+for(let fork=0;fork<5;fork++){
+  checkTip(23,10)
+  for(let feeder=0;feeder<3;feeder++)checkTip(10,6)
+}
+assert.equal(end,positions.count)
 disposeModel(root)
 
 // The centre of each antenna must clear either wing throughout its sweep.

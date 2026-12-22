@@ -3,9 +3,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 // The full assembly follows a sampled bank. Isolated roots rest on level ground.
 export function terraceTimber({base=7.879,support=()=>base,only,seed=8736}={}){
+  const {sin,cos}=Math
   const random=()=> (seed=seed*16807%2147483647)/2147483647
   const parts=[]
-  function stem(points,radius,tint,sides,rows){
+  function stem(points,radius,tint,sides,rows,broken=false){
     const curve=new T.CatmullRomCurve3(points)
     const geo=new T.TubeGeometry(curve,rows,1,sides,false)
     const {position,normal,uv}=geo.attributes
@@ -13,6 +14,7 @@ export function terraceTimber({base=7.879,support=()=>base,only,seed=8736}={}){
     const length=curve.getLength(),phase=random()*6.28
     const wraps=Math.max(1,Math.round(radius(0)*6))
     const color=new T.Color(tint)
+    const tangent=curve.getTangentAt(0)
     for(let i=0;i<=rows;i++){
       const t=i/rows,center=curve.getPointAt(t)
       for(let j=0;j<=sides;j++){
@@ -20,10 +22,25 @@ export function terraceTimber({base=7.879,support=()=>base,only,seed=8736}={}){
         const ridge=Math.sin(5*a+3*t)+0.62*Math.cos(3*a-5*t)+0.38*Math.sin(9*a+8*t)
         const r=radius(t)*(1+0.067*ridge+0.032*Math.sin(19*t+a))
         const p=new T.Vector3().fromBufferAttribute(normal,k).multiplyScalar(r).add(center)
+        if(broken){
+          const split=sin(13*a)+.46*sin(8*a)+.7*cos(3*a)
+          p.addScaledVector(tangent,r*.21*split*(t**20-(1-t)**20))
+        }
         position.setXYZ(k,p.x,p.y,p.z)
         uv.setXY(k,j/sides*wraps,t*length*0.86+phase)
-        const light=0.93+0.12*ridge
-        colors.setXYZ(k,color.r*light,color.g*light,color.b*light)
+        let light=0.93+0.12*ridge
+        if(broken){
+          light*=.77+.22*sin(14*a+1.9*sin(t*12)+t*7)+.13*cos(7*a-4*t)
+          if(p.y>center.y+r*.48&&sin(34*t+cos(3*a))>.27)light*=.62
+        }
+        const tint=color.clone()
+        if(broken){
+          const patch=sin(14*p.x+cos(23*p.z))+cos(19*p.z+8*p.y)+.4*sin(37*p.x)
+          const moss=T.MathUtils.smoothstep((p.y-center.y)/r+.45*patch,.43,1.18)
+          tint.lerp(new T.Color(0x627024),moss*.87)
+          light*=.92+.19*patch
+        }
+        colors.setXYZ(k,tint.r*light,tint.g*light,tint.b*light)
       }
     }
     geo.setAttribute('color',colors)
@@ -34,6 +51,30 @@ export function terraceTimber({base=7.879,support=()=>base,only,seed=8736}={}){
       n.fromBufferAttribute(normal,k).add(m.fromBufferAttribute(normal,k+sides)).normalize()
       normal.setXYZ(k,n.x,n.y,n.z)
       normal.setXYZ(k+sides,n.x,n.y,n.z)
+    }
+    if(broken)for(const end of [0,1]){
+      const center=curve.getPointAt(end),offset=end*rows*(sides+1)
+      const cap=new T.RingGeometry(0,1,sides,14)
+      const {position:p,uv:tex}=cap.attributes
+      const rgb=new T.BufferAttribute(new Float32Array(p.count*3),3)
+      for(let i=0;i<p.count;i++){
+        const j=i%(sides+1),f=Math.floor(i/(sides+1))/14,a=j*2*Math.PI/sides
+        const point=new T.Vector3().fromBufferAttribute(position,offset+j)
+        point.lerp(center,1-f)
+        const grain=.71+.24*cos(53*f+.43*sin(a*3))-.49*(j%11===2&&f>.39)
+        const c=new T.Color(f>.91?0x573d28:0xd9ac72).multiplyScalar(grain)
+        rgb.setXYZ(i,c.r,c.g,c.b)
+        p.setXYZ(i,...point)
+        tex.setXY(i,.5+.48*f*cos(a),.5+.48*f*sin(a))
+      }
+      if(end)for(let i=0;i<cap.index.count;i+=3){
+        const idx=cap.index.array,b=idx[i+1]
+        idx[i+1]=idx[i+2]
+        idx[i+2]=b
+      }
+      cap.setAttribute('color',rgb)
+      cap.computeVertexNormals()
+      parts.push(cap)
     }
     parts.push(geo)
     return curve
@@ -112,11 +153,11 @@ export function terraceTimber({base=7.879,support=()=>base,only,seed=8736}={}){
     const left=v(3.68,6.98,-18.68),right=v(9.6,8.91,-21.85)
     const chord=t=>left.clone().lerp(right,t)
     const log=stem([chord(-0.09),left,chord(0.71).add(v(0,1.08,0.035)),right,chord(1.15)],
-      t=>0.213-0.107*t,0xb7af98,18,62)
-    for(const t of [0.26,0.57,0.78]){
+      t=>.248-.134*t+.016*sin(19*t)+.07*Math.exp(-32*t),0xb8a282,34,76,true)
+    for(const [t,h,z] of [[.17,.54,-.27],[.31,.26,.48],[.55,.46,-.32],[.72,-.13,.37],[.83,.21,.23]]){
       const p=log.getPointAt(t)
-      stem([p,p.clone().add(v(0.085,0.11,0.04)),p.clone().add(v(0.17,0.16,0.07))],
-        s=>0.041-0.0409*s,0x948568,8,6)
+      stem([p,p.clone().add(v(.08,h*.56,z*.58)),p.clone().add(v(.28,h,z))],
+        s=>(.029+.023*sin(29*t)**2)+.113*(1-s)**1.8,0x92755c,12,8,true)
     }
   }
   return mergeGeometries(parts)

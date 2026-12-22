@@ -4,12 +4,16 @@
 
 **Write all project code, user interfaces and documentation in English, regardless of the language used in conversation.** This includes identifiers, comments, filenames, examples, tests, model names, categories, controls, search terms, tooltips, accessibility labels, status messages, errors and screenshots. Use English number formatting in the catalog. Preserve scientific names, external source references, stable model IDs and saved preset keys. Check the rendered interface and documentation before merging.
 
+## Project quality
+
+When the user asks to work on project quality, improve assets or continue with the next lowest scores, start with [improve-model-quality](.agents/skills/improve-model-quality/SKILL.md). For scoring, exported-model review and scene verification use [audit-model-quality](.agents/skills/audit-model-quality/SKILL.md). Recompute the current ranking each session and consult the latest versioned review linked from the model workflow.
+
 ## Where to start
 
 **Before starting a new 3D model or changing an existing model in the library or scene, read the [3D model workflow](docs/3D-MODELS.md).** Check the references, parameters, reproducibility rules and tests listed there.
 
 - The [README](README.md) covers startup, controls and deployment. The active Jungle scene is at `/jungle/rebuild/`. The original study is at `/`.
-- The [directory of 18 skills](docs/SCENE-SKILLS.md) lists scopes, expected outputs and instructions under [.agents/skills](.agents/skills/). Read the selected `SKILL.md` before starting. Choose the skill that matches a local change.
+- The [directory of 20 skills](docs/SCENE-SKILLS.md) lists scopes, expected outputs and instructions under [.agents/skills](.agents/skills/). Read the selected `SKILL.md` before starting. Choose the skill that matches a local change.
 - The [location plan](jungle/reference/study/extensions/IMPLEMENTATION.md) defines the scope and status of each region. Location numbers are independent of camera numbers. Check the implementation records for the [station](jungle/rebuild/STATION.md) and [terraces](jungle/rebuild/TERRACES.md).
 - The [build and verification process](jungle/rebuild/PROCESS.md) describes the stages. See [reference preparation](jungle/reference/WORKFLOW.md), [modeling techniques](jungle/rebuild/TECHNIQUES.md), [visual reviews](jungle/rebuild/ART-REVIEW.md), [camera measurements](jungle/rebuild/CAMERA-PERFORMANCE.md) and the [backlog](jungle/rebuild/BACKLOG.md).
 
