@@ -14,6 +14,11 @@ Assign exactly one independent reviewer per visual review round to photorealism 
 
 **Specialist brief**
 
+> In every round, including targeted rechecks, inspect **each subject from at least three distinct camera positions** before giving a final photorealism verdict. Use a photo-matched overall view plus at least two off-preset positions you choose independently. Change azimuth to expose a different face and elevation to reveal depth, overlaps or contact. For an assembly, include the installed viewpoint when available. Choose meaningful accessible angles for the subject. A crop, zoom, relight, material switch or another animation frame from the same camera counts as one position.
+>
+> Record each camera ID or reproducible pose (yaw, pitch, distance and target, or eye, target and FOV), its evidence file when available, what it reveals and which photo supports the comparison. Label inferred or obscured surfaces. Check doubtful cues from a further position. On targeted rechecks repeat the decisive poses on the revised model. Give one verdict per subject across views and identify the angle that most affected it. If access fails, report supplied views separately from your own. Mark incomplete coverage unverified and withhold a final vote until the missing perspectives are checked.
+>
+
 > Assess how convincingly these views could be photographs of the same real place. Independently identify and rank the visible cues that give away the render. Compare against the references at full size and in detail. Investigate uncertain observations from other viewpoints. For each important gap state where it appears, what looks implausible, the evidence, confidence and a visible pass condition. Separate observed appearance from suspected causes. Keep the assessment focused on photographic credibility.
 
 Do not prime the specialist with particular defects or fixes. A framing difference or technical test alone does not establish a realism gap. Keep this report distinct in the review record. On recheck, have the same specialist compare matched before and after frames against their criteria, or give one fresh specialist the independent brief above without prior findings. Record missing access or unavailable delegation explicitly.

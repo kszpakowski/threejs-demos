@@ -22,6 +22,10 @@ Replace IDs and shots for the current batch. Omit export IDs for all models. Ins
 
 ## Review shape independently
 
+For the [photorealism reviewer](../review-scene/references/protocol.md#photorealism-reviewer), apply the camera minimum separately to each reloaded GLB. Keep an installed scene view alongside the export where applicable. Log the asset ID, seed, revision, camera poses, angle-specific evidence and single specialist vote. Compare viewpoints across rounds at fixed lighting. Do not average away a failed silhouette or count regional crops as independent cameras. Keep incomplete ratings pending.
+
+Use separate output paths for GLBs, scene frames and temporary placement trials, for example `$round/export`, `$round/jungle` and `$round/trial`. On case-insensitive disks `wreck-A.jpg` and `wreck-a.jpg` overwrite each other in one folder. Open the saved images before handing them off. Replace views that miss the subject or crop a decisive contact. Preserve matching detail views alongside the full assembly.
+
 Set `REVIEW_SHAPES=1` for `node catalog/reviewExports.mjs`. Inspect the resulting `shape-*.jpg` sheets before the shaded sheets. These show two solid outlines and one clay view. The pass preserves alpha-tested color maps. Check other transparency and masked contours against the original GLB as well. If a parent, beam or another part obscures the subject, add unobstructed, reference-matched angles. Keep the whole assembly visible in at least one view.
 
 Require every reviewer to compare silhouette, proportions, attachment positions, overlaps and voids with the photos, including any toy-like simplification. Request a separate pass, fail or insufficient-evidence verdict with a visible reason per model before scoring. Each rating must reflect shape fidelity. The dedicated reviewer alone rates photorealism. Keep the published formula and votes intact. Investigate disagreements and record the disposition alongside every round. A high score alone cannot resolve a failed shape check. See the [butterfly example](../../../docs/3D-MODELS.md#shape-review).

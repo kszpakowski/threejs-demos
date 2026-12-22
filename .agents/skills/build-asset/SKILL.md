@@ -18,6 +18,8 @@ When the silhouette matches but a close-up reads as plastic or faceted, separate
 
 ## Independent check
 
+For recurring problems with contours, glazing, fabric, branching roots or reusable attachments, consult [model refinement techniques](references/model-refinement.md). Choose the technique from the visible failure and the available reference angles.
+
 For a group of assets assign one builder per independent model. Assign a separate reviewer the source crop, proxy and neutral render. Ask them to identify a shape error that would still be visible without textures. Recheck the finished model in its surrounding scene.
 
 For delegated work follow the [review protocol](../review-scene/references/protocol.md). If working alone, apply the same check and label it a self-review.

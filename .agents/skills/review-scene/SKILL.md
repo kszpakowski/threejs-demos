@@ -19,7 +19,7 @@ Read the [review protocol and assignment templates](references/protocol.md) when
 
 ## Read-only review assignments
 
-For every round, including rechecks, assign exactly one [photorealism reviewer](references/protocol.md#photorealism-reviewer) for the complete set of views. Give that reviewer the specialist brief in place of the regional brief. Keep all other independent assignments open-ended and cover every region. All reviewers follow the same read-only rules.
+For every round, including rechecks, assign exactly one [photorealism reviewer](references/protocol.md#photorealism-reviewer) for the complete set of views. Give that reviewer the specialist brief in place of the regional brief. Keep all other independent assignments open-ended and cover every region. All reviewers follow the same read-only rules. Copy the complete specialist brief into the photorealism assignment on every pass, including follow-ups. Check the per-subject camera record before accepting the report.
 
 Include the [reviewer instructions](references/protocol.md#read-only-reviewers) in every assignment. Use the [independent brief](references/protocol.md#independent-review) for fresh regional reviewers. Read-only applies to the project. Reviewers may collect their own evidence and report findings in text. Only the main agent implements fixes or generates scene assets.
 
