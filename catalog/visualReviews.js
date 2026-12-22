@@ -3,13 +3,23 @@
 export const reviewVersion='0.18.0'
 // Unchanged defaults retain earlier reviews. See the 0.17 report for scope.
 export const pendingReviews=[
-  'bankTrail','riverBend','forestSlope','highlandRidge','poolSurface','poolLitter','cascadeSheet','cascadeBed','gorgeBlock','cascadeBoulder','terraceBank','terraceBasin','terraceSpill','travertine','terraceCobble','ironStone','clearing',
+  'bankTrail','riverBend','forestSlope','highlandRidge','poolSurface','poolLitter','clearing',
   'timberRiser','trailGravel','bankLedge','dryLeaf','trailStick','buttressFan','landingRoot','groveTrunk','canopyTree','crownSpray','branchFork','forestBush','climber','barkRosette','rockFern','heartRosette','rockRoots','caveVines',
   'caveVault','passageShell','chamberShell','flowstone','gravelBeach','rimBranch','wallRosette','rimFern','floatingLeaf','cenotePool',
   'supportTree','accessLimb','wingLiana','wingTuft','ravineSpill',
   'shutter','dishLead','mastConduit','roomWiring','tapeReel','windowPatch',
 ]
 export const reviews={
+  cascadeSheet:{photo:43,upper:76,lower:74,note:'The split channels read clearly. Break up the repeated ripple grid and taper the parallel tips.'},
+  cascadeBed:{photo:51,upper:72,lower:71,note:'The stepped forks support the flow. Soften the tooth-like outlets and vary the long grooves.'},
+  gorgeBlock:{photo:46,upper:52,lower:52,note:'Break up the flat crown and triangular side planes with irregular fractures and smaller ledges.'},
+  cascadeBoulder:{photo:61,upper:71,lower:73,note:'The shoulder and hollow give the rock depth. Vary the blocky back and uniform grain.'},
+  terraceBank:{photo:42,upper:59,lower:64,note:'The saddle reads well. Blend the abrupt skirts into the bank and reduce vertical texture stretching.'},
+  terraceBasin:{photo:35,upper:60,lower:62,note:'The bed has a clear lip. Trim the hanging slivers and vary the regular surface ripples.'},
+  terraceSpill:{photo:36,upper:64,lower:59,note:'The crest rolls over clearly. Vary the flutes and break up the straight lower edge.'},
+  travertine:{photo:55,upper:74,lower:75,note:'The notches separate the chutes. Soften the sawtooth crest and vary sediment color across the ribs.'},
+  terraceCobble:{photo:44,upper:49,lower:57,note:'Round the angular sides and correct the streaks across the flattened stone.'},
+  ironStone:{photo:66,upper:79,lower:78,note:'The chipped crown and rust mottling read well. Vary the smooth underside and carry the staining around the base.'},
   bridgePlank:{photo:64,upper:74,lower:81,note:'The beveled board and paired fasteners read clearly. Add end grain and vary wear around the hardware.'},
   bridgePost:{photo:76,upper:71,lower:83,note:'The taper and stained base fit the crossing. Break up the polygonal rim and add end grain to the cap.'},
   postHitch:{photo:58,upper:73,lower:80,note:'Both wraps read well on the post. Round the sharp bends and carry the fiber twist through the knot.'},
