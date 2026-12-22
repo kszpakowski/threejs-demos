@@ -1,6 +1,6 @@
 // Independent ratings of default GLBs. Upper and lower identify the two
 // overlapping visual review regions. Both reviewers also saw the full asset.
-export const reviewVersion='0.13.0'
+export const reviewVersion='0.14.0'
 export const reviews={
   palm:{photo:75,upper:81,lower:81,note:'Drooping leaflets and a shaggy crown read well. Taper the blunt trunk base into roots.'},
   fern:{photo:72,upper:77,lower:77,note:'Vary the repeated rounded leaflet pairs along the arching fronds.'},
@@ -12,7 +12,7 @@ export const reviews={
   heliconia:{photo:65,upper:77,lower:76,note:'Vary the stem curve and spacing of the repeating red bracts.'},
   trunk:{photo:57,upper:68,lower:72,note:'Reduce stretched bark streaks and blend the pointed buttress ends into the ground.'},
   butterfly:{photo:86,upper:89,lower:88,note:'Open taper, folded overlap and eyespot order match the photos. Thin the ventral bands and soften the jointed legs.'},
-  shrub:{photo:61,upper:61,lower:61,note:'Break up the parallel surface lines across the broad blades.'},
+  shrub:{photo:73,upper:87,lower:84,note:'Varied pointed leaves and pale spikes hold in the Jungle trial. Surface detail still soft.'},
   forest:{photo:80,upper:85,lower:86,note:'Varied crown lobes reveal the spreading fork structure. Some outer limbs remain straight.'},
   vine:{photo:64,upper:64,lower:68,note:'Vary leaf spacing and the predictable alternating bends of the stem.'},
   roots:{photo:78,upper:85,lower:85,note:'A shared parent branch supports the hanging clusters. Bury its ends in the host.'},
@@ -29,14 +29,14 @@ export const reviews={
   chest:{photo:83,upper:85,lower:87,note:'Rivets, straps and oxidation hold up close. Reduce wear in sheltered areas.'},
   dish:{photo:66,upper:65,lower:76,note:'Soften radial seams and concentrate rust near joints in the support frame.'},
   mast:{photo:70,upper:73,lower:76,note:'The bracing reads well. Detail the blunt crossbar ends.'},
-  desk:{photo:55,upper:68,lower:65,note:'Break up repeated drawer faces and polished grain with localized wear.'},
-  transmitter:{photo:59,upper:60,lower:66,note:'Differentiate the three repeating panels with control markings and varied wear.'},
+  desk:{photo:74,upper:87,lower:83,note:'Clear stepped plinth, kneehole and drawer fittings. Top grain still uniform.'},
+  transmitter:{photo:78,upper:89,lower:85,note:'Grouped instruments, switches and grab handles read well. Soften uniform side vents.'},
   recorder:{photo:61,upper:62,lower:65,note:'Offset reel rotation and detail the smooth tape mechanism.'},
   receiver:{photo:79,upper:82,lower:82,note:'Scales and knurled controls hold up close. Reduce oversized bumps on the rear casing.'},
   microphone:{photo:81,upper:86,lower:86,note:'Wrapped mesh grille and pivot hold up. The desk cable now seats at the rim.'},
   lamp:{photo:64,upper:69,lower:72,note:'Detail the solid elbow joint and the attachment to the base.'},
   journal:{photo:65,upper:78,lower:83,note:'Loosen the regular writing and separate the rigid page edges.'},
-  mug:{photo:57,upper:61,lower:65,note:'Fix the vertical seam and vary the cloudy finish around the rim.'},
+  mug:{photo:79,upper:89,lower:85,note:'Seated welds, rolled rim and clear interior. Slight vertical seam remains.'},
   lockers:{photo:64,upper:65,lower:64,note:'Vary wear around the identical handles and flat doors.'},
   cot:{photo:66,upper:73,lower:79,note:'The sagging fabric works well. Vary the pillow ridges and folds.'},
   sillVines:{photo:80,upper:83,lower:82,note:'Heart-shaped leaves overlap well. Vary bends near the sill and spacing at the tips.'},
@@ -63,7 +63,7 @@ export const reviews={
   boulder:{photo:78,upper:84,lower:85,note:'Chipped sloping beds hold up in profile. The roots follow both ledges. Some edges remain soft.'},
   outcrop:{photo:79,upper:86,lower:82,note:'Basal spikes resolved and pitting reads at scale. Sharpen the rounded crests and deepen the joints.'},
   pendant:{photo:75,upper:87,lower:85,note:'The cap is closed. Soften the angular ceiling rim and texture distortion on the flutes.'},
-  cenoteRoots:{photo:60,upper:67,lower:73,note:'Blend the cut root tops into their support and reduce pinching on the stones.'},
+  cenoteRoots:{photo:74,upper:88,lower:85,note:'Irregular branching and separate rock contacts hold in motion. Bright central highlight persists from below.'},
   looseRock:{photo:74,upper:89,lower:90,note:'The seam and smearing are gone. Deepen the pits and chip the smoother edges.'},
   bankTree:{photo:82,upper:81,lower:79,note:'The buttresses descend into forked roots. Widen the roots and vary the crown clusters.'},
   log:{photo:76,upper:86,lower:86,note:'Moss and split ends read well. Vary blunt stubs and add bark fissures along smooth sections.'},

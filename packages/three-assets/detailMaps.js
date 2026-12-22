@@ -7,9 +7,10 @@ const byte=x=>Math.max(0,Math.min(255,Math.round(x)))
 
 // Cache pixel buffers, not GPU objects. The catalog disposes each model independently.
 function bake(kind){
-  const karst=kind==='karst'
+  const tile=kind==='rootKarst'?128:256
+  const karst=kind==='karst'||kind==='rootKarst'
   const limestone=karst||kind==='limestone',stone=kind==='gravel',mineral=kind==='flowstone'||kind==='dripstone'
-  const w=limestone?768:stone||mineral?512:256,h=limestone?512:stone?256:w
+  const w=limestone?3*tile:stone||mineral?512:256,h=limestone?2*tile:stone?256:w
   const color=new Uint8Array(w*h*4),normal=color.slice(),packed=color.slice()
   const height=new Float32Array(w*h)
   const noise=new ImprovedNoise()
@@ -26,8 +27,8 @@ function bake(kind){
     if(limestone){
       // Six padded tiles sample one continuous field in cube directions.
       // Tile order and orientation match BoxGeometry's original UVs.
-      const face=Math.floor(i/256)+3*Math.floor(j/256)
-      const a=((i%256)+.5-128)/120,b=((j%256)+.5-128)/120
+      const face=Math.floor(i/tile)+3*Math.floor(j/tile)
+      const a=((i%tile)+.5-tile/2)/(tile*15/32),b=((j%tile)+.5-tile/2)/(tile*15/32)
       const [dx,dy,dz]=[[1,b,-a],[-1,b,a],[a,1,-b],[a,-1,b],[a,b,1],[-a,b,-1]][face]
       const scale=.68/Math.hypot(dx,dy,dz)
       const rock=f=>noise.noise(dx*scale*f+3.72,dy*scale*f*1.42,dz*scale*f+7.64)

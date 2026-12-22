@@ -15,8 +15,7 @@ const field=new ImprovedNoise()
 const {smoothstep}=T.MathUtils
 
 // The three foreground stones share a padded six-face mineral atlas.
-const steps=27
-export function cenoteBoulder(index=0){
+export function cenoteBoulder(index=0,steps=27){
   if(!Number.isInteger(index)||index<0||index>=rootStones.length)throw new RangeError('boulder index')
   const [cx,cy,cz,rx,ry,rz]=rootStones[index]
   return mineralShell(steps,(x,y,z)=>{
@@ -41,8 +40,8 @@ export function cenoteBoulder(index=0){
 
 // A continuous, flared limestone footing. The top intersects all three
 // stones and catches the central root bundle just above the waterline.
-function outcrop(cx,cz,rx,rz,top){
-  return mineralShell(15,(x,y,z)=>{
+function outcrop(cx,cz,rx,rz,top,steps){
+  return mineralShell(steps,(x,y,z)=>{
     // Project the whole footing onto a shared pair of joint directions.
     // The local bevels vary while beds continue across the lobe boundaries.
     const edge=Math.max(.74,Math.abs(x+.18*z),Math.abs(z-.16*x),
@@ -69,7 +68,7 @@ function outcrop(cx,cz,rx,rz,top){
 export function rootCollar(rocks,index,turn){
   // Sample only this stone's triangles, even where adjacent stones overlap.
   const g=rocks.geometry,p=g.attributes.position
-  const faces=12*steps*steps
+  const faces=g.index.count/(3*rootStones.length)
   const [x,y,z,rx,ry,rz]=rootStones[index]
   const ray=new T.Ray(new T.Vector3(x,y,z)),a=new T.Vector3(),b=a.clone(),c=a.clone(),hit=a.clone()
   const path=[]
@@ -103,7 +102,7 @@ export function rootCollar(rocks,index,turn){
   })
 }
 
-export function cenoteOutcrop(){
-  const lobes=rootStones.map(([x,,z,rx,,rz])=>outcrop(x,z,rx*1.17,rz*1.21,-.075))
-  return mergeGeometries([outcrop(-.24,.04,.82,.87,.13),...lobes])
+export function cenoteOutcrop(steps=15){
+  const lobes=rootStones.map(([x,,z,rx,,rz])=>outcrop(x,z,rx*1.17,rz*1.21,-.075,steps))
+  return mergeGeometries([outcrop(-.24,.04,.82,.87,.13,steps),...lobes])
 }

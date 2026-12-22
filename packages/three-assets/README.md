@@ -7,7 +7,7 @@ Standalone Three.js model factories. Each call creates an independent group in m
 Run `npm pack ./packages/three-assets` from the demo repository. Copy the resulting archive into your project and run
 
 ```sh
-npm install three@^0.180.0 ./jungle-three-assets-0.13.0.tgz
+npm install three@^0.180.0 ./jungle-three-assets-0.14.0.tgz
 ```
 
 For local development you can also install the folder directly with `npm install /path/to/packages/three-assets`. Keep a single copy of Three.js in the consuming app.
@@ -83,7 +83,7 @@ Jungle uses the lower-level geometry modules directly for instancing and its own
 
 ### Portable finishes
 
-Run `node catalog/bakeJungle.mjs` with FFmpeg in the demo repository to rebuild the embedded station atlas, survey chart, wood, calcite and hemp samples. Bark uses the existing botanical tile. Standalone models use standard UVs and packed ambient occlusion, roughness and metalness textures derived from these samples. The exterior fixtures use the same procedural wear fields as the scene. Version 0.8 added procedural PBR detail maps for the bat, fish, pebble and pendant. Version 0.9 added limestone relief, branched ground roots, moss capsules, detailed toolboxes and fractured terrace timber. Version 0.10 added separate dorsal and ventral wing maps, leaf debris and jointed karst. Version 0.11 adds branching dripstone, a three-blade fan with a separate building mount, supported trail steps, a rooted tree with a masked crown and folded window foliage. Version 0.12 adds mapped web threads and cable jackets, a three-spoke yoke, layered fungi, torn palm blades and revised morpho wings. Version 0.13 adds warped canopy forks, hanging roots with a parent branch, fractured cenote boulders, perforated bentwood seats and a swivel microphone. Place both ends of the hanging parent branch against the mounting surface at local Y = 0. GLB preserves the baked maps. Dynamic lighting, moisture, reflections and scene shader code stay in Jungle.
+Run `node catalog/bakeJungle.mjs` with FFmpeg in the demo repository to rebuild the embedded station atlas, survey chart, wood, calcite and hemp samples. Bark uses the existing botanical tile. Standalone models use standard UVs and packed ambient occlusion, roughness and metalness textures derived from these samples. The exterior fixtures use the same procedural wear fields as the scene. Version 0.8 added procedural PBR detail maps for the bat, fish, pebble and pendant. Version 0.9 added limestone relief, branched ground roots, moss capsules, detailed toolboxes and fractured terrace timber. Version 0.10 added separate dorsal and ventral wing maps, leaf debris and jointed karst. Version 0.11 adds branching dripstone, a three-blade fan with a separate building mount, supported trail steps, a rooted tree with a masked crown and folded window foliage. Version 0.12 adds mapped web threads and cable jackets, a three-spoke yoke, layered fungi, torn palm blades and revised morpho wings. Version 0.13 adds warped canopy forks, hanging roots with a parent branch, fractured cenote boulders, perforated bentwood seats and a swivel microphone. Place both ends of the hanging parent branch against the mounting surface at local Y = 0. Version 0.14 adds a paneled pedestal desk, a closed enamel mug, a metered transmitter, pointed understory leaves and a suspended root system. The standalone cenote roots include a thin section of the rim. Jungle supplies its own ceiling. GLB preserves the baked maps. Dynamic lighting, moisture, reflections and scene shader code stay in Jungle.
 
 ## Tropical collection
 
@@ -100,7 +100,7 @@ The high-level factories use compact plant meshes for the catalogue and export. 
 | monstera | Monstera deliciosa | 3540 | 3 |
 | nest | Asplenium nidus | 2666 | 2 |
 | heliconia | Heliconia rostrata | 3453 | 3 |
-| shrub | Understory shrub | 4725 | 3 |
+| shrub | Understory shrub | 6068 | 3 |
 | forest | Forest tree | 7081 | 2 |
 | vine | Trailing vine | 3199 | 2 |
 | roots | Hanging roots | 6245 | 1 |

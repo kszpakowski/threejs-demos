@@ -86,7 +86,7 @@ function mesh(parent,geo,color){
 }
 
 function vines(group,actions,rand,rocks,rimPoint){
-  const bark=new T.MeshStandardMaterial({color:0xffce98,map:layers.bark,bumpMap:layers.bark,bumpScale:.044,roughness:.56,vertexColors:true})
+  const bark=new T.MeshStandardMaterial({color:0xffce98,map:layers.bark,bumpMap:layers.bark,bumpScale:.028,roughness:1,vertexColors:true})
   const swing={value:0}
   bark.onBeforeCompile=shader=>{
     shader.uniforms.swing=swing

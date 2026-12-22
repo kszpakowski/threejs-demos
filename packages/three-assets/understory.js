@@ -99,21 +99,51 @@ export function grow(group,id,c,mesh){
       }
     }
   }else if(id==='shrub'){
-    const axis=stem([vec(),vec(0,h*.52,0),vec(0,h,0)],h*.013,h*.003,0xa68764,14)
+    // Pepper shrub. Alternating leaves and pale flower spikes share nodes.
+    const axis=stem([vec(),vec(.035*h,h*.42,-.038*h),vec(-.067*h,h*.93,0)],h*.014,h*.003,0x80683a,13)
     for(let i=0;i<branches;i++){
-      const a=i*2.4+rand(i)*0.45,t=i/(branches-1)
-      const base=axis.getPointAt(.13*(1-t)+t)
-      const reach=h*.42*(1.07-.42*t)*(.8+.35*rand(i,1))
-      const tip=base.clone().add(radial(a,reach,h*(.1+(1-t)*.56)))
-      const branch=stem([base,base.clone().lerp(tip,.5).add(radial(a+1.4,h*.031,-.05*h)),tip],h*.009,h*.002,0x927c43)
+      const a=i*2.4+rand(i)*.67,t=i/(branches-1)
+      const base=axis.getPointAt(.12+.78*t+.077*rand(i,18))
+      const reach=h*(.39+.22*rand(i,1))*(1-.46*t)
+      const tip=base.clone().add(radial(a,reach,h*(.095+(1-t)*(.23+.35*rand(i,2)))))
+      const branch=stem([base,base.clone().lerp(tip,.53).add(radial(a+1.4,h*.063,h*(.04+.081*rand(i,16)))),tip],h*.008,h*.0017,0x819047,8)
       for(let j=0;j<c.blades;j++){
-        const n=i*15+j
-        blade(branch.getPointAt(0.25+0.74*j/c.blades),a+(j%2?1:-1)*(0.7+rand(n)),h*(0.22+0.16*rand(n,8)),0.34+0.53*rand(n,7),1.46,n)
+        const n=i*15+j,u=.12+.88*(j+.86*rand(n,17))/c.blades
+        const joint=branch.getPointAt(u)
+        const yaw=a+(j%2?1:-1)*(.49+rand(n)*1.23)
+        const length=h*(.26+.17*rand(n,8))*(1-.32*u)
+        const base=joint.clone().add(radial(yaw,length*.105,length*.076))
+        stem([joint,base],h*.0025,h*.0017,0x94a04a,1)
+        // The narrow tip follows the midrib. Contract the cross section
+        // before bending to prevent folds at the end of the blade.
+        const g=new T.PlaneGeometry(1,1,6,14)
+        const {position,uv}=g.attributes
+        const rise=.02+.59*rand(n,7),drop=1.07+.73*rand(n,4)
+        const center=vec(),twist=rand(n,14)-.5
+        for(let row=0;row<=14;row++){
+          const v=row/14,pitch=rise-drop*v
+          if(row)center.add(vec(.035*twist,sin(pitch),cos(pitch)).multiplyScalar(length/14))
+          const edge=.004+Math.sin(PI*v)**.87*(1.59-1.11*v)
+          for(let col=0;col<=6;col++){
+            const k=row*7+col,u=col/3-1
+            const width=length*(.162+.047*rand(n,18))*edge*(1+.085*u+.025*sin(16*v+n))
+            const fold=width*(u*twist*v-.26*Math.abs(u)+.14*u*u)
+            position.setXYZ(k,center.x+width*u,center.y+fold*cos(pitch),center.z-fold*sin(pitch))
+            uv.setXY(k,col/6,v)
+          }
+        }
+        g.computeVertexNormals()
+        const leaf=mesh(group,g,tint(n),{...surface('pepper'),roughness:.72})
+        leaf.position.copy(base)
+        leaf.rotation.set(0,yaw,.86*(rand(n,20)-.5),'YXZ')
       }
-    }
-    for(let i=0;i<(c.spikes??0);i++){
-      const a=2.4*i,b=axis.getPointAt(1-0.035*i)
-      stem([b,b.clone().add(radial(a,h*0.06,h*0.18)),b.clone().add(radial(a,h*0.17,h*0.12))],h*0.008,h*0.003,0xd4c57b,9,'sheath')
+      for(let j=branches-1-i;j<c.spikes;j+=branches){
+        const node=branch.getPointAt(.91-.55*j/c.spikes),yaw=a+.68*cos(j*5)
+        const spike=new T.CatmullRomCurve3([node,node.clone().add(radial(yaw,h*.05,h*.093)),
+          node.clone().add(radial(yaw,h*.14,h*.125)),node.clone().add(radial(yaw,h*.205,h*.022))])
+        const ear=tube(spike,h*.0061,h*.0039,21,8)
+        mesh(group,ear,0xeee1a2,surface('catkin'))
+      }
     }
   }else if(id==='roots'){
     // A few thick leaders and their finer companions share emergence sites.

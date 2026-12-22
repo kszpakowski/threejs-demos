@@ -1,5 +1,5 @@
 {
-  "generatorVersion": "0.13.0",
+  "generatorVersion": "0.14.0",
   "technical": {
     "palm": 82,
     "fern": 91,
@@ -28,8 +28,8 @@
     "chest": 94,
     "dish": 95,
     "mast": 87,
-    "desk": 87,
-    "transmitter": 94,
+    "desk": 86,
+    "transmitter": 91,
     "recorder": 99,
     "receiver": 88,
     "microphone": 93,
@@ -62,7 +62,7 @@
     "boulder": 95,
     "outcrop": 94,
     "pendant": 97,
-    "cenoteRoots": 74,
+    "cenoteRoots": 81,
     "looseRock": 95,
     "bankTree": 85,
     "log": 95

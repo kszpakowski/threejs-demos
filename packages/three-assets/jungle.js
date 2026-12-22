@@ -1,3 +1,4 @@
+import {maps} from './maps.js'
 import {detailMaterial} from './detailMaps.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -99,11 +100,52 @@ export function buildJungleModel(root,id,config){
       pendant(config.variant).scale(.25,.25*config.aspect,.25)
     local.add(new T.Mesh(geometry,id!=='pendant'?detailMaterial('karst',{vertexColors:true}):detailMaterial('flowstone',{vertexColors:true,side:T.DoubleSide})))
   }else if(id==='cenoteRoots'){
-    const rocks=new T.Mesh(mergeGeometries(rootStones.map((_,i)=>cenoteBoulder(i))),material('calcite'))
+    const rocks=new T.Mesh(mergeGeometries(rootStones.map((_,i)=>cenoteBoulder(i,14))),detailMaterial('rootKarst',{vertexColors:true}))
     let i=0
-    const rim=a=>new T.Vector3(2.4*Math.sin(a),9.2,2.4*Math.cos(a))
+    // A cut section of the cenote lip replaces the full chamber ceiling
+    // in the portable asset. Each attachment starts inside the limestone.
+    const rim=a=>new T.Vector3(1.98*Math.sin(a),9.48+.08*Math.sin(5*a),1.26*Math.cos(a))
+    const lip=[]
+    for(let j=0;j<5;j++){
+      const slab=limestoneGeometry(18+j,false,true)
+      if(j<3)slab.scale(1.63,.39,2.24+.32*Math.cos(j*2.7)).rotateY(.31*(j-1))
+        .translate((j-1)*1.54,9.5+.06*Math.sin(j*5),.17*Math.sin(j*7))
+      else slab.scale(.81,.38,.79).rotateY(j).translate(j===3?-1.98:.88,9.24,j===3?-.79:1.04)
+      const {color,position}=slab.attributes
+      for(let k=0;k<position.count;k++){
+        const x=position.getX(k),y=position.getY(k),z=position.getZ(k)
+        const moss=T.MathUtils.smoothstep(y+.23*Math.sin(6*x+z)+.12*Math.cos(8*z-x),9.27,9.72)
+        const c=color.getX(k)
+        color.setXYZ(k,c*(.86-.65*moss),c*(.82-.47*moss),c*(.71-.62*moss))
+      }
+      lip.push(slab)
+    }
+    const ledge=new T.Mesh(mergeGeometries(lip),rocks.material)
+    local.add(ledge)
+    // Only the standalone cutaway needs rim foliage. The scene already
+    // grows plants on the full chamber, which also supplies the anchors.
+    const sprays=[],ray=new T.Raycaster()
+    for(let j=0;j<68;j++){
+      const a=j*2.4,reach=1.98+.68*variation(config.seed,j,4)
+      ray.set(new T.Vector3(reach*Math.cos(a),12,.76*reach*Math.sin(a)),new T.Vector3(0,-1,0))
+      const hit=ray.intersectObject(ledge,false)[0]
+      if(!hit)continue
+      const w=.85+1.24*variation(config.seed,j,1)
+      const patch=new T.PlaneGeometry(w,w*.78,4,4)
+      const pos=patch.attributes.position
+      for(let k=0;k<pos.count;k++){
+        const x=pos.getX(k),y=pos.getY(k)
+        pos.setZ(k,-(.77*x*x+1.04*y*y)/w)
+      }
+      patch.computeVertexNormals()
+      patch.rotateX(-1.42+.92*Math.sin(a*3)).rotateY(a)
+      patch.translate(...hit.point)
+      sprays.push(patch)
+    }
+    const leaves=new T.MeshStandardMaterial({...maps('sprig'),alphaTest:.4,color:0x709445,side:T.DoubleSide})
+    local.add(new T.Mesh(mergeGeometries(sprays),leaves))
     const roots=cenoteRoots(()=>variation(config.seed,i++),rocks,rim,config.looseRoots)
-    local.add(rocks,new T.Mesh(cenoteOutcrop(),detailMaterial('karst',{vertexColors:true})),new T.Mesh(roots,material('bark',{color:0xb98455})))
+    local.add(rocks,new T.Mesh(cenoteOutcrop(8),rocks.material),new T.Mesh(roots,material('bark',{color:0x997857,roughness:.98})))
   }else if(id==='fish'){
     const body=fish(local,tint)
     body.children[0].rotation.y=T.MathUtils.degToRad(config.tail)

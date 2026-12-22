@@ -5,7 +5,8 @@ export function printedPaper(kind){
   if(typeof document==='undefined')return null
   const canvas=document.createElement('canvas')
   const log=kind==='log',panel=kind==='panel'
-  const w=canvas.width=800,h=canvas.height=480
+  const controls=kind==='controls'
+  const w=canvas.width=controls?1024:800,h=canvas.height=controls?82:480
   const c=canvas.getContext('2d')
   let seed=68
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
@@ -23,7 +24,12 @@ export function printedPaper(kind){
   }
   c.fillStyle=panel?'#332f28':'#efd4a0'
   c.fillRect(0,0,w,h)
-  if(log){
+  if(controls){
+    c.fillStyle='#242824'
+    c.fillRect(0,0,w,h)
+    for(const [i,name] of ['GAIN','PLATE','TUNE','BIAS','LOAD'].entries())
+      text(name,53+i*204,58,43,'#ffdea1')
+  }else if(log){
     for(let i=0;i<2;i++){
       const x=i*400
       text(i?'Field notes':'Radio log',x+38,58,32)
@@ -50,6 +56,7 @@ export function printedPaper(kind){
       if(i%5===0)text(String(kind==='MHz'?140+i/5:i/5),x-30,y-64,34)
     }
     text(kind,295,390,64)
+    if(['kV','mA','RF'].includes(kind))line('#9c4023',9,[[578,124],[642,140],[731,176]])
   }
   for(let i=0;i<12500;i++){
     c.fillStyle=i%2?'#462a1460':'#fff4c338'

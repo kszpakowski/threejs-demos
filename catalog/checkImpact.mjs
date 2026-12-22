@@ -19,6 +19,16 @@ try{
   const errors=[],frames=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+  // Preview standalone vegetation in this browser only. The production
+  // forest uses many batched shrubs with a different scale and budget.
+  if(process.env.IMPACT_SHRUB)await page.route('**/jungle/rebuild/forest.js*',async route=>{
+    const response=await route.fetch()
+    const source=await response.text()
+    const body="import {createModel as specimen} from '/packages/three-assets/index.js'\n"+
+      source.replace('function forest(scene,redraw,cliff,trails) {',match=>match+
+        "\nconst test=specimen('shrub');test.position.set(7.5,5.2,.15);scene.add(test)\n")
+    await route.fulfill({response,body})
+  })
   const time=new Date('2026-01-02T10:00:00Z')
   await page.clock.install({time})
   if(process.env.IMPACT_DETAILS)await page.route('**/jungle/rebuild/cameras.js*',async route=>{
@@ -57,6 +67,15 @@ try{
     'cenote-a':[[-12.68,1.18,-28.83],[-11.39,.28,-27.75],54],
     'cenote-b':[[-13.65,1.6,-27.1],[-11,1.65,-27],57]
   })
+  if(process.env.IMPACT_FIELD)Object.assign(lenses,{
+    'interior-a':[world(.24,1.87,-1.69).toArray(),world(0,1.27,-4.16).toArray(),55],
+    'interior-b':[world(-.73,1.91,-3.42).toArray(),world(-.391,1.58,-4.056).toArray(),23],
+    'interior-c':[world(-.86,1.71,-2.16).toArray(),world(-1.62,1.68,-4.03).toArray(),57],
+    'cenote-a':[[-12.68,1.18,-28.83],[-11.39,.28,-27.75],54],
+    'cenote-b':[[-14.28,3.8,-25.5],[-11,3.95,-27],78],
+    'cenote-c':[[-11.4,6.11,-30.13],[-11,7.88,-27],73]
+  })
+  if(process.env.IMPACT_SHRUB)lenses['view-7']=[[6.24,5.97,.83],[7.5,5.78,.15],54]
   const requested=process.argv.slice(2)
   for(const entry of requested.length?requested:['view-1','view-3','view-4','interior-a','interior-c','terraces-a','terraces-c','terraces-b:stone:700,1370,2090']){
     const [shot,action,times]=entry.split(':')

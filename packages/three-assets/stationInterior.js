@@ -120,17 +120,41 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
       // Two pedestal desk and bentwood chair.
       box(oak,0,1.48,-4.34,2.42,.08,.82,1,.014)
       box(0xb6854f,0,1.494,-3.929,2.408,.009,.006,1,.002)
-      box(dark,0,1.395,-4.36,2.34,.09,.74)
-    }
-    for(const s of [-1,1]){
-      if(only!=='chair'){
-        const x=s*.86
-        box(dark,x,1.09,-4.36,.56,.7,.74,1,.01)
-        for(let i=0;i<3;i++){
-          const y=.867+i*.222
-          box(oak,x,y,-3.974,.52,.21,.054,1,.009)
-          box(0x764427,x,y,-3.944,.47,.16,.012,1,.005)
-          pipe(brass,.011,[x-.077,y,-3.93],[x-.06,y-.02,-3.889],[x+.06,y-.02,-3.889],[x+.077,y,-3.93])
+      // Shallow pencil drawer over the knee opening, with a recessed back.
+      box(dark,0,1.383,-4.39,1.23,.12,.68)
+      box(oak,0,1.384,-4.021,1.134,.096,.06,1,.005)
+      box(0x643a20,0,1.204,-4.678,1.22,.46,.033,1)
+      for(const x of [-.32,.32]){
+        disc(dark,x,1.38,-3.989,.021,.009)
+        disc(brass,x,1.38,-3.979,.016,.018)
+      }
+      box(0xb3824f,0,1.448,-3.93,2.39,.005,.005,1)
+      for(const side of [-1,1]){
+        const x=side*.863
+        box(dark,x,1.125,-4.36,.562,.64,.74,1,.009)
+        box(0x4b2c18,x,.772,-4.368,.504,.064,.686,1,.004)
+        box(oak,x,.815,-4.349,.589,.044,.785,1,.007)
+        box(0x694021,x,1.424,-4.349,.592,.038,.793,1,.006)
+        for(const sign of [-1,1]){
+          box(oak,x+sign*.262,1.119,-3.97,.036,.574,.058,1,.004)
+          box(0x714124,x+sign*.282,1.121,-4.36,.008,.481,.598)
+          for(const y of [.873,1.373])box(oak,x+sign*.283,y,-4.36,.016,.027,.644)
+        }
+        box(oak,x,1.128,-4.73,.468,.49,.012)
+        let bottom=.838
+        for(const [i,h] of [.23,.185,.142].entries()){
+          const y=bottom+h*.5
+          bottom+=h+.004
+          box(i===1?0x87512c:0x925c34,x,y,-3.968,.479,h,.042,1,.006)
+          box(0x714224,x,y,-3.948,.426,h-.042,.014,1,.004)
+          for(const sign of [-1,1])disc(brass,x+.078*sign,y,-3.937,.019,.012)
+          pipe(brass,.008,[x-.078,y,-3.937],[x-.063,y-.019,-3.903],
+            [x,y-.024,-3.9],[x+.063,y-.019,-3.903],[x+.078,y,-3.937])
+          if(i===2)disc(iron,x,y+.035,-3.938,.009,.009)
+          if(!i){
+            box(brass,x,y+.061,-3.937,.137,.039,.005,2)
+            box(0xddc28b,x,y+.061,-3.933,.117,.027,.004,0)
+          }
         }
       }
     }
@@ -157,19 +181,56 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     })))
   }
   if(!only||only==='transmitter'){
-    // Three stacked transmitter stages.
-    box(iron,-1.62,1.67,-4.4,.69,1.86,.66,2,.02)
-    for(let j=0;j<3;j++){
-      const y=1.07+j*.597
-      box(0x686257,-1.62,y,-4.065,.626,.575,.045,2,.008)
-      box(black,-1.62,y+.125,-4.035,.243,.134,.023,2)
-      sheet('S',-1.62,y+.125,-4.022,.215,.105)
-      for(let i=0;i<7;i++)box(black,-1.62,y-.115-i*.017,-4.04,.403,.009,.009)
-      for(const x of [-1.86,-1.38]){
-        disc(black,x,y,-4.02,.038,.071)
-        pipe(nickel,.009,[x,y+.164,-4.04],[x,y+.155,-3.989],[x,y+.07,-3.989],[x,y+.064,-4.04])
-      }
+    // A single transmitter bay. Meter bridge, tuning recess and lower
+    // service doors share the original radio-room floor and clearance.
+    const x=-1.62,trim=0xad9973,paint=0x8e856e
+    const panel=(c,dx,y,z,w,h,d,r=0)=>box(c,x+dx,y,z,w,h,d,2,r)
+    panel(black,0,.79,-4.41,.626,.1,.572,.006)
+    panel(iron,0,1.699,-4.417,.675,1.73,.612,.018)
+    panel(paint,0,2.573,-4.408,.692,.054,.662,.012)
+    for(const side of [-1,1]){
+      panel(paint,.324*side,1.68,-4.084,.041,1.682,.096,.008)
+      panel(trim,.304*side,1.68,-4.033,.008,1.68,.006)
+      panel(paint,.337*side,1.693,-4.421,.009,1.61,.522)
+      for(let j=0;j<9;j++)
+        panel(iron,.342*side,2.246-j*.029,-4.436,.008,.014,.29)
+      panel(paint,.15*side,1.122,-4.078,.294,.55,.067,.006)
+      panel(black,.045*side,1.316,-4.042,.043,.018,.009)
     }
+    panel(paint,0,2.367,-4.072,.609,.344,.074,.007)
+    for(const [i,label] of ['kV','mA','RF'].entries()){
+      const a=x+.191*(i-1)
+      box(black,a,2.377,-4.028,.156,.121,.023,2,.009)
+      sheet(label,a,2.389,-4.015,.137,.077)
+      box(iron,a-.008,2.389,-4.013,.002,.058,.002,2,0,.32-i*.19)
+      disc(brass,a,2.342,-4.011,.008,.012)
+    }
+    for(const y of [1.422,2.173])panel(trim,0,y,-4.053,.648,.028,.052,.004)
+    panel(0x403e32,0,1.799,-4.083,.602,.729,.06,.008)
+    for(let i=0;i<6;i++)panel(black,0,1.53+i*.025,-4.049,.493,.012,.014)
+    for(let i=-2;i<=2;i++){
+      const a=x+i*.102
+      disc(black,a,1.804,-4.04,.037,.036)
+      disc(iron,a,1.804,-4.014,.028,.034)
+      box(trim,a,1.816,-3.996,.004,.018,.004,2)
+      disc(black,a,1.931,-4.043,.018,.021)
+      disc(i===2?0xa2371a:trim,a,1.931,-4.028,.011,.014)
+    }
+    panel(black,0,2.054,-4.043,.435,.103,.028,.005)
+    sheet('MHz',x,2.054,-4.027,.387,.067)
+    for(const side of [-1,1]){
+      const a=x+side*.263
+      pipe(trim,.007,[a,1.981,-4.05],[a,1.96,-4.002],[a,1.765,-4.002],[a,1.744,-4.05])
+      for(const y of [.893,1.367,2.217,2.505])disc(iron,a,y,-4.035,.007,.013)
+    }
+    for(let i=-1;i<=1;i++){
+      const a=x+.141*i
+      box(black,a,1.29,-4.042,.059,.089,.012,2)
+      pipe(nickel,.006,[a,1.29,-4.038],[a,1.29+(i?.019:-.019),-4.001])
+      disc(i?0xad5626:0xa7a979,a,1.194,-4.039,.014,.017)
+    }
+    sheet('controls',x,1.857,-4.05,.51,.041)
+    for(let i=0;i<12;i++)panel(black,0,1.24+.092*i,-4.728,.49,.039,.018)
   }
   if(!only||only==='recorder'){
     // Recording deck with separate reel shafts.
@@ -297,11 +358,29 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     pipe(0xcca476,.003,[.16,1.566,-4.121],[.149,1.566,-4.13])
   }
   if(!only||only==='mug'){
-    // Open enamel cup, rolled rim and recessed coffee.
-    add(new T.CylinderGeometry(.062,.054,.134,40,1,true).translate(-.38,1.587,-4.056),0xe4cda0,2)
-    add(new T.TorusGeometry(.062,.0036,8,48).rotateX(pi/2).translate(-.38,1.654,-4.056),dark,2)
-    add(new T.CylinderGeometry(.061,.061,.003,40).translate(-.38,1.631,-4.056),0x241309)
-    ring(0xc9af88,-.445,1.596,-4.056,.036,.007)
+    // Closed enamel profile, including the foot, inner wall and turned lip.
+    const x=-.38,y=1.52,z=-4.056,cream=0xe7dec6
+    const lathe=(profile,tint)=>add(new T.LatheGeometry(
+      profile.map(([r,h])=>new T.Vector2(r,h)),48).translate(x,y,z),tint,2)
+    lathe([[0,.003],[.039,.003],[.042,0],[.045,0],[.048,.002],[.049,.006],
+      [.05,.084],[.051,.091],[.055,.095],[.053,.097],[.048,.092],[.047,.082],
+      [.046,.009],[.043,.006],[0,.006]],cream)
+    add(new T.TorusGeometry(.054,.0027,8,48).rotateX(pi/2).translate(x,y+.096,z),0x20232b,2)
+    lathe([[.0475,.079],[.046,.078],[.044,.0778],[0,.0778]],0x251509)
+    // A thin stained band follows the meniscus inside the enamel.
+    lathe([[.0471,.0801],[.0469,.0786]],0x63422b)
+    // Flatten the swept strap in the handle plane. Both ends meet the
+    // outer wall without a return segment through the drinking cavity.
+    const path=new T.CatmullRomCurve3([[-.0501,.082],[-.068,.081],[-.082,.071],
+      [-.085,.054],[-.075,.035],[-.0494,.024]].map(([u,v])=>V(x+u,y+v,z)))
+    const strap=new T.TubeGeometry(path,27,.0036,8)
+    const p=strap.attributes.position
+    for(let i=0;i<p.count;i++)p.setZ(i,z+2.28*(p.getZ(i)-z))
+    strap.computeVertexNormals()
+    add(strap,cream,2)
+    for(const [a,b] of [[-.052,.082],[-.051,.024]]){
+      add(new T.SphereGeometry(1,14,9).scale(.00365,.006,.0094).translate(x+a,y+b,z),cream,2)
+    }
   }
   function toolbox(x){
     const enamel=0x6a7057,edge=0x928670
@@ -528,7 +607,7 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
   const shell=mergeGeometries(fixed)
   // Reuse vertices along the curved rails and ribs. Finish, normal and
   // UV boundaries remain split for the portable station atlas.
-  const detailed=!only||['chair','desk','microphone'].includes(only)
+  const detailed=!only||['chair','desk','microphone','mug','transmitter'].includes(only)
   const mesh=new T.Mesh(detailed?mergeVertices(shell,1e-6):shell,material)
   mesh.name='Station | Room and furniture'
   room.add(mesh)

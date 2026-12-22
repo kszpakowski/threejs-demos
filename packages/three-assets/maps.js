@@ -18,6 +18,18 @@ function blade(kind,u,t,windows){
     const c=.065+.47*z+.034*grain
     return [c,c,c,true,z*.75]
   }
+  if(kind==='catkin'){
+    const bump=bell(1.62*sin(PI*(34*u+t*4)))*bell(1.6*sin(PI*(7*t+.48*sin(33*PI*u))))
+    const c=.59+.34*bump+.05*grain
+    return [c,c,c*.84,true,bump*.87]
+  }
+  if(kind==='pepper'){
+    const rib=bell(21*u),phase=5*t-1.67*x+.17*x*x+.035*side
+    const veins=bell(3.9*sin(PI*phase))*(1-.71*x)
+    const relief=.22*veins+.81*rib+.034*grain+.03*cos(phase*PI*2)
+    const tone=.64+.15*sin(PI*t)+.031*grain+.24*veins+.043*cos(PI*phase*2)
+    return [tone+.64*rib,tone+.34*rib,tone*.73,true,relief]
+  }
   if(kind==='cane'){
     // Crossing cane strips bound octagonal perforations in a single mask.
     const a=PI*u*15,b=PI*t*30
@@ -153,7 +165,7 @@ function wood(kind,u,t){
 function bake(kind,windows){
   if(kind==='sprig')return bakeSpray()
   const woody=['bark','shaft','sheath','cut'].includes(kind)
-  const narrow=['pinna','leaflet','bract','dry','tuft','fruit'].includes(kind)
+  const narrow=['catkin','pinna','leaflet','bract','dry','tuft','fruit'].includes(kind)
   const w=narrow?128:512,h=narrow?256:512
   const orm=new Uint8Array(w*h*4)
   const color=new Uint8Array(w*h*4),normal=new Uint8Array(w*h*4),height=new Float32Array(w*h)

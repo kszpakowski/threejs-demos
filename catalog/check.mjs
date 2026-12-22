@@ -193,7 +193,11 @@ try{
     }
     if(!models[id].category&&!['trunk','butterfly','moss','shelf','groundRoot','roots'].includes(id)){
       assert(gltf.images[0].bufferView!==undefined)
-      assert(gltf.materials.some(m=>m.alphaMode==='MASK'))
+      // Pepper blades have modeled contours instead of alpha-cut planes.
+      if(id==='shrub'){
+        assert(gltf.materials.some(m=>m.doubleSided && (m.alphaMode??'OPAQUE')==='OPAQUE' &&
+          m.normalTexture && m.pbrMetallicRoughness.baseColorTexture),id)
+      }else assert(gltf.materials.some(m=>m.alphaMode==='MASK'),id)
     }
     await page.click('#reset')
     assert.equal(await page.locator('input[type=range]').first().inputValue(),String(Object.values(models[id].params)[0][0]))
