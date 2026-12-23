@@ -1,3 +1,5 @@
+import {headCollision} from './headCollision.js'
+import {headView} from './headView.js'
 import {motor} from '@jungle/three-assets/wreckWing'
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
@@ -190,3 +192,31 @@ for(const a of [...zones.terraces,...zones.wreck,...orbits])for(const b of [...z
 }
 console.log('Minimum eye and near corner clearance (m)',gap)
 assert(gap>.09,JSON.stringify(closest))
+
+// Sweep both sides of each interior with a wide, asymmetric frustum.
+const sweep=headCollision()
+const limit=(eye,paths,lens)=>sweep(group,eye,paths,lens)
+for(const shot of zones.wreck.slice(1)){
+  const focus=new T.Vector3(...shot[2])
+  c.position.set(...shot[1])
+  c.lookAt(focus)
+  c.fov=shot[3]
+  framing(c,null,1920,850)
+  const lens=new T.Box3()
+  let clearance=.5
+  for(const gain of [0,1,2])for(const z of [-.2,0,.2])for(let i=-22;i<=22;i++){
+    const request=new T.Vector3(i*.02,0,z).clampLength(0,.44)
+    headView(c,request,limit,shot,()=>{
+      lens.setFromPoints([c.position])
+      for(const x of [-1,1])for(const y of [-1,1])lens.expandByPoint(new T.Vector3(x,y,-1).unproject(c))
+      const nearby=cells.get(key(...c.position.toArray().map(Math.floor)))??[]
+      for(const {tri,bounds,label} of nearby){
+        if(bounds.distanceToPoint(c.position)>Math.max(.2,clearance))continue
+        assert(!lens.intersectsTriangle(tri),shot[0]+' lens intersects '+label)
+        clearance=Math.min(clearance,c.position.distanceTo(tri.closestPointToPoint(c.position,near)))
+      }
+    },undefined,gain)
+  }
+  assert(clearance>.09)
+  console.log(shot[0],'tracked eye clearance lower bound (m)',clearance)
+}

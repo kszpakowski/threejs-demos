@@ -5,7 +5,7 @@ import {mkdtempSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
-const checks=['Capture','FrameLoop','Planting','CatalogPlants','Cells','Joinery','Waterline','Viewer','BridgeCamera','Travel','Cenote','Passage','Suspension','Wildlife','Trunks','Reflections','Station','Interior','Terraces','Wreck']
+const checks=['Capture','FrameLoop','Planting','CatalogPlants','Cells','Joinery','Waterline','Viewer','HeadView','HeadCollision','BridgeCamera','Travel','Cenote','Passage','Suspension','Wildlife','Trunks','Reflections','Station','Interior','Terraces','Wreck']
 const browser=['Assets','Gallery','TravelBrowser','Actions','Bridge','Wind','Orbit','Graphics']
 const output=mkdtempSync(join(tmpdir(),'jungle-qa-'))
 console.log('Test images',output)

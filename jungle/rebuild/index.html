@@ -48,6 +48,45 @@
       </div>
       <label>Rain<input id="rain" type="checkbox" autocomplete="off"></label>
     </section>
+    <section id="tracking-panel" aria-label="Experimental">
+      <div class="graphics-title">Head tracking · Experimental <button id="tracking-defaults" title="Restore tracking defaults">Reset</button></div>
+      <div><span id="tracking-status" role="status">Uses your webcam on this device only.</span>
+        <button id="recenter" hidden>Recenter</button>
+      </div>
+      <label for="sensitivity">Sensitivity
+        <input id="sensitivity" type="range" min="0" max="300" step="5" value="170">
+        <output for="sensitivity">170%</output>
+      </label>
+      <label for="parallaxStrength">Parallax strength
+        <input id="parallaxStrength" type="range" min="0" max="200" step="5" value="100">
+        <output for="parallaxStrength">100%</output>
+      </label>
+      <label for="smoothing">Smoothing
+        <input id="smoothing" type="range" min="0" max="95" value="16">
+        <output for="smoothing">16%</output>
+      </label>
+      <label for="depthSmoothing">Depth smoothing
+        <input id="depthSmoothing" type="range" min="0" max="95" value="44">
+        <output for="depthSmoothing">44%</output>
+      </label>
+      <label title="Keep the virtual screen edges fixed. Leaning closer reveals more of the scene.">Fixed window perspective<input id="fixed-window" type="checkbox" autocomplete="off"></label>
+      <label>Extended travel · 44 cm<input id="extended-travel" type="checkbox" checked autocomplete="off"></label>
+      <button id="calibrate">Calibrate head tracking <span aria-hidden="true">→</span></button>
+      <details id="display-scale">
+        <summary>Match physical display</summary>
+        <p>Center the window and sit level with its middle. Measure the visible scene width and your distance to it. Use 100% sensitivity and parallax for 1:1 motion.</p>
+        <label>Scene width (cm)<input id="display-width" required type="number" min="5" max="300" step="any"></label>
+        <label>Eye distance (cm)<input id="eye-distance" required type="number" min="20" max="300" step="any"></label>
+        <label>Use measurements<input id="match-display" type="checkbox" autocomplete="off"></label>
+      </details>
+      <details id="tracking-diagnostics">
+        <summary>Tracking diagnostics</summary>
+        <p id="tracking-summary" role="status">Log head and camera positions locally for 15 seconds. No images are saved.</p>
+        <div><button id="measure-tracking">Measure 15 s</button><button id="copy-tracking" hidden>Copy report</button></div>
+        <a id="download-trace" download="jungle-positions.csv" hidden>Download positions (.csv)</a>
+        <textarea id="tracking-report" aria-label="Tracking report" readonly hidden rows="5"></textarea>
+      </details>
+    </section>
     <section id="graphics" aria-label="Graphics">
       <div class="graphics-title">Graphics <span id="custom" hidden>Custom</span><button id="defaults">Reset</button></div>
       <div class="presets" role="group" aria-label="Graphics presets">
@@ -67,17 +106,32 @@
         <label>Light scattering<input type="checkbox" name="scatter"></label>
       </details>
     </section>
+    <label class="study-picker">Detail study<select id="study" aria-label="Detail study"><option value="">Full frame</option></select>
+      <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    </label>
     <button id="mode" aria-pressed="false">Blockout <kbd>B</kbd></button>
     <a href="./reviews/">Compare</a>
     <a href="../reference/study/details/">Details</a>
   </aside>
+  <dialog id="calibration" class="glass" aria-labelledby="cal-title">
+    <small id="cal-time"></small>
+    <h2 id="cal-title" aria-live="polite"></h2>
+    <progress id="cal-progress" max="5000" value="0" hidden></progress>
+    <strong id="cal-result"></strong>
+    <p id="cal-message"></p>
+    <div>
+      <button id="cal-close">Close</button>
+      <button id="cal-start">Start</button>
+      <button id="cal-apply" hidden>Apply settings</button>
+    </div>
+  </dialog>
   <footer class="glass">
     <button id="play" aria-pressed="false" aria-label="Play" title="Play or pause (M)">
       <svg viewBox="0 0 24 24"><path class="start" d="M6 4 20 12 6 20Z"/><path class="pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
     </button>
-    <label><select id="study" aria-label="Detail study"><option value="">Full frame</option></select>
-      <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-    </label>
+    <button id="tracking" aria-pressed="false" title="Head tracking" aria-label="Head tracking" aria-describedby="tracking-status">
+      <svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M4 12q8-10 16 0-8 10-16 0Z"/><circle cx="12" cy="12" r="2.4"/></svg>
+    </button>
     <button id="points" title="Scene markers (V)" aria-label="Scene markers" aria-pressed="true">
       <svg viewBox="0 0 24 24"><path d="M12 22S4.5 14.5 4.5 9.5a7.5 7.5 0 1 1 15 0C19.5 14.5 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.7"/></svg>
     </button>

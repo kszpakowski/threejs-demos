@@ -76,6 +76,7 @@ try {
   // Escape returns focus to the options button, which consumes Space.
   await page.locator('#more').blur()
   for (const [label, {frame}] of Object.entries(studies)) {
+    await page.click('#more')
     await page.selectOption('#study',label)
     await assertShot(page,label)
     const rendered=await pixels()

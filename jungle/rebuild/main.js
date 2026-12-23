@@ -1,3 +1,7 @@
+import {headCollision,waterLevel} from './headCollision.js'
+import {trackingDiagnostics} from './trackingDiagnostics.js'
+import {tracking} from './tracking.js'
+import {headView} from './headView.js'
 import {wreck} from './wreck.js'
 import {canopy} from './wreckForest.js'
 import {cabinOrbit,canopyOrbit,cargoOrbit,wreckProxy} from './wreckLayout.js'
@@ -80,6 +84,8 @@ resize(autoplay)
 const frames=frameLoop(render)
 let ready=false
 const draw=()=>{if(ready)frames.invalidate()}
+const diagnostics=trackingDiagnostics(renderer,settings)
+const {position:headPosition,restore:restoreTracking,measure:measureTravel,display:trackedDisplay,parallaxStrength,fixedWindow}=tracking(draw,diagnostics)
 const climate=weather(scene,sun,sky,renderer,draw)
 let sizeDirty=false
 window.addEventListener('resize',()=>{sizeDirty=true;draw()})
@@ -140,13 +146,38 @@ function behindBend(camera){
 }
 let inside=false,passage
 let bridgeOffset=0,elapsed=0,schedule=refreshSchedule(Number(settings.hz))
+const sweepHead=headCollision()
+function limitHead(eye,paths,lens,shot){
+  return sweepHead(detail.visible?detail:layout,eye,paths,lens,waterLevel(shot,eye))
+}
 function render(now,dt,refreshView,playing){
   if(sizeDirty){
     resize(playing)
     sizeDirty=false
   }
   if(travel)advance(now)
+  if(playing&&detail.visible){
+    elapsed+=dt
+    interactions.update(elapsed)
+    updateWater(elapsed)
+    flutter(elapsed)
+    updateWind(elapsed)
+    bridge.update(elapsed+bridgeOffset,30)
+  }
   updateDoor?.(local(camera.position))
+  const headOffset=headPosition()
+  const suspended=!!travel||!!interruptedEye
+  const display=!viewCrop&&trackedDisplay()
+  if(!suspended&&(headOffset.lengthSq()||display)){
+    return headView(camera,headOffset,limitHead,shots[current],()=>drawScene(now,dt,refreshView,playing),(requested,actual)=>{
+      measureTravel(requested,actual)
+      diagnostics.frame(shotCode(current),camera,requested,actual)
+    },parallaxStrength(),display,fixedWindow())
+  }
+  diagnostics.frame(shotCode(current),camera,headOffset,null,suspended)
+  drawScene(now,dt,refreshView,playing)
+}
+function drawScene(now,dt,refreshView,playing){
   if(refreshView)points.update(current,!!travel)
   if(!detail.visible){
     renderer.render(scene,camera)
@@ -169,14 +200,6 @@ function render(now,dt,refreshView,playing){
     sun.target.updateMatrixWorld()
     sun.position.copy(climate.offset).add(sun.target.position)
     renderer.shadowMap.needsUpdate=true
-  }
-  if(playing){
-    elapsed+=dt
-    interactions.update(elapsed)
-    updateWater(elapsed)
-    flutter(elapsed)
-    updateWind(elapsed)
-    bridge.update(elapsed+bridgeOffset,30)
   }
   // Sun shadows depend on moving geometry. A camera move alone only
   // invalidates screen-space lighting and the planar reflection.
@@ -263,6 +286,8 @@ picker.onchange=()=>{
   const key=picker.value
   select(studies[key]?.frame??current,key||undefined)
   picker.blur()
+  document.querySelector('#settings').hidePopover()
+  document.querySelector('#more').blur()
 }
 function select(i,crop,animate=true){
   zoomed=crop
@@ -399,6 +424,7 @@ export async function start(report,reveal){
   }
   // Crossfade over the first complete frame before starting continuous rendering.
   await reveal()
+  restoreTracking()
   playback(autoplay,true)
 }
 // Exercise the real shadow, depth and mirror paths under the loading screen.
@@ -451,7 +477,7 @@ layout.visible=false
 document.querySelector('#photo').onclick=()=>overlay(photo.hidden)
 document.querySelector('#reset').onclick=reset
 window.addEventListener('keydown',e=>{
-  if(!ready||e.target.closest?.('#graphics,#weather')||e.target===picker||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+  if(!ready||document.querySelector('#calibration').open||e.target.closest?.('#graphics,#weather,#tracking-panel')||e.target===picker||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
   if(e.code==='Space'){
     if(e.target.closest('button,a,input,select,textarea,[contenteditable]'))return
     e.preventDefault()

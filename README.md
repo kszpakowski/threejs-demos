@@ -6,6 +6,46 @@ Use a WebGL 2 browser with hardware acceleration. The [Pages workflow](.github/w
 
 [Agent instructions](AGENTS.md) · [Reusable 3D scene skills](docs/SCENE-SKILLS.md) · [Navigation and interactions](jungle/rebuild/NAVIGATION.md)
 
+## Experimental head tracking
+
+In Jungle, click the **Head tracking** eye button beside Play in the bottom toolbar, allow webcam access and face the screen. After enabling tracking or refreshing, hold still for about half a second. The viewer takes the median of a stable set of eye measurements and starts from that position. It never saves your neutral pose. Lean sideways, up or down to see around foreground objects. Move closer to change perspective. Select **Recenter** from your usual seat to reset the neutral position. Tracking pauses during camera travel.
+
+In **Scene options**, adjust **Sensitivity** (0–300%, default 170%) to control parallax strength within the camera limits. Use **Smoothing** (default 16%) for horizontal and vertical motion and **Depth smoothing** (default 44%) for forward and backward motion. Each ranges from 0% (no One Euro filtering) to 95%. A small stability threshold still suppresses sensor noise before prediction. Increase depth smoothing if the view pulses while you sit still. Lower it if leaning toward the screen feels slow. **Parallax strength** (0–200%, default 100%) sets the virtual window distance. At 100% the default screen plane is 55 cm away. At 0% only the eye translates. Higher values move the virtual plane closer and can restrict forward travel in fixed window mode. All four sliders apply live and persist across reloads. If you leave head tracking enabled, it restarts when the scene opens. Your browser may ask for camera permission again.
+
+Use HTTPS or localhost. The viewer loads [MediaPipe BlazeFace short range](https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite) on demand and processes frames locally. It estimates one viewer’s position from eye landmarks. It does not record video or measure gaze. Switching tabs releases the camera until you return. Turn tracking off to prevent automatic restart.
+
+The viewer estimates velocity from consecutive eye measurements and predicts motion between webcam frames. After two movements in the same direction on an axis, it projects that axis up to 42 ms ahead. It stops predicting on a reversal or loss of face detection and fades back to the last target if frames stall. Prediction runs before smoothing and the camera bounds still apply.
+
+### Matching the screen
+
+By default, the viewer holds the focal length steady. Moving closer makes objects appear larger. Enable **Fixed window perspective** in Scene options to use the fixed rectangular window geometry from [Three.js CameraUtils](https://threejs.org/docs/pages/module-CameraUtils.html) and [Charlie Gerard’s head-coupled perspective example](https://charliegerard.dev/blog/interactive-frame-head-tracking/). The four window corners stay fixed while the eye moves. Leaning closer reveals more of the world behind the window. Distant objects can occupy fewer pixels.
+
+For approximately life-size motion, enable **Fixed window perspective**, center the browser in front of you, set **Sensitivity** and **Parallax strength** to 100%, and open **Scene options → Match physical display**. Measure the visible scene width and your normal eye-to-screen distance in centimeters. Enable **Use measurements** and recenter. These values persist. Measure again after switching screens or browser zoom. This assumes a 65 mm eye separation, a centered front camera and square pixels. Without measurements the viewer preserves the saved framing at neutral. Detail crops retain their own framing.
+
+Head movement uses a separate clearance check from mouse and touch controls. It sweeps the eye and off-axis near plane against nearby mesh triangles, instances and water limits. An obstruction shortens the lean along the requested direction. The projection uses that same applied displacement. The swept box is conservative near corners. Animated bridge boards and swinging roots include extra clearance for shader motion.
+
+### Guided calibration
+
+Enable the eye button and wait for tracking to find your face. Open **Scene options → Calibrate head tracking**. Stay in your usual seat for the first five seconds, lean left and right for the next five, then lean closer and farther away for five. Each phase has a two-second countdown. Finish facing the screen at your normal distance.
+
+The guide uses unscaled motion to estimate still jitter, sideways reach, depth reach and depth drift. It suggests sensitivity to bring a large comfortable lean near the start of the soft limit. More jitter raises the smoothing recommendation. Depth noise and drift relative to your range increase depth smoothing. These are starting points for tuning. **Apply settings** saves all three and recenters. Calibration leaves parallax strength unchanged. **Repeat** reruns the test. Closing leaves the slider values unchanged.
+
+**Extended travel** starts enabled. It doubles the soft threshold and maximum to 30 and 44 cm within scene clearance limits. **Reset** in Head tracking restores the four slider defaults and extended travel. It keeps your learned drift correction. The results show peak physical camera travel with your current settings and flag frames where the scene restricted movement. All distances are virtual. Calibration samples stay in memory during the run.
+
+Depth compensation runs before sensitivity and prediction. A small motion threshold suppresses lateral jitter and isolated changes in estimated depth. Initially it reduces small depth changes during sideways motion. **Apply settings** saves separate left and right correction slopes from the sideways phase when the samples support them. The viewer subtracts the estimated drift at the current sideways position, preserving changes in depth at a fixed lean. Look straight ahead during the sideways phase. The diagnostics field `meanDepthCorrectionMm` reports the mean absolute correction before sensitivity scaling.
+
+### Collecting a tracking report in Safari
+
+Enable tracking, wait for the detector to find your face, then open **Scene options → Tracking diagnostics → Measure 15 s**. Keep the scene playing in the foreground. Hold still for five seconds and then lean slowly from side to side. Use **Copy report** or select the report text manually. The same JSON appears in the browser console under `[Jungle tracking]`. You can also measure with tracking off for a rendering baseline.
+
+Select **Download positions (.csv)** after measuring for the full trace. The console also streams rows under `[Jungle position]` at debug level. The JSON summary stays compact. The trace is local and replaced on the next measurement. It contains numeric motion data, so review it before sharing.
+
+- `sample` links render rows to the latest detector call. `sample_ms` and `render_ms` are elapsed times from measurement start to detection start and render preparation. A blank render means no frame used that sample. A missing face leaves the detected coordinates blank.
+- `head` is the estimated offset from neutral before drift correction and scaling. `target` includes correction, sensitivity and soft limits. `requested` is the predicted and filtered offset. `applied` includes scene bounds. All four use camera-local virtual millimeters, with positive X right, Y up and Z backward.
+- `world` is the camera's absolute position in scene millimeters. `limited` means the scene changed the requested offset by more than 1 mm. `suspended` marks travel or unavailable tracking movement. `projection_x` and `projection_y` are the dimensionless off-axis projection matrix entries. They follow the collision-limited eye position.
+
+The report includes browser and WebGL information, camera settings, rendering and detection rates, detection time, and aggregate motion statistics. Safari may hide the graphics backend. Camera FPS is the configured stream rate. Tracking Hz counts processed samples. The pre-filter gap measures the distance between the target and the previous filtered offset in virtual millimeters, not elapsed time. The report’s `camera.frameSync` identifies video frame callbacks or rate-limited polling. The [One Euro Filter](https://gery.casiez.net/1euro/) adapts to speed on each axis after prediction. Faster motion raises the cutoff frequency for that axis. The percentages control resting smoothing. The report’s `meanDepthGapMm` measures the average absolute gap on the depth axis before filtering. With extended travel off, movement stays linear through 15 cm and tapers toward 22 cm. `softLimitSamples` counts targets in that tapered region before individual camera bounds apply. For samples with an active forecast, compare `predictionErrorMm` with `holdErrorMm`. Both measure mean distance to the next detected target. A lower prediction error means extrapolation tracked that motion better than holding the last target. Neither value measures display latency. Reports stay in the page and console until you copy or share them.
+
 ## 3D model catalogue
 
 [3D model workflow](docs/3D-MODELS.md) · [Generator API](packages/three-assets/README.md)
@@ -48,7 +88,7 @@ The suspended bridge responds to wind during playback. Press **F** or click the 
 
 The station has green rings on the [dish](jungle/rebuild/index.html#station-a) and the [door handle](jungle/rebuild/index.html#station-c). At the terraces, click the [upper falls](jungle/rebuild/index.html#terraces-a) for a surge or the [stone under the roots](jungle/rebuild/index.html#terraces-b) for a splash. Each action resumes playback. Actions can overlap. A second click on a running action leaves it in progress. **M** pauses or resumes all motion and **R** restores the starting poses.
 
-Choose Canopy, Landing, Steps, Ropes, Planks, Cave, Cascade or Pool in the detail menu. Use Space to compare the matching restored crop. Open the scene options in the top right to access Compare for the archived views and Details for the original crop notes. Deep links use the lowercase study name, such as `/jungle/rebuild/#canopy`.
+Choose Canopy, Landing, Steps, Ropes, Planks, Cave, Cascade or Pool under **Scene options → Detail study**. Use Space to compare the matching restored crop. Open the scene options in the top right to access Compare for the archived views and Details for the original crop notes. Deep links use the lowercase study name, such as `/jungle/rebuild/#canopy`.
 
 For the cave, open `/jungle/rebuild/#cave` or press **G**. Space compares it with the restored detail from frame 01. For the waterfall, open `/jungle/rebuild/#cascade` or press **C**. Space now compares the zoomed view against the same square of restored frame 02. Press **C** again for the full frame. Toggle contact occlusion (**A**), volumetric light (**H**), diffuse bounce (**J**), thin-leaf transmission (**K**) and planar reflections (**P**). See the [rendering technique catalogue](jungle/rebuild/TECHNIQUES.md).
 

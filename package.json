@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@jungle/three-assets": "file:packages/three-assets",
+    "@mediapipe/tasks-vision": "^0.10.21",
     "three": "^0.180.0"
   },
   "devDependencies": {

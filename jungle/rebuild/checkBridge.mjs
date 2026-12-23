@@ -29,12 +29,14 @@ try{
   assert.equal(await play.getAttribute('aria-pressed'),'false')
   const loaded=await capture('loaded')
   for(const key of ['ropes','planks','landing']){
+    await page.click('#more')
     await page.selectOption('#study',key)
     await capture(key+'-loaded')
   }
   await page.keyboard.press('r')
   const still=await capture('rest')
   for(const key of ['ropes','planks','landing']){
+    await page.click('#more')
     await page.selectOption('#study',key)
     await capture(key+'-rest')
   }

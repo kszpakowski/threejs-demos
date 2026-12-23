@@ -103,7 +103,9 @@ function vines(group,actions,rand,rocks,rimPoint){
       transformed.x+=swing*sin(clamp((position.y-.81)/6.35,0.,1.)*3.14159);
     `)
   }
-  group.add(new T.Mesh(cenoteRoots(rand,rocks,rimPoint),bark))
+  const roots=new T.Mesh(cenoteRoots(rand,rocks,rimPoint),bark)
+  roots.userData.headClearance=.49
+  group.add(roots)
   const drops=Array.from({length:42},()=>mesh(group,new T.SphereGeometry(.024,6,4),0xbffff7))
   actions.add('roots',4,t=>{
     swing.value=.49*sin(8*t)*Math.exp(-t)*Math.min(1,4-t)
