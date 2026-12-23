@@ -64,7 +64,7 @@ export function trackingSession(start,readSettings,initial){
           drift:{maxLateral:.20,maxSlope:.25,fallbackMax:.013},
           projection:{fallbackDistance:.55,maxWindowApproach:.6,eyeMargin:.095,nearMargin:.012},
           stability:{fastThreshold:[.014,.014,.03],movingBandReduction:.85,restBand:[.0011,.0011,.004],activityDecayMs:70,baseGain:[.52,.52,.36]},
-          prediction:{minIntervalMs:8,maxIntervalMs:100,priorWeight:.4,maxSpeed:.6,leadMs:42,expireMs:90,minStep:.002},
+          prediction:{minIntervalMs:8,maxIntervalMs:100,priorWeight:.4,maxSpeed:.6,maxLeadMs:70,maxExtraMs:20,expireMs:110,minStep:.002},
           oneEuro:{derivativeHz:1,baseHz:[12,12,8],beta:[32,32,18],strengthExponent:-.035}},
         summary,initial,final,events,samples,filters,frames}
     }

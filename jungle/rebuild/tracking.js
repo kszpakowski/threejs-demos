@@ -4,7 +4,7 @@ import {depthCompensation} from './depthDrift.js'
 import {steadyPose} from './steadyPose.js'
 import {oneEuro} from './oneEuro.js'
 import {headTurn} from './headTurn.js'
-import {headPrediction} from './headPrediction.js'
+import {headPrediction,presentationLead} from './headPrediction.js'
 import {Vector3} from 'three'
 import {calibration} from './calibration.js'
 import {neutralPose} from './neutralPose.js'
@@ -96,9 +96,10 @@ export function tracking(redraw,diagnostics){
   const turn=headTurn()
   sensitivity.addEventListener('input',prediction.reset)
   let previous
-  let generation=0
+  let generation=0,lastRender,frameMs=1000/60
   function resetMotion(){
     generation++
+    lastRender=undefined
     log('motionReset',null)
     turn.reset()
     steady.reset()
@@ -111,10 +112,12 @@ export function tracking(redraw,diagnostics){
   }
   function advance(now){
     if(previous===undefined)return
-    const moving=prediction.project(goal,now,predicted,maxTravel*range())
+    const extraMs=presentationLead(frameMs,smoothing.valueAsNumber)
+    const depthExtraMs=presentationLead(frameMs,depth.valueAsNumber,8)
+    const moving=prediction.project(goal,now,predicted,maxTravel*range(),extraMs,depthExtraMs)
     const elapsedMs=now-previous
     const recording=diagnostics.recording
-    const step=recording&&{elapsedMs,goal:goal.toArray(),prediction:prediction.snapshot(now),
+    const step=recording&&{elapsedMs,extraMs,depthExtraMs,frameMs,goal:goal.toArray(),prediction:prediction.snapshot(now),
       predicted:predicted.toArray(),input:offset.toArray(),oneEuro:filter.snapshot(),
       lateral:smoothing.valueAsNumber,depth:depth.valueAsNumber,limit:maxTravel*range()}
     filter.update(offset,predicted,elapsedMs,smoothing.valueAsNumber,depth.valueAsNumber,maxTravel*range())
@@ -132,8 +135,12 @@ export function tracking(redraw,diagnostics){
   }
   // Sample the filter immediately before drawing, even in a paused scene.
   function position(){
+    const now=performance.now()
+    const interval=now-lastRender
+    if(interval>=5&&interval<=40)frameMs+=.1*(interval-frameMs)
+    lastRender=now
     if(previous!==undefined){
-      advance(performance.now())
+      advance(now)
       if(previous!==undefined)redraw()
     }
     return offset
@@ -143,7 +150,7 @@ export function tracking(redraw,diagnostics){
     // Preserve capture timestamps for velocity without rewinding the filter.
     advance(received)
     if(target){
-      if(prediction.project(goal,stamp,predicted,maxTravel*range())){
+      if(prediction.project(goal,stamp,predicted,maxTravel*range(),0)){
         diagnostics.forecast(predicted.distanceTo(target),goal.distanceTo(target))
       }
       prediction.observe(target,stamp)
@@ -276,7 +283,8 @@ export function tracking(redraw,diagnostics){
         // Discard a pre-recording sample so it cannot produce negative times.
         if(recording&&recording!==captureSession)return
         recording?.detect(begin,duration,matrix,pose,origin,metadata)
-        recording?.stage({processingMs:received-begin})
+        recording?.stage({processingMs:received-begin,transport:result.transport,
+          prepareMs:result.prepareMs,overheadMs:received-begin-duration})
         if(pose&&!origin.rotation){
           const baseline=neutral.observe(pose,begin)
           if(!baseline){

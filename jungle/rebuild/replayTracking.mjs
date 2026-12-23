@@ -74,7 +74,7 @@ export function replayTracking(session,onFrame=()=>{}){
   for(const step of session.filters){
     const predicted=new Vector3()
     prediction.restore(step.prediction,step.ms)
-    prediction.project(vector(step.goal),step.ms,predicted,step.limit)
+    prediction.project(vector(step.goal),step.ms,predicted,step.limit,step.extraMs,step.depthExtraMs)
     compare(predicted.toArray(),step.predicted,'prediction at '+step.ms)
     const value=vector(step.input)
     filter.restore(step.oneEuro)

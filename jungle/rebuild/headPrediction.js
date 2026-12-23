@@ -1,6 +1,13 @@
 import {Vector3} from 'three'
 import {maxTravel} from './headView.js'
 
+// Estimate half a render interval to presentation plus a bounded share of
+// the One Euro filter time constant. Sample age already includes inference.
+export function presentationLead(frameMs,smoothing,baseHz=12){
+  const filterMs=smoothing?1000/(2*Math.PI*baseHz*Math.exp(-smoothing*.035)):0
+  return Math.min(20,frameMs*.5+Math.min(10,filterMs*.5))
+}
+
 // Distances are in scene metres, times in milliseconds. Use only measured
 // targets to estimate velocity so a prediction never feeds the next estimate.
 export function headPrediction(){
@@ -36,14 +43,30 @@ export function headPrediction(){
     stamp=now
   }
 
-  function project(goal,now,out,limit=maxTravel){
+  function project(goal,now,out,limit=maxTravel,extraMs,depthExtraMs=extraMs){
     out.copy(goal)
     if(!velocity.lengthSq())return false
     const age=Math.max(0,now-stamp)
-    // Coast for up to one 24 Hz interval. Fade back if video stalls.
-    if(age>=90)return false
-    const lead=Math.min(age,42)*Math.min(1,(90-age)/48)
-    out.addScaledVector(velocity,lead).clampLength(0,limit)
+    if(extraMs===undefined){
+      // Original session format, for deterministic replay.
+      if(age>=90)return false
+      out.addScaledVector(velocity,Math.min(age,42)*Math.min(1,(90-age)/48))
+    }else{
+      // Cover one 24 Hz interval plus worker and render scheduling.
+      // Bound the horizon, then retire stale velocity.
+      if(age>=110)return false
+      const fade=Math.min(1,(110-age)/40)
+      for(const axis of ['x','y','z']){
+        const v=velocity[axis]
+        if(!v)continue
+        // Ease off before a reversal when the latest step is already
+        // slower than the blended velocity on this axis.
+        const confidence=Math.min(1,Math.abs(speed[axis]/v))
+        const lead=Math.min(age+(axis==='z'?depthExtraMs:extraMs),70)*fade
+        out[axis]+=v*lead*confidence*confidence
+      }
+    }
+    out.clampLength(0,limit)
     return true
   }
   function snapshot(now){

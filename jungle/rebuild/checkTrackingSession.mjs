@@ -30,6 +30,7 @@ return {facialTransformationMatrixes:[{data:[c,0,s,0,0,1,0,0,-s,0,c,0,(image.wid
         const $ = (s) => document.querySelector(s)
         // Encode the synthetic pose in bitmap dimensions so it must cross
         // the actual worker boundary without a camera or a model download.
+        window.VideoFrame = undefined
         const bitmap = window.createImageBitmap.bind(window)
         const input = document.createElement('canvas')
         window.createImageBitmap = () => {
@@ -122,7 +123,7 @@ return {facialTransformationMatrixes:[{data:[c,0,s,0,0,1,0,0,-s,0,c,0,(image.wid
       if (
         data.summary.reason !== 'Complete' ||
         data.summary.camera.processor !== 'worker' ||
-        !data.samples.every((sample) => sample.processingMs >= 0) ||
+        !data.samples.every((sample) => sample.processingMs >= 0 && sample.transport === 'ImageBitmap') ||
         result.suggestedFilename() !== 'jungle-tracking.json' ||
         !data.events.some((e) => e.type === 'recenter') ||
         data.summary.end.sensitivity !== 135 ||

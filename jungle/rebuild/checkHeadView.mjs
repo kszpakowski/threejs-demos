@@ -6,7 +6,7 @@ import {shots} from './cameras.js'
 import {depthCompensation} from './depthDrift.js'
 import {recommend} from './calibration.js'
 import {oneEuro} from './oneEuro.js'
-import {headPrediction} from './headPrediction.js'
+import {headPrediction,presentationLead} from './headPrediction.js'
 import assert from 'node:assert/strict'
 import {Euler,Matrix4,Quaternion,PerspectiveCamera,Vector3} from 'three'
 import {headPose,relativeMotion,orientation,compensateTurn} from './headPose.js'
@@ -89,13 +89,25 @@ for(const dt of [0,8,16,30,40]){
   assert(forecast(.024,80+dt))
   assert(Math.abs(projected.x-(.024+.0003*dt))<1e-10)
 }
+// At 60 Hz a 37 ms old sample includes the worker trip already.
+const extra=presentationLead(1000/60,15)
+const renderForecast=(x,t)=>prediction.project(new Vector3(x,0,0),t,projected,.22,extra)
+assert(extra>8&&extra<=20)
+assert(renderForecast(.024,117))
+assert(Math.abs(projected.x-(.024+.0003*(37+extra)))<1e-10)
+assert(renderForecast(.024,145))
+assert(Math.abs(projected.x-(.024+.0003*70))<1e-10)
+assert(renderForecast(.024,170)&&projected.x<.04)
+assert(!renderForecast(.024,190)&&projected.x===.024)
 observe(.024,120)
+assert(!renderForecast(.024,132))
 assert(!forecast(.024,135))
 observe(.012,160)
 observe(0,200)
 assert(forecast(0,220)&&projected.x<0)
 observe(.012,240)
 assert(!forecast(.012,255))
+assert(!renderForecast(.012,255))
 observe(.024,280)
 assert(forecast(.024,322))
 const peak=projected.x
@@ -113,6 +125,20 @@ observe(.001,690)
 observe(.002,730)
 assert(!forecast(.002,750))
 
+// Separate filter delays and slowdown confidence must not couple axes.
+prediction.reset()
+for(const [ms,x,z] of [[0,0,0],[40,.01,.01],[80,.02,.02]]){
+  prediction.observe(new Vector3(x,0,z),ms)
+}
+const diagonal=new Vector3(.02,0,.02)
+assert(prediction.project(diagonal,110,projected,.22,8,18))
+assert(projected.z>projected.x)
+diagonal.set(.024,0,.03)
+prediction.observe(diagonal,120)
+assert(prediction.project(diagonal,150,projected,.22,10))
+assert(projected.x>.024&&projected.x<.028)
+assert(Math.abs(projected.z-.04)<1e-10)
+assert(presentationLead(40,95)===20)
 const series=(x,z)=>Array.from({length:120},(_,i)=>{
   const wave=Math.sin(i*Math.PI/30)
   return new Vector3(x*wave,0,z*wave)
