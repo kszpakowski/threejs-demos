@@ -14,9 +14,9 @@ try {
       await p.route('**/eyeDetector.js*', (r) =>
         r.fulfill({
           contentType: 'application/javascript',
-          body: `export function createDetector(){return {close(){},detectForVideo(){
-const a=window.yaw,c=Math.cos(a),s=Math.sin(a)
-return {facialTransformationMatrixes:[{data:[c,0,s,0,0,1,0,0,-s,0,c,0,window.dx,0,-55,1]}]}
+          body: `export function createDetector(){return {close(){},detectForVideo(image){
+const a=(image.height-50)/100,c=Math.cos(a),s=Math.sin(a)
+return {facialTransformationMatrixes:[{data:[c,0,s,0,0,1,0,0,-s,0,c,0,(image.width-150)/10,0,-55,1]}]}
 }}}`,
         }),
       )
@@ -28,6 +28,15 @@ return {facialTransformationMatrixes:[{data:[c,0,s,0,0,1,0,0,-s,0,c,0,window.dx,
         document.querySelector('#settings').showPopover()
         const { tracking } = await import('./tracking.js')
         const $ = (s) => document.querySelector(s)
+        // Encode the synthetic pose in bitmap dimensions so it must cross
+        // the actual worker boundary without a camera or a model download.
+        const bitmap = window.createImageBitmap.bind(window)
+        const input = document.createElement('canvas')
+        window.createImageBitmap = () => {
+          input.width = Math.round(150 + window.dx * 10)
+          input.height = Math.round(50 + window.yaw * 100)
+          return bitmap(input)
+        }
         const video = HTMLVideoElement.prototype
         Object.defineProperty(video, 'readyState', { get: () => 4 })
         Object.defineProperty(video, 'srcObject', { set: () => {} })
@@ -63,7 +72,7 @@ return {facialTransformationMatrixes:[{data:[c,0,s,0,0,1,0,0,-s,0,c,0,window.dx,
           for (let n = 0; n < 16; n++) {
             await new Promise((r) => setTimeout(r, 35))
             if (a === 0.25) window.dx = x - n * 0.4
-            cb(performance.now(), { presentedFrames: ++i })
+            await cb(performance.now(), { presentedFrames: ++i })
             headView(
               camera,
               t.position(),
@@ -112,6 +121,8 @@ return {facialTransformationMatrixes:[{data:[c,0,s,0,0,1,0,0,-s,0,c,0,window.dx,
       )
       if (
         data.summary.reason !== 'Complete' ||
+        data.summary.camera.processor !== 'worker' ||
+        !data.samples.every((sample) => sample.processingMs >= 0) ||
         result.suggestedFilename() !== 'jungle-tracking.json' ||
         !data.events.some((e) => e.type === 'recenter') ||
         data.summary.end.sensitivity !== 135 ||
@@ -119,6 +130,16 @@ return {facialTransformationMatrixes:[{data:[c,0,s,0,0,1,0,0,-s,0,c,0,window.dx,
         !data.samples.some((s) => s.target)
       )
         throw Error('Missing capture')
+      await p.evaluate(async () => {
+        const { faceProcessor } = await import('./faceProcessor.js')
+        const modes = []
+        const processor = faceProcessor(mode => modes.push(mode))
+        window.createImageBitmap = undefined
+        await processor.start()
+        const result = await processor.detect({width:150,height:50},performance.now())
+        processor.close()
+        if (modes.join() !== 'main' || result.matrix.data.length !== 16) throw Error('Fallback failed')
+      })
     } finally {
       await b.close()
     }

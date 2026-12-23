@@ -1,3 +1,4 @@
+import {faceProcessor} from './faceProcessor.js'
 import {poseRecord} from './trackingSession.js'
 import {depthCompensation} from './depthDrift.js'
 import {steadyPose} from './steadyPose.js'
@@ -95,7 +96,9 @@ export function tracking(redraw,diagnostics){
   const turn=headTurn()
   sensitivity.addEventListener('input',prediction.reset)
   let previous
+  let generation=0
   function resetMotion(){
+    generation++
     log('motionReset',null)
     turn.reset()
     steady.reset()
@@ -135,8 +138,10 @@ export function tracking(redraw,diagnostics){
     }
     return offset
   }
-  function follow(target,stamp){
-    advance(stamp)
+  function follow(target,stamp,received){
+    // Rendering can advance the filter while inference is in progress.
+    // Preserve capture timestamps for velocity without rewinding the filter.
+    advance(received)
     if(target){
       if(prediction.project(goal,stamp,predicted,maxTravel*range())){
         diagnostics.forecast(predicted.distanceTo(target),goal.distanceTo(target))
@@ -147,7 +152,7 @@ export function tracking(redraw,diagnostics){
     if(!target&&!goal.lengthSq())return
     if(target)goal.copy(target)
     else goal.setScalar(0)
-    previous=stamp
+    previous=received
     redraw()
   }
   const hint='Uses your webcam on this device only.'
@@ -202,7 +207,8 @@ export function tracking(redraw,diagnostics){
     if(!navigator.mediaDevices?.getUserMedia)return fail('Camera unavailable. Use HTTPS or localhost.')
     const video=document.createElement('video')
     video.muted=video.playsInline=true
-    let detector,frame,lastSeen=0,lastTime=-1,nextPoll=0,interval
+    let busy=false,frame,lastSeen=0,lastTime=-1,nextPoll=0,interval
+    const detector=faceProcessor((mode,reason)=>diagnostics.processor(mode,reason))
     const synced=typeof video.requestVideoFrameCallback==='function'
     function schedule(){
       frame=synced?video.requestVideoFrameCallback(sample):requestAnimationFrame(sample)
@@ -215,7 +221,7 @@ export function tracking(redraw,diagnostics){
       }
       release(video.srcObject)
       video.srcObject=null
-      detector?.close()
+      detector.close()
     }}
     origin={}
     neutral.reset()
@@ -233,15 +239,14 @@ export function tracking(redraw,diagnostics){
       track.onended=()=>{if(session===run)fail('Camera disconnected.')}
       status.textContent='Loading face tracking…'
       await video.play()
-      const module=await import('./eyeDetector.js')
       if(session!==run)return
-      detector=await module.createDetector()
-      if(session!==run)return detector.close()
+      await detector.start()
+      if(session!==run)return
       schedule()
     }catch(error){
       if(session===run)fail(error.name==='NotAllowedError'?'Allow camera access to enable tracking.':'Could not start tracking. Check your webcam and reload.',error)
     }
-    function sample(now,metadata){
+    async function sample(now,metadata){
       if(session!==run)return
       schedule()
       if(video.readyState<2)return
@@ -253,13 +258,25 @@ export function tracking(redraw,diagnostics){
         nextPoll=now>=nextPoll+interval?now+interval:nextPoll+interval
       }
       lastTime=stamp
+      if(busy){
+        diagnostics.skipped()
+        return
+      }
+      busy=true
+      const token=generation
+      const begin=performance.now()
+      const captureSession=diagnostics.recording
       try{
-        const begin=performance.now()
-        const result=detector.detectForVideo(video,now)
-        const duration=performance.now()-begin
-        const pose=headPose(result.facialTransformationMatrixes[0])
+        const result=await detector.detect(video,now)
+        if(session!==run||token!==generation)return
+        const received=performance.now()
+        const {matrix,duration}=result
+        const pose=headPose(matrix)
         const recording=diagnostics.recording
-        recording?.detect(begin,duration,result.facialTransformationMatrixes[0],pose,origin,metadata)
+        // Discard a pre-recording sample so it cannot produce negative times.
+        if(recording&&recording!==captureSession)return
+        recording?.detect(begin,duration,matrix,pose,origin,metadata)
+        recording?.stage({processingMs:received-begin})
         if(pose&&!origin.rotation){
           const baseline=neutral.observe(pose,begin)
           if(!baseline){
@@ -305,9 +322,11 @@ export function tracking(redraw,diagnostics){
           drift.reset()
           steady.reset()
         }
-        follow(motion,begin)
+        follow(motion,begin,received)
         recording?.stage({prediction:prediction.snapshot(begin),goal:goal.toArray()})
-      }catch(error){fail('Tracking stopped. Try again.',error)}
+      }catch(error){
+        if(session===run)fail('Tracking stopped. Try again.',error)
+      }finally{busy=false}
     }
   }
   function resume(){

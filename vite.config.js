@@ -14,9 +14,15 @@ export default defineConfig(({command}) => ({
     // same hashed Three.js and library chunks, even under a relative base.
     name: 'loading-worker-url',
     resolveId(id) {
+      if (id === 'virtual:face-detector') return '\0' + id
       if (id === 'virtual:loading-worker') return '\0' + id
     },
     load(id) {
+      if (id === '\0virtual:face-detector') {
+        if (command === 'serve') return 'export default "/jungle/rebuild/eyeDetector.js"'
+        const ref = this.emitFile({ type: 'chunk', id: resolve('jungle/rebuild/eyeDetector.js') })
+        return 'export default import.meta.ROLLUP_FILE_URL_' + ref
+      }
       if (id !== '\0virtual:loading-worker') return
       if (command === 'serve') return 'export default "/jungle/rebuild/loadingScene.js"'
       const ref = this.emitFile({ type: 'chunk', id: resolve('jungle/rebuild/loadingScene.js') })

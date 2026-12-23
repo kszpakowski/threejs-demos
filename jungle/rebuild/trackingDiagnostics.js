@@ -45,7 +45,7 @@ export function trackingDiagnostics(renderer,graphics){
       detector:'MediaPipe Face Landmarker',...run.session.counts(),
       ...run.info,end:settings(),reason,seconds:round(seconds),camera,lastError,
       status:document.querySelector('#tracking-status').textContent,
-      sceneFps:rate(frames),samples:times.length,trackingHz:rate(times.length),
+      skippedBusyFrames:run.skipped,sceneFps:rate(frames),samples:times.length,trackingHz:rate(times.length),
       facePercent:times.length?round(100*faces/times.length):null,
       detectionMeanMs:times.length?round(times.reduce((a,b)=>a+b,0)/times.length):null,
       detectionP95Ms:times.length?round(times[Math.ceil(times.length*.95)-1]):null,
@@ -80,7 +80,7 @@ export function trackingDiagnostics(renderer,graphics){
       rendererMasked:!debug,start:settings()
     }
     const start=performance.now()
-    run={info,start,session:trackingSession(start,settings,snapshot()),frames:0,forecasts:0,predicted:0,held:0,times:[],faces:0,limit:0,peak:0,correction:0,depthGap:0,gap:0}
+    run={info,start,skipped:0,session:trackingSession(start,settings,snapshot()),frames:0,forecasts:0,predicted:0,held:0,times:[],faces:0,limit:0,peak:0,correction:0,depthGap:0,gap:0}
     button.textContent='Stop and download · 15 s'
     timer=setInterval(()=>{
       const left=Math.ceil(15-(performance.now()-run.start)/1000)
@@ -94,6 +94,11 @@ export function trackingDiagnostics(renderer,graphics){
   return {
     get recording(){return run?.session},
     bindSnapshot(read,screenSettings){snapshot=read;displaySettings=screenSettings},
+    skipped(){if(run)run.skipped++},
+    processor(mode,reason){
+      camera={...camera,processor:mode,fallbackReason:reason??null}
+      run?.session.event('processor',camera)
+    },
     camera(track,synced){
       const {width,height,frameRate}=track.getSettings?.()??{}
       camera={width,height,frameRate,frameSync:synced?'requestVideoFrameCallback':'rate-limited polling'}
