@@ -110,6 +110,25 @@ try{
     'station-a','station-c','interior-a','cenote-a','cenote-b']){
     await select(shot)
     const noon=await exposure(720),sunset=await exposure(1080),night=await exposure(1436)
+    if(shot==='wreck-a'){
+      // Sample the same two patches in the central square at any DPR.
+      // Overall exposure alone cannot catch a wing lost against the trees.
+      const [wing,forest]=await page.locator('canvas').evaluate(canvas=>{
+        const ctx=document.createElement('canvas').getContext('2d')
+        ctx.canvas.width=ctx.canvas.height=540
+        const side=Math.min(canvas.width,canvas.height)
+        ctx.drawImage(canvas,(canvas.width-side)/2,(canvas.height-side)/2,side,side,0,0,540,540)
+        function luma(x,y,w,h){
+          const pixels=ctx.getImageData(x,y,w,h).data
+          let sum=0
+          for(let i=0;i<pixels.length;i+=4)sum+=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2]
+          return sum/(w*h)
+        }
+        return [luma(171,311,68,26),luma(230,365,55,30)]
+      })
+      console.log('Night wing and forest brightness',{wing,forest})
+      assert(wing>forest+5,'Canopy wing must separate from the forest at night')
+    }
     const wet=await exposure(720,true),restored=await exposure(720)
     console.log(shot,'mean brightness',{noon,sunset,night,wet,restored})
     assert(sunset>night&&sunset<noon,shot+' sunset exposure')

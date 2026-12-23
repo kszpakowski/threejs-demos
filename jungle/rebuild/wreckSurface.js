@@ -132,6 +132,24 @@ const sunflecks=/* glsl */`
     outgoingLight*=vec3(.78,.74,.66)*(.46+.62*spill)*(1.-.36*lining-.22*shell);
     outgoingLight+=diffuseColor.rgb*directionalLights[0].color*vec3(1.,.86,.64)
       *(.024+sunVisibility*(.09*spill+key))*smoothstep(.02,.4,forestSun.y);
+    // Diffuse sky reflected by the exposed wing and cowling. The broken
+    // spars catch more grazing light than the recesses between the ribs.
+    float span=abs(local.x);
+    float wing=smoothstep(1.34,1.85,span)*(1.-smoothstep(.48,.75,local.z));
+    float lowLight=1.-smoothstep(.34,.87,skyTint.g);
+    float edge=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.);
+    float exposed=.24+.76*max(n.y,0.);
+    outgoingLight+=wing*lowLight*skyTint*(diffuseColor.rgb*(.18+.45*exposed)
+      +(.024+.13*edge)*(.3+.7*exposed)*(1.-.6*roughnessFactor));
+
+    // Light entering the windscreen wraps onto the panel and control rims.
+    // Keep the roof in shade and leave the separate radio lamp untouched.
+    float flightDeck=(1.-smoothstep(-2.35,-1.47,local.z))*(1.-smoothstep(1.06,1.29,span));
+    float panel=flightDeck*smoothstep(-.73,-.28,local.y)*(1.-smoothstep(.13,.25,local.y));
+    float reveal=smoothstep(-2.89,-2.52,local.z);
+    outgoingLight*=1.-.38*flightDeck*smoothstep(.57,1.04,local.y);
+    outgoingLight+=skyTint*panel*reveal*(diffuseColor.rgb*(.21+.28*max(n.y,0.))
+      +(.012+.085*edge)*(1.-roughnessFactor));
     outgoingLight=outgoingLight/(1.+.61*outgoingLight);
     outgoingLight*=1.-viewerOutside*.84*max(insideCabin,lining);
     outgoingLight*=1.+viewerOutside*.18*shell;

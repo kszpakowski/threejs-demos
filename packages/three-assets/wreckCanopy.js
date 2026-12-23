@@ -92,7 +92,8 @@ export function canopyBuilders(rnd,green,fern,leaf,shoots,hangingLeaf=leaf,wing=
     const arm=new T.CatmullRomCurve3([point,elbow,seat])
     // Keep the loaded end in the original cradle. A short lower spur
     // and callus grow from the underside toward the fork.
-    wood.push(woodAxis(arm,.465,.81,4,36,16))
+    const branch=woodAxis(arm,.465,.81,4,36,16)
+    wood.push(branch)
     if(i===0||i===3){
       const start=arm.getPointAt(.21)
       const spur=new T.CatmullRomCurve3([start,start.clone().add(v(.51,-.47,.38)),
@@ -121,6 +122,7 @@ export function canopyBuilders(rnd,green,fern,leaf,shoots,hangingLeaf=leaf,wing=
         shoots(green(),at.x,at.y,at.z,size,size,size,rnd()*1.7,j*2.4,rnd())
       }
     }
+    return branch
   }
   function access(ground){
     const ledge=v(8.7,ground,-26)

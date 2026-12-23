@@ -48,7 +48,7 @@ export function canopy(parent){
   const leaf=batch(group,heartBlade(),'leaf',true)
   const hanging=batch(group,cordate(true),'leaf',true)
   const {tuft,v,wood,stem,vine,support,access}=canopyBuilders(rnd,green,fern,leaf,shoots,hanging,wingFern)
-  for(const i of supports.keys())support(i)
+  const arms=supports.map((_,i)=>support(i))
   access(terraceGround(8.7,-26))
   for(let i=0;i<178;i++){
     const a=2.4*i,r=8+rnd()*16
@@ -167,7 +167,9 @@ export function canopy(parent){
   }
   for(let i=0;i<52;i++){
     const x=5+rnd()*9,z=-33-6*rnd(),s=1.6+rnd()*3
-    foliage(green(),x,-.4+3*rnd(),z,s,s,s,rnd(),i*2.39,rnd())
+    // Keep a gap over the plunge pool without changing the seeded scatter.
+    const width=Math.min(s,Math.max(.22,.62*(Math.hypot(x-7.44,z+39.55)-1.9)))
+    foliage(green(),x,-.4+3*rnd(),z,width,width,width,rnd(),i*2.39,rnd())
   }
   for(let j=0;j<20;j++){
     const q=airframe(.31+.48*rnd(),1.28,-1.4+j*.23)
@@ -189,6 +191,36 @@ export function canopy(parent){
     foliage(green(),x,1+3*rnd(),z,s,s,s,rnd()*1.7,i*2.39,rnd())
   }
   ravine(group,tuft,rnd)
+
+  // Add small colonies after the seeded forest and ravine. Sample actual
+  // bark vertices so the hanging stems start on the irregular lower face.
+  const arm=arms[2]
+  const {tubularSegments,radialSegments}=arm.parameters
+  function socket(t,direction){
+    const row=Math.round(t*tubularSegments)*(radialSegments+1)
+    const p=v(),best=v()
+    let score=-Infinity
+    for(let i=0;i<radialSegments;i++){
+      p.fromBufferAttribute(arm.attributes.position,row+i)
+      if(p.dot(direction)>score){
+        score=p.dot(direction)
+        best.copy(p)
+      }
+    }
+    return best
+  }
+  for(const [t,length] of [[.59,1.42],[.61,.71],[.68,2.38],[.76,1.13],[.79,.65]]){
+    const anchor=socket(t,v(.28,-1,.37))
+    vine(anchor,length,true)
+    tuft(socket(t,v(.6,.9,.57)),.31+.25*rnd(),6,false,true)
+  }
+  // Ferns follow the wing taper and the top of the instrument coaming.
+  for(const [x,t,size] of [[2.98,.49,.32],[3.16,.52,.17],[4.36,.74,.24],[4.54,.8,.15]]){
+    tuft(airframe(...wingPoint(1,x,t).toArray()),size,6,true,true)
+  }
+  for(const [x,z,size] of [[-.85,-2.72,.15],[-.76,-2.68,.083],[.26,-2.76,.064],[.62,-2.63,.092]]){
+    tuft(airframe(x,.212,z),size,5,true,true)
+  }
   const mat=new T.MeshStandardMaterial({color:new T.Color(.91,1.21,1.09),...woodMaps('bark')})
   textureSurface(mat,'bark')
   const barkCompile=mat.onBeforeCompile
@@ -246,6 +278,13 @@ function ravine(group,tuft,rnd){
   }
   // Ledges around the outlet and a splash basin catch the downstream end.
   stone(0x4c513f,7.53,4.56,-41.37,1.15,.84,.68)
+  // Carry the wet shelf under the accelerating film. Stagger the two
+  // shoulders so the stream narrows around the near outcrop before falling.
+  stone(0x42483c,7.36,3.54,-41.15,1.58,1.68,1.04,.08,-.14)
+  stone(0x373f36,7.43,4.59,-40.99,1.13,.77,.96,.16,.12)
+  stone(0x505646,8.62,4.89,-41.57,.61,1.14,1.09,.23,-.27)
+  stone(0x424938,6.51,4.72,-40.89,.59,.94,1.04,-.16,.22)
+  stone(0x393e34,7.67,4.89,-40.61,.21,.4,.32)
   for(const sign of [-1,1]){
     for(let i=0;i<6;i++){
       const x=7.44+sign*(.78+.22*rnd()),z=-41.53+i*.26
@@ -292,11 +331,18 @@ function ravine(group,tuft,rnd){
     diffuseColor.a*=mix(.12+.88*broken,.048+.83*froth*lace,smoothstep(.18,.71,1.-meshUV.y));
     diffuseColor.rgb*=.5+.79*fog;
     diffuseColor.a*=smoothstep(.0,.19,min(meshUV.x,1.-meshUV.x)+.18*(strands-.5));
+    // The shallow feed catches only broken highlights between rocks.
+    // Once over the lip, accelerate the texture with the falling sheet.
+    float fall=smoothstep(.075,.24,1.-meshUV.y);
+    float current=texture(noiseVolume,vec3(localPoint.x*3.1,meshUV.y*6.4+waterTime*2.7,localPoint.z*.8)).r;
+    float film=smoothstep(.29,.72,current*.62+fog*.38);
+    diffuseColor.a*=mix(.08+.76*film,.72+.66*film,fall);
+    diffuseColor.rgb*=mix(.18+.41*film,.65+.63*film,fall);
     float flecks=texture(noiseVolume,localPoint*vec3(3.2,2.1,3.2)+vec3(0.,waterTime*6.,0.)).r;
     float disintegrate=1.-smoothstep(-4.3,1.8,localPoint.y);
     diffuseColor.a*=mix(1.,.04+.95*smoothstep(.34,.68,flecks),disintegrate);
     diffuseColor.a*=smoothstep(-4.3,-4.05,localPoint.y+.15*(spray-.5));
-    totalEmissiveRadiance+=vec3(.07,.105,.11)*(.2+bubbles+.26*foot);
+    totalEmissiveRadiance+=vec3(.07,.105,.11)*(.2+bubbles+.26*foot)*mix(.15,1.,fall);
     normal=normalize(normal+mat3(viewMatrix)*vec3(strands-.5,spray-.5,stream-.5)*.8);
   `,'uniform float waterTime;',{waterTime})
   const shadeVeil=water.onBeforeCompile
@@ -307,10 +353,28 @@ function ravine(group,tuft,rnd){
       float flight=1.-uv.y;
       float spray=sin(38.*flight-7.9*waterTime+position.x*9.);
       float trail=sin(17.*flight-3.85*waterTime+position.z*5.);
+      // Spread the narrow strands at the bend, anchoring both endpoints.
+      float bend=smoothstep(.05,.24,flight)*(1.-smoothstep(.26,.64,flight));
+      transformed.z+=bend*(.15*sin(position.x*18.+flight*8.)+.22*(uv.x-.5));
       transformed.xz+=smoothstep(.2,.94,flight)*vec2(.049*spray+.051*trail,.065*trail);
     `)
   }
-  const veil=new T.Mesh(spillGeometry(),water)
+  // Fit the upstream rows to this shelf. Merge back into the original
+  // free fall before the first deflection so the spray origins stay fixed.
+  const sheet=spillGeometry()
+  const {position,uv}=sheet.attributes
+  for(let i=0;i<position.count;i++){
+    const t=1-uv.getY(i)
+    if(t>=.46)continue
+    const x=position.getX(i)
+    const feed=1-T.MathUtils.smoothstep(t,.16,.46)
+    const crest=Math.sin(Math.PI*t/.46)
+    const ripple=.08*Math.sin(16*x+19*t)+.06*Math.sin(31*x-12*t)
+    position.setXYZ(i,x+.23*crest,position.getY(i)+crest*(.37+ripple),
+      position.getZ(i)+feed*(.92-3.1*t)+ripple*crest)
+  }
+  sheet.computeVertexNormals()
+  const veil=new T.Mesh(sheet,water)
   veil.renderOrder=1
   water.forceSinglePass=true
   veil.userData.water=true
@@ -354,7 +418,7 @@ function ravine(group,tuft,rnd){
   beads.userData.water=true
   beads.renderOrder=2
   group.add(beads)
-  const deflection=addSpray(group,{center:new T.Vector2(6.65,-39.42),scale:.21,count:450,dropSize:1.28,mistAlpha:.58})
+  const deflection=addSpray(group,{center:new T.Vector2(6.65,-39.42),scale:.93,count:450,dropSize:.88,mistAlpha:.46})
   deflection.position.y=1.08
   deflection.material.uniforms.fallsTime=waterTime
   deflection.renderOrder=2

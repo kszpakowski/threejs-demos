@@ -1,3 +1,4 @@
+import {spillGeometry} from '@jungle/three-assets/wreckCanopy'
 import {headCollision} from './headCollision.js'
 import {headView} from './headView.js'
 import {motor} from '@jungle/three-assets/wreckWing'
@@ -29,6 +30,23 @@ try{
 }finally{
   T.TextureLoader.prototype.load=load
 }
+// Check the installed waterfall separately from the standalone catalog mesh.
+// Its head must start over the shelf and its lower rows must still hit the
+// original deflection and plunge pool at the registered spray coordinates.
+let spill
+forest.traverse(o=>{if(o.isMesh&&o.material.customProgramCacheKey()==='ravine-spill')spill=o})
+assert(spill,'Missing canopy waterfall')
+const source=spillGeometry()
+const flow=spill.geometry.attributes
+const lip=new T.Box3()
+for(let i=0;i<flow.position.count;i++){
+  const p=new T.Vector3().fromBufferAttribute(flow.position,i)
+  if(flow.uv.getY(i)===1)lip.expandByPoint(p)
+  if(flow.uv.getY(i)<.5)assert(p.equals(new T.Vector3().fromBufferAttribute(source.attributes.position,i)),
+    'The installed fall moved away from its splash emitters')
+}
+assert(!lip.isEmpty()&&lip.min.z> -42.4&&lip.max.z< -41.7,'Water must emerge over the upper shelf')
+source.dispose()
 const forks=forest.getObjectByName('Canopy forks and lianas')
 group.add(forest)
 const proxy=new T.Group()
