@@ -81,6 +81,8 @@ Run `npm ci` and `npm run dev`, then open `/jungle/rebuild/` on the printed serv
 Camera pins, keyboard shortcuts and detail selections use eased motion. Select another pin to redirect the camera or drag to take control. The transition also works while the scene is paused. Reduced motion, initial links, reset and `?still` preserve instant framing. See the [art review and implementation log](jungle/rebuild/ART-REVIEW.md).
 
 Open **Scene options** in the top right to toggle **Rain** or set **Time of day** to the minute. Each visit starts with dry weather and the local time in your browser’s time zone. The clock and lighting follow browser time each minute until you move the time slider. Select **Sync time** beside the slider to resume automatic updates. The chosen light and weather follow the camera between locations. **M** pauses the rain along with the water and wind. **R** rewinds the animation while keeping your weather and hour.
+Enable **Sound effects** in **Scene options** for interaction cues and rainfall during playback. Sound starts off each visit and pauses when the tab is hidden.
+
 
 Look for butterflies near the cave, falls and posts. In the Pool view a small school swims under the reflected foliage. Both animations follow the same playback and reset controls as the water.
 

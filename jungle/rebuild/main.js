@@ -1,3 +1,4 @@
+import {sceneSound} from './sound.js'
 import {headCollision,waterLevel} from './headCollision.js'
 import {trackingDiagnostics} from './trackingDiagnostics.js'
 import {tracking} from './tracking.js'
@@ -129,7 +130,8 @@ function advance(now){
   }else draw()
 }
 const play=document.querySelector('#play')
-const interactions=actions()
+const sound=sceneSound(document.querySelector('#sound'),document.querySelector('#rain'))
+const interactions=actions(sound.play)
 let updateDoor
 let chamber,landscape
 // A low camera inside the chamber can omit the landscape only if its
@@ -246,6 +248,7 @@ function playback(on,initial=false){
     draw()
   }
   frames.playback(on)
+  sound.playback(on)
   play.setAttribute('aria-pressed',String(on))
   play.setAttribute('aria-label',on?'Pause':'Play')
   meter.reset(on)
@@ -256,6 +259,7 @@ function reset(){
   schedule=refreshSchedule(Number(settings.hz))
   bridgeOffset=0
   flutter(0)
+  sound.reset()
   bridge.reset()
   interactions.reset()
   updateWind(0)
@@ -462,7 +466,7 @@ function toggleDetail(key){select(studies[key].frame,zoomed===key?undefined:key)
 function trigger(id){
   if(!detail.visible)stage(true)
   overlay(false)
-  if(id==='load')bridge.cross()
+  if(id==='load'){bridge.cross();sound.play(id)}
   else interactions.start(id,elapsed)
   if(!frames.playing)playback(true)
 }

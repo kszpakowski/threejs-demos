@@ -1,5 +1,5 @@
 // Sample in scene seconds so pauses and dropped frames preserve the same pose.
-export function actions(){
+export function actions(onStart){
   const tracks=new Map()
   return {
     add(id,duration,pose){tracks.set(id,{duration,pose,start:null})},
@@ -8,6 +8,7 @@ export function actions(){
       if(track.start!==null && time-track.start<track.duration)return
       track.start=time
       track.pose(0)
+      onStart?.(id)
     },
     update(time){
       for(const track of tracks.values()){
