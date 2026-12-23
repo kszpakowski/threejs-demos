@@ -1,22 +1,24 @@
+import {trackingSession} from './trackingSession.js'
 import {softStart} from './headView.js'
-
-import {positionTrace} from './positionTrace.js'
 
 // Local numeric measurements only. Never retain video or landmarks.
 export function trackingDiagnostics(renderer,graphics){
   const button=document.querySelector('#measure-tracking')
-  const copy=document.querySelector('#copy-tracking')
-  const download=document.querySelector('#download-trace')
-  const summary=document.querySelector('#tracking-summary')
-  const report=document.querySelector('#tracking-report')
+  const idleLabel=button.textContent
   const extended=document.querySelector('#extended-travel')
   const round=n=>Math.round(n*100)/100
   let run,timer,camera,lastError
+  let snapshot=()=>({}),displaySettings=()=>null
+  const changed=()=>run?.session.settings()
+  for(const name of ['input','change','click'])document.addEventListener(name,changed)
+  window.addEventListener('resize',changed)
   function settings(){
     return {
       tracking:document.querySelector('#tracking').getAttribute('aria-pressed')==='true',
       extendedTravel:extended.checked,
+      turnAssist:document.querySelector('#turn-assist').checked,
       fixedWindow:document.querySelector('#fixed-window').checked,
+      display:displaySettings(),
       matchDisplay:document.querySelector('#match-display').checked,
       eyeDistanceCm:document.querySelector('#eye-distance').valueAsNumber,
       sceneWidthCm:document.querySelector('#display-width').valueAsNumber,
@@ -27,6 +29,9 @@ export function trackingDiagnostics(renderer,graphics){
       smoothing:document.querySelector('#smoothing').valueAsNumber,
       view:document.querySelector('#shot').textContent,
       graphics:{...graphics},
+      viewport:[innerWidth,innerHeight],screen:[screen.width,screen.height],pixelRatio:devicePixelRatio,
+      rain:document.querySelector('#rain').checked,sound:document.querySelector('#sound').checked,
+      timeOfDayMinutes:document.querySelector('#hour').valueAsNumber,
       canvas:[renderer.domElement.width,renderer.domElement.height]
     }
   }
@@ -36,11 +41,8 @@ export function trackingDiagnostics(renderer,graphics){
     const {frames,times,faces,limit,peak,gap}=run
     const rate=n=>round(n/seconds)
     times.sort((a,b)=>a-b)
-    const trace=run.trace.finish()
-    download.href=URL.createObjectURL(new Blob([trace.csv],{type:'text/csv;charset=utf-8'}))
-    download.hidden=false
     const result={
-      positionRows:trace.count,limitedFrames:trace.limited,
+      detector:'MediaPipe Face Landmarker',...run.session.counts(),
       ...run.info,end:settings(),reason,seconds:round(seconds),camera,lastError,
       status:document.querySelector('#tracking-status').textContent,
       sceneFps:rate(frames),samples:times.length,trackingHz:rate(times.length),
@@ -55,13 +57,18 @@ export function trackingDiagnostics(renderer,graphics){
       meanDepthGapMm:faces?round(run.depthGap*1000/faces):null,
       meanPreFilterGapMm:faces?round(gap*1000/faces):null
     }
+    const data=run.session.finish(result,snapshot())
     run=null
-    report.value=JSON.stringify(result,null,2)
-    console.info('[Jungle tracking]',report.value)
-    summary.textContent=result.sceneFps+' FPS · '+result.trackingHz+' Hz · '+
-      (times.length?result.facePercent+'% face detection':'No tracking samples')
-    report.hidden=copy.hidden=false
-    button.textContent='Measure again'
+    button.textContent=idleLabel
+    const link=document.createElement('a')
+    link.download='jungle-tracking.json'
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
+    link.hidden=true
+    document.body.append(link)
+    link.click()
+    link.remove()
+    // Safari can consume the blob asynchronously after the click.
+    setTimeout(()=>URL.revokeObjectURL(link.href),60000)
   }
   button.onclick=()=>{
     if(run)return finish('Stopped')
@@ -72,58 +79,43 @@ export function trackingDiagnostics(renderer,graphics){
       renderer:gl.getParameter(debug?debug.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
       rendererMasked:!debug,start:settings()
     }
-    if(download.hasAttribute('href')){
-      URL.revokeObjectURL(download.href)
-      download.removeAttribute('href')
-    }
-    download.hidden=true
     const start=performance.now()
-    run={info,start,trace:positionTrace(start),frames:0,forecasts:0,predicted:0,held:0,times:[],faces:0,limit:0,peak:0,correction:0,depthGap:0,gap:0}
-    report.hidden=copy.hidden=true
-    copy.textContent='Copy report'
-    button.textContent='Stop'
-    summary.textContent='Measuring for 15 seconds…'
+    run={info,start,session:trackingSession(start,settings,snapshot()),frames:0,forecasts:0,predicted:0,held:0,times:[],faces:0,limit:0,peak:0,correction:0,depthGap:0,gap:0}
+    button.textContent='Stop and download · 15 s'
     timer=setInterval(()=>{
       const left=Math.ceil(15-(performance.now()-run.start)/1000)
       if(left<=0)return finish('Complete')
-      summary.textContent=left+' s left · '+run.times.length+' samples'
-    },500)
-  }
-  copy.onclick=async()=>{
-    try{
-      await navigator.clipboard.writeText(report.value)
-      copy.textContent='Copied'
-    }catch{
-      report.focus()
-      report.select()
-      summary.textContent='Report selected. Use Copy to share it.'
-    }
+      button.textContent='Stop and download · '+left+' s'
+    },250)
   }
   document.addEventListener('visibilitychange',()=>{
     if(run&&document.hidden)finish('Tab hidden')
   })
   return {
+    get recording(){return run?.session},
+    bindSnapshot(read,screenSettings){snapshot=read;displaySettings=screenSettings},
     camera(track,synced){
       const {width,height,frameRate}=track.getSettings?.()??{}
       camera={width,height,frameRate,frameSync:synced?'requestVideoFrameCallback':'rate-limited polling'}
+      run?.session.event('camera',camera)
       lastError=null
     },
-    error(message,error){lastError={message,name:error?.name}},
-    frame(view,lens,requested,actual,suspended=false){
+    error(message,error){lastError={message,name:error?.name};run?.session.event('error',lastError)},
+    frame(view,lens,requested,actual,suspended=false,pan=0,tilt=0,base){
       if(!run)return
+      run.session.frame(view,lens,requested,actual,suspended,pan,tilt,base)
       run.frames++
-      run.trace.frame(performance.now(),view,lens,requested,actual,suspended)
     },
     forecast(predicted,held){
       if(!run)return
+      run.session.stage({forecastError:predicted,holdError:held})
       run.forecasts++
       run.predicted+=predicted
       run.held+=held
     },
-    sample(ms,motion,offset,correction,raw,stamp){
+    sample(ms,motion,offset,correction){
       if(!run)return
       run.times.push(ms)
-      run.trace.sample(run.times.length,stamp,raw,motion)
       if(!motion)return
       run.faces++
       const length=motion.length()

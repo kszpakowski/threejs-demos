@@ -1,3 +1,5 @@
+import {panelScale} from './displayScale.js'
+import {headTurn} from './headTurn.js'
 import {steadyPose} from './steadyPose.js'
 import {frameCorners} from 'three/addons/utils/CameraUtils.js'
 import {shots} from './cameras.js'
@@ -6,17 +8,49 @@ import {recommend} from './calibration.js'
 import {oneEuro} from './oneEuro.js'
 import {headPrediction} from './headPrediction.js'
 import assert from 'node:assert/strict'
-import {PerspectiveCamera,Vector3} from 'three'
-import {displacement,headView,softLimit} from './headView.js'
+import {Euler,Matrix4,Quaternion,PerspectiveCamera,Vector3} from 'three'
+import {headPose,relativeMotion,orientation,compensateTurn} from './headPose.js'
+import {headView,softLimit} from './headView.js'
 
-const origin={}
-const eyes=(x,y,w)=>[{x:x-w/2,y},{x:x+w/2,y}]
-assert.equal(displacement(origin,eyes(.5,.5,.1),4/3).length(),0)
-const lean=displacement(origin,eyes(.3,.4,.12),4/3)
+function face(yaw=0,pitch=0,roll=0,x=0,y=0,z=-55){
+  const rotation=new Quaternion().setFromEuler(new Euler(-pitch,-yaw,roll,'YXZ'))
+  return headPose({data:new Matrix4().compose(new Vector3(x,y,z),rotation,new Vector3(1,1,1)).elements})
+}
+assert.equal(headPose(),undefined)
+assert.equal(headPose({data:Array(16).fill(0)}),undefined)
+const centered=face()
+const lean=relativeMotion(centered,face(0,0,0,-10,5,-45))
+for(const angle of [-.6,0,.6]){
+  assert.equal(relativeMotion(centered,face(angle,-angle,angle)).length(),0)
+  assert(relativeMotion(centered,face(angle,-angle,angle,-10,5,-45)).equals(lean))
+}
 assert(lean.x>0&&lean.y>0&&lean.z<0&&lean.length()<=.22)
-assert.equal(displacement(origin,eyes(.3,.4,.12),4/3,0).length(),0)
-assert(displacement(origin,eyes(.3,.4,.12),4/3,.5).equals(lean.clone().multiplyScalar(.5)))
-const strong=displacement(origin,eyes(.3,.4,.12),4/3,3)
+// A rigid turn around a fixed pivot produces the opposite lateral arc
+// in stable framing. A simultaneous lean must pass through unchanged,
+// including when the measured face crosses either neutral axis.
+for(const origin of [centered,face(.21,-.12,.08)]){
+  for(const sign of [-1,1]){
+    for(const pose of [face(sign*.45),face(0,sign*.4),face(sign*.45,-sign*.4,.15)]){
+      const forward=p=>new Vector3(0,0,.06).applyQuaternion(p.rotation)
+      const arc=forward(pose).sub(forward(origin)).multiply(new Vector3(-1,1,-1))
+      for(const stable of [true,false]){
+        const turn=compensateTurn(arc,origin,pose,stable)
+        const expected=stable?new Vector3(-arc.x,-arc.y,0):new Vector3()
+        assert(turn.distanceTo(expected)<1e-10)
+        for(let i=-100;i<=100;i++){
+          const translation=new Vector3(i*.001,-i*.001,i*.0005)
+          const motion=compensateTurn(translation.clone().add(arc),origin,pose,stable)
+          assert(motion.distanceTo(expected.clone().add(translation))<1e-10)
+        }
+      }
+    }
+    const turn=compensateTurn(new Vector3(),centered,face(sign*.35,sign*.25),true)
+    assert(turn.x*sign<0&&turn.y*sign<0)
+  }
+  assert(compensateTurn(lean,origin,origin,true).equals(lean))
+}
+assert(compensateTurn(lean,centered,face(0,0,.6),true).equals(lean))
+const strong=softLimit(lean.clone().multiplyScalar(3))
 assert(strong.length()>.15&&strong.length()<.22)
 assert(strong.clone().normalize().distanceTo(lean.clone().normalize())<1e-12)
 const travel=x=>softLimit(new Vector3(x,0,0)).x
@@ -172,8 +206,60 @@ for(let i=0;i<60;i++){
   const pose=steady.update(new Vector3(.001*sign,.0008*sign,.004*sign),i*42)
   assert.equal(pose.length(),0)
 }
+// Slow leans should progress every sample once moving, without steps
+// across the entire resting band. Check both directions at 24 Hz.
+for(const sign of [-1,1]){
+  steady.reset()
+  let previous=new Vector3()
+  for(let i=0;i<30;i++){
+    const input=new Vector3(.0007,.0007,.002).multiplyScalar(i*sign)
+    const result=steady.update(input,i*1000/24)
+    if(i>5)for(const axis of ['x','y','z']){
+      const step=sign*(result[axis]-previous[axis])
+      assert(step>0&&step<(axis==='z' ? .003 : .0012))
+      assert(Math.abs(result[axis]-input[axis])<(axis==='z' ? .006 : .0015))
+    }
+    previous=result.clone()
+  }
+}
 for(const z of [-.08,.09]){
   steady.reset()
   const input=new Vector3(.09,.03,z)
   assert(steady.update(input,0).distanceTo(input)<1e-10)
+}
+
+for(const pose of [face(0,0,0,10,5,-45),face(0,0,.5)]){
+  const turn=headTurn()
+  for(let n=0;n<12;n++)turn.update(orientation(centered,pose),n*42)
+  assert.equal(turn.value.lengthSq(),0)
+}
+for(const axis of ['x','y'])for(const sign of [-1,1]){
+  const turn=headTurn()
+  const pose=face(axis==='x'?sign*.35:0,axis==='y'?sign*.35:0)
+  const raw=relativeMotion(centered,pose)
+  for(let n=0;n<12;n++)turn.update(orientation(centered,pose),n*42)
+  const viewDirection=axis==='x'?sign:-sign
+  assert(turn.value[axis]*viewDirection>0)
+  const lens=new PerspectiveCamera(65,1.5,.055,135)
+  headView(lens,raw.multiplyScalar(1.7),()=>1,shots[0],()=>{
+    for(const z of [.5,2,30])assert(new Vector3(0,0,-z).project(lens)[axis]*viewDirection<0)
+  },undefined,1,undefined,false,turn.value)
+  turn.reset()
+  assert.equal(turn.value.lengthSq(),0)
+}
+
+const desktop=panelScale(false,1728,1117)
+assert.equal(desktop.unit*1728,34.56)
+assert.equal(desktop.unit*864,17.28)
+const mobile=panelScale(true,440,956)
+assert.equal((mobile.unit*440).toFixed(2),'7.29')
+assert.equal((mobile.unit*956).toFixed(2),'15.84')
+assert.equal(mobile.unit,panelScale(true,956,440).unit)
+
+const noise=headTurn()
+for(let i=0;i<100;i++){
+  const sign=i%2?1:-1
+  const pose=face(.08*sign,.065*sign)
+  noise.update(orientation(centered,pose),i*42)
+  assert.equal(noise.value.lengthSq(),0)
 }

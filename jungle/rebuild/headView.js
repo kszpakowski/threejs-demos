@@ -12,30 +12,9 @@ export function softLimit(motion){
   return motion.setLength(softStart+span*excess/(span+excess))
 }
 
-// Express movement in eye widths, correcting for the unmirrored selfie feed.
-export function eyePose(eyes,aspect){
-  const [a,b]=eyes
-  const width=Math.hypot(a.x-b.x,(a.y-b.y)/aspect)
-  if(!(width>.015))return
-  const x=(a.x+b.x)/2,y=(a.y+b.y)/2
-  return {x,y,width}
-}
-
-export function relativeMotion(origin,{x,y,width},aspect,distance=.55){
-  if(!origin.width)Object.assign(origin,{x,y,width})
-  return new Vector3((origin.x-x)/width,(origin.y-y)/(aspect*width),
-    0).multiplyScalar(.065).setZ(distance*(origin.width/width-1))
-}
-
-export function displacement(origin,eyes,aspect,sensitivity=1){
-  const pose=eyePose(eyes,aspect)
-  const motion=pose&&relativeMotion(origin,pose,aspect)
-  return motion&&softLimit(motion.multiplyScalar(sensitivity))
-}
-
 // Stable framing translates the eye without changing focal length. The
 // optional physical window follows CameraUtils.frameCorners on all axes.
-export function headView(camera,offset,limit,shot,draw,measure,strength=1,display,fixedWindow=false){
+export function headView(camera,offset,limit,shot,draw,measure,strength=1,display,fixedWindow=false,turn){
   const base=camera.position.clone()
   const projection=camera.projectionMatrix.clone()
   if(display){
@@ -49,6 +28,14 @@ export function headView(camera,offset,limit,shot,draw,measure,strength=1,displa
   const extent=fixedWindow&&offset.z*inverseDistance<-.6?-.6/(offset.z*inverseDistance):1
   const lean=offset.clone().multiplyScalar(extent)
   const depth=fixedWindow?lean.z:0
+  // The physical window stays locked to eye position. Stable framing
+  // also lets a head turn look around without translating the eye.
+  const pan=fixedWindow?0:(turn?.x??0)
+  const tilt=fixedWindow?0:(turn?.y??0)
+  // Crossfade the off-axis shift on each turning axis. Adding both
+  // signals at full strength makes a small turn fight the same lean.
+  const shiftX=lean.x*inverseDistance*Math.max(0,1-Math.abs(pan)/.08)-pan
+  const shiftY=lean.y*inverseDistance*Math.max(0,1-Math.abs(tilt)/.08)-tilt
   const move=lean.clone().applyQuaternion(camera.quaternion)
   const paths=[move]
   const lens=new Box3().set(base,base)
@@ -57,9 +44,8 @@ export function headView(camera,offset,limit,shot,draw,measure,strength=1,displa
     corner.set(x,y,-1).applyMatrix4(camera.projectionMatrixInverse)
     // Each near corner moves by t*(move + slope/(1+t*z/d)).
     // Both endpoint slopes bound every intermediate displacement.
-    const slope=new Vector3(-camera.near*lean.x-corner.x*depth,
-      -camera.near*lean.y-corner.y*depth,0)
-      .multiplyScalar(inverseDistance).applyQuaternion(camera.quaternion)
+    const slope=new Vector3(-camera.near*shiftX-corner.x*depth*inverseDistance,
+      -camera.near*shiftY-corner.y*depth*inverseDistance,0).applyQuaternion(camera.quaternion)
     paths.push(move.clone().add(slope),move.clone().addScaledVector(slope,1/(1+depth*inverseDistance)))
     lens.expandByPoint(corner.applyQuaternion(camera.quaternion).add(base))
   }
@@ -68,14 +54,14 @@ export function headView(camera,offset,limit,shot,draw,measure,strength=1,displa
   camera.position.addScaledVector(move,fraction)
   const delta=lean.multiplyScalar(fraction)
   const p=camera.projectionMatrix.elements
-  p[8]-=p[0]*delta.x*inverseDistance
-  p[9]-=p[5]*delta.y*inverseDistance
+  p[8]-=p[0]*shiftX*fraction
+  p[9]-=p[5]*shiftY*fraction
   p[0]*=1+depth*fraction*inverseDistance
   p[5]*=1+depth*fraction*inverseDistance
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
   camera.updateMatrixWorld()
   try{
-    measure?.(offset,delta)
+    measure?.(offset,delta,pan*fraction,tilt*fraction,base,projection,fraction,extent)
     return draw()
   }finally{
     camera.position.copy(base)

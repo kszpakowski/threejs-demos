@@ -42,5 +42,10 @@ export function oneEuro(){
     if(out.lengthSq()>limit*limit)out.setLength(limit)
     return out
   }
-  return {reset,update}
+  function snapshot(){return {last:last.toArray(),speed:speed.toArray()}}
+  function restore(state){
+    last.fromArray(state.last)
+    speed.fromArray(state.speed)
+  }
+  return {reset,update,snapshot,restore}
 }

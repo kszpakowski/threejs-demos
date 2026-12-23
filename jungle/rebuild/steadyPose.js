@@ -1,34 +1,49 @@
 import {Vector3} from 'three'
 
-// Suppress small measurement changes before they become predicted velocity.
-// Work in unscaled metres so increasing sensitivity does not unlock noise.
+// Filter in metres before sensitivity and prediction. A small resting band
+// rejects tremor. Once moving, narrow it so a slow lean stays continuous.
 export function steadyPose(){
-  const held=new Vector3()
-  let previous,depth
+  const held=new Vector3(),last=new Vector3(),activity=new Vector3()
+  let previous
   function reset(){
     held.setScalar(0)
-    previous=depth=undefined
+    last.setScalar(0)
+    activity.setScalar(0)
+    previous=undefined
   }
   function update(point,now){
     const dt=previous===undefined?1/24:Math.min(.1,(now-previous)/1000)
     previous=now
-    // Eye separation can fluctuate by several millimetres in a still pose.
-    // Average isolated depth spikes, but pass a deliberate lean immediately.
-    depth??=point.z
-    const dz=point.z-depth
-    const weight=.16+.84*Math.min(1,(dz/.021)**2)
-    depth+=dz*(1-Math.pow(1-weight,dt*24))
     for(const axis of ['x','y','z']){
-      const delta=(axis==='z'?depth:point[axis])-held[axis]
-      const noise=axis==='z' ? .005 : .0015
-      const ratio=Math.abs(delta)/noise
-      // A soft transition avoids a jump at the edge of the quiet region.
-      if(ratio<=1)continue
-      const t=Math.min(1,(ratio-1)/2)
-      const gain=t*t*(3-2*t)
-      held[axis]+=delta*(1-Math.pow(1-gain,dt*24))
+      const depth=axis==='z'
+      const delta=point[axis]-held[axis]
+      const noise=depth ? .004 : .0011
+      const step=point[axis]-last[axis]
+      const continuing=delta*step>0
+      const band=noise*(1-.85*activity[axis])
+      const excess=Math.max(0,Math.abs(delta)-band)
+      const rate=continuing&&excess>0 ? Math.min(1,excess/noise) : 0
+      activity[axis]=Math.max(rate,activity[axis]*Math.exp(-dt/.07))
+      if(!excess)continue
+      // Approach the edge of the quiet band instead of snapping across it.
+      // Let larger movements catch up without waiting for a second sample.
+      const fast=Math.min(1,excess/(depth ? .03 : .014))
+      const base=depth ? .36 : .52
+      const weight=base+(1-base)*fast
+      const gain=1-Math.pow(1-weight,dt*24)
+      held[axis]+=Math.sign(delta)*(excess+band*fast)*gain
     }
+    last.copy(point)
     return held
   }
-  return {reset,update}
+  function snapshot(now){
+    return {held:held.toArray(),last:last.toArray(),activity:activity.toArray(),ageMs:previous===undefined?null:now-previous}
+  }
+  function restore(state,now){
+    held.fromArray(state.held)
+    last.fromArray(state.last)
+    activity.fromArray(state.activity)
+    previous=state.ageMs===null?undefined:now-state.ageMs
+  }
+  return {reset,update,snapshot,restore}
 }

@@ -86,7 +86,7 @@ const frames=frameLoop(render)
 let ready=false
 const draw=()=>{if(ready)frames.invalidate()}
 const diagnostics=trackingDiagnostics(renderer,settings)
-const {position:headPosition,restore:restoreTracking,measure:measureTravel,display:trackedDisplay,parallaxStrength,fixedWindow}=tracking(draw,diagnostics)
+const {position:headPosition,restore:restoreTracking,measure:measureTravel,display:trackedDisplay,parallaxStrength,fixedWindow,turn:headTurn}=tracking(draw,diagnostics)
 const climate=weather(scene,sun,sky,renderer,draw)
 let sizeDirty=false
 window.addEventListener('resize',()=>{sizeDirty=true;draw()})
@@ -170,11 +170,14 @@ function render(now,dt,refreshView,playing){
   const headOffset=headPosition()
   const suspended=!!travel||!!interruptedEye
   const display=!viewCrop&&trackedDisplay()
-  if(!suspended&&(headOffset.lengthSq()||display)){
-    return headView(camera,headOffset,limitHead,shots[current],()=>drawScene(now,dt,refreshView,playing),(requested,actual)=>{
+  if(!suspended&&(headOffset.lengthSq()||display||(!fixedWindow()&&headTurn.lengthSq()))){
+    return headView(camera,headOffset,limitHead,shots[current],()=>drawScene(now,dt,refreshView,playing),(requested,actual,pan,tilt,base,projection,fraction,extent)=>{
       measureTravel(requested,actual)
-      diagnostics.frame(shotCode(current),camera,requested,actual)
-    },parallaxStrength(),display,fixedWindow())
+      diagnostics.frame(shotCode(current),camera,requested,actual,false,pan,tilt,
+        diagnostics.recording?{position:base.toArray(),projection:projection.toArray(),collisionFraction:fraction,
+          windowFraction:extent,display:display||null,strength:parallaxStrength(),fixedWindow:fixedWindow(),
+          turn:headTurn.toArray(),waterLevel:waterLevel(shots[current],base)}:undefined)
+    },parallaxStrength(),display,fixedWindow(),headTurn)
   }
   diagnostics.frame(shotCode(current),camera,headOffset,null,suspended)
   drawScene(now,dt,refreshView,playing)

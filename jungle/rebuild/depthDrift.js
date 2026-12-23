@@ -44,5 +44,5 @@ export function depthCompensation(){
     bias=Math.max(-limit,Math.min(limit,bias))
     return z-bias
   }
-  return {correct,reset}
+  return {correct,reset,snapshot:()=>({lastX,lastZ,bias}),restore(state){({lastX,lastZ,bias}=state)}}
 }

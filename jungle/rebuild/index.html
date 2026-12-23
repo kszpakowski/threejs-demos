@@ -70,23 +70,19 @@
         <input id="depthSmoothing" type="range" min="0" max="95" value="44">
         <output for="depthSmoothing">44%</output>
       </label>
+      <label>Turn assistance<input id="turn-assist" type="checkbox" autocomplete="off"></label>
       <label title="Keep the virtual screen edges fixed. Leaning closer reveals more of the scene.">Fixed window perspective<input id="fixed-window" type="checkbox" autocomplete="off"></label>
       <label>Extended travel · 44 cm<input id="extended-travel" type="checkbox" checked autocomplete="off"></label>
       <button id="calibrate">Calibrate head tracking <span aria-hidden="true">→</span></button>
       <details id="display-scale">
         <summary>Match physical display</summary>
-        <p>Center the window and sit level with its middle. Measure the visible scene width and your distance to it. Use 100% sensitivity and parallax for 1:1 motion.</p>
-        <label>Scene width (cm)<input id="display-width" required type="number" min="5" max="300" step="any"></label>
+        <p>The preset scales to your browser window. Adjust the visible width and eye distance for your setup.</p>
+        <label>Scene width (cm)<input id="display-width" required type="number" min="1" max="300" step="any"></label>
         <label>Eye distance (cm)<input id="eye-distance" required type="number" min="20" max="300" step="any"></label>
+        <button id="panel-defaults" type="button">Use display preset</button>
         <label>Use measurements<input id="match-display" type="checkbox" autocomplete="off"></label>
       </details>
-      <details id="tracking-diagnostics">
-        <summary>Tracking diagnostics</summary>
-        <p id="tracking-summary" role="status">Log head and camera positions locally for 15 seconds. No images are saved.</p>
-        <div><button id="measure-tracking">Measure 15 s</button><button id="copy-tracking" hidden>Copy report</button></div>
-        <a id="download-trace" download="jungle-positions.csv" hidden>Download positions (.csv)</a>
-        <textarea id="tracking-report" aria-label="Tracking report" readonly hidden rows="5"></textarea>
-      </details>
+      <button id="measure-tracking" title="Save pose, camera and settings as JSON. No video or images.">Record diagnostics · 15 s</button>
     </section>
     <section id="graphics" aria-label="Graphics">
       <div class="graphics-title">Graphics <span id="custom" hidden>Custom</span><button id="defaults">Reset</button></div>

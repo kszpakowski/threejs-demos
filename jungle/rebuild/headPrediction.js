@@ -46,5 +46,15 @@ export function headPrediction(){
     out.addScaledVector(velocity,lead).clampLength(0,limit)
     return true
   }
-  return {observe,project,reset}
+  function snapshot(now){
+    return {ageMs:stamp===undefined?null:now-stamp,last:last.toArray(),
+      measuredVelocity:speed.toArray().map(v=>v*1000),velocity:velocity.toArray().map(v=>v*1000)}
+  }
+  function restore(state,now){
+    last.fromArray(state.last)
+    speed.fromArray(state.measuredVelocity).multiplyScalar(.001)
+    velocity.fromArray(state.velocity).multiplyScalar(.001)
+    stamp=state.ageMs===null?undefined:now-state.ageMs
+  }
+  return {observe,project,reset,snapshot,restore}
 }

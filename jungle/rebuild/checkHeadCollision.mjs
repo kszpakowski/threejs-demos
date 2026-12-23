@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {BoxGeometry,Group,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,PerspectiveCamera,Vector3} from 'three'
+import {BoxGeometry,Group,Quaternion,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,PerspectiveCamera,Vector3} from 'three'
 import {headCollision,waterLevel} from './headCollision.js'
 import {headView} from './headView.js'
 import {neutralPose} from './neutralPose.js'
@@ -13,13 +13,13 @@ const neutral=neutralPose()
 for(const x of [.3,.64]){
   neutral.reset()
   for(let i=0;i<9;i++){
-    const pose=neutral.observe({x:i===3?.9:x,y:.4,width:.1},i*45)
+    const pose=neutral.observe({x:i===3?.9:x,y:.4,z:-.55,rotation:new Quaternion()},i*45)
     if(i<8)assert.equal(pose,undefined)
     else assert.equal(pose.x,x)
   }
 }
 neutral.reset()
-for(let i=0;i<30;i++)assert(!neutral.observe({x:i*.02,y:.4,width:.1},i*40))
+for(let i=0;i<30;i++)assert(!neutral.observe({x:i*.02,y:.4,z:-.55,rotation:new Quaternion()},i*40))
 
 const sweep=headCollision()
 const c=new PerspectiveCamera(65,1.8,.055,135)

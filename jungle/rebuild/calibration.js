@@ -31,13 +31,13 @@ export function recommend([still,side,depth],range=1){
   const sensitivity=clamp(Math.round(gain*20)*5,5,300)
   const smoothing=clamp(Math.round(8+5*jitter*1000*sensitivity/100),5,85)
   const depthSmoothing=clamp(Math.round(35+220*depthNoise/reach+85*drift/lateral),25,90)
-  return {sensitivity,smoothing,depthSmoothing,profile:fitDrift(side,x,z,depthNoise),
+  return {sensitivity,smoothing,depthSmoothing,metrics:{jitter,depthNoise,sideways,forward,drift,range},profile:fitDrift(side,x,z,depthNoise),
     summary:'At 100% sensitivity, still jitter was '+mm(jitter)+' mm sideways and '+mm(depthNoise)+
       ' mm in depth. Lean reached '+mm(lateral)+' mm sideways and '+mm(reach)+' mm in depth. Median depth drift during sideways motion was '+mm(drift)+' mm.'}
 }
 
 const prompts=['Hold still and look straight ahead','Lean left and right, then return to center','Lean forward and back, then return to center']
-export function calibration(sliders,recenter,range,saveProfile){
+export function calibration(sliders,recenter,range,saveProfile,log){
   const el=id=>document.getElementById(id)
   const dialog=el('calibration'),title=el('cal-title'),message=el('cal-message')
   const progress=el('cal-progress'),apply=el('cal-apply'),start=el('cal-start')
@@ -49,6 +49,8 @@ export function calibration(sliders,recenter,range,saveProfile){
     const {samples,frames,blocked,peak}=run
     run=null
     chosen=error?{error}:recommend(samples,range())
+    chosen.travel={frames,blocked,peak}
+    log('calibrationResult',chosen)
     title.textContent=chosen.error?'Try calibration again':'Recommended settings'
     timer.textContent=''
     progress.hidden=true
@@ -71,6 +73,7 @@ export function calibration(sliders,recenter,range,saveProfile){
     if(phase>=3)return finish()
     const time=elapsed%7000
     if(phase!==run.phase){
+      log('calibrationPhase',phase)
       run.phase=phase
       title.textContent=prompts[phase]
       message.textContent=phase?'Move comfortably and keep facing the screen.':'Stay in your usual position while tracking recenters.'
@@ -116,11 +119,12 @@ export function calibration(sliders,recenter,range,saveProfile){
       slider.value=chosen[slider.id]
       slider.dispatchEvent(new Event('input',{bubbles:true}))
     }
-    saveProfile(chosen.profile)
+    saveProfile(chosen)
     recenter()
     dialog.close()
   }
   return {
+    snapshot:()=>({phase:run?.phase??null,recommendation:chosen??null}),
     sample(raw){
       if(!run)return
       if(!raw){
@@ -129,7 +133,7 @@ export function calibration(sliders,recenter,range,saveProfile){
       }
       run.seen=performance.now()
       const elapsed=run.seen-run.start
-      if(elapsed%7000>=2000&&run.collect===Math.floor(elapsed/7000))run.samples[run.collect].push(raw)
+      if(elapsed%7000>=2000&&run.collect===Math.floor(elapsed/7000))run.samples[run.collect].push(raw.clone())
     },
     camera(requested,actual){
       if(!run)return
