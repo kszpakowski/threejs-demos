@@ -35,6 +35,12 @@ Report missing angles and insufficient detail in writing, including on rechecks.
 4. For each issue identify the location, visible effect and confidence. Include supporting evidence, a possible cause if known and a visible pass condition. Report what works as well.
 5. On a targeted recheck inspect the updated scene and classify your earlier findings. On a fresh review report observations independently. The coordinator tracks unresolved issues.
 
+## Cross-location audit
+
+Derive the location and view list from the active camera registry. Check it against the location records, which can lag implementation. For a requested baseline, inventory what creates each visible cue, which parts are shared, and which depend on local geometry or inputs. Compare lighting, spatial effects and dressing separately in every location. Rank findings by what the viewer loses at the intended distance. Include the decisive pose, confidence, a pass condition and the control that must stay unchanged.
+
+Distinguish a hidden connection from absent geometry. Move below a support or sideways from an occluder, then trace the feature through motion. Withdraw unsupported diagnoses while retaining a valid readability issue. Separate findings from previous reviews, current live observations and code-only gaps. See the [pool audit](../../../jungle/rebuild/POOL-BASELINE-AUDIT.md).
+
 ## Time-of-day rechecks
 
 For lighting changes, lock the camera and rendering settings. Set the scene clock explicitly after assets load. In Jungle, dispatch the hour slider input and capture noon (720 minutes), sunset (1080), night (1436) and noon again. Repeat a representative view in rain. Record the actual time, weather and pose with each capture. Check the restored frame for drift. Inspect local contrast across the boundary even when average frame brightness passes.

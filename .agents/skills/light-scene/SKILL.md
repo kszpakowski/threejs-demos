@@ -18,6 +18,12 @@ At a region boundary verify shadow coverage and texel density, indirect light sa
 
 If a highlight fails on one surface under otherwise correct light, isolate roughness and normal response before adjusting global exposure. The coordinator can use [author-material](../author-material/SKILL.md) to evaluate reuse, procedural baking or generated texture sources. Reviewers only recommend changes under the [read-only review protocol](../review-scene/references/protocol.md).
 
+## Test local separation
+
+When a silhouette disappears, compare fixed patches on the subject and adjacent background under the same exposure. Record the coordinate system, pixel weights, renderer, viewport and control region. Keep UI and moving edges out of the samples. For calibrated square projections, sample the central square in drawing-buffer pixels before scaling to the measurement grid. Derive a tolerance from repeat captures and the intended contrast. The [wing check](../../../jungle/rebuild/checkActions.mjs) is specific to its camera.
+
+Try local, sky-tinted fill on exposed surfaces and grazing edges before raising the whole scene. Preserve darker recesses and test direct and diffuse contributions independently. On damaged glass, compare the flat pane and narrow fractures. Smoothed normals can hide a beveled cut. Test facet normals for edge highlights, then check both faces at noon and night for opaque tint or artificial glow. See the [cockpit review](../../../jungle/rebuild/WRECK.md#wing-flight-deck-and-vegetation).
+
 ## Independent check
 
 Give a reviewer the reference and matched full render, plus crops of a bright and dark material. Ask them to rank contrast and color errors independently. Return a fixed-exposure comparison after the correction, including the protected dark region.

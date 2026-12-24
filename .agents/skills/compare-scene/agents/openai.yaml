@@ -1,0 +1,4 @@
+interface:
+  display_name: "Compare Scene Revisions"
+  short_description: "Build an offline before-and-after viewer for matched renders"
+  default_prompt: "Use $compare-scene to turn matched scene captures into a standalone interactive comparison and verify each pair."

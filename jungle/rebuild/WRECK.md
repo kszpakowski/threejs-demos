@@ -55,6 +55,8 @@ Zapis Chrome ANGLE Metal, sucho, południe. Statyczne widoki 640 × 640 z parame
 
 ## Canopy waterfall review
 
+The [comparison manifest](reviews/wreck/comparison.json) covers the waterfall and the subsequent lighting and vegetation pass. Follow the [viewer instructions](../../docs/SCENE-QUALITY.md#build-an-interactive-comparison) to inspect the matched revisions offline.
+
 The [pool audit](POOL-BASELINE-AUDIT.md) at d84d889 identified apparently disconnected white arcs below the engine. The [exterior concept](../reference/study/extensions/wreck-a.png) shows an irregular stream emerging from a dark shelf and descending into mist. [B](../reference/study/extensions/wreck-b.png) and [C](../reference/study/extensions/wreck-c.png) establish the cabin views. Neither shows the watercourse.
 
 | View | Original | Revised |

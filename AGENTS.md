@@ -8,13 +8,15 @@
 
 When the user asks to work on project quality, improve assets or continue with the next lowest scores, start with [improve-model-quality](.agents/skills/improve-model-quality/SKILL.md). For scoring, exported-model review and scene verification use [audit-model-quality](.agents/skills/audit-model-quality/SKILL.md). Recompute the current ranking each session and consult the latest versioned review linked from the model workflow.
 
+For location audits and improvements, use the [scene quality workflow](docs/SCENE-QUALITY.md), [pool baseline](jungle/rebuild/POOL-BASELINE-AUDIT.md) and [daylight checks](jungle/rebuild/DAYLIGHT.md). Follow the requested location order. An audit ends with ranked findings. For improvements, preserve the current working tree as the visual baseline and record each outcome in the location document.
+
 ## Where to start
 
 **Before starting a new 3D model or changing an existing model in the library or scene, read the [3D model workflow](docs/3D-MODELS.md).** Check the references, parameters, reproducibility rules and tests listed there.
 
 - The [README](README.md) covers startup, controls and deployment. The active Jungle scene is at `/jungle/rebuild/`. The original study is at `/`.
-- The [directory of 21 skills](docs/SCENE-SKILLS.md) lists scopes, expected outputs and instructions under [.agents/skills](.agents/skills/). Read the selected `SKILL.md` before starting. Choose the skill that matches a local change.
-- The [location plan](jungle/reference/study/extensions/IMPLEMENTATION.md) defines the scope and status of each region. Location numbers are independent of camera numbers. Check the implementation records for the [station](jungle/rebuild/STATION.md) and [terraces](jungle/rebuild/TERRACES.md).
+- The [scene skill directory](docs/SCENE-SKILLS.md) lists scopes, expected outputs and instructions under [.agents/skills](.agents/skills/). Read the selected `SKILL.md` before starting. Choose the skill that matches a local change.
+- The [location plan](jungle/reference/study/extensions/IMPLEMENTATION.md) records the intended regions. Enumerate live locations and shots from [cameras.js](jungle/rebuild/cameras.js). Location numbers are independent of camera numbers. See [station](jungle/rebuild/STATION.md), [interior](jungle/rebuild/INTERIOR.md), [terraces](jungle/rebuild/TERRACES.md), [cenote](jungle/rebuild/CENOTE.md) and [canopy wreck](jungle/rebuild/WRECK.md).
 - The [build and verification process](jungle/rebuild/PROCESS.md) describes the stages. See [reference preparation](jungle/reference/WORKFLOW.md), [modeling techniques](jungle/rebuild/TECHNIQUES.md), [visual reviews](jungle/rebuild/ART-REVIEW.md), [camera measurements](jungle/rebuild/CAMERA-PERFORMANCE.md) and the [backlog](jungle/rebuild/BACKLOG.md).
 
 **The first working blockout must already have clickable markers**, even for a single location or stationary objects. Follow the [navigation rules and browser test](.agents/skills/blockout-scene/references/navigation.md). Provide views A, B and C. Opening A normally must show markers for B and C in the scene. After each move, show the other destinations, including the return route. Orbit, shortcuts or view URLs alone are insufficient. Exceptions apply when the user explicitly requests other controls, a single frame or a task without interactive scene implementation.
@@ -63,6 +65,10 @@ In every round, including rechecks, assign exactly one [photorealism reviewer](.
 3. In every review, including rechecks, reviewers describe reference gaps in writing. State what cannot be determined and which perspective would show it. Only the main agent generates artwork.
 4. Before each iteration, assign verified references to details. The main agent [fills missing views](.agents/skills/prepare-references/SKILL.md#references-before-detail-modeling) according to the location's provenance. Search for photographs first for a real detail. Pause only the work that depends on a missing view.
 5. Use new images during modeling and include them in the next review with renders from matching perspectives. After every iteration, including the last, choose either verification of specific fixes by the original reviewers or a fresh independent review with clean context. Do not give new reviewers prior comments, a change list or hints about what to look for. The main agent compares findings and checks coverage. If delegation is unavailable, clearly label the self-review.
+
+## Interactive comparisons
+
+For visible refinements, save [matched captures](.agents/skills/capture-scene/SKILL.md#matched-evidence) before editing and after integration. Use [compare-scene](.agents/skills/compare-scene/SKILL.md) for a portable before-and-after handoff when useful. Follow the [build and verification example](docs/SCENE-QUALITY.md#build-an-interactive-comparison). Keep diagnostic angles, unmatched references and motion samples labeled. Provide a direct link to the tested viewer. Packaging existing captures alone does not require a new scene iteration.
 
 ## Verification
 

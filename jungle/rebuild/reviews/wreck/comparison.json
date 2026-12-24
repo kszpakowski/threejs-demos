@@ -1,0 +1,51 @@
+{
+  "title": "Canopy wreck",
+  "views": [
+    {
+      "label": "Wing · 23:56",
+      "before": "light/before-wreck-a-1436.jpg",
+      "after": "light/after-wreck-a-1436.jpg",
+      "note": "WA · Compare the wing tip with the forest beneath it. Drag the divider to reveal the original on the left."
+    },
+    {
+      "label": "Cockpit · 23:56",
+      "before": "light/before-wreck-c-1436.jpg",
+      "after": "light/after-wreck-c-1436.jpg",
+      "note": "WC · Follow the instrument rims and the lower edge of the windshield."
+    },
+    {
+      "label": "Overlook · Noon",
+      "before": "light/before-wreck-a-720.jpg",
+      "after": "light/after-wreck-a-720.jpg",
+      "note": "WA · Look for growth along the branch beneath the engine."
+    },
+    {
+      "label": "Cockpit · Noon",
+      "before": "light/before-wreck-c-720.jpg",
+      "after": "light/after-wreck-c-720.jpg",
+      "note": "WC · Compare foliage through the glass and light on the panel."
+    },
+    {
+      "label": "Waterfall · Overlook",
+      "before": "flow/before-wa.jpg",
+      "after": "flow/after-wa.jpg",
+      "note": "WA · Earlier waterfall pass at noon, before the lighting changes."
+    },
+    {
+      "label": "Waterfall · Elevated",
+      "before": "flow/before-high.jpg",
+      "after": "flow/after-high.jpg",
+      "note": "Diagnostic camera · Trace the water from the dark lip into the mist."
+    },
+    {
+      "label": "Spray · 0.45 s",
+      "image": "flow/after-motion1.jpg",
+      "note": "Revised waterfall · Single water clock sample from the elevated camera."
+    },
+    {
+      "label": "Spray · 0.90 s",
+      "image": "flow/after-motion2.jpg",
+      "note": "Revised waterfall · Single water clock sample from the elevated camera."
+    }
+  ]
+}

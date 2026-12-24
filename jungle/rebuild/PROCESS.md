@@ -2,6 +2,10 @@
 
 This is a trial workflow for rebuilding a scene from multiple images. Start with the [reference preparation record](../reference/WORKFLOW.md). Keep the original frames for poses, restored frames for detail studies and generated views for hypotheses. The [comparison page](reviews/index.html) shows the original, primitive layout and detailed scene for each current pose.
 
+## Improving an existing location
+
+Use the [quality workflow](../../docs/SCENE-QUALITY.md) to inventory the active cameras, choose controls and verify each pass. The [pool audit](POOL-BASELINE-AUDIT.md) records the starting findings. The [canopy review](WRECK.md#canopy-waterfall-review) shows how the team verified corrections across views and conditions. Rebuild the [interactive comparison](../../docs/SCENE-QUALITY.md#build-an-interactive-comparison) from those captures.
+
 ## Adding a location
 
 Follow the [connected location rules](../../.agents/skills/expand-scene/SKILL.md#connected-locations). Keep the live camera in one world with shared depth. The station, terraces and cenote use distinct geometry within this scene. Remove caps, join edges and inspect the passage from the side. When the path crosses a barrier, adjust the geometry or route. At blockout and after integration, test the actual flight in both directions with motion enabled. Include intermediate frames and clearance measurements in independent reviews. Reserve cuts, fades, scene swaps or teleports for explicit requests.

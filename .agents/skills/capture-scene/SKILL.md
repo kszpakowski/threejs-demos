@@ -29,6 +29,14 @@ When adding camera IDs, check direct URLs, controls, overlay sources, proxy mode
 
 Reviewers actively explore beyond the preset cameras from additional positions of their choice and investigate ambiguous observations. Identify these exploratory views separately from matched captures and describe what they revealed. Reviewers may capture frames, make crops and inspect available channels in isolated temporary workspaces. Keep the shared baseline unchanged. The coordinator handles asset creation and corrections under the [review protocol](../review-scene/references/protocol.md).
 
+## Matched evidence
+
+Store separate files for the baseline, each candidate and the restored control. Include the revision, camera, clock, weather and animation time in the record. A clean noon capture after rain must not overwrite the initial noon frame used to test drift. A commit ID alone is insufficient for a dirty working tree.
+
+For Jungle use the [asset readiness helper](../../../jungle/rebuild/waitForAssets.mjs), verify the selected shot and wait for a completed draw after each input. A visible loader timeout occurs after launch. Record the stage and, if appropriate, try the [Metal renderer](../../../jungle/rebuild/browser.mjs) with the same renderer on both sides. Inspect labeled crops against the full image, especially left and right boundaries.
+
+Use [compare-scene](../compare-scene/SKILL.md) to package matched revisions. Label unmatched controls, diagnostic angles and sampled motion frames separately.
+
 ## Independent check
 
 Verify capture integrity separately from independent art review. Check IDs, reference pairing, revisions and a toggle round trip. Give visual reviewers the live URL, reference and assigned region. Provide verified captures as supplementary evidence. Label archived evidence if rendering is unavailable.

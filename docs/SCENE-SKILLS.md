@@ -1,6 +1,6 @@
 # Reusable skills for building and expanding 3D worlds
 
-The project includes 21 skills. For every first scene or new location, [inspect additional web photographs](../.agents/skills/prepare-references/SKILL.md#references-before-generation) even with supplied photos or video. Before any blockout, verify the [source log and three distinct viewpoints](../.agents/skills/prepare-references/SKILL.md#before-handing-off-to-blockout). A contact sheet cannot replace the originals.
+The project includes 22 skills. See the [location quality workflow](SCENE-QUALITY.md) for audits, iteration and interactive comparisons. For every first scene or new location, [inspect additional web photographs](../.agents/skills/prepare-references/SKILL.md#references-before-generation) even with supplied photos or video. Before any blockout, verify the [source log and three distinct viewpoints](../.agents/skills/prepare-references/SKILL.md#before-handing-off-to-blockout). A contact sheet cannot replace the originals.
 
 ## First working viewer
 
@@ -12,6 +12,7 @@ Apply [expand-scene](../.agents/skills/expand-scene/SKILL.md#connected-locations
 
 ## Example requests
 
+- `Use $compare-scene to build an interactive comparison from the canopy manifest. Verify the matched night views and the single spray frames.`
 - `Use $expand-scene to extend the corridor into a courtyard. Keep the existing entrance and check the return view.`
 - `Use $prepare-references to identify missing angles, draft a ChatGPT camera GIF prompt and extract the supplied GIF. Select useful views and restore each selected frame separately.`
 - `Use $capture-scene to capture the approach, a close-up of the threshold and a control view at the same time and seed.`
@@ -95,6 +96,7 @@ Collect a performance baseline before choosing a streaming strategy. The streami
 | 19. [`improve-model-quality`](../.agents/skills/improve-model-quality/SKILL.md) | Improve project quality or continue the weakest asset batch. | Photo references, iterative changes, scene checks and recorded scores. |
 | 20. [`audit-model-quality`](../.agents/skills/audit-model-quality/SKILL.md) | Assess export quality and downstream scene impact. | Independent visual ratings, GLB evidence and regression checks. |
 | 21. [`audit-jungle-inventory`](../.agents/skills/audit-jungle-inventory/SKILL.md) | Compare active scene assets and library IDs. | Usage evidence and pending imports. |
+| 22. [`compare-scene`](../.agents/skills/compare-scene/SKILL.md) | Present matched visual revisions offline. | Build a standalone HTML viewer, verify every image and slider, and label individual references or motion samples. |
 
 ## Shared handoff
 
@@ -123,6 +125,7 @@ Promote a procedure to a standalone skill when its trigger, output and verificat
 
 ## Project evidence
 
+- [Pool audit](../jungle/rebuild/POOL-BASELINE-AUDIT.md), [canopy rechecks](../jungle/rebuild/WRECK.md#wing-flight-deck-and-vegetation) and [reproducible viewer example](SCENE-QUALITY.md#build-an-interactive-comparison)
 - [Extension brief](../jungle/reference/study/extensions/IMPLEMENTATION.md), [generation prompts](../jungle/reference/study/extensions/prompts.json) and [gallery](../jungle/reference/study/extensions/index.html)
 - [Capture script](../jungle/rebuild/inspect.mjs)
 

@@ -20,6 +20,12 @@ For critical views, test a bundle of sightlines from each lens to the edges and 
 
 When repeated assets share implausibly uniform wear, foliage cutouts or deposits, check the source maps at the nearest view. The coordinator can use [author-material](../author-material/SKILL.md) to evaluate reuse, procedural baking or generated texture sources. Reviewers only recommend changes under the [read-only review protocol](../review-scene/references/protocol.md).
 
+## Growth on irregular supports
+
+Sample the actual deformed surface or the same parameterization used to build it. On a tube, select a longitudinal station and find the vertex facing the desired growth direction in the same coordinate space. Hang trailing stems from below and place upright clusters on exposed faces. For tapered panels sample the local chord, height and thickness. Confirm the contact from below and across the support.
+
+Preserve prior seeded placement by appending local clusters after existing draws or giving them an independent stream. Reuse existing instance batches. Vary density by surface exposure and maintain a readable gap near focal features. Check wind extremes, reverse views and travel bounds. See the [canopy planting](../../../jungle/rebuild/wreckForest.js) and [clearance test](../../../jungle/rebuild/checkWreck.mjs).
+
 ## Independent check
 
 Assign one reviewer the task of finding repeated patterns and another the task of tracing the usable path when both matter. Ask for locations and evidence before accepting extra props. Verify the corrected local cluster and the full composition.
