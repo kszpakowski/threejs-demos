@@ -55,6 +55,7 @@ export function cameraPoints(camera,select){
     ...Object.entries(anchors).map(([id,p])=>({
       button:document.querySelector('#'+id),eye:new Vector3(...p),zone:zones.cenote
     })),
+    {button:document.querySelector('#ignition'),eye:airframe(-.31,-.06,-2.5),zone:zones.wreck},
     {button:document.querySelector('#radio'),eye:beacon,zone:zones.wreck},
     ...Object.entries(equipment).map(([id,p])=>({
       button:document.querySelector('#'+id),eye:world(...p),zone:zones.interior
@@ -106,10 +107,17 @@ export function cameraPoints(camera,select){
       }
       previousZone=activeZone
     }
-    markers.forEach(({button,eye,index,zone,entry})=>{
-      const hidden=(moving&&index===undefined) || index===active || (zone!==activeZone && !entry)
+    markers.forEach(({button,eye,index,zone,entry,follow})=>{
+      const ignition=button.id==='ignition'
+      if(ignition){
+        if(button.dataset.step==='throttle')eye=airframe(0,-.04,-1.94)
+        if(button.dataset.step==='motor')eye=airframe(.31,-.06,-2.5)
+      }
+      const hidden=(ignition&&(shots[active]!==zones.wreck[2]||button.disabled)) ||
+        (button.id==='radio'&&nav.dataset.falling==='true') || (moving&&index===undefined) || index===active || (zone!==activeZone && !entry)
       if(button.hidden!==hidden)button.hidden=hidden
       if(hidden)return
+      follow?.()
       if(entry&&zone!==activeZone){
         eye=zone===zones.wreck&&activeZone===zones.terraces?crest:landmarks.get(zone)??eye
       }
@@ -144,7 +152,14 @@ export function cameraPoints(camera,select){
       button.style.setProperty('--tip',22+MathUtils.clamp(px,94-w/2+insetLeft,w/2-94-insetRight)-px+'px')
     })
   }
-  return {update,visible,resize}
+  function trackWreck(plane){
+    for(const pin of pins){
+      if(pin.zone!==zones.wreck||pin.entry)continue
+      const local=plane.worldToLocal(pin.eye.clone())
+      pin.follow=()=>plane.localToWorld(pin.eye.copy(local))
+    }
+  }
+  return {update,visible,resize,trackWreck}
 }
 
 export function frameRate(){

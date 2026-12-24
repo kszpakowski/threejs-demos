@@ -160,3 +160,11 @@ nav button:is(:hover,:focus-visible){z-index:2}
 
 #panel-defaults{color:var(--accent);height:34px;padding:0 4px;font-size:13px}
 #tracking-panel label:has(input:disabled){opacity:.55}
+
+#ignition b{width:15px;height:15px;box-shadow:0 0 0 5px #ddf6a033,0 1px 5px #000}
+#ignition::after{
+  content:attr(aria-label);position:absolute;bottom:40px;left:var(--tip);
+  transform:translateX(-50%);white-space:nowrap;padding:6px 10px;
+  background:#0b211af5;border-radius:8px;font-size:12px;font-weight:600
+}
+#ignition[data-tip-below]::after{bottom:auto;top:40px}

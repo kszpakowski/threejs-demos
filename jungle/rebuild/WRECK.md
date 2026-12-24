@@ -98,3 +98,13 @@ At 23:56 the wing patch rose from 38.3 to 51.4 while the neighboring forest chan
 The independent regional reviews overlapped across the center. Both confirmed better night separation and clearer controls. The right reviewer still found the upper fracture difficult to see against foliage. The lower propeller blade overlaps the support from WA. The cargo aisle remained open. Review included clear noon, sunset, night, rain and restored noon. Both marker loops reached all three destinations and exposed both alternatives at each stop.
 
 **Photorealism review.** The specialist confirmed that the clearer glass retains a visible broken edge without a night glow. The decisive cockpit eyes were (0.16, 0.71, −1.55) and (0.16, 0.25, −1.4) in airframe coordinates with the WC target and 73° FOV. The exterior eye (23.5, 11.9, −27.9) in world coordinates with the WA target and 38.8° FOV confirmed growth on the support. Fine lines can still read as cracks in a single pane. A real oblique close-up from outside would help establish shard thickness. The supplied concept does not show the reverse face.
+
+## Engine sequence
+
+Open [Cockpit](index.html#wreck-c). Follow the labelled green marker to power the electronics, start the engines and pull the throttle. The camera travels back to the lookout before the plane drops. M pauses the scene clock. R restores the plane at the current view. Selecting another view also resets the sequence. Return to Cockpit to replay.
+
+The propellers accelerate separately. After the camera reaches the lookout, the wing cradle folds first and the other supports give way in sequence. Airframe vegetation follows the plane. The two interior markers track the descent and become downward arrows for returning to the restored aircraft. Taking over the camera during the automatic exit cancels the drop. The fall is scripted and ends below the lookout. No ground impact is simulated.
+
+Local Chrome checks at 640 × 480 covered the cockpit controls, exit, descent, reset, return to Cockpit and interrupted exit. The first run left greenery and markers suspended and the wing crossed the stationary support. The revised run cleared the visible support and carried the greenery and markers down. The exposed branch end still looks blunt. The concepts do not show the underside during release or a landing site.
+
+Run `node jungle/rebuild/wreckSequence.test.mjs` for repeated runs, reduced motion, irregular sampling and the wing clearance regression. From 1.80 to 3.75 seconds after arrival, samples every 50 ms gave a minimum wing-to-cradle vertex distance of 0.78 m. This checks the previously observed crossing. It does not establish continuous clearance against all vegetation.

@@ -11,8 +11,18 @@ export const finish={metal:0,skin:1,lining:2,plank:3,cloth:4,leather:5,leaf:7,de
 const pi=Math.PI, tau=2*pi
 const paint=0xd6c9a1, oxide=0xae4220, alloy=0x817762, dark=0x202421, brass=0xcb9b53
 const v=(...p)=>new T.Vector3(...p)
-export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
+export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0,rig){
   const parts=[]
+  // Keep the catalog mesh merged. Only the interactive scene needs pivots.
+  function movingPart(first,x,y,z,name){
+    const geometry=mergeVertices(mergeGeometries(parts.splice(first)),1e-6)
+    geometry.translate(-x,-y,-z)
+    const mesh=new T.Mesh(geometry,wreckSurface())
+    mesh.position.set(x,y,z)
+    mesh.name=name
+    plane.add(mesh)
+    return mesh
+  }
   let surface=finish.metal,seed=69123
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
   function add(color,g,x=0,y=0,z=0,rx=0,ry=0,rz=0){
@@ -217,10 +227,12 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
         const t=(j-7.5)/8
         box(j<3?oxide:paint,x+.033,arc(t)+.015,-1.91+t*.236,j%4?.013:.024,.002,.006,-t*.29)
       }
+      const first=parts.length
       const z=-1.94+i*.067,h=-.04-(i===1?.053:0)
       pipe(alloy,.012,v(x,-.25,-1.91),v(x,h,z))
       add(i===1?0xce3519:0x171815,new T.SphereGeometry(.035,16,10).scale(.94,1.08,.94),x,h,z,0,0,pi/2)
       for(const side of [-1,1])add(alloy,new T.CylinderGeometry(.009,.009,.005,10),x+.035*side,h,z,0,0,pi/2)
+      if(rig&&i===0)rig.lever=movingPart(first,x,-.25,-1.91,"Throttle lever")
     }
     box(0x242522,0,-.465,-1.504,.275,.32,.018)
     for(const x of [-.117,.117])for(const y of [-.33,-.60])disc(alloy,x,y,-1.492,.009,.008)
@@ -234,8 +246,10 @@ export function wreck(plane,actions,wreckSurface,only,damaged=false,variant=0){
     }
   }
   function wing(side,engineOnly=false){
-    makeWing(side,{box,pipe,add,sheet,ring,disc,engineOnly,propellerOnly:only==='propeller',random:wear,
+    let rotor
+    makeWing(side,{startRotor:(...pivot)=>{rotor=[parts.length,...pivot]},box,pipe,add,sheet,ring,disc,engineOnly,propellerOnly:only==='propeller',random:wear,
       skin:()=>{surface=finish.skin},metal:()=>{surface=finish.metal}})
+    if(rig)rig.rotors.push(movingPart(...rotor,side<0?"Port propeller":"Starboard propeller"))
   }
   if(only&&only!=='wreck'&&only!=='fuselage'){
     switch(only){

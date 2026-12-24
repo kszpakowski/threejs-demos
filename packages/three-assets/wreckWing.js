@@ -14,7 +14,7 @@ export function wingPoint(side,x,t,face=1){
   return v(side*x,-.855+lift+face*thickness+.054*Math.sin(t*Math.PI),z)
 }
 
-export function wing(side,{add,sheet,pipe,box,disc,ring,metal,skin,random,engineOnly=false,propellerOnly=false}){
+export function wing(side,{add,sheet,pipe,box,disc,ring,metal,skin,random,startRotor,engineOnly=false,propellerOnly=false}){
   const dark=0x302a1f,alloy=0x82725b,paint=0xbcb89f
   if(!engineOnly){
     const end=side>0?5.12:7.68
@@ -115,6 +115,7 @@ export function wing(side,{add,sheet,pipe,box,disc,ring,metal,skin,random,engine
       for(const d of [-.085,.085])pipe(0x9e927a,.01,radial(a+d,.39,front-.081),radial(a+d,.14,front-.139))
     }
   }else metal()
+  startRotor?.(x,y,hub)
   disc(alloy,x,y,front-.16,.118,.34)
   for(const z of [front-.12,hub+.06,hub])disc(dark,x,y,z,.139,.043)
   for(let i=0;i<(side>0?2:3);i++){

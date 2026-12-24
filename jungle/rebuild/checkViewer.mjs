@@ -5,10 +5,10 @@ import {shots} from './cameras.js'
 import {studies,resolution} from './studies.js'
 
 const bridge={style:{setProperty(){}},toggleAttribute(){}}
-const actions={tune:'interior',tape:'interior',chart:'interior',fan:'interior',shutters:'interior',radio:'wreck',dish:'station',door:'station',surge:'terraces',stone:'terraces',roots:'cenote',pebble:'cenote',shoal:'cenote',bats:'cenote'}
-const buttons=Object.fromEntries(Object.keys(actions).map(id=>['#'+id,{...bridge,style:{...bridge.style}}]))
+const actions={ignition:'wreck-c',tune:'interior',tape:'interior',chart:'interior',fan:'interior',shutters:'interior',radio:'wreck',dish:'station',door:'station',surge:'terraces',stone:'terraces',roots:'cenote',pebble:'cenote',shoal:'cenote',bats:'cenote'}
+const buttons=Object.fromEntries(Object.keys(actions).map(id=>['#'+id,{...bridge,id,dataset:{},style:{...bridge.style}}]))
 const pins=[]
-const nav={append:b=>pins.push(b)}
+const nav={dataset:{},append:b=>pins.push(b)}
 globalThis.document={
   querySelector:q=>q==='nav'?nav:q==='#load'?bridge:buttons[q]??{},
   createElement:()=>({dataset:{},style:{setProperty(){}},setAttribute(key,value){this[key]=value},toggleAttribute(key,on){this[key]=on},append(child){this.child=child}})
@@ -47,7 +47,7 @@ for(const [w,h,left=0,right=0] of [[320,568],[390,844],[800,800],[1152,720],[192
       if(!bridge.hidden)visible.push(bridge)
       for(const [id,target] of Object.entries(actions)){
         const button=buttons['#'+id]
-        assert.equal(button.hidden,zone!==target)
+        assert.equal(button.hidden,(id==='ignition'?shots[index][4]:zone)!==target)
         if(!button.hidden)visible.push(button)
       }
       const coords=visible.map(b=>{

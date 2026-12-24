@@ -4,7 +4,8 @@ import {wreck as buildWreck} from '@jungle/three-assets/wreck'
 
 export function wreck(group,actions){
   const plane=mount(group)
-  buildWreck(plane,actions,wreckSurface)
+  const rig={plane,rotors:[]}
+  buildWreck(plane,actions,wreckSurface,undefined,false,0,rig)
   // Clear the flat faces while keeping the beveled fractures visible.
   for(const {material:m,userData} of plane.children){
     if(!userData.backdrop||!m?.isMeshPhongMaterial)continue
@@ -23,4 +24,5 @@ export function wreck(group,actions){
       `)
     }
   }
+  return rig
 }

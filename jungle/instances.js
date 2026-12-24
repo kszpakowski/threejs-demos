@@ -15,6 +15,7 @@ export function batch(scene, geometry, kind, doubleSided = false) {
     transforms.push(object.matrix.clone())
     colors.push(new T.Color(color))
   }
+  Object.defineProperty(add, "count", {get: () => transforms.length})
   add.finish = () => {
     const material = new T.MeshStandardMaterial({ side: doubleSided ? T.DoubleSide : T.FrontSide })
     if (kind === "rock") textureRock(material)

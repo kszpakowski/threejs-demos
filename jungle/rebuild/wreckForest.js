@@ -21,7 +21,7 @@ import {supports,airframe,wreckShots} from './wreckLayout.js'
 import {terraceGround} from './terraceBanks.js'
 import {cenoteDistance} from './cenoteLayout.js'
 
-export function canopy(parent){
+export function canopy(parent,rig){
   const group=new T.Group()
   group.name='Canopy forest'
   parent.add(group)
@@ -43,12 +43,37 @@ export function canopy(parent){
     const width=Math.min(size,clearance*.67,Math.max(.15,(free-2.8)*.58))
     foliage(color,x,y,z,width,width,width,...args.slice(2))
   }
-  const wingFern=batch(group,wingFrond(),null,true)
-  const fern=batch(group,frondGeometry(),'leaf',true)
-  const leaf=batch(group,heartBlade(),'leaf',true)
-  const hanging=batch(group,cordate(true),'leaf',true)
-  const {tuft,v,wood,stem,vine,support,access}=canopyBuilders(rnd,green,fern,leaf,shoots,hanging,wingFern)
-  const arms=supports.map((_,i)=>support(i))
+  // Plants are generated in world coordinates. Split only the moving
+  // batches, preserving the original random stream and rest transforms.
+  const batches=[]
+  function plants(parent){
+    const fern=batch(parent,frondGeometry(),'leaf',true)
+    const leaf=batch(parent,heartBlade(),'leaf',true)
+    const hanging=batch(parent,cordate(true),'leaf',true)
+    const wing=batch(parent,wingFrond(),null,true)
+    const builder=canopyBuilders(rnd,green,fern,leaf,shoots,hanging,wing)
+    batches.push({parent,fern,leaf,hanging,wing,wood:builder.wood})
+    return builder
+  }
+  const forest=plants(group)
+  const {tuft,v,stem,vine,support,access}=forest
+  const attached=new T.Group()
+  attached.name='Airframe vegetation'
+  group.add(attached)
+  const growth=rig?plants(attached):forest
+  function bearing(root,tip){
+    const pivot=new T.Group(),parts=new T.Group()
+    pivot.position.copy(root)
+    parts.position.copy(root).negate()
+    pivot.add(parts)
+    group.add(pivot)
+    const axis=tip.clone().sub(root).cross(v(0,-1,0)).normalize()
+    rig.forks.push({pivot,axis})
+    return plants(parts)
+  }
+  if(rig)rig.forks=[]
+  const bearings=[]
+  const arms=supports.map((_,i)=>support(i,rig?(root,tip)=>bearings[i]=bearing(root,tip):undefined))
   access(terraceGround(8.7,-26))
   for(let i=0;i<178;i++){
     const a=2.4*i,r=8+rnd()*16
@@ -84,19 +109,19 @@ export function canopy(parent){
   }
   for(let i=0;i<17;i++){
     const p=airframe(1.34,.04,-1.94+i*.33+.18*rnd())
-    if(i===11||i>13||i<3)vine(p,.65+2.4*rnd())
+    if(i===11||i>13||i<3)growth.vine(p,.65+2.4*rnd())
     const x=.35+.44*Math.sin(i*1.62)
     const size=.16+.64*Math.pow(rnd(),2)
-    tuft(airframe(x,Math.sqrt(1.34**2-x*x),-1.87+i*.31),size,10,true)
+    growth.tuft(airframe(x,Math.sqrt(1.34**2-x*x),-1.87+i*.31),size,10,true)
   }
   for(const z of [-1.12,-.89,-.63,.18,.27]){
-    vine(airframe(...wingPoint(1,4.87,(z+1.35)/2.12,-1).toArray()),1.2+3.4*rnd(),true)
-    tuft(airframe(...wingPoint(1,1.35+rnd()*.7,(z+1.6)/2.55).toArray()),.38,10,false,true)
+    growth.vine(airframe(...wingPoint(1,4.87,(z+1.35)/2.12,-1).toArray()),1.2+3.4*rnd(),true)
+    growth.tuft(airframe(...wingPoint(1,1.35+rnd()*.7,(z+1.6)/2.55).toArray()),.38,10,false,true)
   }
   for(let i=0;i<8;i++){
     const a=1.1+.63*rnd()
     const p=airframe(1.32*Math.cos(a),1.32*Math.sin(a),2.57+rnd()*.33)
-    vine(p,.23+.24*rnd())
+    growth.vine(p,.23+.24*rnd())
   }
   // Overhanging growth breaks the downstream sightline. Leave the low
   // channel beneath the arch free for the ascent from Upper pool.
@@ -118,7 +143,8 @@ export function canopy(parent){
   const foot=v(saddle.x-.78,6.94,saddle.z+.37)
   const bole=stem(.55,v(foot.x-.8,-5,foot.z-1),foot,saddle,
     saddle.clone().add(v(.36,3.8,-.25)),saddle.clone().add(v(-.66,11,.8)))
-  const cradle=stem(.365,foot,airframe(3.65,-1.02,.16),airframe(4.84,-.51,-.66))
+  const brace=rig?bearing(foot,airframe(4.84,-.51,-.66)):forest
+  const cradle=brace.stem(.365,foot,airframe(3.65,-1.02,.16),airframe(4.84,-.51,-.66))
   for(let i=0;i<32;i++){
     const a=2.4*i,r=.43+.075*rnd()
     const q=bole.getPointAt(.49+.32*rnd()).add(v(Math.sin(a)*r,0,Math.cos(a)*r))
@@ -127,12 +153,12 @@ export function canopy(parent){
   }
   for(let j=0;j<12;j++){
     const q=cradle.getPointAt(.4+j*.048)
-    tuft(q,.81,8)
-    if(j%3===0)vine(q,2.4+3.1*rnd())
+    brace.tuft(q,.81,8)
+    if(j%3===0)brace.vine(q,2.4+3.1*rnd())
   }
   for(let j=0;j<9;j++){
     const q=airframe(.42*Math.cos(j),1.346,-2.3+.28*rnd())
-    tuft(q,.53,7,true)
+    growth.tuft(q,.53,7,true)
   }
   // Secondary roots follow the supporting trunk. Epiphytes spread across
   // both the bark and the leading edge, anchored at the same stations.
@@ -150,13 +176,13 @@ export function canopy(parent){
   for(let i=0;i<38;i++){
     const x=1.5+3.46*rnd(),t=i%2?.07+.19*rnd():.79+.18*rnd()
     const q=airframe(...wingPoint(1,x,t).toArray())
-    tuft(q,.18+.29*rnd(),6,true)
-    if(i%5===0)vine(airframe(...wingPoint(1,x,i%2&&x>3.32?.006:.994).toArray()),.66+3.2*rnd())
+    growth.tuft(q,.18+.29*rnd(),6,true)
+    if(i%5===0)growth.vine(airframe(...wingPoint(1,x,i%2&&x>3.32?.006:.994).toArray()),.66+3.2*rnd())
   }
   for(let j=0;j<21;j++){
     const p=airframe(1.312,.04,.62+1.92*rnd())
-    tuft(p,.23+.39*rnd(),7)
-    if(j%3===0)vine(p,1.75+2.42*rnd())
+    growth.tuft(p,.23+.39*rnd(),7)
+    if(j%3===0)growth.vine(p,1.75+2.42*rnd())
   }
   // Undergrowth behind the torn fuselage and a low crown across the ravine.
   for(let i=0;i<95;i++){
@@ -173,7 +199,7 @@ export function canopy(parent){
   }
   for(let j=0;j<20;j++){
     const q=airframe(.31+.48*rnd(),1.28,-1.4+j*.23)
-    tuft(q,.49+.57*rnd(),11,true)
+    growth.tuft(q,.49+.57*rnd(),11,true)
   }
   // Plant the exposed eastern side of the cenote ridge. Maintain an
   // unbroken midground between the upper terraces and the aft doorway.
@@ -211,15 +237,16 @@ export function canopy(parent){
   }
   for(const [t,length] of [[.59,1.42],[.61,.71],[.68,2.38],[.76,1.13],[.79,.65]]){
     const anchor=socket(t,v(.28,-1,.37))
-    vine(anchor,length,true)
-    tuft(socket(t,v(.6,.9,.57)),.31+.25*rnd(),6,false,true)
+    const branch=bearings[2]??forest
+    branch.vine(anchor,length,true)
+    branch.tuft(socket(t,v(.6,.9,.57)),.31+.25*rnd(),6,false,true)
   }
   // Ferns follow the wing taper and the top of the instrument coaming.
   for(const [x,t,size] of [[2.98,.49,.32],[3.16,.52,.17],[4.36,.74,.24],[4.54,.8,.15]]){
-    tuft(airframe(...wingPoint(1,x,t).toArray()),size,6,true,true)
+    growth.tuft(airframe(...wingPoint(1,x,t).toArray()),size,6,true,true)
   }
   for(const [x,z,size] of [[-.85,-2.72,.15],[-.76,-2.68,.083],[.26,-2.76,.064],[.62,-2.63,.092]]){
-    tuft(airframe(x,.212,z),size,5,true,true)
+    growth.tuft(airframe(x,.212,z),size,5,true,true)
   }
   const mat=new T.MeshStandardMaterial({color:new T.Color(.91,1.21,1.09),...woodMaps('bark')})
   textureSurface(mat,'bark')
@@ -234,19 +261,22 @@ export function canopy(parent){
     `)
   }
   mat.customProgramCacheKey=()=>'wreck-fork'
-  const forks=new T.Mesh(mergeGeometries(wood),mat)
-  forks.name='Canopy forks and lianas'
-  group.add(forks)
   trunks.finish()
   foliage.finish()
   limbs.finish()
-  Object.assign(wingFern.finish().material,maps('shoot'))
-  cutoutLeaf(fern.finish(),'fern')
-  cutoutLeaf(leaf.finish(),'heart')
-  cutoutLeaf(hanging.finish(),'heart')
+  for(const {parent,wood,fern,leaf,hanging,wing} of batches){
+    const forks=new T.Mesh(mergeGeometries(wood),mat)
+    forks.name='Canopy forks and lianas'
+    parent.add(forks)
+    if(wing.count)Object.assign(wing.finish().material,maps('shoot'))
+    if(fern.count)cutoutLeaf(fern.finish(),'fern')
+    if(leaf.count)cutoutLeaf(leaf.finish(),'heart')
+    if(hanging.count)cutoutLeaf(hanging.finish(),'heart')
+  }
   // Low trunks in the ravine are outdoors even where they share the
   // passage's x/y range. Keep their daylight and atmospheric perspective.
   group.traverse(o=>{if(o.isMesh)o.material.userData.openAir=true})
+  if(rig)rig.plane.attach(attached)
 }
 
 // Distant spill seen below the engine. A stepped lip feeds three curved

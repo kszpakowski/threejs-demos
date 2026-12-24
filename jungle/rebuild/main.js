@@ -3,6 +3,7 @@ import {headCollision,waterLevel} from './headCollision.js'
 import {trackingDiagnostics} from './trackingDiagnostics.js'
 import {tracking} from './tracking.js'
 import {headView} from './headView.js'
+import {wreckSequence} from './wreckSequence.js'
 import {wreck} from './wreck.js'
 import {canopy} from './wreckForest.js'
 import {cabinOrbit,canopyOrbit,cargoOrbit,wreckProxy} from './wreckLayout.js'
@@ -108,6 +109,7 @@ orbit.addEventListener('change',()=>{
   // During entry the eye may be outside the destination's bounds.
   // Pivot at the interrupted position until the next selection.
   if(interruptedEye){
+    if(travel&&ignition?.falling)ignition.reset()
     orbit.target.add(interruptedEye.clone().sub(camera.position))
     camera.position.copy(interruptedEye)
   }else boundedOrbit.get(shots[current])?.(camera.position,orbit.target,shots[current])
@@ -133,7 +135,7 @@ function advance(now){
 const play=document.querySelector('#play')
 const sound=sceneSound(document.querySelector('#sound'),document.querySelector('#rain'))
 const interactions=actions(sound.play)
-let updateDoor
+let ignition,updateDoor
 let chamber,landscape
 // A low camera inside the chamber can omit the landscape only if its
 // entire view lies behind the join. Keep both vaults and all lights live.
@@ -162,6 +164,9 @@ function render(now,dt,refreshView,playing){
   if(playing&&detail.visible){
     elapsed+=dt
     interactions.update(elapsed)
+    if(ignition?.update(elapsed,!!travel)){
+      select(shots.indexOf(zones.wreck[0]),undefined,true,true)
+    }
     updateWater(elapsed)
     flutter(elapsed)
     updateWind(elapsed)
@@ -184,7 +189,7 @@ function render(now,dt,refreshView,playing){
   drawScene(now,dt,refreshView,playing)
 }
 function drawScene(now,dt,refreshView,playing){
-  if(refreshView)points.update(current,!!travel)
+  if(refreshView||ignition?.falling)points.update(current,!!travel)
   if(!detail.visible){
     renderer.render(scene,camera)
     climate.finish(camera,elapsed)
@@ -265,6 +270,7 @@ function reset(){
   flutter(0)
   sound.reset()
   bridge.reset()
+  ignition?.reset()
   interactions.reset()
   updateWind(0)
   renderer.shadowMap.needsUpdate=true
@@ -297,7 +303,8 @@ picker.onchange=()=>{
   document.querySelector('#settings').hidePopover()
   document.querySelector('#more').blur()
 }
-function select(i,crop,animate=true){
+function select(i,crop,animate=true,automatic=false){
+  if(!automatic)ignition?.reset()
   zoomed=crop
   picker.value=crop??''
   const study=studies[crop]
@@ -371,8 +378,11 @@ export async function start(report,reveal){
   const terraces=new T.Group()
   terraces.name='Upstream terraces 01'
   detail.add(terraces)
-  wreck(terraces,interactions)
-  canopy(terraces)
+  const aircraft=wreck(terraces,interactions)
+  canopy(terraces,aircraft)
+  points.trackWreck(aircraft.plane)
+  ignition=wreckSequence(aircraft,document.querySelector('#ignition'),
+    ()=>reducedMotion.matches,()=>{renderer.shadowMap.needsUpdate=true;draw()})
   terraceBanks(terraces)
   terraceWood(terraces)
   terraceRock(terraces)
@@ -460,7 +470,7 @@ async function prepareRoutes(phase){
   schedule=refreshSchedule(Number(settings.hz))
 }
 function stage(detailed){
-  if(!detailed)playback(false)
+  if(!detailed){ignition?.reset();playback(false)}
   detail.visible=detailed
   layout.visible=!detailed
   mode.setAttribute('aria-pressed',!detailed)
@@ -471,7 +481,8 @@ function toggleDetail(key){select(studies[key].frame,zoomed===key?undefined:key)
 function trigger(id){
   if(!detail.visible)stage(true)
   overlay(false)
-  if(id==='load'){bridge.cross();sound.play(id)}
+  if(id==='ignition')ignition.advance(elapsed)
+  else if(id==='load'){bridge.cross();sound.play(id)}
   else interactions.start(id,elapsed)
   if(!frames.playing)playback(true)
 }

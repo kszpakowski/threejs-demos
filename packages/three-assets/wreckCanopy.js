@@ -69,7 +69,7 @@ export function canopyBuilders(rnd,green,fern,leaf,shoots,hangingLeaf=leaf,wing=
 
     }
   }
-  function support(i){
+  function support(i,bearing){
     const [x,z]=supports[i]
     const trunk=new T.CatmullRomCurve3([v(x+.6,-6,z),v(x-.17,-1,z+.41),
       v(x-.24,5,z),v(x,11,z),v(x-.53,16,z-.46),v(x+.74,20,z+.21),v(x+.36,22,z-.38)])
@@ -93,14 +93,15 @@ export function canopyBuilders(rnd,green,fern,leaf,shoots,hangingLeaf=leaf,wing=
     // Keep the loaded end in the original cradle. A short lower spur
     // and callus grow from the underside toward the fork.
     const branch=woodAxis(arm,.465,.81,4,36,16)
-    wood.push(branch)
+    const limbParts=bearing?.(point,seat)??{wood,tuft}
+    limbParts.wood.push(branch)
     if(i===0||i===3){
       const start=arm.getPointAt(.21)
       const spur=new T.CatmullRomCurve3([start,start.clone().add(v(.51,-.47,.38)),
         start.clone().add(v(.97,-.51,.71)),start.clone().add(v(1.21,-.37,.96))])
-      wood.push(woodAxis(spur,.25,.49,9,13,10))
+      limbParts.wood.push(woodAxis(spur,.25,.49,9,13,10))
     }
-    for(const t of [.22,.39,.61])tuft(arm.getPointAt(t),.95)
+    for(const t of [.22,.39,.61])limbParts.tuft(arm.getPointAt(t),.95)
     for(let n=0;n<12;n++){
       const p=trunk.getPointAt(.45+n*.033)
       const angle=n*2.4
