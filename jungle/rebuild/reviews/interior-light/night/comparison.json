@@ -1,0 +1,83 @@
+{
+  "title": "Station light and shadow",
+  "views": [
+    {
+      "label": "Chair · 23:56",
+      "note": "Close-up. Compare the silver edge on the backrest and the way the feet fade into shadow.",
+      "before": "before-legs-1436.jpg",
+      "after": "after-legs-1436.jpg"
+    },
+    {
+      "label": "Room · 23:56",
+      "note": "Compare the chair with the wood of the desk.",
+      "before": "before-interior-a-1436.jpg",
+      "after": "after-interior-a-1436.jpg"
+    },
+    {
+      "label": "Receiver · 23:56",
+      "note": "Check the grille and microphone base under the desk lamp.",
+      "before": "before-interior-b-1436.jpg",
+      "after": "after-interior-b-1436.jpg"
+    },
+    {
+      "label": "Window · 23:56",
+      "note": "Clear night. Look between the slats and along the vines.",
+      "before": "before-interior-c-1436.jpg",
+      "after": "after-interior-c-1436.jpg"
+    },
+    {
+      "label": "Rain · 23:56",
+      "note": "The moonlight fades in rain.",
+      "before": "before-interior-c-storm.jpg",
+      "after": "after-interior-c-storm.jpg"
+    },
+    {
+      "label": "Window · 18:00",
+      "note": "Check the transition as the sun sets.",
+      "before": "before-interior-c-1080.jpg",
+      "after": "after-interior-c-1080.jpg"
+    },
+    {
+      "label": "Window · Noon",
+      "note": "The sunlit opening, locker and cot share the same light direction.",
+      "before": "before-interior-c-720.jpg",
+      "after": "after-interior-c-720.jpg"
+    },
+    {
+      "label": "Room · Noon",
+      "note": "Check the opening from the doorway.",
+      "before": "before-interior-a-720.jpg",
+      "after": "after-interior-a-720.jpg"
+    },
+    {
+      "label": "Receiver · Noon",
+      "note": "Compare daylight reflections on the grille and stand.",
+      "before": "before-interior-b-720.jpg",
+      "after": "after-interior-b-720.jpg"
+    },
+    {
+      "label": "Rain · Noon",
+      "note": "Check the subdued window light under cloud cover.",
+      "before": "before-interior-c-rain.jpg",
+      "after": "after-interior-c-rain.jpg"
+    },
+    {
+      "label": "Glow only · Noon",
+      "note": "Diagnostic view of the revised room with the window glow off and on.",
+      "before": "glow-720-false.jpg",
+      "after": "glow-720-true.jpg"
+    },
+    {
+      "label": "Glow only · 23:56",
+      "note": "Diagnostic view with the cool window glow off and on.",
+      "before": "glow-1436-false.jpg",
+      "after": "glow-1436-true.jpg"
+    },
+    {
+      "label": "Pool · Control",
+      "note": "Unchanged exposure outside the room.",
+      "before": "before-view-1-720.jpg",
+      "after": "after-view-1-720.jpg"
+    }
+  ]
+}

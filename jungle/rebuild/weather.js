@@ -23,6 +23,8 @@ export function weather(scene,sun,sky,renderer,draw){
   // Local daylight effects share the sky cycle, including objects added
   // after startup. White at clear noon preserves the reference exposure.
   const {skyTint:daylight,sunVisibility:beam}=lighting
+  // Approximate clear moonlight opposite the solar cycle.
+  const moon={value:0}
   const windowRay={value:new T.Vector3()}
   const receivers=[]
   function update(){
@@ -54,6 +56,7 @@ export function weather(scene,sun,sky,renderer,draw){
       mix(.43,1,day)*(1-.15*wet),
       mix(.61,1,day)*(1-.11*warm)*(1-.07*wet),
       mix(.88,1,day)*(1-.24*warm),T.SRGBColorSpace)
+    moon.value=T.MathUtils.smoothstep(-height,.12,.92)*(1-wet)
     beam.value=day*T.MathUtils.smoothstep(height,0,.62)*(1-.91*wet)
     for(const receive of receivers)receive(daylight.value,beam.value)
     renderer.shadowMap.needsUpdate=true
@@ -89,7 +92,7 @@ export function weather(scene,sun,sky,renderer,draw){
   rain.onchange=update
   startSync()
   return {
-    offset,daylight,beam,windowRay,
+    offset,daylight,beam,moon,windowRay,
     onDaylight(receive){
       receivers.push(receive)
       receive(daylight.value,beam.value)

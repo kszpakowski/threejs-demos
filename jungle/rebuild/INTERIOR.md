@@ -128,3 +128,30 @@ Both regional reviewers confirmed texture through the pillow highlights, broken 
 Clicked [A](reviews/interior-light/route-3interior-a.jpg) → [B](reviews/interior-light/route-1interior-b.jpg) → [C](reviews/interior-light/route-2interior-c.jpg) → A → C → B → A. Each destination showed both other interior markers. Checked [open shutters](reviews/interior-light/route-open.jpg) and [reset](reviews/interior-light/route-reset.jpg). Minimum tested furniture clearance stayed at 0.16 m. Catalog model checks passed. The offline viewer passed all 14 views at desktop and mobile widths.
 
 Full production QA passed with `JUNGLE_METAL=1 npm run qa`, including travel, actions, weather and reset checks.
+
+## Natural night lighting
+
+The [13-view comparison](reviews/interior-light/night/comparison.json) uses `96fabee` as its baseline. Build it with the [offline viewer](../../.agents/skills/compare-scene/SKILL.md). The earlier chair measurements above describe the previous pass. This review supersedes its target of keeping every foot visible.
+
+### Findings and lighting choices
+
+- At 23:56 the [previous chair](reviews/interior-light/night/before-legs-1436.jpg) had a silvery rim on both sides. The added color did not depend on the wood or the direction to the window. The [revised chair](reviews/interior-light/night/after-legs-1436.jpg) uses the wood color and the surface normal facing the sill. The reflection fades below the seat. The feet can merge into the floor.
+- In B the microphone reflected a bright room even in darkness. Its reflected bands now follow sky brightness, and the lamp contributes less uniform fill on metal.
+- In A and C the opening looked dim beside the projected sunlight. A depth-tested plane just inside the east shutters adds a soft glow near the slat gaps. It follows shutter travel and viewing angle. Sunlight also adds a small diffuse contribution to the boards by the cot. The two **Glow only** pairs isolate the plane in the revised scene.
+- The glow approximates bloom locally with one transparent mesh. Clear moonlight follows the inverse solar cycle and fades out in rain. This is an artistic assumption about a moonlit night. The daylight references establish neither lunar phase nor night exposure.
+
+### Review and checks
+
+The same 960 × 540 Chrome Metal setup, seed, camera positions and luma formula as above apply. The chair close-up uses the earlier 32° diagnostic pose. Capture clear noon, 18:00, 23:56, rainy 23:56, rainy noon and restored noon. Each original noon image matched its restored frame within its run.
+
+| Area | Rectangle | Mean before → after | P95 before → after |
+| --- | --- | --- | --- |
+| Chair legs at 23:56 | (380,310)–(550,402) | 9.8 → 7.1 | 26.1 → 12.6 |
+| B microphone at 23:56 | (650,224)–(714,302) | 70.8 → 51.4 | 128.1 → 89.1 |
+| C opening at 23:56 | (395,130)–(717,277) | 23.2 → 26.0 | 37.2 → 40.7 |
+| C opening at noon | (395,130)–(717,277) | 71.6 → 84.1 | 144.9 → 156.6 |
+| Pool at noon | (340,330)–(680,450) | 74.7 → 74.7 | 138.7 → 138.6 |
+
+Both regional reviewers verified the softer chair and intact sunlight across the furniture. The photorealism reviewer repeated seven daylight angles and three night angles. The chair reads as dark wood against the desk. The exterior foliage remains denser than in 05C, cot supports remain dark, and the grille still looks pale from a low oblique angle. A nighttime doorway reference and a reverse view through the shutters would clarify the intended contrast.
+
+Both marker loops reached A, B and C with the other destinations visible at each stop. All 13 comparisons passed offline desktop and mobile checks.

@@ -28,6 +28,7 @@ export function roomFinish(open,draw,climate){
     s.uniforms.room={value:frame}
     s.uniforms.opening=open
     s.uniforms.roomSky=climate.daylight
+    s.uniforms.roomMoon=climate.moon
     s.uniforms.roomSun=climate.beam
     s.uniforms.windowRay=climate.windowRay
     s.vertexShader='uniform mat4 room; attribute float finish; varying float kind; varying vec3 roomP; varying vec3 restP;\n'+s.vertexShader.replace('#include <begin_vertex>',`
@@ -43,7 +44,7 @@ export function roomFinish(open,draw,climate){
       uniform sampler2D grit;
       uniform float opening;
       uniform vec3 roomSky,windowRay;
-      uniform float roomSun;
+      uniform float roomSun,roomMoon;
       varying vec3 roomP;
       varying vec3 restP;
       varying float kind;
@@ -179,13 +180,15 @@ export function roomFinish(open,draw,climate){
         contact*=.24+.76*smoothstep(.059,.11,distance(p.xz,vec2(-.38,-4.056)));
         contact*=.23+.77*smoothstep(.0,.044,length(max(abs(p.xz-vec2(.11,-4.073))-vec2(.266,.136),vec2(0.))));
       }
+      // A little scattered daylight reaches the boards beside the cot.
+      if(p.y<.747)base+=.14*roomSun*windowLight*smoothstep(1.7,2.52,p.x);
       float roomBeam=roomSun*sunPatch*max(0.,dot(facing,normalize(windowRay)));
       outgoingLight=outgoingLight*.43+diffuseColor.rgb*(base*vec3(.88,.77,.62)+warmth*(3.25*lamp+7.7*roomBeam));
       float sheenMask=mix(.08+.19*smoothstep(.35,.68,grain(p.xz*.011)),1.,step(.751,p.y));
       outgoingLight+=wood*warmth*(.014+.14*roomAperture)*sheenMask*(.62+.36*streak)*max(0.,facing.y);
       if(steel>.5&&length((p-vec3(.558,1.724,-4.114))*vec3(1.,.42,1.))<.132){
-        float band=.47*smoothstep(.04,.31,ray.y)+2.*roomAperture+.72*smoothstep(.83,.96,ray.z);
-        outgoingLight=outgoingLight*.13+diffuseColor.rgb*(.055+.62*band)*vec3(.96,.91,.84);
+        float band=.32*smoothstep(.04,.31,ray.y)+1.55*roomAperture+.72*smoothstep(.83,.96,ray.z);
+        outgoingLight=outgoingLight*.13+diffuseColor.rgb*(.055+.62*band*roomSky.g)*vec3(.96,.91,.84);
       }
       outgoingLight*=contact;
       // Rough, interrupted reflections of the daylight opening. The reflected
@@ -210,16 +213,15 @@ export function roomFinish(open,draw,climate){
       // Tint the baked window and bounce contributions independently of
       // the physically lit surfaces and the local desk lamp.
       outgoingLight=exteriorLight*.43+(outgoingLight-exteriorLight*.43)*roomSky;
-      outgoingLight+=contact*diffuseColor.rgb*warmth*lamp*3.25*(vec3(1.)-roomSky);
-      // The chair occupies the gap between the desk and aisle. Fade the
-      // reflected light into the floor contact at each foot.
+      outgoingLight+=contact*diffuseColor.rgb*warmth*lamp*(steel>.5 ? 1.15 : 3.25)*(vec3(1.)-roomSky);
+      // Preserve the dark finish on bentwood. Only the exposed side catches
+      // window light, with less sky visible below the seat.
       if(wood>.5 && abs(p.x+.3)<.23 && p.z>-3.78 && p.z<-3.23 && p.y>.74 && p.y<1.71){
-        float glint=pow(1.-clamp(dot(viewDir,facing),0.,1.),2.);
-        float bounce=max(0.,dot(facing,normalize(vec3(1.,.6,-.4))));
-        float foot=smoothstep(.74,.805,p.y);
-        float night=1.-smoothstep(.34,.86,roomSky.g);
-        vec3 reflected=mix(vec3(.036,.031,.028),vec3(.052,.038,.024),smoothstep(1.12,1.37,p.y));
-        outgoingLight+=reflected*foot*(.21+.74*bounce+glint)*night;
+        vec3 toSill=normalize(vec3(3.46,2.25,sill.x)-p);
+        float exposed=max(0.,dot(facing,toSill));
+        float lift=smoothstep(.76,1.52,p.y);
+        float grazing=1.-clamp(dot(viewDir,facing),0.,1.);
+        outgoingLight+=diffuseColor.rgb*roomMoon*exposed*lift*(.105+.14*grazing);
       }
       if(kind>4.5 && kind<5.5){
         float rim=smoothstep(.47,.80,grain(uv*.017));
@@ -228,7 +230,7 @@ export function roomFinish(open,draw,climate){
         float light=1.07+2.35*rim+1.9*max(0.,facing.y)+.41*vein+rib;
         // The tall plants are outside the shutters and receive real
         // forest shadows. Keep the sill foliage inside the window fill.
-        float leafLight=.42+roomSun*(.65+2.7*rim+1.6*abs(dot(facing,normalize(windowRay))));
+        float leafLight=.42+.42*roomMoon*rim+roomSun*(.65+2.7*rim+1.6*abs(dot(facing,normalize(windowRay))));
         outgoingLight=p.x>4.
           ? exteriorLight*(.86+.14*speck+.08*vein+.16*rib)
             + diffuseColor.rgb*roomSky*leafLight*(.72+.35*vein+.42*rib)*vec3(1.34,1.,.69)
