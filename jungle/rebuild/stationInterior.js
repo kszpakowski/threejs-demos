@@ -4,11 +4,11 @@ import {paper} from './stationPaper.js'
 import {roomFinish} from './roomFinish.js'
 import {stationInterior as buildRoom} from '@jungle/three-assets/stationInterior'
 
-export function stationInterior(parent,actions,house,draw,climate){
+export function stationInterior(parent,actions,house,draw,climate,moss){
   let opening
   const room=buildRoom(parent,actions,house,draw,{roomFinish:(open,redraw)=>{
     opening=open
-    return roomFinish(open,redraw,climate)
+    return roomFinish(open,redraw,climate,moss)
   },paper})
   room.add(windowGlow(climate,opening))
   const leaves=room.getObjectByName('Sill foliage').material

@@ -5,7 +5,7 @@ import {origin,yaw,sideOpening} from './stationLayout.js'
 
 // Local lighting in the station frame. Keep the jungle's exposure and shadow
 // volume unchanged. The occlusion terms follow the desk, lockers and sill.
-export function roomFinish(open,draw,climate){
+export function roomFinish(open,draw,climate,moss){
   const atlas=materialMap('station-finishes.jpg',new URL('./assets/station-finishes.jpg',import.meta.url),draw)
   atlas.colorSpace=T.SRGBColorSpace
   atlas.anisotropy=4
@@ -22,6 +22,7 @@ export function roomFinish(open,draw,climate){
   const compile=mat.onBeforeCompile
   mat.onBeforeCompile=s=>{
     compile(s)
+    s.uniforms.roomMoss=moss
     s.uniforms.roomAtlas={value:atlas}
     s.uniforms.sill={value:new T.Vector2(bay.center,bay.width/2)}
     s.uniforms.grit={value:field}
@@ -39,7 +40,7 @@ export function roomFinish(open,draw,climate){
     `)
     s.fragmentShader=`
       uniform mat4 room;
-      uniform sampler2D roomAtlas;
+      uniform sampler2D roomAtlas,roomMoss;
       uniform vec2 sill;
       uniform sampler2D grit;
       uniform float opening;
@@ -97,13 +98,72 @@ export function roomFinish(open,draw,climate){
       if(wall>.5)diffuseColor.rgb=mix(diffuseColor.rgb,wear*vec3(.82,.94,.87),.86);
       if(locker>.5)diffuseColor.rgb=wear*vec3(1.11,1.31,1.08);
       if(wool>.5)diffuseColor.rgb=wear*vec3(1.27,1.25,1.23);
+      // Project leaks down the lining and across floor seams in station metres.
+      vec2 stainUV=p.y<.747?p.xz:vec2(p.x+p.z,p.y);
+      float cloud=.55*grain(stainUV*.011)+.29*grain(stainUV*.044)+.16*grain(stainUV*.21);
+      float rivulet=grain(stainUV*vec2(.097,.009)+.008*cloud);
+      float seepage=grain(stainUV*vec2(.007,.004));
+      float trail=.48*cloud+.16*rivulet+.16*speck+.20*seepage;
+      float low=1.-smoothstep(.75,1.48,p.y);
+      float east=smoothstep(1.48,3.35,p.x);
+      float underSill=east*(1.-smoothstep(1.04,1.48,abs(p.z-sill.x)));
+      float border=smoothstep(2.46,3.42,abs(p.x))+smoothstep(3.35,4.7,-p.z);
+      float rot=0.;
+      float mossCover=0.;
+      if(wall>.5 || wood>.5 || locker>.5){
+        float leak=max(underSill*(1.-smoothstep(1.53,1.73,p.y)),smoothstep(2.38,3.54,p.y));
+        float wetZone=.33*low+.38*leak+.13*east+.11*border;
+        float decayField=trail+.25*wetZone;
+        rot=smoothstep(.57,.76,decayField);
+        if(p.y<.747){
+          float seam=smoothstep(.34,.5,abs(fract((p.z+.08)/.155)-.5));
+          decayField=cloud+.106*border+.19*underSill+.056*seam+.065*speck;
+          rot=smoothstep(.49,.81,decayField);
+          mossCover=smoothstep(.73,.85,decayField);
+        }else{
+          mossCover=(wood>.5 ? .33 : 1.)*smoothstep(.69,.80,decayField+.047*cloud)*max(low,max(leak,underSill*.74));
+        }
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.30,.22,.11),rot);
+        // Failing paint and orange oxide bleed down the metal doors.
+        if(wall>.5 || locker>.5){
+          float bare=smoothstep(.61,.695,trail+.075*low+.065*leak);
+          vec3 flakeColor=locker>.5?vec3(.24,.062,.015):vec3(.19,.105,.043);
+          diffuseColor.rgb=mix(diffuseColor.rgb,flakeColor*(.32+.86*dirt),bare);
+        }
+        vec3 mossColor=texture2D(roomMoss,stainUV*.93).rgb;
+        diffuseColor.rgb=mix(diffuseColor.rgb,mossColor*vec3(.82,.71,.43),mossCover*.94);
+      }
+      if(fabric>.5){
+        float foxing=smoothstep(.52,.67,cloud+.12*speck);
+        diffuseColor.rgb*=mix(vec3(.86,.78,.62),vec3(.31,.19,.085),foxing*.83);
+      }
+      // Dust settles on upward faces. A dried cup ring survives by the log.
+      if(wood>.5 && abs(p.y-1.52)<.003 && abs(p.x)<1.21){
+        float ring=abs(length(p.xz-vec2(-.258,-4.019))-.054);
+        diffuseColor.rgb*=1.-.64*(1.-smoothstep(.001,.006,ring))*(.48+speck*.52);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.215,.126),smoothstep(.45,.79,.64*cloud+.36*speck)*.36);
+      }
+      // Abrasion along the exposed desk lip and oxidation on fittings.
+      if(wood>.5 && abs(p.z+3.93)<.019 && abs(p.x)<1.21 && p.y>1.44){
+        float worn=smoothstep(.55,.73,.53*cloud+.47*speck);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.39,.21,.085),worn*.77);
+      }
+      if(steel>.5){
+        float tarnish=smoothstep(.56,.74,.46*cloud+.34*dirt+.2*speck);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.049,.016),.79*tarnish);
+      }
+      if(kind>7.5){
+        float ink=1.-smoothstep(.08,.22,abs(fract(meshUV.y*16.)-.5));
+        float block=step(.12,meshUV.x)*step(meshUV.x,.81+.08*sin(floor(meshUV.y*16.)));
+        diffuseColor.rgb*=1.-.6*ink*block*(.5+.5*speck);
+      }
       float patina=grain(uv*.072)*.36+dirt*.44+speck*.2;
       if(steel>.5||locker>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.073,.018),.75*smoothstep(.635,.75,patina));
-      roughnessFactor=clamp(.65-.38*steel+.18*fabric-.25*wood+.32*(dirt-.5)+.2*flake,.19,1.);
+      roughnessFactor=clamp(.65-.38*steel+.18*fabric-.25*wood+.32*(dirt-.5)+.2*flake+.31*mossCover+.15*rot,.19,1.);
     `).replace('#include <normal_fragment_maps>',`
       #include <normal_fragment_maps>
       // Small relief from the same registered albedo and grain.
-      float micro=(wood+wall+locker+wool)*relief+.11*dirt;
+      float micro=(wood+wall+locker+wool)*relief+.11*dirt+.17*mossCover;
       normal=normalize(normal+vec3(-dFdx(micro),-dFdy(micro),0.)*.63);
     `).replace('#include <opaque_fragment>',`
       // Project each louvre onto surfaces along a shared time-dependent sun ray.
@@ -170,6 +230,11 @@ export function roomFinish(open,draw,climate){
       float roomAperture=smoothstep(.57,.98,ray.x);
       float contact=1.;
       if(p.y<.747){
+        // Open tin at the west wall and the longer one on its side.
+        contact*=.23+.77*smoothstep(.046,.098,distance(p.xz,vec2(-2.39,-3.78)));
+        vec2 delta=p.xz-vec2(1.48,-3.34);
+        vec2 axis=vec2(-.505,-.863);
+        contact*=.18+.82*smoothstep(.02,.096,length(delta-axis*clamp(dot(axis,delta),-.084,.084)));
         contact*=.22+.78*smoothstep(-.05,.26,length(p.xz-vec2(-.3,-3.54))-.21);
         contact*=.15+.85*smoothstep(0.,.39,3.98+p.z);
         contact*=.24+.76*smoothstep(0.,.34,abs(p.x-2.96)-.31);
@@ -209,6 +274,7 @@ export function roomFinish(open,draw,climate){
         float stripe=smoothstep(.73,.98,ray.x)+.62*smoothstep(.84,.98,ray.z);
         outgoingLight+=warmth*(.025+stripe*.45)*(.4+.56*speck)*max(.18,diffuseColor.r);
       }
+      outgoingLight*=1.-.33*mossCover;
       if(linen>.5)outgoingLight*=.79+.41*speck;
       // Tint the baked window and bounce contributions independently of
       // the physically lit surfaces and the local desk lamp.

@@ -34,6 +34,7 @@ import { crossing } from './span.js'
 import { banks } from './banks.js'
 import { catalogPlants } from './catalogPlants.js'
 import { weather } from './weather.js'
+import { karstMaps } from './karst.js'
 import { lightModels } from './lighting.js'
 import { lighting } from '../bounceLight.js'
 import { stationGround } from './stationGround.js'
@@ -362,7 +363,8 @@ export async function start(report,reveal){
   layout.add(new T.Mesh(clearing.geometry,new T.MeshLambertMaterial({color:0x735e43})))
   const building=site(extension)
   const house=stationHouse(building)
-  stationInterior(building,interactions,house,draw,climate)
+  const karst=karstMaps(draw)
+  stationInterior(building,interactions,house,draw,climate,karst.karstMoss)
   updateDoor=stationProps(building,interactions,house.userData.rattle)
   stationForest(extension,draw,clearing.material)
   await phase(34,'Building upstream terraces',47)
@@ -391,7 +393,7 @@ export async function start(report,reveal){
   layout.add(new T.Mesh(shell,new T.MeshLambertMaterial({color:0x706959,side:T.DoubleSide})))
   catalogPlants(detail,trails)
   await phase(54,'Lighting the cave',62)
-  effects=lightModels(scene,detail,camera,sun,renderer,draw,climate,limestone=>{
+  effects=lightModels(scene,detail,camera,sun,renderer,climate,karst,limestone=>{
     chamber=cenote(interactions,shell,limestone,climate)
     detail.add(chamber.group)
     layout.add(chamber.simple)

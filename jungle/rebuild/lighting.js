@@ -1,7 +1,6 @@
 import {exteriorLighting} from './localLighting.js'
 import { partitionPlants } from './cells.js'
 import { leafMaterial } from './foliage.js'
-import { karstMaps } from './karst.js'
 import { animatePlant } from './wind.js'
 import { bakeSkylight,forestLight } from './skylight.js'
 import { shelter } from './cave.js'
@@ -15,8 +14,7 @@ import { textureRock } from '../rockTexture.js'
 import { outlets,mainChannel } from './cascade.js'
 
 // Register all models after construction, before the first compile and bounce bake.
-export function lightModels(scene,models,camera,sun,renderer,redraw,climate,addInterior){
-  const karst=karstMaps(redraw)
+export function lightModels(scene,models,camera,sun,renderer,climate,karst,addInterior){
   const profile=mainChannel.filter((row,i)=>i%3===0||i===mainChannel.length-1).map(([x,y,z])=>new T.Vector3(x,y,z))
   const prepared=new Set()
   models.traverse(mesh=>{

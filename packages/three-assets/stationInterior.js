@@ -1,3 +1,4 @@
+import {stationLitter} from './stationLitter.js'
 import {maps} from './maps.js'
 import * as T from 'three'
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -453,8 +454,9 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
       [.05,.084],[.051,.091],[.055,.095],[.053,.097],[.048,.092],[.047,.082],
       [.046,.009],[.043,.006],[0,.006]],cream)
     add(new T.TorusGeometry(.054,.0027,8,48).rotateX(pi/2).translate(x,y+.096,z),0x20232b,2)
-    lathe([[.0475,.079],[.046,.078],[.044,.0778],[0,.0778]],0x251509)
-    // A thin stained band follows the meniscus inside the enamel.
+    // Only the standalone mug is full. The station cup has dried sediment.
+    if(only)lathe([[.0475,.079],[.046,.078],[.044,.0778],[0,.0778]],0x251509)
+    else lathe([[.0458,.012],[.042,.008],[0,.007]],0x53331b)
     lathe([[.0471,.0801],[.0469,.0786]],0x63422b)
     // Flatten the swept strap in the handle plane. Both ends meet the
     // outer wall without a return segment through the drinking cavity.
@@ -755,11 +757,7 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     }
   }
   if(!only){
-    // Scattered dry leaflets, confined to the light well.
-    for(let i=0;i<38;i++){
-      const x=1.12+1.41*rnd(),z=-1.24-2.48*rnd()
-      add(new T.OctahedronGeometry(1).scale(.018,.004,.046*rnd()+.017).rotateY(6*rnd()).translate(x,.745,z),i%3?0x765221:0xad8041)
-    }
+    stationLitter(add)
   }
   const shell=mergeGeometries(fixed)
   // Reuse vertices along the curved rails and ribs. Finish, normal and

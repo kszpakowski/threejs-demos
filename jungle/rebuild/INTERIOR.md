@@ -155,3 +155,13 @@ The same 960 × 540 Chrome Metal setup, seed, camera positions and luma formula 
 Both regional reviewers verified the softer chair and intact sunlight across the furniture. The photorealism reviewer repeated seven daylight angles and three night angles. The chair reads as dark wood against the desk. The exterior foliage remains denser than in 05C, cot supports remain dark, and the grille still looks pale from a low oblique angle. A nighttime doorway reference and a reverse view through the shutters would clarify the intended contrast.
 
 Both marker loops reached A, B and C with the other destinations visible at each stop. All 13 comparisons passed offline desktop and mobile checks.
+
+## Fifty years of abandonment
+
+The baseline is `c2e47a9`. Views 05A and 05C guide the timber wear, window runoff and damp floor. View 05B guides the desk wear. A [photograph of an abandoned room](https://unsplash.com/photos/a-room-that-has-debris-in-it-zktMk7fJ8S0) shows debris and moss collecting on wet boards near windows. The station retains its intact walking surface. The discarded tins, torn records and dried residue are fictional details.
+
+The room shares the forest moss texture. Staining follows lower walls, roof leaks and the east sill. An independent seed (50137) places floor litter and desk fragments in the installed room. The standalone catalog mug retains its original contents.
+
+Independent reviews flagged excessive parallel streaking and paired cans in the first pass. The second pass broke up the wet areas, moved one tin upright against the west wall and reduced the gray dust over the desk grain. The photorealism reviewer repeated ten angles including low floor views. Papers and leaves still look thin at grazing angles. A reverse sill photograph and a ground-level litter reference would help verify the details.
+
+Checked A, B and C in Chrome Metal at 960 × 540 at noon, dusk, night, rainy noon and restored noon. Restored frames matched the original noon images. The furniture clearance test passed at 0.16 m. Both marker loops passed in Chrome.
