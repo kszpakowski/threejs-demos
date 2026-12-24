@@ -1,0 +1,89 @@
+{
+  "title": "Station interior",
+  "views": [
+    {
+      "label": "Pillow · Noon",
+      "note": "First pass to final. The bright folds retain the weave and the stitched edge.",
+      "before": "mid-pillow.jpg",
+      "after": "after-pillow.jpg"
+    },
+    {
+      "label": "Sunlight · Noon",
+      "note": "First pass to final. Follow the same slats across the locker and the floor.",
+      "before": "mid-bands.jpg",
+      "after": "after-bands.jpg"
+    },
+    {
+      "label": "Chair · 23:56",
+      "note": "First pass to final. Look at the four feet where the light fades into the boards.",
+      "before": "mid-legs.jpg",
+      "after": "after-legs.jpg"
+    },
+    {
+      "label": "Cot · Noon",
+      "note": "Compare the leaves beyond the slats, the folds at the cot rail and the reflection on the boards.",
+      "before": "before-interior-c-720.jpg",
+      "after": "after-interior-c-720.jpg"
+    },
+    {
+      "label": "Sill · Detail",
+      "note": "Off-axis view looking up through the east window.",
+      "before": "before-sill.jpg",
+      "after": "after-sill.jpg"
+    },
+    {
+      "label": "Floor · Low angle",
+      "note": "Diagnostic view below the normal camera range. Follow the reflection across the grain.",
+      "before": "before-low.jpg",
+      "after": "after-low.jpg"
+    },
+    {
+      "label": "Room · Noon",
+      "note": "Follow the stripes from the cot to the locker doors.",
+      "before": "before-interior-a-720.jpg",
+      "after": "after-interior-a-720.jpg"
+    },
+    {
+      "label": "Receiver · Noon",
+      "note": "Check the mug handle, logbook and metal highlights.",
+      "before": "before-interior-b-720.jpg",
+      "after": "after-interior-b-720.jpg"
+    },
+    {
+      "label": "Desk · Detail",
+      "note": "The cup sits on the desk beside the logbook.",
+      "before": "before-desk.jpg",
+      "after": "after-desk.jpg"
+    },
+    {
+      "label": "Room · 23:56",
+      "note": "Look at the curved chair back against the desk.",
+      "before": "before-interior-a-1436.jpg",
+      "after": "after-interior-a-1436.jpg"
+    },
+    {
+      "label": "Cot · 18:00",
+      "note": "Check the window as the direct light fades.",
+      "before": "before-interior-c-1080.jpg",
+      "after": "after-interior-c-1080.jpg"
+    },
+    {
+      "label": "Cot · 23:56",
+      "note": "Check the silhouette against the night sky.",
+      "before": "before-interior-c-1436.jpg",
+      "after": "after-interior-c-1436.jpg"
+    },
+    {
+      "label": "Cot · Rain",
+      "note": "Overcast noon with the same camera.",
+      "before": "before-interior-c-rain.jpg",
+      "after": "after-interior-c-rain.jpg"
+    },
+    {
+      "label": "Pool · Control",
+      "note": "Unchanged camera outside the radio room at noon.",
+      "before": "before-view-1-720.jpg",
+      "after": "after-view-1-720.jpg"
+    }
+  ]
+}

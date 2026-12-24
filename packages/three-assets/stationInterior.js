@@ -444,6 +444,7 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     section(.223,.2232,.0042,0,0x9d4639,16,4)
   }
   if(!only||only==='mug'){
+    const start=fixed.length
     // Closed enamel profile, including the foot, inner wall and turned lip.
     const x=-.38,y=1.52,z=-4.056,cream=0xe7dec6
     const lathe=(profile,tint)=>add(new T.LatheGeometry(
@@ -466,6 +467,10 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     add(strap,cream,2)
     for(const [a,b] of [[-.052,.082],[-.051,.024]]){
       add(new T.SphereGeometry(1,14,9).scale(.00365,.006,.0094).translate(x+a,y+b,z),cream,2)
+    }
+    // Turn the installed cup toward the aisle about its foot on the desktop.
+    if(!only)for(const g of fixed.slice(start)){
+      g.translate(-x,-y,-z).scale(1.2,1.2,1.2).rotateY(.73).translate(x,y,z)
     }
   }
   function toolbox(x){
@@ -581,11 +586,13 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
       const fall=drop*(1+.027*fold+.116*Math.sin(v*3.4+2*x))
       const ripple=drop*(.095*Math.sin(10*v+4*x)+.042*Math.sin(19*v-3*x))
       const y=1.236+.006*(1+fold*.61)+.063*bunch+.012*v*v+.016*Math.exp(-70*(x+.07+.046*Math.sin(v*5))**2)
-      const radius=.062
+      // Pinch at the near rail, releasing into deeper folds below it.
+      const pleat=only?0:Math.exp(-85*(x+.38)**2)*(.5+.5*Math.sin(16*v+2*Math.sin(5*v)))
+      const radius=.062-.014*pleat
       const bend=Math.min(drop/radius,pi/2)
       const out=Math.min(edge,.366)+radius*Math.sin(bend)+drop*.114+ripple
       return [2.967+Math.sign(x)*out,
-        y-radius*(1-Math.cos(bend))-Math.max(0,fall-radius*pi/2),
+        y+.025*pleat-radius*(1-Math.cos(bend))-Math.max(0,fall-radius*pi/2),
         -2.459+.319*v+.031*Math.sin(x*5+.68*v)+.003*fold]
     }
     const cloth=blanket.attributes.position
@@ -621,13 +628,18 @@ export function stationInterior(parent,actions,house,draw,{roomFinish,paper},onl
     // Keep four random draws per node so the clearing layout stays stable.
     for(const z of [-4.04,-3.878,-1.85,-2.75,-1.96]){
       const x=3.302+.06*rnd(),length=.47+rnd()*1.08
-      const stem=Array.from({length:15},(_,j)=>[x+.057*Math.sin(j*.53+z),2.932-length*j/14,z+.092*Math.cos(j*.46+z)])
+      // Leave a shorter runner over the middle pane and irregular internodes.
+      const span=only?length:length*(z===-2.75 ? .56 : z===-1.96 ? .73 : 1)
+      const stem=Array.from({length:15},(_,j)=>{
+        const t=(j+(only?0:.32*Math.sin(pi*j/14)*Math.sin(j*1.7+z)))/14
+        return [x+.057*Math.sin(j*.53+z),2.932-span*t,z+.092*Math.cos(j*.46+z)]
+      })
       pipe(0x53532a,.005,[3.46,2.94,z],...stem)
       for(const [i,[a,b,c]] of stem.entries()){
-        const size=(.78+.48*rnd())*(1.12-.43*i/14)
+        const size=(.78+.48*rnd())*(1.12-.43*i/14)*(only?1:.74+.13*Math.cos(i*1.8+z))
         const side=i%2?1:-1,lean=side*(.29+1.01*rnd()),twist=rnd()-.5
         const hue=rnd()
-        if(i%3===1&&length<.98||i>4&&hue<.16)continue
+        if(i%3===1&&span<.98||i>4&&hue<.16)continue
         const origin=V(a-.062-.069*twist,b-.026+.047*twist,c+(.061+.036*twist)*side)
         pipe(0x698038,.003,[a,b,c],origin.toArray())
         const leaf=new T.PlaneGeometry(1,1,6,10)

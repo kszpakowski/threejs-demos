@@ -66,3 +66,65 @@ Trzech recenzentów porównało A, B i C z koncepcjami przed zmianami i ponownie
 | F2 · A/B | Uczytelnić teren na mapie, podziałki i drobny osprzęt. Nadruk mapy, przewody i wymodelowany rant kubka. | Poprawa. Napój jest poniżej brzegu, a ołówek dotyka strony. Podstawa mikrofonu ma zbyt regularne smugi. W prawym dolnym rogu nadruku mapy został mały fragment uchwytu z 05A, widoczny za kloszem w szerokim B. |
 | F3 · C | Pokazać prześwit między lamelami i jasną zieleń. Trzy sekcje jaśniejszych listew i zmienione kąty. | Częściowo. Widać grubość listew, ale ogród wciąż jest ciemniejszy niż w 05C. |
 | F4 · C | Uzyskać ciągły zwis tkaniny i miękką poduszkę. Przebudowa siatki, szwu i frędzli. | Poprawa. Przy materacu poduszka ma sztywną krawędź. Miejscami między kocem i materacem zostaje kilka milimetrów luzu. |
+
+## East window, cot and receiver
+
+This pass addresses [audit section 5](POOL-BASELINE-AUDIT.md#5--station-interior--a-b-c). Use the [comparison skill](../../.agents/skills/compare-scene/SKILL.md) with the [14-view manifest](reviews/interior-light/comparison.json). The first three pairs compare the first pass with the final lighting. The remaining eleven compare the original room with the finished pass. Rebuild the portable viewer from the repository root with a fresh output filename.
+
+```sh
+node .agents/skills/compare-scene/scripts/build.mjs jungle/rebuild/reviews/interior-light/comparison.json /tmp/room-review.html
+node .agents/skills/compare-scene/scripts/check.mjs /tmp/room-review.html
+```
+
+### Findings and changes
+
+- [05C](../reference/study/extensions/05-wnetrze-c.png) shows several depths of foliage between the slats. In the baseline the pillow and locker caught direct stripes while the opening looked shut. Preserve the moving slats and the existing shadows. The revised exterior blades transmit light according to their orientation, ribs, shared sky and sun. Shorter vines leave gaps, and folds gather where the blanket turns over the near rail.
+- In [05A](../reference/study/extensions/05-wnetrze-a.png) the floor highlights break up below the cot. A low view confirmed a broad reflection in the baseline. The reflected ray now samples the shutter spacing and mullions at the wall. A small grazing highlight separates the upper chair loops from the desk at night.
+- In [05B](../reference/study/extensions/05-wnetrze-b.png) the cup handle and writing are visible. A reverse view confirmed that the installed handle was hidden by the cup. The larger cup turns about its foot, and the contact shading follows its new radius. The log has heavier ink and stained corners. Darker reflections retain the microphone grille and base detail. See the [cup study](../../docs/ASSET-REVIEW-0.14.md) and [bedding study](../../docs/ASSET-REVIEW-0.17.md).
+
+### Matched captures
+
+Baseline `a856056` and the working revision used Chrome Metal, 960 × 540, still mode, room seed 5021, unchanged exposure and hidden controls. Wait for material readiness. Select clear noon, 18:00, 23:56, rainy noon and clear noon again. Restored noon matched each original noon JPEG within its run for A, B, C and Pool. Pool images across builds differ slightly at pixel level.
+
+Mean display luma uses 0.2126 R + 0.7152 G + 0.0722 B on decoded JPEG channels from 0 to 255. Rectangles start at the upper left and exclude the last coordinate. These values describe these frames only.
+
+| Area and pixel rectangle | Noon | 18:00 | 23:56 | Rain at noon |
+| --- | --- | --- | --- | --- |
+| C opening (395,130)–(717,277) | 52.0 → 71.6 | 31.3 → 33.7 | 22.3 → 23.2 | 48.9 → 53.4 |
+| C boards (369,479)–(590,538) | 80.2 → 64.2 | 44.1 → 35.0 | 27.3 → 21.3 | 62.0 → 50.3 |
+| A chair (327,309)–(392,349) | 44.1 → 44.7 | 24.3 → 26.8 | 13.5 → 17.6 | 34.5 → 37.1 |
+| Pool (340,330)–(680,450) | 74.7 → 74.7 | 36.7 → 36.7 | 22.3 → 22.3 | 76.9 → 76.9 |
+
+Diagnostic cameras use station-local metres and vertical field of view. They do not change public camera limits.
+
+| View | Eye | Target | FOV |
+| --- | --- | --- | --- |
+| Floor | 0.85, 1.08, −1.27 | 2.7, 0.95, −3 | 51° |
+| Desk | −0.7, 1.91, −3.65 | −0.13, 1.55, −4.11 | 49° |
+| Sill | 2.11, 1.78, −1.97 | 3.6, 2.25, −3 | 57° |
+
+### First pass review
+
+Two reviewers repeated overlapping left and right inspections and off-axis pans. Both confirmed better leaf separation, legible mug handles and less glare. The locker still hides the desk corner in C. The tuning dial overlaps the log from above in projection. No new physical obstruction was found.
+
+The photorealism reviewer repeated nine off-axis poses and added three night views. The elevated desk view showed darker microphone reflections. Looking across the cot confirmed distinct leaf layers and gathered fabric. The low room view still shows an abrupt edge on the sun bands. The pillow loses detail in direct light, vine clusters remain evenly distributed and the chair feet fade into shadow. Night contrast and exterior planting distances are inferred because the references lack night and reverse views.
+
+### Final lighting recheck
+
+The pillow now receives a softer direct beam while keeping the diffuse sky fill. Foliage shadows use two scales in the same window plane as the slats. A wider penumbra softens distant edges without moving the projected slats. Reflected light on the chair legs fades over the last 6.5 cm above the floor.
+
+The following diagnostic pairs use the same coordinates and luma convention as above. P95 is the 95th percentile of pixel brightness.
+
+| Pair | Eye → target in metres | FOV | Sample rectangle | P95, first → final |
+| --- | --- | --- | --- | --- |
+| [Pillow at noon](reviews/interior-light/after-pillow.jpg) | (1.85, 1.66, −3.15) → (2.94, 1.31, −3.85) | 25° | (340,222)–(595,307) | 254.1 → 213.6 |
+| [Floor at noon](reviews/interior-light/after-bands.jpg) | (0.38, 1.69, −1.23) → (1.55, 1.09, −3.74) | 55° | (150,366)–(554,420) | 121.1 → 84.0 |
+| [Chair at 23:56](reviews/interior-light/after-legs.jpg) | (0.21, 1.68, −1.3) → (−0.3, 1.07, −3.45) | 32° | (380,310)–(550,402) | 12.5 → 26.1 |
+
+Both regional reviewers confirmed texture through the pillow highlights, broken floor shadows and four readable feet in close-up. The rear feet remain faint at room scale. The photorealism reviewer independently repeated three angles per subject and confirmed these changes. The floor light is softer than in 05A. The references only establish daytime contrast.
+
+### Verification
+
+Clicked [A](reviews/interior-light/route-3interior-a.jpg) → [B](reviews/interior-light/route-1interior-b.jpg) → [C](reviews/interior-light/route-2interior-c.jpg) → A → C → B → A. Each destination showed both other interior markers. Checked [open shutters](reviews/interior-light/route-open.jpg) and [reset](reviews/interior-light/route-reset.jpg). Minimum tested furniture clearance stayed at 0.16 m. Catalog model checks passed. The offline viewer passed all 14 views at desktop and mobile widths.
+
+Full production QA passed with `JUNGLE_METAL=1 npm run qa`, including travel, actions, weather and reset checks.

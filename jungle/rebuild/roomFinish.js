@@ -110,11 +110,19 @@ export function roomFinish(open,draw,climate){
       float run=3.45-p.x;
       float h=p.y+windowRay.y*run-1.65;
       float along=p.z+windowRay.z*run-sill.x;
-      float windowMask=(1.-smoothstep(sill.y-.06,sill.y+.03,abs(along)))*(1.-smoothstep(.57,.65,abs(h-.6)));
-      float slit=smoothstep(.13,.25,fract(h/.151))*(1.-smoothstep(.52+.3*opening,.78+.2*opening,fract(h/.151)));
-      float leafShadow=smoothstep(.26,.65,grain(vec2(h,along)*.028));
-      float mullions=smoothstep(.012,.036,abs(abs(along)-sill.y/3.));
-      float sunPatch=windowMask*slit*mullions*(.19+.93*leafShadow);
+      // Sample foliage in the aperture plane so a shadow continues across
+      // the locker, drawers and boards. Broaden the penumbra with distance.
+      vec2 slatUV=vec2(h,along);
+      float canopy=grain(slatUV*.016);
+      float leafShadow=smoothstep(.31,.67,.67*canopy+.33*grain(slatUV*.057));
+      float blur=smoothstep(.45,3.8,run);
+      float margin=min(sill.y-abs(along),.6-abs(h-.6));
+      float windowMask=smoothstep(-.032,.04+blur*(.08+.19*(1.-canopy)),margin);
+      float slatPhase=fract(h/.151);
+      float slit=smoothstep(.11-.09*blur,.26+.11*blur,slatPhase)
+        *(1.-smoothstep(.52+.3*opening-.1*blur,.78+.2*opening,slatPhase));
+      float mullions=smoothstep(.012,.036+.025*blur,abs(abs(along)-sill.y/3.));
+      float sunPatch=windowMask*slit*mullions*(.075+1.12*leafShadow);
       if(p.y<1.518){
         sunPatch*=clearRay(p,vec3(-1.21,1.44,-4.75),vec3(1.21,1.52,-3.93));
         for(int i=0;i<2;i++){
@@ -126,6 +134,8 @@ export function roomFinish(open,draw,climate){
       if(fabric>.5&&p.x>2.42){
         sunPatch+=.92*slit*(.35+.72*leafShadow)*smoothstep(2.42,3.12,p.x);
       }
+      // Roll off the direct beam on the pale pillow before adding sky fill.
+      if(linen>.5 && p.x>2.42 && p.z< -3.58) sunPatch*=.31/(1.+1.8*sunPatch);
       float lamp=exp(-5.*length((p-vec3(.624,1.768,-4.15))*vec3(1.,.75,1.)));
       float floorShade=smoothstep(.72,.99,p.y);
       float windowLight=exp(-.51*length((p-vec3(3.46,2.44,sill.x))*vec3(1.,1.4,1.2)));
@@ -146,7 +156,7 @@ export function roomFinish(open,draw,climate){
       if(p.y>1.515&&p.y<1.523&&abs(p.x)<1.22){
         base*=.28+.72*smoothstep(.0,.115,length(max(abs(p.xz-vec2(-.33,-4.41))-vec2(.72,.212),vec2(0.))));
         base*=.31+.69*smoothstep(.07,.133,distance(p.xz,vec2(.558,-4.114)));
-        base*=.31+.69*smoothstep(.05,.101,distance(p.xz,vec2(-.38,-4.056)));
+        base*=.31+.69*smoothstep(.059,.11,distance(p.xz,vec2(-.38,-4.056)));
       }
       float sheen=pow(max(0.,dot(reflect(-normalize(windowRay),facing),normalize(mat3(room)*inverseTransformDirection(normalize(vViewPosition),viewMatrix)))),14.);
       outgoingLight+=steel*roomSun*sheen*vec3(.69,.56,.4);
@@ -166,7 +176,7 @@ export function roomFinish(open,draw,climate){
       if(p.y>1.515&&p.y<1.523&&abs(p.x)<1.22){
         contact*=.23+.77*smoothstep(.0,.075,length(max(abs(p.xz-vec2(-.33,-4.41))-vec2(.72,.212),vec2(0.))));
         contact*=.21+.79*smoothstep(.077,.127,distance(p.xz,vec2(.558,-4.114)));
-        contact*=.24+.76*smoothstep(.05,.101,distance(p.xz,vec2(-.38,-4.056)));
+        contact*=.24+.76*smoothstep(.059,.11,distance(p.xz,vec2(-.38,-4.056)));
         contact*=.23+.77*smoothstep(.0,.044,length(max(abs(p.xz-vec2(.11,-4.073))-vec2(.266,.136),vec2(0.))));
       }
       float roomBeam=roomSun*sunPatch*max(0.,dot(facing,normalize(windowRay)));
@@ -174,8 +184,8 @@ export function roomFinish(open,draw,climate){
       float sheenMask=mix(.08+.19*smoothstep(.35,.68,grain(p.xz*.011)),1.,step(.751,p.y));
       outgoingLight+=wood*warmth*(.014+.14*roomAperture)*sheenMask*(.62+.36*streak)*max(0.,facing.y);
       if(steel>.5&&length((p-vec3(.558,1.724,-4.114))*vec3(1.,.42,1.))<.132){
-        float band=smoothstep(.04,.31,ray.y)+2.*roomAperture+.72*smoothstep(.83,.96,ray.z);
-        outgoingLight=outgoingLight*.21+diffuseColor.rgb*(.06+band)*vec3(.98,.97,.94);
+        float band=.47*smoothstep(.04,.31,ray.y)+2.*roomAperture+.72*smoothstep(.83,.96,ray.z);
+        outgoingLight=outgoingLight*.13+diffuseColor.rgb*(.055+.62*band)*vec3(.96,.91,.84);
       }
       outgoingLight*=contact;
       // Rough, interrupted reflections of the daylight opening. The reflected
@@ -185,7 +195,11 @@ export function roomFinish(open,draw,climate){
         float skyReflection=(1.-smoothstep(.52,1.18,abs(hit.y-2.25)))*(1.-smoothstep(.95,1.66,abs(hit.z-sill.x)));
         float wet=smoothstep(.46,.69,.38*dirt+.62*grain(p.xz*.024));
         float splash=wet*smoothstep(.3,1.94,p.x)*(1.-smoothstep(.75,.79,p.y));
-        outgoingLight+=contact*skyReflection*vec3(.78,.89,1.)*(.018+.52*splash)*(.34+.66*speck);
+        // Filter the reflected opening across the wet grain and louvre gaps.
+        float bars=smoothstep(.018,.083,abs(abs(hit.z-sill.x)-sill.y/3.));
+        float gaps=.5-.5*cos(6.283*(hit.y-1.65)/.151);
+        float visibility=.31+.69*bars*mix(gaps,1.,.55*opening);
+        outgoingLight+=contact*skyReflection*vec3(.78,.89,1.)*(.012+.19*splash*visibility)*(.34+.66*speck);
         outgoingLight+=contact*warmth*lamp*smoothstep(.35,.76,patina)*.33;
       }
       if(steel>.5){
@@ -197,6 +211,16 @@ export function roomFinish(open,draw,climate){
       // the physically lit surfaces and the local desk lamp.
       outgoingLight=exteriorLight*.43+(outgoingLight-exteriorLight*.43)*roomSky;
       outgoingLight+=contact*diffuseColor.rgb*warmth*lamp*3.25*(vec3(1.)-roomSky);
+      // The chair occupies the gap between the desk and aisle. Fade the
+      // reflected light into the floor contact at each foot.
+      if(wood>.5 && abs(p.x+.3)<.23 && p.z>-3.78 && p.z<-3.23 && p.y>.74 && p.y<1.71){
+        float glint=pow(1.-clamp(dot(viewDir,facing),0.,1.),2.);
+        float bounce=max(0.,dot(facing,normalize(vec3(1.,.6,-.4))));
+        float foot=smoothstep(.74,.805,p.y);
+        float night=1.-smoothstep(.34,.86,roomSky.g);
+        vec3 reflected=mix(vec3(.036,.031,.028),vec3(.052,.038,.024),smoothstep(1.12,1.37,p.y));
+        outgoingLight+=reflected*foot*(.21+.74*bounce+glint)*night;
+      }
       if(kind>4.5 && kind<5.5){
         float rim=smoothstep(.47,.80,grain(uv*.017));
         float rib=1.-smoothstep(.004,.024,abs(meshUV.x-.5));
@@ -204,8 +228,10 @@ export function roomFinish(open,draw,climate){
         float light=1.07+2.35*rim+1.9*max(0.,facing.y)+.41*vein+rib;
         // The tall plants are outside the shutters and receive real
         // forest shadows. Keep the sill foliage inside the window fill.
+        float leafLight=.42+roomSun*(.65+2.7*rim+1.6*abs(dot(facing,normalize(windowRay))));
         outgoingLight=p.x>4.
           ? exteriorLight*(.86+.14*speck+.08*vein+.16*rib)
+            + diffuseColor.rgb*roomSky*leafLight*(.72+.35*vein+.42*rib)*vec3(1.34,1.,.69)
           : diffuseColor.rgb*light*roomSky;
       }
       #include <opaque_fragment>

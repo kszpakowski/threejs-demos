@@ -19,7 +19,7 @@ export function printedPaper(kind){
   }
   function text(label,x,y,size,color='#48372b'){
     c.fillStyle=color
-    c.font=(log?'italic ':'')+size+'px '+(log?'Georgia':'monospace')
+    c.font=(log?'italic bold ':'')+size+'px '+(log?'Georgia':'monospace')
     c.fillText(label,x,y)
   }
   c.fillStyle=panel?'#332f28':'#efd4a0'
@@ -33,10 +33,18 @@ export function printedPaper(kind){
     for(let i=0;i<2;i++){
       const x=i*400
       text(i?'Field notes':'Radio log',x+38,58,32)
+      const cx=x+(i?384:101),cy=i?428:12
+      const stain=c.createRadialGradient(cx,cy,12,cx,cy,111)
+      stain.addColorStop(0,'#99551d22')
+      stain.addColorStop(.64,'#89441542')
+      stain.addColorStop(.69,'#78361065')
+      stain.addColorStop(.76,'#87461300')
+      c.fillStyle=stain
+      c.fillRect(x,0,400,h)
       for(let j=0;j<10;j++){
         const y=95+38*j
-        line('#846846',1,[[x+22,y],[x+378,y]])
-        text(i?['Weak signal at dawn','Rain above the falls','Check antenna at noon','North fork flooded','Last contact 18.40'][j]||'':(11+j)+' NOV      14.2'+j+'      '+(15+j%6)+':25',x+36,y-6,21)
+        line('#93724b',2,[[x+22,y],[x+378,y]])
+        text(i?['Weak signal at dawn','Rain above the falls','Check antenna at noon','North fork flooded','Last contact 18.40'][j]||'':(11+j)+' NOV      14.2'+j+'      '+(15+j%6)+':25',x+33+5*Math.sin(j*1.8),y-6,26,'#30241d')
       }
     }
     line('#7d5d40',5,[[400,0],[400,h]])
