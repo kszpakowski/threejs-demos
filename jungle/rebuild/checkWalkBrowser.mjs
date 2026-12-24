@@ -11,7 +11,18 @@ try{
   page.on('console',m=>{if(m.type()==='error')console.error(m.text())})
   await page.route('**/rebuild/main.js*',async route=>{
     const response=await route.fetch()
-    await route.fulfill({response,body:await response.text()+'\nwindow.readEye=()=>camera.position.toArray();window.heading=()=>camera.quaternion.toArray()'})
+    await route.fulfill({response,body:await response.text()+`
+      import {trailZ as trailCenter} from './stationGround.js'
+      window.readEye=()=>camera.position.toArray()
+      window.heading=()=>camera.quaternion.toArray()
+      // Aim ahead along the centreline using the same mouse input as a player.
+      window.steer=()=>{
+        const {x,z}=camera.position
+        const heading=new T.Euler().setFromQuaternion(camera.quaternion,'YXZ').y
+        const desired=-Math.PI/2-Math.atan2(trailCenter(x+.45)-z,.45)
+        canvas.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,buttons:1,movementX:Math.round((heading-desired)/.0023)}))
+      }
+    `})
   })
   await page.goto((process.env.BASE_URL||'http://localhost:5173')+'/jungle/rebuild/?still')
   await page.waitForSelector('main:not([inert])')
@@ -35,5 +46,34 @@ try{
   await page.keyboard.press('Escape')
   await page.waitForSelector('nav button:visible')
   assert.deepEqual(await eye(),start)
+  await page.keyboard.press('p')
+  await page.keyboard.down('Shift')
+  await page.keyboard.down('w')
+  async function reach(x){
+    try{
+      await page.waitForFunction(goal=>{
+        window.steer()
+        return window.readEye()[0]>=goal
+      },x,{timeout:45000})
+    }catch(error){
+      console.error('Stopped at',await eye())
+      throw error
+    }
+  }
+  await reach(12)
+  await page.keyboard.up('Shift')
+  await page.keyboard.press('c')
+  await reach(16.5)
+  await page.keyboard.press('c')
+  await reach(17)
+  assert.match(await page.locator('#stance').textContent(),/Low clearance/)
+  await page.keyboard.press('c')
+  await reach(23)
+  await page.keyboard.press('c')
+  await reach(29.6)
+  await page.keyboard.up('w')
+  assert.ok((await eye())[1]>13)
+  await page.screenshot({path:join(process.env.QA_OUTPUT||tmpdir(),'walk-station.png')})
+  console.log('Reached the station steps after crouching under the fallen trees.')
   console.log('Walked across the bridge and back, looked around and restored the starting camera.')
 }finally{await browser.close()}

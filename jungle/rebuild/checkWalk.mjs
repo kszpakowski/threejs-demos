@@ -13,7 +13,7 @@ for(const direction of [1,-1]){
       assert.equal(eye.y,deck(eye.x)+1.65)
     }
   }
-  assert.equal(eye.x,direction===1?28.5:-21)
+  assert.equal(eye.x,direction===1?29.65:-21)
   assert.ok(Math.abs(eye.z-direction*trailZ(Math.abs(eye.x)))<=2.21)
 }
 for(const side of [-1,1]){
