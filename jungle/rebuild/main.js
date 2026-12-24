@@ -1,3 +1,4 @@
+import {walking} from './walk.js'
 import {sceneSound} from './sound.js'
 import {headCollision,waterLevel} from './headCollision.js'
 import {trackingDiagnostics} from './trackingDiagnostics.js'
@@ -81,9 +82,8 @@ function resize(playing){
   smallMirror=resolution.smallMirror
   const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale)
   if(canvas.width!==w||canvas.height!==h)renderer.setSize(w,h,false)
-  framing(camera,viewCrop,innerWidth,innerHeight)
+  framing(camera,walk.active?null:viewCrop,innerWidth,innerHeight)
 }
-resize(autoplay)
 const frames=frameLoop(render)
 let ready=false
 const draw=()=>{if(ready)frames.invalidate()}
@@ -155,6 +155,18 @@ const sweepHead=headCollision()
 function limitHead(eye,paths,lens,shot){
   return sweepHead(detail.visible?detail:layout,eye,paths,lens,waterLevel(shot,eye))
 }
+const detail=new T.Group()
+const walk=walking(camera,canvas,orbit,detail,draw,()=>{sizeDirty=true})
+resize(autoplay)
+const walkButton=document.querySelector('#walk')
+walkButton.onclick=()=>{
+  if(walk.active)return walk.stop()
+  if(travel)advance(Infinity)
+  overlay(false)
+  if(!detail.visible)stage(true)
+  ignition?.reset()
+  walk.start(current===3)
+}
 function render(now,dt,refreshView,playing){
   if(sizeDirty){
     resize(playing)
@@ -172,9 +184,10 @@ function render(now,dt,refreshView,playing){
     updateWind(elapsed)
     bridge.update(elapsed+bridgeOffset,30)
   }
+  if(walk.active)walk.update(now)
   updateDoor?.(local(camera.position))
   const headOffset=headPosition()
-  const suspended=!!travel||!!interruptedEye
+  const suspended=walk.active||!!travel||!!interruptedEye
   const display=!viewCrop&&trackedDisplay()
   if(!suspended&&(headOffset.lengthSq()||display||(!fixedWindow()&&headTurn.lengthSq()))){
     return headView(camera,headOffset,limitHead,shots[current],()=>drawScene(now,dt,refreshView,playing),(requested,actual,pan,tilt,base,projection,fraction,extent)=>{
@@ -304,6 +317,7 @@ picker.onchange=()=>{
   document.querySelector('#more').blur()
 }
 function select(i,crop,animate=true,automatic=false){
+  walk.stop()
   if(!automatic)ignition?.reset()
   zoomed=crop
   picker.value=crop??''
@@ -342,7 +356,6 @@ function select(i,crop,animate=true,automatic=false){
   document.querySelector('#shot').textContent=shotCode(i)+' · '+(study?.label??name)
 }
 
-const detail=new T.Group()
 scene.add(detail)
 const extension=new T.Group()
 let bridge,flutter,updateTerraces
@@ -498,6 +511,8 @@ document.querySelector('#photo').onclick=()=>overlay(photo.hidden)
 document.querySelector('#reset').onclick=reset
 window.addEventListener('keydown',e=>{
   if(!ready||document.querySelector('#calibration').open||e.target.closest?.('#graphics,#weather,#tracking-panel')||e.target===picker||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+  if(e.code==='KeyP')return walkButton.click()
+  if(walk.active&&e.code!=='KeyR')return walk.key(e)
   if(e.code==='Space'){
     if(e.target.closest('button,a,input,select,textarea,[contenteditable]'))return
     e.preventDefault()

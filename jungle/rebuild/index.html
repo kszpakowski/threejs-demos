@@ -36,10 +36,12 @@
   <header>
     <div class="title"><strong>Jungle</strong><span id="shot"></span></div>
     <div class="glass meter" title="Rendered frames per second"><i></i><span id="fps">—</span> FPS</div>
+    <button class="glass" id="walk" aria-pressed="false" aria-keyshortcuts="P" title="Walk the bridge and trails (P)">Walk</button>
     <button class="glass" id="more" popovertarget="settings" title="Scene options" aria-label="Scene options">
       <svg viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
     </button>
   </header>
+  <div class="glass" id="walk-help">WASD move · Mouse or drag to look · Shift run · Esc exit</div>
   <aside class="glass" popover id="settings">
     <section id="weather" aria-label="Environment">
       <label for="hour">Time of day <output id="clock" for="hour">12:00</output></label>

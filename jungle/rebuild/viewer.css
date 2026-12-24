@@ -168,3 +168,10 @@ nav button:is(:hover,:focus-visible){z-index:2}
   background:#0b211af5;border-radius:8px;font-size:12px;font-weight:600
 }
 #ignition[data-tip-below]::after{bottom:auto;top:40px}
+
+#walk{width:auto;white-space:nowrap}
+#walk,#walk-help{border-radius:24px;padding:0 15px;height:36px;font-size:13px;font-weight:550}
+#walk:hover,#walk[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+#walk-help,.walking :is(nav,footer,#more,#shot){display:none}
+.walking #walk-help{display:flex;align-items:center;position:absolute;bottom:var(--pad);left:50%;transform:translateX(-50%);width:max-content;max-width:95%;text-align:center;pointer-events:none}
+.walking main::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:4px;height:4px;background:white;border-radius:50%;box-shadow:0 0 3px #000;pointer-events:none}
