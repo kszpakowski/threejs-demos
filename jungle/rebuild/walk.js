@@ -1,6 +1,7 @@
 import {Box3,MathUtils,Vector3} from 'three'
 import {deck} from '@jungle/three-assets/lashings'
 import {pathY,pathZ,trailZ,elevation} from '@jungle/three-assets/riverTerrain'
+import {local,world,origin} from './stationLayout.js'
 import {headCollision} from './headCollision.js'
 
 const {clamp,smoothstep}=MathUtils
@@ -9,9 +10,46 @@ const stationSteps=29.65
 const center=x=>x<0?pathZ(-x-5.99,-1):trailZ(x)
 const width=x=>.34+.31*smoothstep(Math.abs(x),6.5,8)+1.55*smoothstep(x,23,26)
 
+// Station coordinates point out of the doorway along +Z. Reserve the
+// hinge side for the swinging door and the left of the aisle for the chair.
+const landing=2.6
+function stationStep(out,eye,dx,dz,height){
+  const from=local(eye)
+  const p=local(new Vector3(eye.x+dx,eye.y,eye.z+dz))
+  if(p.z>=landing)return false
+  if(from.z>=landing-1e-6&&Math.abs(from.x-.24)>.72+1e-6){
+    // Slide across the foot of the stairs until aligned with the treads.
+    p.z=landing
+    const base=world(p.x,0,p.z)
+    if(base.x>stationSteps)return false
+    if(Math.abs(base.z-center(base.x))>width(base.x)){
+      out.copy(eye)
+      return true
+    }
+    out.copy(base)
+    out.y=elevation(base.x,base.z)+height
+    return true
+  }
+  p.z=Math.max(-3.42,p.z)
+  const porch=smoothstep(p.z,1.22,landing)
+  const room=smoothstep(-p.z,.48,1.95)
+  // Narrow the return path gradually before reaching the door jamb.
+  const right=.41+.55*porch+1.12*room
+  const left=.09-.57*porch
+  p.x=clamp(p.x,left,right)
+  // Smooth the three 24 cm risers over their 31.5 cm tread depth.
+  const base=world(p.x,0,p.z)
+  const rise=clamp((2.44-p.z)/.315,0,3)*.24
+  const soil=(elevation(base.x,base.z)-origin.y)*smoothstep(p.z,2.1,landing)
+  out.copy(base)
+  out.y+=height+rise+soil
+  return true
+}
+
 // Slide along the rail or trail edge without converting sideways input
 // into extra speed on a bend. Heights follow the authored walking surfaces.
 export function footstep(out,eye,dx,dz,height=standing){
+  if(eye.x>28&&stationStep(out,eye,dx,dz,height))return out
   let x=clamp(eye.x+dx,-21,stationSteps)
   const z=eye.z+dz
   const side=Math.sign(z-center(x))
