@@ -1,5 +1,6 @@
+import {relief} from '@jungle/three-assets/riverTerrain'
 import * as T from 'three'
-import {ascent,descent,westMargin,riverWalk} from './riverRoute.js'
+import {ascent,descent,descentMargin,westMargin,riverWalk} from './riverRoute.js'
 
 const {smoothstep,lerp}=T.MathUtils
 
@@ -40,7 +41,57 @@ export function clearTrail(mesh){
   mesh.count=count
 }
 
+// A single heightfield under both shoulders. Blend nearby samples, since
+// the closest segment changes abruptly across the inside of a tight bend.
+const slope=descent.getSpacedPoints(90)
+function hillside(x,z){
+  const {distance:d,y}=descentMargin(x,z)
+  let sum=0,weight=0
+  for(const p of slope){
+    const r2=(p.x-x)**2+(p.z-z)**2
+    const w=1/(.4+r2)**3
+    sum+=w*p.y
+    weight+=w
+  }
+  const noise=relief(.41*x,.41*z)
+  const shoulder=smoothstep(d,.6,1.55)
+  const base=lerp(y,sum/weight,smoothstep(d,1.1,3.8))
+  const inside=smoothstep(x,-26,-23)*(1-smoothstep(z,2,6))
+  const width=6.9+3.4*inside+1.3*noise+1.5*Math.sin(.28*x+.17*z)
+  const fall=smoothstep(d,1.45+1.25*inside,width)
+  const end=smoothstep(x,-21,-16)*(1-smoothstep(z,-3,4))
+  const h=base-.32+shoulder*(.41+.34*noise+.08*Math.sin(4*x+z))
+  const grade=lerp(h,-2,Math.max(fall,end))
+  // Feather the new soil under the existing bridge approach.
+  const path=westMargin(x,z)
+  return {height:Math.min(grade,path.y-.2+Math.max(0,path.distance-.8)),distance:d}
+}
+
+function bankSlope(scene,earth,ledges,fronds){
+  const geo=new T.PlaneGeometry(42,44,210,220)
+  geo.rotateX(-Math.PI/2).translate(-19,0,2)
+  const {position,uv}=geo.attributes
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),z=position.getZ(i)
+    const {height,distance}=hillside(x,z)
+    position.setY(i,height)
+    uv.setX(i,.5+distance/18.48)
+    if(distance<1.6||height<.1||Math.sin(i*37.81)<.9994)continue
+    const r=.31+.23*Math.cos(i*.83)
+    ledges(0x585445,x,height-.36*r,z,r*1.7,r,r,.12,i,.25)
+    for(let j=0;j<7;j++){
+      const l=.53+.36*Math.sin(i+j)
+      fronds(j%2?0x486925:0x344c26,x,height,z,l,l,l,.54-.13*j,i+j*2.4,.15)
+    }
+  }
+  geo.computeVertexNormals()
+  const bank=new T.Mesh(geo,earth)
+  bank.name='West hillside'
+  scene.add(bank)
+}
+
 export function riverPath(scene,{earth,edge},steps,ledges,fronds,chips,fallen){
+  bankSlope(scene,earth,ledges,fronds)
   let seed=3814
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
   const rows=72,cols=32
@@ -58,7 +109,7 @@ export function riverPath(scene,{earth,edge},steps,ledges,fronds,chips,fallen){
       const q=p.clone().addScaledVector(side,u)
       q.y+=rise*(1-shoulder)+.014*(rnd()-.5)+shoulder*(.15+.12*Math.sin(5*u+38*t)+.06*rnd())
       // Sink the outer rings into the hillside. Keep the first seam exact.
-      q.y-=skirt*(2+Math.max(0,p.y))
+      if(skirt)q.y=lerp(q.y,hillside(q.x,q.z).height-.25,skirt)
       const col=44+u/.21,left=Math.floor(col)
       q.lerp(edge[left].clone().lerp(edge[left+1],col-left),1-smoothstep(t,0,.048))
       position.setXYZ(k,...q)
@@ -97,6 +148,16 @@ export function riverPath(scene,{earth,edge},steps,ledges,fronds,chips,fallen){
   scene.add(trail)
 
   // Back the exposed bank end with outcrops on the inside of the turn.
+  for(let i=0;i<14;i++){
+    const x=-23.75+.124*i,z=-2.95+.38*i
+    const {height}=hillside(x,z)
+    const r=.32+.14*Math.cos(i*3.4)
+    ledges(0x515643,x,height-.17,z,r,r,.49,.25,i,.14)
+    for(let j=0;j<6;j++){
+      const l=.47+.24*Math.cos(i+j)
+      fronds(0x415726,x,height,z,l,l,l,.6-.18*j,i+2.4*j,.12)
+    }
+  }
   for(let i=0;i<7;i++){
     const z=-3.9+i*1.25
     ledges(0x57534a,-22.1+.22*i,6.16-.19*i,z,1.23,4.5+.62*Math.sin(2*i),1.48,.08,.23*i,.09)

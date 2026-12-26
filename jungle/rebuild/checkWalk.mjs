@@ -1,3 +1,7 @@
+import {basin,cave} from './swimChecks.js'
+import {plantContact,walker,wake} from './plantContact.js'
+import {headCollision} from './headCollision.js'
+import {Box3,CylinderGeometry,Group,InstancedMesh,Matrix4,MeshStandardMaterial} from 'three'
 import {world,local} from './stationLayout.js'
 import assert from 'node:assert/strict'
 import {Vector3} from 'three'
@@ -50,11 +54,11 @@ assert.ok(Math.abs(local(eye).x-1.3)<1e-6)
 assert.ok(Math.abs(local(eye).z-2.6)<1e-6)
 console.log('Verified station stairs, doorway and return at both walking heights.')
 
-const {west,basin,cave,climb,pools}=riverWalk
+const {west,climb,pools,wreck}=riverWalk
 const reverse=points=>[...points].reverse()
 const crossing=basin.slice(0,3)
 const route=[...west,...crossing.slice(0,2),...cave,...reverse(cave),crossing[2],
-  ...climb,...pools,...reverse(pools),...reverse(climb),...reverse(crossing),...reverse(west)]
+  ...climb,...pools,...wreck,...reverse(wreck),...reverse(pools),...reverse(climb),...reverse(crossing),...reverse(west)]
 for(const height of [.5,1.65]){
   eye.copy(west[0])
   eye.y+=height
@@ -92,3 +96,34 @@ for(const path of Object.values(riverWalk))for(const point of path){
   }
 }
 console.log('Verified lateral steps at the trail and water boundaries.')
+
+// No horizontal attraction to the old crossing or cave centerlines.
+for(const [x,z] of [[-2,6],[4,6],[-14,-24],[-6,-29],[-11,-32]]){
+  eye.set(x,.85,z)
+  for(let i=0;i<32;i++){
+    const dx=.18*Math.sin(i),dz=.18*Math.cos(i)
+    const expected=eye.clone().add(new Vector3(dx,0,dz))
+    footstep(eye,eye,dx,dz)
+    assert.ok(eye.distanceTo(expected)<1e-6)
+  }
+}
+const plants=new Group()
+const branches=new InstancedMesh(new CylinderGeometry(1,1,1),new MeshStandardMaterial(),2)
+plants.add(branches)
+branches.userData.branch=true
+branches.setMatrixAt(0,new Matrix4().makeScale(.035,1,.035).setPosition(.35,1,0))
+branches.setMatrixAt(1,new Matrix4().makeScale(.13,1,.13).setPosition(1,1,0))
+const sweep=headCollision(true)
+eye.set(0,1,0)
+const pass=x=>sweep(plants,eye,[new Vector3(x,0,0)],new Box3(eye.clone(),eye.clone()))
+assert.equal(pass(.6),1)
+assert.ok(pass(1.2)<.7)
+plantContact(eye,1)
+plantContact(eye.setX(.5),1,.05)
+assert.equal(walker.value.x,.5)
+assert.ok(wake.value.x>0&&wake.value.x<.5)
+plantContact(eye,1,1)
+assert.ok(Math.abs(wake.value.x-.5)<.001)
+plantContact(null)
+assert.equal(walker.value.w,0)
+console.log('Verified free swimming, passable twigs, solid wood and contact recovery.')

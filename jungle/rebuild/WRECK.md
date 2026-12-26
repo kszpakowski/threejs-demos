@@ -108,3 +108,11 @@ The propellers accelerate separately. After the camera reaches the lookout, the 
 Local Chrome checks at 640 × 480 covered the cockpit controls, exit, descent, reset, return to Cockpit and interrupted exit. The first run left greenery and markers suspended and the wing crossed the stationary support. The revised run cleared the visible support and carried the greenery and markers down. The exposed branch end still looks blunt. The concepts do not show the underside during release or a landing site.
 
 Run `node jungle/rebuild/wreckSequence.test.mjs` for repeated runs, reduced motion, irregular sampling and the wing clearance regression. From 1.80 to 3.75 seconds after arrival, samples every 50 ms gave a minimum wing-to-cradle vertex distance of 0.78 m. This checks the previously observed crossing. It does not establish continuous clearance against all vegetation.
+
+## Walking access
+
+Choose **Walk** from **Canopy wreck** to start above the last spill. The **Cargo bay** and **Cockpit** views start inside. From the upper terrace, climb under the arch and turn toward the branch at the crest. Look down slightly to find the crossing. Follow the fallen trunk and turn right into the torn tail. The tilted deck leads between the crates to the flight deck. Turn around and follow the same trunk to return.
+
+The approach uses the same curve as the rendered trunk. The last bend meets the sill below the open rear frames. The aisle follows the aircraft transform. The [exterior](../reference/study/extensions/wreck-a.png), [cargo](../reference/study/extensions/wreck-b.png) and [cockpit](../reference/study/extensions/wreck-c.png) establish the openings and interior. The side profile of the crossing and the climb from the last spill are inferred.
+
+In `checkRiverWalkBrowser.mjs`, frames 12–15 cover the ledge, trunk, cargo and cockpit. Frames 16–19 cover the return. The standing eye reached (10.94, 12.04, −35.46) in the cockpit. Independent side and reverse views confirmed that the branch meets the torn floor. The crest remains easier to read when looking slightly down. The orbit camera checks remain separate from the walking controller.

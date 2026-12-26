@@ -165,7 +165,7 @@ walkButton.onclick=()=>{
   overlay(false)
   if(!detail.visible)stage(true)
   ignition?.reset()
-  walk.start(current===3)
+  walk.start(current===3,shots[current][4])
 }
 function render(now,dt,refreshView,playing){
   if(sizeDirty){

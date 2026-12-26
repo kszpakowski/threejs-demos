@@ -16,7 +16,7 @@ export function axis(shape,t){
 // The two daughters together preserve roughly the parent's area at the fork.
 // Sweep through the elbow into the dominant shoot, preserving the exact
 // leaf sockets. The lesser limb starts inside that continuous axis.
-function grownFork(base,elbow,tips,r,bark){
+function grownFork(base,elbow,tips,r,bark,contact){
   const parts=[]
   const across=new T.Vector3().subVectors(elbow,base).cross(new T.Vector3(0,1,0)).normalize()
   const offset=(a,b,t,x,y)=>a.clone().lerp(b,t).addScaledVector(across,x*r).addScaledVector(new T.Vector3(0,1,0),y*r)
@@ -32,6 +32,15 @@ function grownFork(base,elbow,tips,r,bark){
       const c=tint.clone().multiplyScalar(l)
       if(i>=g.userData.capStart)c.lerp(new T.Color(0xab7948),.64+.16*Math.sin(u*19+v))
       colors.setXYZ(i,c.r,c.g,c.b)
+    }
+    if(contact){
+      const radii=new Float32Array(position.count)
+      for(let i=0;i<radii.length;i++){
+        const ring=Math.floor(i/(sides+1))
+        const t=ring<=steps?ring/steps:ring-steps-1
+        radii[i]=width*r*T.MathUtils.lerp(1,end,t)
+      }
+      g.setAttribute('branchRadius',new T.BufferAttribute(radii,1))
     }
     parts.push(g.setAttribute('color',colors))
     return curve
@@ -192,7 +201,7 @@ export function fork(limbs,shoots,bark,color,base,a,tilt,length,r){
       shoots(color(),tip.x,tip.y,tip.z,size,size,size,tilt+side*0.42,yaw+side*0.93,0.35*s)
     }
   }
-  if(limbs.grown)limbs.grown(grownFork(base,elbow,tips,r,bark))
+  if(limbs.grown)limbs.grown(grownFork(base,elbow,tips,r,bark,limbs.contact))
 }
 
 export function bushBlades(leaf,fern,color,rnd,x,y,z,l,n,stem){

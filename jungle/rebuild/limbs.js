@@ -10,7 +10,7 @@ export function branchBatches(scene,planting){
   // The near canopy uses world-space curves. Keep one instanced draw so
   // bark and its shadow still use the same wind deformation.
   const curves=[]
-  branches.near={grown:g=>curves.push(g)}
+  branches.near={contact:true,grown:g=>curves.push(g)}
   branches.finish=()=>{
     if(curves.length){
       const add=batch(scene,mergeGeometries(curves),'bark')
@@ -24,6 +24,7 @@ export function branchBatches(scene,planting){
     for(const batch of branches){
       const mesh=batch.finish()
       mesh.userData.windWood=true
+      mesh.userData.branch=true
       const m=mesh.material
       Object.assign(m,woodMaps('bark'))
       m.color.setRGB(6.2,7.3,8.2)

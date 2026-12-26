@@ -33,7 +33,7 @@ export function crownSprays(scene,planting,redraw){
   })
   const place=crownPlacement(variants)
   place.finish=()=>{
-    for(const stem of stems)stem.finish()
+    for(const stem of stems)stem.finish().userData.flexible=true
     for(const add of sprays){
       const mesh=add.finish(),m=mesh.material
       mesh.userData.crownShoot=planting!==batch

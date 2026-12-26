@@ -1,3 +1,4 @@
+import {walker,wake,twigRadius} from './plantContact.js'
 import * as T from 'three'
 import { mainChannel,sideChannel,trickle } from './cascade.js'
 
@@ -30,13 +31,27 @@ export function sprayAt(root){
 }
 
 function bend(material,kind){
+  const response={
+    bark:`step(length(axes[0]),${twigRadius})*smoothstep(-.5,.1,position.y)`,
+    fork:`1.-smoothstep(.035,${twigRadius},branchRadius)`,
+    shoot:'1.'
+  }[kind]??'smoothstep(.0,.45,flex)'
   const compile=material.onBeforeCompile
   const key=material.customProgramCacheKey()
   material.customProgramCacheKey=()=>key+':wind:'+kind
   material.onBeforeCompile=function(shader,renderer){
     compile.call(this,shader,renderer)
     shader.uniforms.windTime=windTime
+    Object.assign(shader.uniforms,{walker,wake})
     shader.vertexShader=`
+      ${kind==='fork'?'attribute float branchRadius;':''}
+      uniform vec4 walker,wake;
+      vec3 deflect(vec3 point,vec4 player){
+        vec3 d=point-player.xyz;
+        d.y-=clamp(d.y,-player.w,0.);
+        float push=1.-smoothstep(.06,.68,length(d));
+        return vec3(d.x,-.14,d.z)*push*1.48;
+      }
       uniform float windTime;
       attribute vec3 sprayDrift;
     `+shader.vertexShader.replace('#include <begin_vertex>',`
@@ -49,7 +64,7 @@ function bend(material,kind){
       // Identical positions share this displacement across all branch joints.
       float gust=sin(1.13*time-phase)+0.4*sin(1.97*time-phase*1.63);
       vec3 drift=vec3(0.076,0.0,0.041)*gust*smoothstep(6.1,14.0,site.y);
-      ${kind==='stem'?'drift*=smoothstep(-0.5,-0.23,position.y);':kind==='bark'?'':`
+      ${kind==='shoot'?'drift=vec3(0.);':kind==='stem'?'drift*=smoothstep(-0.5,-0.23,position.y);':(kind==='bark'||kind==='fork')?'':`
         float flex=clamp(${kind==='canopy'?'position.y':'position.z'},0.0,1.0);
         float size=clamp(length(axes[2]),0.24,4.0);
         float seed=dot(root,vec3(2.37,1.46,3.11))+axes[2].x;
@@ -60,6 +75,14 @@ function bend(material,kind){
         spray.y+=0.038*length(sprayDrift)*sin(8.7*time+seed+flex);
         drift+=flex*flex*size*(breeze+spray);
       `}
+      ${kind==='stem'?'':`
+        float pliable=${response};
+        if(pliable>0. && walker.w>0.){
+          vec3 point=(modelMatrix*vec4(site,1.)).xyz;
+          vec3 offset=.75*deflect(point,walker)+.25*deflect(point,wake);
+          drift+=pliable*(offset*mat3(modelMatrix));
+        }
+      `}
       // Instance transforms use orthogonal axes with nonuniform scale.
       transformed+=(drift*axes)/vec3(dot(axes[0],axes[0]),dot(axes[1],axes[1]),dot(axes[2],axes[2]));
     `)
@@ -68,8 +91,15 @@ function bend(material,kind){
 
 export function animatePlant(mesh){
   if(!mesh.isInstancedMesh)return
-  const m=mesh.material,kind=m.customProgramCacheKey()
-  if(kind!=='leaf' && kind!=='canopy' && !mesh.userData.windWood)return
+  const m=mesh.material
+  const kind=mesh.geometry.attributes.branchRadius?'fork':m.customProgramCacheKey()
+  const shoot=mesh.userData.flexible||kind==='crownShoot'
+  if(!shoot&&kind!=='leaf'&&kind!=='canopy'&&!mesh.userData.windWood)return
+  if(!mesh.userData.windWood)mesh.userData.flexible=true
+  bend(m,shoot?'shoot':kind)
+  mesh.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})
+  bend(mesh.customDepthMaterial,shoot?'shoot':kind)
+  if(shoot)return
   const field=new Float32Array(3*mesh.count)
   const matrix=new T.Matrix4(),root=new T.Vector3()
   for(let i=0;i<mesh.count;i++){
@@ -79,9 +109,7 @@ export function animatePlant(mesh){
       sprayAt(root).toArray(field,i*3)
   }
   mesh.geometry.setAttribute('sprayDrift',new T.InstancedBufferAttribute(field,3))
-  bend(m,kind)
-  mesh.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})
-  bend(mesh.customDepthMaterial,kind)
+
 }
 
 // Library fronds are already merged in palm-local space. Keep the hub

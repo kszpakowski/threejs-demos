@@ -125,9 +125,9 @@ export function canopyBuilders(rnd,green,fern,leaf,shoots,hangingLeaf=leaf,wing=
     }
     return branch
   }
-  function access(ground){
+  function access(ground,axis){
     const ledge=v(8.7,ground,-26)
-    const bridge=new T.CatmullRomCurve3([ledge,v(7.23,9.25,-28.3),airframe(0,-1.51,3.31)])
+    const bridge=axis??new T.CatmullRomCurve3([ledge,v(7.23,9.25,-28.3),airframe(0,-1.51,3.31)])
     wood.push(woodAxis(bridge,.54,.56,4,54,24))
     // Broken lateral forks diverge below the walking surface. Preserve
     // both support anchors and the original random stream for the canopy.

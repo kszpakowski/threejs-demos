@@ -1,15 +1,17 @@
+import {twigRadius} from './plantContact.js'
 import {Box3,Matrix4,Triangle,Vector3} from 'three'
 
 // Cache only nearby world triangles. The neighbourhood follows the untracked
 // orbit eye. Rebuild changed meshes independently of static architecture.
-export function headCollision(){
+export function headCollision(walking=false){
   const center=new Vector3(Infinity,0,0)
   const region=new Box3(),bounds=new Box3(),matrix=new Matrix4()
-  const triangle=new Triangle(),entries=new WeakMap()
+  const axis=new Vector3(),triangle=new Triangle(),entries=new WeakMap()
   let generation=0
   const active=[]
   function collect(mesh){
     if(!mesh.isMesh||mesh.isReflector||mesh.material?.visible===false)return
+    if(walking&&(mesh.userData.flexible||mesh.userData.mobile))return
     const g=mesh.geometry,p=g.attributes.position
     if(!p)return
     const instances=mesh.instanceMatrix
@@ -28,15 +30,19 @@ export function headCollision(){
       if(!g.boundingBox||version)g.computeBoundingBox()
       const area=region.clone().expandByScalar(padding)
       const index=g.index
+      const radius=walking&&g.attributes.branchRadius
+      const thin=i=>radius.getX(index?index.getX(i):i)<=twigRadius
       const vertex=(v,i)=>v.fromBufferAttribute(p,index?index.getX(i):i).applyMatrix4(matrix)
       for(let j=0;j<(instances?mesh.count:1);j++){
         if(instances){
           mesh.getMatrixAt(j,matrix)
           matrix.premultiply(mesh.matrixWorld)
+          if(walking&&mesh.userData.branch&&axis.setFromMatrixColumn(matrix,0).length()<=twigRadius)continue
         }else matrix.copy(mesh.matrixWorld)
         if(!bounds.copy(g.boundingBox).applyMatrix4(matrix).intersectsBox(area))continue
         const end=Math.min((index??p).count,g.drawRange.start+g.drawRange.count)
         for(let i=g.drawRange.start;i+2<end;i+=3){
+          if(radius&&thin(i)&&thin(i+1)&&thin(i+2))continue
           vertex(triangle.a,i)
           vertex(triangle.b,i+1)
           vertex(triangle.c,i+2)
@@ -72,7 +78,7 @@ export function headCollision(){
     const reach=Math.max(...paths.map(v=>v.length()))+Math.max(lens.min.distanceTo(eye),lens.max.distanceTo(eye))
     if(region.isEmpty()||center.distanceTo(eye)+reach>region.max.x-center.x){
       center.copy(eye)
-      region.set(eye,eye).expandByScalar(Math.max(.9,reach+.18))
+      region.set(eye,eye).expandByScalar(Math.max(.9,reach+(walking?.54:.18)))
       generation++
     }
     active.length=0

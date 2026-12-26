@@ -379,7 +379,7 @@ export function forest(scene,redraw,cliff,trails) {
     bush(x,8.8,z,2.06,9)
   }
   trailDetails(scene,trails,hosts)
-  shrubStems.finish()
+  Object.assign(shrubStems.finish().userData,{branch:true,windWood:true})
   climbers.finish()
   shoots.finish()
   limbs.finish()

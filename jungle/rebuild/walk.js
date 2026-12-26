@@ -1,4 +1,5 @@
-import {riverStep} from './riverRoute.js'
+import {plantContact} from './plantContact.js'
+import {riverStep,riverWalk} from './riverRoute.js'
 import {Box3,MathUtils,Vector3} from 'three'
 import {deck} from '@jungle/three-assets/lashings'
 import {pathY,pathZ,trailZ,elevation} from '@jungle/three-assets/riverTerrain'
@@ -68,7 +69,7 @@ export function footstep(out,eye,dx,dz,height=standing){
 
 export function walking(camera,canvas,orbit,root,draw,resize){
   const button=document.querySelector('#walk')
-  const keys=new Set(),sweep=headCollision(),lens=new Box3()
+  const keys=new Set(),sweep=headCollision(true),lens=new Box3()
   const step=new Vector3(),delta=new Vector3()
   const stance=document.querySelector('#stance')
   let saved,yaw,pitch,last,height,low
@@ -79,6 +80,7 @@ export function walking(camera,canvas,orbit,root,draw,resize){
     if(!saved)return
     if(document.pointerLockElement===canvas)document.exitPointerLock()
     keys.clear()
+    plantContact(null)
     camera.position.copy(saved.position)
     camera.quaternion.copy(saved.quaternion)
     camera.fov=saved.fov
@@ -90,7 +92,7 @@ export function walking(camera,canvas,orbit,root,draw,resize){
     resize()
     draw()
   }
-  function start(reverse){
+  function start(reverse,location){
     height=standing
     low=false
     showStance()
@@ -101,6 +103,18 @@ export function walking(camera,canvas,orbit,root,draw,resize){
     pitch=-.12
     camera.position.set(reverse?8.3:-8.3,0,0)
     footstep(camera.position,camera.position,0,0)
+    if(location?.startsWith('cenote-')){
+      camera.position.set(-8.52,.85,-19.05)
+      yaw=0
+    }else if(location?.startsWith('terraces-')||location?.startsWith('wreck-')){
+      const {pools,wreck}=riverWalk
+      const start=location==='wreck-c'?wreck.at(-1):location==='wreck-b'?wreck.at(-6):
+        location==='wreck-a'?wreck[5]:pools.at(-1)
+      camera.position.copy(start)
+      camera.position.y+=standing
+      yaw=location==='wreck-a'?.55:location.startsWith('wreck-')?-.95:-.24
+    }
+    plantContact(camera.position,height)
     last=performance.now()
     document.body.classList.add('walking')
     button.textContent='Exit walk'
@@ -162,15 +176,29 @@ export function walking(camera,canvas,orbit,root,draw,resize){
         draw()
       }
     }
+    plantContact(eye,height,dt)
     if(!forward&&!right)return
     const distance=dt*(low||height<standing?1.35:down('ShiftLeft','ShiftRight')?4.5:2)/Math.hypot(forward,right)
     const c=Math.cos(yaw),s=Math.sin(yaw)
-    footstep(step,eye,(right*c-forward*s)*distance,(-forward*c-right*s)*distance,height)
-    delta.subVectors(step,eye)
-    if(delta.lengthSq()){
+    const dx=(right*c-forward*s)*distance,dz=(-forward*c-right*s)*distance
+    function advance(x,z){
+      footstep(step,eye,x,z,height)
+      delta.subVectors(step,eye)
+      if(!delta.lengthSq())return 1
       lens.set(eye,eye).expandByScalar(.14)
-      eye.addScaledVector(delta,sweep(root,eye,[delta],lens))
+      // Include the swimmer's shoulders down to the wave crests so a
+      // waist-high boulder cannot pass under the camera.
+      if(eye.y<=.86&&step.y<=.86)lens.min.y=.12
+      const fraction=sweep(root,eye,[delta],lens)
+      eye.addScaledVector(delta,fraction)
+      return fraction
     }
+    const left=1-advance(dx,dz)
+    if(left&&eye.y<=.86){
+      if(dx)advance(dx*left,0)
+      if(dz)advance(0,dz*left)
+    }
+    plantContact(eye,height,0)
     draw()
   }
   const walkRotation=camera.rotation.clone()

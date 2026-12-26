@@ -1,3 +1,4 @@
+import {accessTrunk} from './riverRoute.js'
 import {lighting} from '../bounceLight.js'
 import {cordate} from '@jungle/three-assets/canopyLeaves'
 import {addSpray} from '../spray.js'
@@ -74,7 +75,7 @@ export function canopy(parent,rig){
   if(rig)rig.forks=[]
   const bearings=[]
   const arms=supports.map((_,i)=>support(i,rig?(root,tip)=>bearings[i]=bearing(root,tip):undefined))
-  access(terraceGround(8.7,-26))
+  access(terraceGround(8.7,-26),accessTrunk)
   for(let i=0;i<178;i++){
     const a=2.4*i,r=8+rnd()*16
     let x=10+r*Math.cos(a)
