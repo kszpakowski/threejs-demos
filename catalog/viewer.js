@@ -1,3 +1,4 @@
+import {previewLOD} from './crownLOD.js'
 import {assess} from './quality.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -32,7 +33,7 @@ floor.receiveShadow=true
 floor.position.y=-0.001
 const stand=new T.Group()
 scene.add(stand)
-let model,wire=false,elevation,centerY,facing
+let lod,model,wire=false,elevation,centerY,facing
 function place(stand,id,options){
   const model=createModel(id,options)
   model.updateMatrixWorld()
@@ -48,6 +49,8 @@ function place(stand,id,options){
   return {model,size,facing,elevation,centerY:size.y*stand.scale.x/2}
 }
 function mount(id,options){
+  lod?.dispose()
+  lod=null
   if(model)disposeModel(model)
   const placed=place(stand,id,options)
   model=placed.model
@@ -63,6 +66,7 @@ function mount(id,options){
     triangles+=(mesh.geometry.index?.count??mesh.geometry.attributes.position.count)/3
   })
   controls.target.set(0,centerY,0)
+  if(id==='crownSpray')lod=previewLOD(model,camera,controls,canvas,render)
   return {vertices,triangles,height:placed.size.y,quality:assess(model)}
 }
 let preset='home'
@@ -113,6 +117,7 @@ function defaultDirection(elevation,facing){
 }
 let relativeLight
 function render(){
+  lod?.update()
   if(relativeLight)sun.position.copy(relativeLight).applyQuaternion(camera.quaternion)
   renderer.render(scene,camera)
 }
@@ -198,6 +203,7 @@ export function setView(view){
   home()
 }
 function home(){
+  lod?.stop()
   const directions={
     home:defaultDirection(elevation,facing),
     front:new T.Vector3(0,0,facing),side:new T.Vector3(facing,0,0),

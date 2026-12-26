@@ -166,7 +166,7 @@ The [surface bake](bakeSurfaces.mjs) runs offline. Match the sign of the vertica
 
 ## Planar reflection visibility
 
-Use P in the Pool study while paused. The rebuilt pool uses a 768 × 768 planar target. The mirror reflects the scene across the mean water plane and samples it through the animated normal field. Reduce the UV offset if the reflected canopy breaks into unrelated patches. A view-dependent artistic boost supplements the water Fresnel term. Fade that boost over aerated water and retain a clear view of the bed in the near shallows. The comparison in validate.mjs changes only the reflection switch. Review both files visually because a pixel difference alone does not establish a correct projection.
+Use L in the Pool study while paused. The rebuilt pool uses a 768 × 768 planar target. The mirror reflects the scene across the mean water plane and samples it through the animated normal field. Reduce the UV offset if the reflected canopy breaks into unrelated patches. A view-dependent artistic boost supplements the water Fresnel term. Fade that boost over aerated water and retain a clear view of the bed in the near shallows. The comparison in validate.mjs changes only the reflection switch. Review both files visually because a pixel difference alone does not establish a correct projection.
 
 ## Suspended footbridge
 

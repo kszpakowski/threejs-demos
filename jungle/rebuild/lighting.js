@@ -1,3 +1,5 @@
+import {poolFilter} from './shadowFilter.js'
+import {installCrownLOD} from './crownLOD.js'
 import {exteriorLighting} from './localLighting.js'
 import { partitionPlants } from './cells.js'
 import { leafMaterial } from './foliage.js'
@@ -40,9 +42,10 @@ export function lightModels(scene,models,camera,sun,renderer,climate,karst,addIn
   const reference=new T.DirectionalLight(0xffe6c6,3.47)
   reference.position.set(-9.8,17,6.6)
   bakeBounce(models,reference,bakeSkylight)
-  const angle=setupSoftShadows(models,sun)
+  const angle=setupSoftShadows(models,sun,poolFilter)
   angle(0.029)
   partitionPlants(models)
+  installCrownLOD(scene,models,camera)
   exteriorLighting(models,models.getObjectByName('Folded limestone vault'))
   addInterior(karst.karstColor.value)
   // Dew, web strands, splash droplets, gauge faces and the low-cost
@@ -60,17 +63,23 @@ export function lightModels(scene,models,camera,sun,renderer,climate,karst,addIn
   })
   const ao=ambientOcclusion(scene,camera)
   const mist=volumetricLighting(camera,sun,ao.depth,outlets[0],0.36,0.009)
+  // Scatter uses the AO depth and current sun map. Finish offscreen work
+  // together so color and mist can stay in the same multisampled target.
+  // With the mirror off, main color may still need to update the sun first.
+  function prepareMist(renderer){
+    if(!renderer.shadowMap.needsUpdate)mist.prepare(renderer)
+  }
   renderer.shadowMap.autoUpdate=false
   renderer.shadowMap.needsUpdate=true
   return {
     ao,mist,angle,
     draw(refresh=true){
       if(refresh)ao.dirty=true
-      ao.render(renderer,mist.enabled)
-      if(mist.enabled){
-        if(refresh)mist.dirty=true
-        mist.render(renderer)
-      }
+      const {x,z}=camera.position
+      const poolDepth=z>8 && Math.abs(x)<9
+      if(refresh&&mist.enabled)mist.dirty=true
+      ao.render(renderer,mist.enabled,poolDepth,poolDepth&&mist.enabled?prepareMist:null)
+      if(mist.enabled)mist.render(renderer)
     }
   }
 }

@@ -40,6 +40,22 @@ const blend = /* glsl */ `
   }
 `
 
+// Only the projection of the flat XZ water footprint feeds mirror UVs.
+// Test the top edge in homogeneous coordinates, including points behind
+// the eye. A linear inequality over the rectangle attains its maximum at
+// a corner. Beyond z=-17 the reflection weight is zero. Allow .12 UV for
+// distortion and filtering (waterline.js bounds height by .15 m, hence
+// |slope| <= .30/.052 and |riverRipple.y| < 2.4 in rebuild/pool.js).
+export function mirrorRows(projection,size){
+  const m=projection.elements
+  for(let rows=size/4;rows<size;rows+=size/8){
+    const limit=2*(rows/size-.12)-1
+    const x=m[1]-limit*m[3],z=m[9]-limit*m[11]
+    if(23*Math.abs(x)+Math.max(-17*z,22*z)+m[13]-limit*m[15]<0)return rows
+  }
+  return size
+}
+
 export function riverReflections(river, channel=false, waterJoin=-18) {
   // Use Reflector only for its mirror camera, oblique clip plane and target.
   // The actual river keeps its displaced mesh and procedural standard material.
@@ -67,6 +83,19 @@ export function riverReflections(river, channel=false, waterJoin=-18) {
   }
   const east=new T.Box3(new T.Vector3(-1,-1,-18),new T.Vector3(23,1,22))
   const source = new T.PerspectiveCamera()
+  // Reflector has already constructed its sampling matrix and oblique
+  // near plane by the time Three invokes this hook. Crop only rasterization
+  // and frustum selection, keeping the original texels and depth mapping.
+  const target=mirror.getRenderTarget()
+  function cropMirror(renderer,scene,camera,buffer){
+    previous.call(this,renderer,scene,camera,buffer)
+    if(camera!==mirror.camera)return
+    const scale=target.height/target.viewport.w
+    const m=camera.projectionMatrix.elements
+    for(let i=0;i<16;i+=4)m[i+1]=scale*m[i+1]+(scale-1)*m[i+3]
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  }
+  let previous
   const enabled = { value: true }
   const material = river.material
   const compile = material.onBeforeCompile
@@ -99,7 +128,13 @@ export function riverReflections(river, channel=false, waterJoin=-18) {
         if(inside&&!seesMouth(camera))return
         if(!frustum.intersectsBox(west)&&!frustum.intersectsBox(east))return
         const size=economy?448:768
-        mirror.getRenderTarget().setSize(size,size)
+        target.setSize(size,size)
+        target.viewport.w=mirrorRows(projection,size)
+      }
+      const crop=scene?.isScene && target.viewport.w<target.height
+      if(crop){
+        previous=scene.onBeforeRender
+        scene.onBeforeRender=cropMirror
       }
       river.visible = false
       try {
@@ -109,6 +144,7 @@ export function riverReflections(river, channel=false, waterJoin=-18) {
         source.projectionMatrix.elements[8]*=-1
         mirror.onBeforeRender(renderer, scene, source)
       } finally {
+        if(crop)scene.onBeforeRender=previous
         river.visible = true
       }
     },

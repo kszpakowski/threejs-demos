@@ -82,12 +82,12 @@ try {
     const rendered=await pixels()
     save(label+'.png',rendered)
     if(label==='pool'){
-      await page.keyboard.press('p')
+      await page.keyboard.press('l')
       await afterPaint(page)
       const off=await pixels()
       save('pool-no-reflections.png',off)
       assert.notEqual(rendered===off,true,'The reflection switch did not change the pool')
-      await page.keyboard.press('p')
+      await page.keyboard.press('l')
       await afterPaint(page)
       assert.equal(rendered===await pixels(),true,'Restoring reflections changed the still frame')
     }

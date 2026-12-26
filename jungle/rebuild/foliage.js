@@ -3,6 +3,8 @@ import * as T from 'three'
 import {profile,cutoutLeaf} from '@jungle/three-assets/leaves'
 export {cutoutLeaf,heartBlade} from '@jungle/three-assets/leaves'
 
+const identityUV=new T.Matrix3()
+
 // Fern and broad-blade cards taper in geometry. Palm pinnae are already
 // modeled separately, so only their optical properties need a texture.
 export function leafMaterial(mesh){
@@ -21,10 +23,18 @@ export function leafMaterial(mesh){
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','/* leaf surface */')
     compile.call(this,shader,renderer)
     shader.uniforms.bladeScan={value:layers.blade}
-    shader.uniforms.leafTissue={value:mask}
+    // The alpha test and tissue shading use the same untransformed UVs.
+    // Read all four channels before discard so both use the same derivatives.
+    const reuse=m.alphaMap===mask && mask.channel===0 && mask.matrix.equals(identityUV)
+    if(reuse){
+      shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>',`
+        vec4 tissue=texture2D(alphaMap,vAlphaMapUv);
+        diffuseColor.a*=tissue.g;
+      `)
+    }else shader.uniforms.leafTissue={value:mask}
     shader.fragmentShader='uniform sampler2D leafTissue,bladeScan;\n'+shader.fragmentShader
       .replace('/* leaf surface */',`
-        vec4 tissue=texture2D(leafTissue,meshUV);
+        ${reuse?'':'vec4 tissue=texture2D(leafTissue,meshUV);'}
         if(useTextures){
           #include <normal_fragment_maps>
           vec4 bladeTile=texture(bladeScan,meshUV);

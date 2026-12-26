@@ -89,13 +89,7 @@ const surface = /* glsl */ `
     vec3 n = inverseTransformDirection(normal,viewMatrix);
     float humidity = 1.0-smoothstep(1.0,5.7,length(p.xz-vec2(6.1,-3.6)));
     #ifdef CHANNEL_PROFILE
-      float distanceToFlow=100.0;
-      for(int i=1;i<CHANNEL_PROFILE;i++){
-        vec3 a=channelLine[i-1];
-        vec3 ab=channelLine[i]-a;
-        vec3 d=p-a;
-        distanceToFlow=min(distanceToFlow,length(d-ab*clamp(dot(d,ab)/dot(ab,ab),0.0,1.0)));
-      }
+      float distanceToFlow=channelDistance(p);
       humidity=1.0-smoothstep(0.7,2.9,distanceToFlow);
       float grotto=1.0-smoothstep(2.1,4.7,length(p.xz-vec2(-3.56,-3.04)));
       float shoulder=smoothstep(0.7,2.29,abs(p.x+3.68));
@@ -191,13 +185,35 @@ const surface = /* glsl */ `
     #endif
 `
 
+// The river centerline is static. Constant endpoints let the driver fold
+// segment vectors and lengths, with one square root after the reduction.
+function channelDistance(profile) {
+  const point=v=>'vec3('+v.toArray().map(Math.fround).join(',')+')'
+  const segments=profile.slice(1).map((end,i)=>`{
+    const vec3 a=${point(profile[i])};
+    const vec3 ab=${point(end)}-a;
+    vec3 d=p-a;
+    vec3 delta=d-ab*clamp(dot(d,ab)/dot(ab,ab),0.0,1.0);
+    closestSq=min(closestSq,dot(delta,delta));
+  }`)
+  return `float channelDistance(vec3 p){
+    float closestSq=10000.0;
+    ${segments.join('\n')}
+    return sqrt(closestSq);
+  }`
+}
+
 export function textureRock(material, profile, karst) {
-  const params=profile ? {channelLine:{value:profile},...karst} : {}
-  const declaration=profile ? '\n#define CHANNEL_PROFILE '+profile.length+'\nuniform vec3 channelLine[CHANNEL_PROFILE];\n' : ''
+  const params=profile ? karst : {}
+  const declaration=profile ? '\n#define CHANNEL_PROFILE '+profile.length+'\n'+channelDistance(profile)+'\n' : ''
   const maps=profile?'uniform sampler2D karstColor,karstDetail,karstMoss; uniform bool karstReady;':''
   applyTexture(material, profile?'wet-rock':'rock', surface, declaration+maps+'uniform sampler2D mineralMap; varying vec3 projectionNormal;', { mineralMap,...params })
   // Keep the projection continuous across flat-shaded facets. The smooth
   // displacement direction is available even when lighting uses face normals.
+  if(profile){
+    const profileKey=profile.map(p=>p.toArray().join(',')).join('/')
+    material.customProgramCacheKey=()=> 'wet-rock:'+profileKey
+  }
   const compile = material.onBeforeCompile
   material.onBeforeCompile = function (shader, renderer) {
     compile.call(this,shader,renderer)

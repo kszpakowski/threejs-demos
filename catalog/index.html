@@ -112,6 +112,16 @@
     <div class="seedline"><label for="seed">Seed</label><input id="seed" type="number" min="0" max="4294967295" step="1" required><button id="random">Randomize</button></div>
     <div class="versions"><select id="versions" aria-label="Saved variants"></select><button id="store">Save</button></div>
     <div id="params"></div>
+    <div id="lod" hidden>
+      <label>Level of detail<select id="lod-mode">
+        <option value="auto">Automatic</option><option value="0">Full</option><option value="1">Reduced</option>
+      </select></label>
+      <div id="lod-status"></div>
+      <input id="lod-distance" type="range" min="0" max="4.38203" step="any" aria-label="Camera distance">
+      <div class="lod-ends"><span>Near</span><span>Far</span></div>
+      <button id="lod-play">Play round trip</button>
+      <small>Preview only. GLB exports keep full detail.</small>
+    </div>
     <h3>Color</h3><div id="palette"></div>
     </section>
     <footer id="geometry" hidden><h3 data-icon="box">Geometry</h3>

@@ -172,7 +172,7 @@ export function volumetricLighting(camera, sun, depth, impact = new T.Vector2(6.
   return {
     enabled: true,
     dirty: true,
-    render(renderer) {
+    prepare(renderer) {
       const w = Math.max(1, Math.round(depth.image.width * 2/3))
       const h = Math.max(1, Math.round(depth.image.height * 2/3))
       if (this.dirty || w !== target.width || h !== target.height) {
@@ -185,10 +185,16 @@ export function volumetricLighting(camera, sun, depth, impact = new T.Vector2(6.
         renderer.setRenderTarget(null)
         this.dirty = false
       }
+    },
+    render(renderer) {
+      this.prepare(renderer)
       const clear = renderer.autoClear
       renderer.autoClear = false
-      composite.render(renderer)
-      renderer.autoClear = clear
+      try {
+        composite.render(renderer)
+      } finally {
+        renderer.autoClear = clear
+      }
     },
   }
 }

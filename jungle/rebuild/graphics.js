@@ -65,7 +65,7 @@ export function graphicsSettings(parameters,onChange){
     },
     shortcut(code){
       // Diagnostic toggles are temporary, so comparisons don't alter saved preferences.
-      if(code==='KeyP'){
+      if(code==='KeyL'){
         if(settings.water!=='off')previousWater=settings.water
         change({water:settings.water==='off'?previousWater:'off'},false)
       }

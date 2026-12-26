@@ -19,8 +19,15 @@ async function measure(token){
   c.setPointerCapture=c.releasePointerCapture=()=>{}
   const pointer=(type,x)=>c.dispatchEvent(new w.PointerEvent(type,{pointerType:'mouse',pointerId:17,button:0,buttons:type==='pointerup'?0:1,clientX:x,clientY:270,bubbles:true}))
   const result={browser:navigator.userAgent,size:[c.width,c.height],gpu:gl.getParameter(gl.RENDERER)}
-  for(const key of ['all','P','A','H']){
-    if(key!=='all')press(key)
+  function toggle(key,on){
+    if(key==='all')return
+    const input=w.document.querySelector('#graphics [name="'+key+'"]')
+    if(key==='water')input.value=on?'high':'off'
+    else input.checked=on
+    input.dispatchEvent(new w.Event('change'))
+  }
+  for(const key of ['all','water','ao','mist']){
+    toggle(key,false)
     press('R')
     press('M')
     const warm=await tick()
@@ -40,7 +47,7 @@ async function measure(token){
       a.sort((x,y)=>x-y)
       return [a.length,...[0.5,0.95].map(q=>Math.round(100*a[Math.floor(a.length*q)])/100)]
     })
-    if(key!=='all')press(key)
+    toggle(key,true)
   }
   press('R')
   const next=await fetch('/'+token,{method:'POST',body:JSON.stringify(result)})

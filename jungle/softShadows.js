@@ -37,12 +37,12 @@ const filter = /* glsl */ `
   }
 `
 
-export function setupSoftShadows(scene, sun) {
+export function setupSoftShadows(scene, sun, shaderFilter = filter) {
   // Extend the local material shaders without changing global Three.js chunks.
   const marker = 'if ( frustumTest ) {'
   const chunk = ShaderChunk.shadowmap_pars_fragment
   if (!chunk.includes(marker)) throw new Error('Unsupported Three.js shadow shader')
-  const patched = chunk.replace(marker, marker + filter)
+  const patched = chunk.replace(marker, marker + shaderFilter)
   const materials = new Set()
   scene.traverse(object => {
     if (object.receiveShadow && object.material?.isMeshStandardMaterial) {

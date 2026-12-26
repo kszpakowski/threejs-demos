@@ -292,3 +292,11 @@ button:disabled{opacity:.55;cursor:default}
   .usage{font-size:10px}
   #backlog{padding:14px;font-size:13px}
 }
+
+#lod{margin:0 0 20px;padding:14px;background:#f3f7f3;border:1px solid #dae5dc;border-radius:12px}
+#lod label,.lod-ends{display:flex;align-items:center;justify-content:space-between;font-weight:500;gap:4px}
+#lod select{padding:6px;border:1px solid #d5dfd6;background:white;color:inherit;border-radius:6px;font:inherit;font-size:13px}
+#lod-status{margin:12px 0 6px;font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums}
+.lod-ends,#lod small{font-size:12px;color:#58675d}
+#lod-play{width:100%;margin:12px 0 9px;padding:9px;color:white;background:var(--accent)}
+#lod-play:hover{background:#185737}

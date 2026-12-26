@@ -35,7 +35,8 @@ export function crownSprays(scene,planting,redraw){
   place.finish=()=>{
     for(const stem of stems)stem.finish()
     for(const add of sprays){
-      const m=add.finish().material
+      const mesh=add.finish(),m=mesh.material
+      mesh.userData.crownShoot=planting!==batch
       Object.assign(m,maps('shoot'),{vertexColors:true})
       applyTexture(m,'canopy',`
         diffuseColor.rgb*=.78+.38*meshUV.y;

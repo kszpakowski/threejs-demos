@@ -4,6 +4,10 @@ import {launchBrowser} from './browser.mjs'
 const browser=await launchBrowser()
 try{
   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true,isMobile:true})
+  // Some installed Chrome builds report zero touch points despite hasTouch.
+  // Establish the actual media query that drives the device default.
+  const cdp=await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5})
   const errors=[]
   page.on('pageerror',error=>errors.push(error.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
@@ -16,6 +20,7 @@ try{
   const field=name=>page.locator('#graphics [name="'+name+'"]')
   await page.goto(base.href+'#terraces-a')
   await menu()
+  assert(await page.evaluate(()=>matchMedia('(pointer: coarse)').matches))
   await selected('balanced')
   await width(1.15)
   await preset('performance').click()
@@ -42,9 +47,9 @@ try{
   await page.keyboard.press('Escape')
   await page.locator('#play').click()
   await width(1.5)
-  await page.keyboard.press('p')
+  await page.keyboard.press('l')
   assert.equal(await field('water').inputValue(),'off')
-  await page.keyboard.press('p')
+  await page.keyboard.press('l')
   assert.equal(await field('water').inputValue(),'medium')
   await page.goto(base.href+'?full')
   await menu()

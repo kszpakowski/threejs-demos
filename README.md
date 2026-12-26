@@ -78,7 +78,7 @@ The [cenote](jungle/rebuild/CENOTE.md) shares the gorge scene with the station a
 
 From **Upper pool**, choose **Go to Canopy wreck** to pass under the fallen trunk. [Canopy wreck](jungle/rebuild/WRECK.md) opens at `#wreck-a`. Select **Cargo bay** for the torn fuselage or **Cockpit** to enter and test the radio lamp. Choose **Go to Terraces** to return.
 
-The [upper terraces](jungle/rebuild/TERRACES.md) feed the waterfall. Select the terraces entry dot for the [outlet](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-a), then choose a local dot for the [travertine lip](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-b) or for the [upper pool](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-c). Space compares each view with its concept. **P** toggles reflections and **R** resets the view and animation.
+The [upper terraces](jungle/rebuild/TERRACES.md) feed the waterfall. Select the terraces entry dot for the [outlet](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-a), then choose a local dot for the [travertine lip](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-b) or for the [upper pool](https://kszpakowski.github.io/threejs-demos/jungle/rebuild/#terraces-c). Space compares each view with its concept. **L** toggles reflections and **R** resets the view and animation.
 
 The [radio room](jungle/rebuild/INTERIOR.md) opens from the veranda via **Go to Radio room**. Visit `#interior-a` for the doorway, `#interior-b` for the receiver and `#interior-c` for the cot. Use the green rings to operate the fan, tune the receiver, run the tape, trace the river and tilt the shutters. **Go to Station approach** returns through the door.
 
@@ -106,7 +106,7 @@ The station has green rings on the [dish](jungle/rebuild/index.html#station-a) a
 
 Choose Canopy, Landing, Steps, Ropes, Planks, Cave, Cascade or Pool under **Scene options → Detail study**. Use Space to compare the matching restored crop. Open the scene options in the top right to access Compare for the archived views and Details for the original crop notes. Deep links use the lowercase study name, such as `/jungle/rebuild/#canopy`.
 
-For the cave, open `/jungle/rebuild/#cave` or press **G**. Space compares it with the restored detail from frame 01. For the waterfall, open `/jungle/rebuild/#cascade` or press **C**. Space now compares the zoomed view against the same square of restored frame 02. Press **C** again for the full frame. Toggle contact occlusion (**A**), volumetric light (**H**), diffuse bounce (**J**), thin-leaf transmission (**K**) and planar reflections (**P**). See the [rendering technique catalogue](jungle/rebuild/TECHNIQUES.md).
+For the cave, open `/jungle/rebuild/#cave` or press **G**. Space compares it with the restored detail from frame 01. For the waterfall, open `/jungle/rebuild/#cascade` or press **C**. Space now compares the zoomed view against the same square of restored frame 02. Press **C** again for the full frame. Toggle contact occlusion (**A**), volumetric light (**H**), diffuse bounce (**J**), thin-leaf transmission (**K**) and planar reflections (**L**). See the [rendering technique catalogue](jungle/rebuild/TECHNIQUES.md).
 
 See the [prioritized backlog](jungle/rebuild/BACKLOG.md), [reference workflow](jungle/reference/WORKFLOW.md), [reconstruction journal](jungle/rebuild/PROCESS.md), [detail viewer](jungle/reference/study/details/index.html) and [matched captures](jungle/rebuild/reviews/index.html). Open HTML viewers through Vite.
 
