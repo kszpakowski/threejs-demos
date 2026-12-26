@@ -1,5 +1,8 @@
+import {maps} from '@jungle/three-assets/maps'
+import {finishTimbers} from './banks.js'
+import {timberGeometry,litterBlade} from '@jungle/three-assets/riverTerrain'
 import * as T from 'three'
-import {postGeometry,trailSteps} from '@jungle/three-assets/steps'
+import {trailSteps} from '@jungle/three-assets/steps'
 import {batch} from '../instances.js'
 import {frondGeometry} from '../ferns.js'
 import {textureSurface} from '../surfaces.js'
@@ -18,16 +21,8 @@ export function stationForest(group,redraw,soil){
   const blade=batch(group,heartBlade(),'leaf',true)
   const wood=grove(group),limbs=branchBatches(group,batch)
   const sprays=crownSprays(group,batch,redraw)
-  const twig=batch(group,postGeometry(),'post')
   const stone=batch(group,new T.DodecahedronGeometry(1,0),'rock')
-  const leaf=new T.PlaneGeometry(2,2,6,2)
-  const vertices=leaf.attributes.position
-  for(let i=0;i<vertices.count;i++){
-    const u=vertices.getX(i),v=vertices.getY(i)
-    vertices.setXYZ(i,v*(1-.98*u*u),.6*u*u+.48*Math.abs(v),u)
-  }
-  leaf.computeVertexNormals()
-  const litter=batch(group,leaf,null,true)
+  const litter=batch(group,litterBlade(false),null,true)
   const green=()=>new T.Color().setHSL(0.19+0.094*rnd(),0.39+0.26*rnd(),0.063+0.153*rnd())
   const trees=[]
   for(let i=0;i<1220;i++){
@@ -67,7 +62,7 @@ export function stationForest(group,redraw,soil){
     const x=23.08+15.2*rnd(),z=trailZ(x)+14*(rnd()-0.5)
     const y=elevation(x,z),s=0.025+0.084*rnd()
     if(i%5===0)stone(0x65594b,x,y,z,s*0.64,s*0.26,s*0.52,0,i)
-    else litter([0x95712e,0x63492f,0x7d7931,0x473423][i%4],x,y+0.009,z,s*0.46,0.008,s,rnd()*0.22,i*1.52)
+    else litter([0x95712e,0x63492f,0x7d7931,0x473423][i%4],x,y+0.009,z,s,s*.52,s*.46,rnd()*0.22,i*1.52)
   }
   for(let i=0;i<92;i++){
     const x=23.42+4.14*rnd(),z=trailZ(x)+(i%2?1:-1)*(2.12+rnd()*1.34)
@@ -112,10 +107,21 @@ export function stationForest(group,redraw,soil){
     const z=trailZ(x)+side*(.14+1.93*Math.sqrt(rnd()))
     const size=.032+.08*rnd()
     litter([0x856121,0x563119,0x776b25,0x432619][i%4],x,elevation(x,z)+.006,z,
-      .43*size,.014,size,.12*rnd(),6.28*rnd(),.18*rnd())
+      size,.5*size,.43*size,.12*rnd(),6.28*rnd(),.18*rnd())
   }
   // Last timber risers and a hand line follow the approach to the clearing.
-  const steps=trailSteps({trailZ,elevation,post:twig})
+  const logs=batch(group,timberGeometry(),null)
+  const steps=trailSteps({trailZ,elevation,
+    post:(color,x,y,z)=>logs(0xa58c69,x,y,z,1.94,1.23,1.94),
+    log(x,y,z,turn,span,slope,i){
+      // Rotate the long local Y axis across the path, retaining the
+      // measured crossfall between the two buried ends.
+      const r=[1.86,1.68,1.97,1.78][i]
+      logs(i%2?0xb49b77:0xa98c69,x,y+.012,z,r,2*span*Math.hypot(1,slope),r,
+        0,turn,Math.atan(slope)-Math.PI/2)
+    }
+  })
+  finishTimbers(logs)
   const timber=new T.MeshStandardMaterial({color:0x71503a})
   textureSurface(timber,'trailRiser')
   group.add(new T.Mesh(steps.timber,timber))
@@ -131,9 +137,8 @@ export function stationForest(group,redraw,soil){
   wood.finish()
   limbs.finish()
   sprays.finish()
-  twig.finish()
   stone.finish()
-  litter.finish()
+  Object.assign(litter.finish().material,maps('litter'),{alphaTest:.4,roughness:.85})
   cutoutLeaf(fern.finish(),'fern')
   cutoutLeaf(blade.finish(),'heart')
   // The rear canopy used to grow through the hidden volume. Cull only

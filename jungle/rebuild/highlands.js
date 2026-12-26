@@ -1,3 +1,4 @@
+import {gradeHill} from './riverPath.js'
 import {highlandRidge,ridgeRock} from '@jungle/three-assets/riverTerrain'
 import {cenoteDistance} from './cenoteLayout.js'
 import * as T from 'three'
@@ -8,6 +9,7 @@ import {limestone} from './limestone.js'
 // routes. Position every shrub on its actual terrain height.
 export function highlands(scene,shoots,tree,color,random){
   const {ridge,terrain}=highlandRidge(cenoteDistance)
+  gradeHill(ridge)
   const finish=new T.MeshStandardMaterial({vertexColors:true,roughness:.92})
   textureRock(finish)
   const {position,normal}=ridge.attributes

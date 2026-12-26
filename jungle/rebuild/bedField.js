@@ -14,8 +14,9 @@ export function bedField(size=768){
     const radius=Math.ceil(Math.max(rx,rz)*density*1.22)
     const cx=(x+8)*density-0.5,cz=(z+2)*density-0.5
     const warp=random()*0.32-0.16, bevel=random()*0.46+0.38
-    for(let j=Math.max(0,Math.ceil(cz-radius));j<=Math.min(size-1,cz+radius);j++){
-      for(let i=Math.max(0,Math.ceil(cx-radius));i<=Math.min(size-1,cx+radius);i++){
+    // Continue cobbles across tile boundaries, including their relief.
+    for(let j=Math.ceil(cz-radius);j<=cz+radius;j++){
+      for(let i=Math.ceil(cx-radius);i<=cx+radius;i++){
         const dx=(i-cx)/density,dz=(j-cz)/density
         const u=(dx*c-dz*s)/rx,v=(dx*s+dz*c)/rz
         // Uneven bevels and a chipped perimeter prevent identical ellipsoids.
@@ -24,7 +25,7 @@ export function bedField(size=768){
         const shape=1-r+0.44*u*u*v*v+warp*u*v+0.087*Math.sin(u*7+v*5)*Math.cos(v*6)
         if(shape<=0)continue
         const h=rise*shape**bevel*(0.95+0.08*v+warp*u)
-        const k=j*size+i
+        const k=((j+size)%size)*size+(i+size)%size
         if(h<=heights[k])continue
         heights[k]=h
         pixels[k*4+1]=Math.round(255*tint)
@@ -52,10 +53,10 @@ export function bedField(size=768){
   const span=Math.max(2,Math.round(density*0.105))
   for(let j=0;j<size;j++)for(let i=0;i<size;i++){
     const k=j*size+i,h=heights[k]
-    const left=heights[k-(i>0?1:0)], right=heights[k+(i<size-1?1:0)]
-    const up=heights[k-(j>0?size:0)], down=heights[k+(j<size-1?size:0)]
-    const a=heights[k-Math.min(i,span)],b=heights[k+Math.min(size-i-1,span)]
-    const c=heights[k-Math.min(j,span)*size],d=heights[k+Math.min(size-j-1,span)*size]
+    const left=heights[j*size+(i+size-1)%size],right=heights[j*size+(i+1)%size]
+    const up=heights[((j+size-1)%size)*size+i],down=heights[((j+1)%size)*size+i]
+    const a=heights[j*size+(i+size-span)%size],b=heights[j*size+(i+span)%size]
+    const c=heights[((j+size-span)%size)*size+i],d=heights[((j+span)%size)*size+i]
     const hollow=Math.max(0,(left+right+up+down)*0.25-h)
     const shelter=Math.max(0,(a+b+c+d)*0.25-h)
     const gx=(right-left)*density*0.5,gz=(down-up)*density*0.5
@@ -65,6 +66,7 @@ export function bedField(size=768){
     pixels[k*4+3]=Math.round(255*Math.max(0,Math.min(1,light)))
   }
   const map=new T.DataTexture(pixels,size,size)
+  map.wrapS=map.wrapT=T.RepeatWrapping
   map.generateMipmaps=true
   map.magFilter=T.LinearFilter
   map.minFilter=T.LinearMipmapLinearFilter

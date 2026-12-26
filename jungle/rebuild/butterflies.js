@@ -6,8 +6,8 @@ export function butterflies(scene){
   // Clear flight pockets beside the ferns, below the deck and above the trail.
   const routes=[
     [-4.56,1.70,-0.93,0.68,0.102,0x24bdf7],
-    [-3.84,1.14,-0.55,0.45,0.079,0x6ab5ff],
-    [1.32,1.63,1.26,0.68,0.085,0xffb54a],
+    [-3.84,1.52,-0.55,0.45,0.079,0x6ab5ff],
+    [2.29,1.93,1.26,0.68,0.085,0xffb54a],
     [4.67,2.05,2.32,0.48,0.098,0x45c8ff],
     [-5.22,5.63,0.25,0.42,0.078,0xffbc53],
     [5.06,5.68,-0.29,0.39,0.087,0x3eacff]

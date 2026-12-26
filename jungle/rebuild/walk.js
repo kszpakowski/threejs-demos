@@ -1,3 +1,4 @@
+import {riverStep} from './riverRoute.js'
 import {Box3,MathUtils,Vector3} from 'three'
 import {deck} from '@jungle/three-assets/lashings'
 import {pathY,pathZ,trailZ,elevation} from '@jungle/three-assets/riverTerrain'
@@ -50,6 +51,7 @@ function stationStep(out,eye,dx,dz,height){
 // into extra speed on a bend. Heights follow the authored walking surfaces.
 export function footstep(out,eye,dx,dz,height=standing){
   if(eye.x>28&&stationStep(out,eye,dx,dz,height))return out
+  if(riverStep(out,eye,dx,dz,height))return out
   let x=clamp(eye.x+dx,-21,stationSteps)
   const z=eye.z+dz
   const side=Math.sign(z-center(x))
@@ -147,12 +149,14 @@ export function walking(camera,canvas,orbit,root,draw,resize){
     // Test the whole rise before starting it. A blocked request remains
     // pending until movement takes the player clear of the trunk.
     if(height!==target){
-      delta.set(0,target-height,0)
+      footstep(step,eye,0,0,target)
+      delta.set(0,step.y-eye.y,0)
       lens.set(eye,eye).expandByScalar(.14)
       if(sweep(root,eye,[delta],lens)===1){
         const next=MathUtils.damp(height,target,13,dt)
         const h=Math.abs(next-target)<.01?target:next
-        eye.y+=h-height
+        footstep(step,eye,0,0,h)
+        eye.y=step.y
         height=h
         showStance()
         draw()

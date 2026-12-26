@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import {Vector3} from 'three'
 import {footstep} from './walk.js'
 import {deck} from './layout.js'
-import {trailZ} from './stationGround.js'
+import {riverWalk,westMargin} from './riverRoute.js'
+import {bedField} from './bedField.js'
+import {RepeatWrapping} from 'three'
 
 const eye=new Vector3(-8.3,0,0)
 for(const direction of [1,-1]){
@@ -14,8 +16,8 @@ for(const direction of [1,-1]){
       assert.equal(eye.y,deck(eye.x)+1.65)
     }
   }
-  assert.equal(eye.x,direction===1?29.65:-21)
-  assert.ok(Math.abs(eye.z-direction*trailZ(Math.abs(eye.x)))<=2.21)
+  if(direction===1)assert.equal(eye.x,29.65)
+  else assert.ok(eye.x< -23&&westMargin(eye.x,eye.z).distance<=.621)
 }
 for(const side of [-1,1]){
   eye.set(0,0,0)
@@ -47,3 +49,46 @@ for(let i=0;i<30;i++)footstep(eye,eye,step.x,step.z)
 assert.ok(Math.abs(local(eye).x-1.3)<1e-6)
 assert.ok(Math.abs(local(eye).z-2.6)<1e-6)
 console.log('Verified station stairs, doorway and return at both walking heights.')
+
+const {west,basin,cave,climb,pools}=riverWalk
+const reverse=points=>[...points].reverse()
+const crossing=basin.slice(0,3)
+const route=[...west,...crossing.slice(0,2),...cave,...reverse(cave),crossing[2],
+  ...climb,...pools,...reverse(pools),...reverse(climb),...reverse(crossing),...reverse(west)]
+for(const height of [.5,1.65]){
+  eye.copy(west[0])
+  eye.y+=height
+  for(const p of route){
+    const d=p.clone().sub(eye).setY(0)
+    const n=Math.ceil(d.length()/.08)
+    if(!n)continue
+    d.divideScalar(n)
+    for(let i=0;i<n;i++){
+      const before=eye.clone()
+      footstep(eye,eye,d.x,d.z,height)
+      assert.ok(eye.distanceTo(before)<.12,'Discontinuous walk at '+before.toArray())
+      assert.ok(eye.y>=.5)
+    }
+    assert.ok(Math.hypot(p.x-eye.x,p.z-eye.z)<.001,'Unreachable '+p.toArray())
+  }
+}
+const field=bedField(128)
+assert.equal(field.wrapS,RepeatWrapping)
+assert.equal(field.wrapT,RepeatWrapping)
+console.log('Verified both directions through the river fork, cenote and terraces at both heights and periodic riverbed sampling.')
+
+// Walk across the overlapping corridors, including diagonal approaches to
+// shore. A change of nearest segment must not snap the player up a ledge.
+for(const path of Object.values(riverWalk))for(const point of path){
+  for(let i=0;i<20;i++){
+    const angle=i*Math.PI/10
+    eye.copy(point)
+    eye.y+=1.65
+    for(let j=0;j<48;j++){
+      const before=eye.clone()
+      footstep(eye,eye,.05*Math.cos(angle),.05*Math.sin(angle))
+      assert.ok(eye.distanceTo(before)<.11,'Abrupt lateral step at '+before.toArray())
+    }
+  }
+}
+console.log('Verified lateral steps at the trail and water boundaries.')

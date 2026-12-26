@@ -219,8 +219,10 @@ function drawScene(now,dt,refreshView,playing){
   const focus=T.MathUtils.smoothstep(camera.position.x,10,23)*T.MathUtils.smoothstep(camera.position.z,-22,-12)
   const upstream=T.MathUtils.smoothstep(-camera.position.z,6.6,10.5)*(1-focus)
   const canopy=upstream*T.MathUtils.smoothstep(-camera.position.z,18,28)
-  if(sun.target.position.x!==31*focus+7*upstream+3*canopy){
-    sun.target.position.set(31*focus+7*upstream+3*canopy,12*focus+6*upstream+5*canopy,14*focus-16*upstream-18*canopy)
+  const west=T.MathUtils.smoothstep(-camera.position.x,10,21)*(1-upstream)
+  const targetX=31*focus+7*upstream+3*canopy-20*west
+  if(sun.target.position.x!==targetX){
+    sun.target.position.set(targetX,12*focus+6*upstream+5*canopy+7*west,14*focus-16*upstream-18*canopy)
     sun.target.updateMatrixWorld()
     sun.position.copy(climate.offset).add(sun.target.position)
     renderer.shadowMap.needsUpdate=true

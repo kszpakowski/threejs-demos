@@ -1,3 +1,4 @@
+import {riverWalk} from './riverRoute.js'
 import {strict as assert} from 'node:assert'
 import {Group,Matrix4,Vector3,Ray,Box3} from 'three'
 import {fish,swim} from './shoal.js'
@@ -78,12 +79,27 @@ function triangles(i){
   return faces
 }
 const centers=Array.from({length:body.count},()=>new Vector3()),radii=[]
+// Include both stances and the entire near-plane margin along the new
+// route. A swept sphere around each thorax bounds either wing at any beat.
+const corridor=[]
+for(const path of Object.values(riverWalk)){
+  for(let i=1;i<path.length;i++){
+    const box=new Box3().setFromPoints([path[i-1],path[i]])
+    box.min.y=Math.max(.52,box.min.y+.5)
+    box.max.y+=1.65
+    corridor.push(box.expandByScalar(.14))
+  }
+}
+let clearance=Infinity
 function collision(t){
   flutter(t)
   for(let i=0;i<body.count;i++){
     body.getMatrixAt(i,b)
     centers[i].setFromMatrixPosition(b)
     radii[i]=b.getMaxScaleOnAxis()*radius+1e-6
+    for(const box of corridor){
+      clearance=Math.min(clearance,box.distanceToPoint(centers[i])-radii[i])
+    }
     for(let j=0;j<i;j++){
       if(centers[i].distanceTo(centers[j])>radii[i]+radii[j])continue
       for(const left of [2*i,2*i+1])for(const right of [2*j,2*j+1]){
@@ -100,3 +116,5 @@ function collision(t){
 assert.equal(collision(65.77),null)
 for(let sample=0;sample<=14400;sample++)assert.equal(collision(sample/120),null)
 console.log('Verified disjoint butterfly wings over 120 seconds at 120 Hz.')
+assert.ok(clearance>0,'Butterfly enters walking camera volume')
+console.log('Minimum wing clearance from the walking corridor (m)',clearance)

@@ -7,7 +7,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 // a single mesh and uses a constant grade in place of the irregular bank.
 export const postGeometry=()=>new T.CylinderGeometry(1,1.08,1,11,3)
 
-export function trailSteps({trailZ,elevation,post,count=4}){
+export function trailSteps({trailZ,elevation,post,count=4,log}){
   const posts=[],risers=[],beds=[]
   for(let i=0;i<count;i++){
     const x=24.18+i*0.53,z=trailZ(x)
@@ -16,15 +16,18 @@ export function trailSteps({trailZ,elevation,post,count=4}){
     const span=Math.hypot(.885,.665),turn=Math.atan2(.665,.885)
     const bed=elevation(x,z)
     const slope=(elevation(x+.885,z-.665)-elevation(x-.885,z+.665))/(2*span)
-    const sleeper=new T.BoxGeometry(2*span,.194,.154,16,2,2)
-    const p=sleeper.attributes.position
-    for(let k=0;k<p.count;k++){
-      const u=p.getX(k),h=p.getY(k),d=p.getZ(k)
-      const edge=Math.abs(h)>.09&&Math.abs(d)>.07?.89:1
-      p.setXYZ(k,u,h*edge+slope*u+.008*Math.sin(7*u+i),d*edge+.009*Math.sin(3*u+i))
+    if(log)log(x,bed,z,turn,span,slope,i)
+    else{
+      const sleeper=new T.BoxGeometry(2*span,.194,.154,16,2,2)
+      const p=sleeper.attributes.position
+      for(let k=0;k<p.count;k++){
+        const u=p.getX(k),h=p.getY(k),d=p.getZ(k)
+        const edge=Math.abs(h)>.09&&Math.abs(d)>.07?.89:1
+        p.setXYZ(k,u,h*edge+slope*u+.008*Math.sin(7*u+i),d*edge+.009*Math.sin(3*u+i))
+      }
+      sleeper.computeVertexNormals()
+      risers.push(sleeper.rotateY(turn).translate(x,bed,z))
     }
-    sleeper.computeVertexNormals()
-    risers.push(sleeper.rotateY(turn).translate(x,bed,z))
     const depth=Math.hypot(.53,trailZ(x+.53)-z)
     const soil=new T.BoxGeometry(span*2-.034,.281,depth,16,1,7)
     const q=soil.attributes.position

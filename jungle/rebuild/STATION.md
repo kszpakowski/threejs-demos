@@ -65,3 +65,7 @@ Local capture labels were `station-original-04`, `station-final-04` (first pass)
 For motion, the 432 × 320 Chrome Metal run used water, AO and mist off, low scale and the navigation buttons from 05 to A, C, A and Pool. Frames at 540, 850, 1130, 1470 and 2000 ms cover each leg. Sampling the camera every 10 ms across the station and bridge transfers gave at least 1.57 m above the elevation function for world X ≥ 23. This measures the eye above terrain and excludes foliage. The shell and equipment have a separate ray test in `checkStation.mjs`.
 
 The left bank remains flatter than the concept. Part of the right window and coil still falls behind porch posts in B. The trunk covers about a quarter of C compared with a third in the reference. The deck has a weaker sheen and the dish is smoother. Changing the calibrated cameras to hide these differences was excluded.
+
+## Walking approach
+
+The four risers beside the hand line now use textured, irregular timber and the same curled leaf litter as the bridge trail. The veranda stairs retain their plank construction. See the [river walk checks](RIVER-WALK.md) for the return route and verification.

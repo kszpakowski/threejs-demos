@@ -1,3 +1,4 @@
+import {riverPath} from './riverPath.js'
 import {detailMaterial} from '@jungle/three-assets/detailMaps'
 import {maps} from '@jungle/three-assets/maps'
 import {bankShelf,trailChip,bankTrail,timberGeometry,litterBlade} from '@jungle/three-assets/riverTerrain'
@@ -86,6 +87,25 @@ export function banks(scene) {
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
   for(const side of [-1,1]){
     const {terrain,p,rows,posts}=bankTrail(side,rnd)
+    if(side>0){
+      // Carry the east cliff behind the wooded shore, rolling its raw edge
+      // below the water along an uneven line.
+      for(let j=0;j<rows.length;j++)for(let i=78;i<=88;i++){
+        const k=j*89+i
+        const turn=T.MathUtils.smoothstep(i,78+.86*Math.sin(j*.72),88)*(1-T.MathUtils.smoothstep(j,6,12))
+        p.setXYZ(k,p.getX(k)+turn*(2.45+.32*Math.sin(j)),p.getY(k)-turn*4.4,p.getZ(k)+turn*.73)
+      }
+    }else{
+      // Fold the old exposed end under the rock shoulder, preserving
+      // the central strip where the new tread meets this exact row.
+      for(let j=rows.length-8;j<rows.length;j++)for(let i=0;i<89;i++){
+        const k=j*89+i
+        const lip=T.MathUtils.smoothstep(j,rows.length-8,rows.length-1)
+        const side=T.MathUtils.smoothstep(Math.abs(i-44),6,14)
+        p.setY(k,p.getY(k)-lip*side*5.7)
+      }
+    }
+    terrain.computeVertexNormals()
     const earth=new T.MeshStandardMaterial({color:0x8d7861,side:T.DoubleSide})
     // Only the underside casts into the shadow map to avoid self-shadow stripes.
     earth.shadowSide=T.BackSide
@@ -231,22 +251,24 @@ export function banks(scene) {
     const a=2.4*i,l=0.63+0.29*Math.cos(i)
     fronds(i%2?0x405e25:0x536d35,-9.71,2.02,9.36,l,l,l,0.27+0.51*Math.sin(i),a,0)
   }
+  // Stagger the bedding at the east return down to the shallows.
+  for(const [x,y,z,w,h,d] of [
+    [8.52,.46,7.36,1.34,1.02,1.46],[9.36,1.48,8.15,1.34,1.38,1.17],
+    [10.47,.74,9.36,1.68,1.38,1.56],[11.68,.56,10.05,1.78,1.15,1.35],
+    [10.34,2.4,9.12,1.32,1.78,1.19],[11.52,3.8,9.43,1.55,1.67,1.39],
+    [12.4,2.03,10.22,1.86,1.96,1.4],[13.93,1.32,11.02,1.89,2.31,1.53],
+    [9.58,3.37,8.22,1.36,1.46,1.11],[8.73,.02,8.95,1.14,.55,.92],[9.96,.04,10.4,.83,.44,.74]
+  ]){
+    ledges(0x56574c,x,y,z,w,h,d,.12,x,.17)
+    for(let i=0;i<8;i++){
+      const l=.39+.49*rnd()
+      fronds(0x406027,x-.17,y+h*.47,z,l,l,l,.6-.14*i,i*2.4,.14)
+    }
+  }
+  riverPath(scene,trails.get(-1),steps,ledges,fronds,chips,fallen)
   ledges.finish()
   cutoutLeaf(fronds.finish(),'fern')
-  applyTexture(Object.assign(steps.finish().material,maps('timber')),'step-wood',`
-    float groove=texture(noiseVolume,localPoint*vec3(3.2,1.18,3.2)).r;
-    float wear=texture(noiseVolume,worldPoint*1.36).r;
-    float split=texture(noiseVolume,localPoint*vec3(11.0,0.58,11.0)).r;
-    float soil=smoothstep(.43,.64,wear+.18*split-.12*groove);
-    diffuseColor.rgb*=(0.38+groove*.83+0.51*wear)*smoothstep(.06,.43,split);
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.074,.042,.019),soil*.58);
-    diffuseColor.rgb*=mix(1.0,0.91,smoothstep(0.22,0.5,abs(localPoint.y)));
-    float crest=smoothstep(0.0,0.85,inverseTransformDirection(normal,viewMatrix).y);
-    float scuff=smoothstep(8.1,10.4,abs(worldPoint.x))*crest*(0.44+wear);
-    diffuseColor.rgb*=1.+0.6*scuff;
-    diffuseColor.rgb+=vec3(.044,.033,.016)*scuff;
-    roughnessFactor=0.73+0.19*groove;
-  `)
+  finishTimbers(steps)
   const stone=detailMaterial('gravel',{color:new T.Color(2.4,2.38,2.25)})
   applyTexture(stone,'trail-chip',`
     float chipTone=texture(noiseVolume,worldPoint*3.1).r;
@@ -262,4 +284,21 @@ export function banks(scene) {
     Object.assign(blades.finish().material,maps('litter'),{alphaTest:.4,roughness:.85})
   }
   return trails
+}
+
+export function finishTimbers(steps){
+  applyTexture(Object.assign(steps.finish().material,maps('timber')),'step-wood',`
+    float groove=texture(noiseVolume,localPoint*vec3(3.2,1.18,3.2)).r;
+    float wear=texture(noiseVolume,worldPoint*1.36).r;
+    float split=texture(noiseVolume,localPoint*vec3(11.0,0.58,11.0)).r;
+    float soil=smoothstep(.43,.64,wear+.18*split-.12*groove);
+    diffuseColor.rgb*=(0.38+groove*.83+0.51*wear)*smoothstep(.06,.43,split);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.074,.042,.019),soil*.58);
+    diffuseColor.rgb*=mix(1.0,0.91,smoothstep(0.22,0.5,abs(localPoint.y)));
+    float crest=smoothstep(0.0,0.85,inverseTransformDirection(normal,viewMatrix).y);
+    float scuff=smoothstep(8.1,10.4,abs(worldPoint.x))*crest*(0.44+wear);
+    diffuseColor.rgb*=1.+0.6*scuff;
+    diffuseColor.rgb+=vec3(.044,.033,.016)*scuff;
+    roughnessFactor=0.73+0.19*groove;
+  `)
 }

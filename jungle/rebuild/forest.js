@@ -1,3 +1,4 @@
+import {gradeHill,clearTrail} from './riverPath.js'
 import {bushBlades,trunkClimber,canopyLeaders,canopyLayers} from '@jungle/three-assets/forestGeometry'
 import {bankShelf,riverBend,shoreline,shoreHeight,forestSlope,approachHeight} from '@jungle/three-assets/riverTerrain'
 import {catalogPalm} from './catalogPlants.js'
@@ -47,6 +48,7 @@ function planting(scene,geometry,kind,doubleSided=false){
 
 
 export function forest(scene,redraw,cliff,trails) {
+  const first=scene.children.length
   let seed=2983
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
   const trunks=grove(scene)
@@ -143,6 +145,7 @@ export function forest(scene,redraw,cliff,trails) {
   }
   const savedSeed=seed
   const ridge=riverBend()
+  gradeHill(ridge)
   const shore=new T.Mesh(ridge,new T.MeshStandardMaterial({color:0x39402a}))
   textureSurface(shore.material,'trail')
   scene.add(shore)
@@ -328,6 +331,7 @@ export function forest(scene,redraw,cliff,trails) {
   // individual trees reveal terrain with parallax when orbiting.
   for(const side of [-1,1]){
     const hill=forestSlope(side)
+    if(side<0)gradeHill(hill)
     const slope=new T.Mesh(hill,shore.material)
     // Let rock clusters emerge in the gaps between silhouette trees.
     const shelves=batch(scene,bankShelf(),'rock')
@@ -368,6 +372,12 @@ export function forest(scene,redraw,cliff,trails) {
     tree(-6-d,pathY(d)-0.58,z,4.7+1.5*rnd(),0.19)
     bush(-6-d,pathY(d)+0.04,z,1.52)
   }
+  // A planted shoulder keeps the skyline behind the turn continuous.
+  for(let i=0;i<13;i++){
+    const x=-29.3-1.15*Math.sin(i*2.4),z=-10+i*1.14
+    tree(x,5.6,z,11+4*rnd(),.2+.22*rnd())
+    bush(x,8.8,z,2.06,9)
+  }
   trailDetails(scene,trails,hosts)
   shrubStems.finish()
   climbers.finish()
@@ -379,5 +389,8 @@ export function forest(scene,redraw,cliff,trails) {
     material.alphaMap=mask
     material.alphaTest=0.42
     material.alphaToCoverage=true
+  }
+  for(const mesh of scene.children.slice(first)){
+    if(mesh.isInstancedMesh)clearTrail(mesh)
   }
 }
