@@ -8,6 +8,7 @@ import {applyTexture} from '../procedural.js'
 import {createModel} from '@jungle/three-assets'
 import {bracket} from '@jungle/three-assets/understory'
 import {maps} from '@jungle/three-assets/maps'
+import {layers} from './surfaceMaps.js'
 import {pathZ} from './layout.js'
 
 // Seat raised, fluted buttresses on the terrain, tracing smaller forks
@@ -24,7 +25,22 @@ export function trailDetails(scene,trails,hosts){
     selected.push(host)
     const base=ground(x,z)
     const trunk=t=>attach((base.y-attach(0).y+t)/(h+0.7))
-    buttressFan(x,z,r,side,bank,trunk,ground,pathZ,stamp,root)
+    const fan=(path,radius,paint,seed,kind)=>{
+      root(path,radius,paint,seed,kind)
+      if(kind!=='web'||x<10||x>19)return
+      // Pull the upper flare back into the leaning trunk before the fork.
+      // Keep the ground footprint and twig junctions in place.
+      const g=roots.at(-1),p=g.attributes.position
+      for(let i=0;i<p.count;i++){
+        const h=p.getY(i)-base.y
+        if(h<=.48)continue
+        const t=T.MathUtils.smoothstep(h,.48,1.52),axis=trunk(h)
+        p.setX(i,T.MathUtils.lerp(p.getX(i),axis.x,t))
+        p.setZ(i,T.MathUtils.lerp(p.getZ(i),axis.z,t))
+      }
+      g.computeVertexNormals()
+    }
+    buttressFan(x,z,r,side,bank,trunk,ground,pathZ,stamp,fan)
     host.trunk=trunk
   }
   const landings=[]
@@ -33,6 +49,28 @@ export function trailDetails(scene,trails,hosts){
     landingRoot(side,ground,stamp,(...args)=>appendRoot(landings,...args))
   }
   const bark=new T.MeshStandardMaterial({...maps('bark'),vertexColors:true,roughness:.89})
+  // Match the trunk's lichen field. Project by surface orientation so
+  // broad buttresses and narrow root tips retain the same grain scale.
+  applyTexture(bark,'trail-root',`
+    float station=smoothstep(9.,11.,worldPoint.x)*(1.-smoothstep(17.,20.,worldPoint.x));
+    if(station>0.){
+      // The old tangent map follows the narrow UV fan. Use geometric
+      // normals on flares and let the world-space bark follow the slope.
+      normal=normalize(mix(normal,normalize(vNormal),.9*station));
+      roughnessFactor=mix(roughnessFactor,.88,station);
+      vec3 w=pow(abs(inverseTransformDirection(normal,viewMatrix)),vec3(3.));
+      w/=max(.001,w.x+w.y+w.z);
+      vec3 p=worldPoint*1.24;
+      vec3 flake=texture(stationBark,p.zy).rgb*w.x+texture(stationBark,p.xz).rgb*w.y+texture(stationBark,p.xy).rgb*w.z;
+      float wet=texture(noiseVolume,worldPoint*.113).r;
+      float cell=texture(noiseVolume,worldPoint*.69).r;
+      float grain=texture(noiseVolume,worldPoint*2.7).r;
+      float field=cell+.52*(wet-.5)+.4*(grain-.5);
+      vec3 skin=mix(flake*vec3(.91,.8,.67),vec3(.052,.073,.018)*(.4+grain),.74*smoothstep(.57,.74,field));
+      skin=mix(skin,vec3(.26,.29,.21)*(.47+grain),.65*smoothstep(.68,.77,field));
+      diffuseColor.rgb=mix(diffuseColor.rgb,skin,station*.98);
+    }
+  `,'uniform sampler2D stationBark;',{stationBark:{value:layers.bark}})
   scene.add(new T.Mesh(mergeGeometries(landings.map(g=>woodTint(g,0x805939))),bark))
   understory(scene,selected)
   for(const [side,{ground,stamp}] of trails){
@@ -57,9 +95,39 @@ export function trailDetails(scene,trails,hosts){
 
 }
 
+// Develop each blade around a curved midrib. The older blades bend
+// past horizontal, with the trough opening and twisting towards the tip.
+function stationBlade(age){
+  const g=new T.PlaneGeometry(1,1,16,32),{position:p,uv}=g.attributes
+  const bend=.83+.66*age
+  for(let i=0;i<p.count;i++){
+    const u=2*uv.getX(i)-1,t=uv.getY(i),a=bend*t
+    const width=.048*(1-t)+.115*Math.sin(Math.PI*t)**.54
+    const twist=(age%2?-.72:.55)*t*t
+    const across=width*u,fold=width*(.43*u*u+.14*Math.exp(-90*u*u)+
+      .062*u**4*Math.sin(29*t+age+u*2))
+    const depth=across*Math.sin(twist)-fold*Math.cos(twist)
+    p.setXYZ(i,across*Math.cos(twist)+fold*Math.sin(twist)+.046*t*t*Math.sin(age+4*t),
+      Math.sin(a)/bend-depth*Math.sin(a),(1-Math.cos(a))/bend+depth*Math.cos(a))
+  }
+  g.computeVertexNormals()
+  return g
+}
+
+function stationRosette(x,o,yaw,blades){
+  for(let i=0;i<26;i++){
+    const a=2.4*i+x,age=i<5?0:i<14?1:i<22?2:3
+    const turn=yaw+1.54*Math.sin(a),s=[.4,.72,.81,.55][age]*(.84+.19*Math.cos(a*4))
+    const tone=[0xc4d953,i%2?0x8db631:0x729934,i%2?0x59822d:0x668632,0x92703e][age]
+    blades[age](tone,o.x+.043*Math.sin(turn),o.y+.041-.025*age,o.z+.043*Math.cos(turn),
+      s*(.63+.15*Math.sin(7*a)),s,s,-.37+.39*age+.19*Math.sin(3*a),turn,.34*Math.cos(a))
+  }
+}
+
 // Tiers of thin fruiting bodies and small epiphytes share trunk coordinates.
 function understory(scene,hosts){
   const leaf=batch(scene,strapLeaf(),null,true)
+  const blades=[0,1,2,3].map(age=>batch(scene,stationBlade(age),null,true))
   const nest=batch(scene,rosetteNest(),null)
   const core=batch(scene,rosetteCore(),null)
   const cap=batch(scene,bracket(1,1,.61,24),null,true)
@@ -80,7 +148,10 @@ function understory(scene,hosts){
       o.x+=r*.995*Math.sin(yaw)
       o.z+=r*.995*Math.cos(yaw)
       nest(0xad8041,o.x,o.y,o.z)
-      barkRosette(x,o,yaw,leaf,core)
+      if(x>10&&x<19){
+        barkRosette(x,o,yaw,()=>{},core)
+        stationRosette(x,o,yaw,blades)
+      }else barkRosette(x,o,yaw,leaf,core)
     }
     if(i%2)return
     for(let j=0;j<5;j++){
@@ -100,10 +171,19 @@ function understory(scene,hosts){
   Object.assign(tissue,maps('strap'))
   applyTexture(tissue,'leaf',`
     float rib=exp(-1100.*pow(abs(meshUV.x-.5),2.));
-    roughnessFactor=.29+.26*roughnessFactor+.14*rib;
+    float epiphyte=smoothstep(9.,11.,worldPoint.x)*(1.-smoothstep(18.,21.,worldPoint.x));
+    float speck=texture(noiseVolume,worldPoint*6.8).r;
+    float vein=abs(fract(meshUV.x*13.+.28*sin(meshUV.y*5.))-.5);
+    float edge=smoothstep(.43,.5,abs(meshUV.x-.5));
+    float socket=smoothstep(.0,.48,meshUV.y);
+    diffuseColor.rgb*=mix(1.,(.3+.81*socket)*(.87+.34*speck+.49*rib+.25*vein+.3*edge),epiphyte);
+    roughnessFactor=.29+.26*roughnessFactor+.14*rib+epiphyte*(.14*speck-.31+.19*(1.-socket));
+    float glint=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
+    diffuseColor.rgb+=epiphyte*socket*glint*vec3(.043,.061,.031);
     totalEmissiveRadiance=diffuseColor.rgb*(.067+.06*meshUV.y+.026*rib);
   `)
   tissue.customProgramCacheKey=()=> 'rosetteStrap'
+  for(const blade of blades)blade.finish().material=tissue
   core.finish()
   const material=cap.finish().material
   Object.assign(material,maps('shelf'))

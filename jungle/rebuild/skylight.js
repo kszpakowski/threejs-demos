@@ -87,6 +87,17 @@ export function forestLight(material,sun){
         vec3 gorgeSpill=vec3(1.,.79,.49)*receiver*shafts*(.16+.94*east);
         reflectedLight.indirectDiffuse+=sunshine*diffuseColor.rgb*
           (gorgeSpill+vec3(.075,.085,.066)*(.55+skyView));
+        // Filtered light and sky reflected back from the station trail opening.
+        float trail=smoothstep(8.,12.,forestSite.x)*(1.-smoothstep(17.,20.,forestSite.x))
+          *(1.-smoothstep(2.,5.,abs(forestSite.z-.095*pow(max(forestSite.x-8.,0.),1.55))))
+          *smoothstep(4.,6.,forestSite.y)*(1.-smoothstep(11.,15.,forestSite.y));
+        if(trail>0.){
+          vec2 gaps=forestSite.xz+forestSun.xz*(13.-forestSite.y)/max(.2,forestSun.y);
+          float detail=texture(noiseVolume,vec3(gaps*1.13,.37)).r;
+          float sunPatch=smoothstep(.54,.71,.42*leaves+.31*cluster+.27*detail);
+          reflectedLight.indirectDiffuse+=trail*sunVisibility*diffuseColor.rgb*
+            (vec3(.19,.21,.17)*(.84+.54*exposed)+vec3(1.38,1.18,.88)*receiver*sunPatch);
+        }
         // Sun through small canopy gaps along the lower west trail. Share
         // the light across soil, roots and the tops of the timber risers.
         float bend=smoothstep(-17.,-13.,forestSite.x)*(1.-smoothstep(-7.,-4.,forestSite.x))

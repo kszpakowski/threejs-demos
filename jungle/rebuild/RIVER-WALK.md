@@ -102,3 +102,25 @@ Three independent reviewers covered the ten directions, both approaches and disp
 All 1,221 geometry samples cleared. Both standing and crouched walks completed 26 sections. The initial crouched test advanced during the stance transition at the bridge. The browser test now waits for the full 1.15 m eye drop before measuring movement. The collision thresholds are unchanged.
 
 [Production QA](../../photo-walk/west-017/pass-10/qa.log) passed with installed Chrome and Metal. The portable 44-view comparison and 10 film pairs passed offline checks at desktop and mobile widths. The linked panorama passed at 1,550 and 390 px. Safari was not tested.
+
+## Station Trail 002 · Forest stairway
+
+[Panorama](../../photo-walk/station-002/index.html) · [Starting scene to pass 2](../../photo-walk/station-002/pass-0-to-pass-2-angles.html) · [Review and repeat procedure](../../photo-walk/station-002/REVIEW.md)
+
+The next marked spot is the existing eastern climb toward the field station. The 10:15 baseline includes the West Descent 017 work. Three reviewers independently checked the original and both iterations from every direction, including the uphill and return approaches.
+
+Pass 1 added wider bark-covered timber, raised banks, soil detail and dispersed light. It cleared the canopy obstruction but opened the crouch passage too far. Pass 2 restored the original wood and preserved the clear view through the leaves. It varied burial, reduced root striping and extended darker leaf mould and litter into the clearing. The uphill view measured 59 mean display luma against the target's 56. The bridge return measured 106 against 106.
+
+Run `node jungle/rebuild/checkStationTrail.mjs` for the timber and sightline probes. The 20 logs had at least 43 mm bearing depth across 1,060 sampled cross sections. The two-way walk in `photo-walk/station-002/walk.mjs` verified the low clearance warning and return to standing. The crouch limb still has visually parallel neighbors, and some log ends, lichen and rosettes need further work. The next review should include a reverse view beneath the arch.
+
+Production QA passed for [pass 1](../../photo-walk/station-002/pass-1/qa.log) and [pass 2](../../photo-walk/station-002/pass-2/qa.log) in Chrome with Metal. Safari remains untested.
+
+### Station Trail 002 · Passes 3–5
+
+[Matched comparison](../../photo-walk/station-002/index.html) · [Review and repeat procedure](../../photo-walk/station-002/REVIEW.md)
+
+Pass 3 replaced the stack of crossing branches with a single fork, eased timber rims and introduced four ages of folded strap leaves. The controller could stand at the bend. Pass 4 restored the low crossing by growing the surviving elbow over the walking line and deepened timber contact. Pass 5 blended the buttress beneath the rosette and preserved the canopy sequence at pruned sockets. The six West 017 control faces returned to 0.993–0.996 luma SSIM against the starting revision.
+
+The final walk passed both ways with the low-clearance prompt at x 16.98. All 1,060 rings on 20 risers were seated by at least 52 mm. The new swept eye test checks a stand request at x 17. Three reviewers rechecked every pass including the reverse walk where available. Prioritize less regular timber undersides, curled verge litter and a more varied basal skirt on the rosettes. The viewer uses pass 2 as its before image. Safari remains untested.
+
+Production QA passed on passes 3 and 4. The pass 5 [run](../../photo-walk/station-002/pass-5/qa.log) stopped at the stone reset assertion. The [same-build rerun](../../photo-walk/station-002/pass-5/recheck.log) passed actions including stone reset, bridge, wind, orbit, graphics and final validation. The transient mismatch remains unexplained. Offline comparison and linked panorama checks passed on desktop and mobile after restoring intermediate face files.

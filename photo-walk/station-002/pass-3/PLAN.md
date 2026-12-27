@@ -1,0 +1,4 @@
+Baseline pass 2 matches the saved scene patch on revision 6328d22 plus the working tree. Keep the existing eye, timing and controls.
+1. The crest has stacked leaders and a truncated secondary. Use crest, bend, arch-west and understory left. Keep the low branch for crouch clearance. Direct upper forks into the canopy and keep their leaf sockets. Verify from 002, 003 and the reverse.
+2. Pointed log silhouettes and repeated ochre debris. Compare riser-ne, toe-east and side-ne with contacts and understory center. Form blunt eased rims, darken weathered sides, vary the exposed arc at the soil edge and test every bearing.
+3. Flat olive rosettes and bare root junctions. Use north, plant-east, contacts and understory right to shape rolled, pleated and aged outer leaves with shaded sockets. Preserve the downhill bridge view. Check new and existing diagnostics with all three reviewers.

@@ -301,19 +301,21 @@ export function canopyLayers(shoots,color,rnd,x,y,z,h,lean){
 
 export function crownPlacement(variants){
   let seed=873
+  const advance=()=>{seed=seed*16807%2147483647}
   function place(tint,...args){
-    seed=seed*16807%2147483647
+    advance()
     const light=0.54+2.6*tint.g
     const flush=(seed%311)/311
     const modulation=new T.Color().setRGB(light*(0.47+0.34*flush),light*0.86,light*(1.73-0.58*flush))
     variants[seed%4](modulation,...args)
   }
+  place.skip=advance
   return place
 }
 
 // Secondary leaders share the trunk axis. Keep the scatter sequence for
 // surrounding trees independent of the number of leaves on each leader.
-export function canopyLeaders(attach,h,r,limbs,shoots,bark){
+export function canopyLeaders(attach,h,r,limbs,shoots,bark,grow=fork){
   for(let i=0;i<13;i++){
     const a=2.4*i+h
     const base=attach(.52+.035*i+.028*Math.sin(a*7))
@@ -326,9 +328,9 @@ export function canopyLeaders(attach,h,r,limbs,shoots,bark){
         shoots(j?flush():color,x,y,z,s,s,s,pitch*.68+.51*Math.sin(j+a),yaw+2.4*j,roll+.66*Math.cos(j*2.7))
       }
     }
-    fork(limbs,cluster,bark,flush,base,a,1.12-.047*i+.16*Math.cos(a*4),length,r*(1.34-.054*i))
+    grow(limbs,cluster,bark,flush,base,a,1.12-.047*i+.16*Math.cos(a*4),length,r*(1.34-.054*i))
     if(i===2||i===6||i===10){
-      fork(limbs,cluster,bark,flush,attach(.41+i*.032),a+.84,.93+.17*Math.sin(a),length*.89,r*.91)
+      grow(limbs,cluster,bark,flush,attach(.41+i*.032),a+.84,.93+.17*Math.sin(a),length*.89,r*.91)
     }
   }
 }

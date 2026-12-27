@@ -1,6 +1,6 @@
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {rootNetwork} from './attachments.js'
-import {relief} from '@jungle/three-assets/riverTerrain'
+import {relief,pathY,pathZ} from '@jungle/three-assets/riverTerrain'
 import * as T from 'three'
 import {ascent,descent,descentMargin,westMargin,riverWalk} from './riverRoute.js'
 
@@ -23,13 +23,20 @@ export function gradeHill(geometry){
 // transformed bounding box can span a lean, a buttress and the entire crown.
 const walkBoxes=riverWalk.west.map(p=>new T.Box3(
   new T.Vector3(p.x-.82,p.y-.05,p.z-.82),new T.Vector3(p.x+.82,p.y+2.25,p.z+.82)))
+// Reserve headroom on the rising, curved station approach.
+const stationBoxes=Array.from({length:43},(_,i)=>{
+  const d=3+i*.25,center=new T.Vector3(5.99+d,pathY(d)+1.4,pathZ(d,1))
+  return new T.Box3().setFromCenterAndSize(center,new T.Vector3(.29,2.24,1.56))
+})
 const worldBounds=new T.Box3(),face=new T.Triangle()
-export function blocksTrail(g,matrix){
+export function blocksTrail(g,matrix,foliage=false){
   if(!g.boundingBox)g.computeBoundingBox()
   worldBounds.copy(g.boundingBox).applyMatrix4(matrix)
-  if(worldBounds.min.x> -4||worldBounds.max.x< -29)return false
+  // Keep the low trees used for the crouch passage intact.
+  const east=foliage&&worldBounds.max.x>=8.8&&worldBounds.min.x<=19.65
+  if(!east&&(worldBounds.min.x> -4||worldBounds.max.x< -29))return false
   const p=g.attributes.position
-  return walkBoxes.some(box=>{
+  return (east?stationBoxes:walkBoxes).some(box=>{
     if(!box.intersectsBox(worldBounds))return false
     for(let i=0;i<(g.index??p).count;i+=3){
       if(g.index)face.setFromAttributeAndIndices(p,g.index.getX(i),g.index.getX(i+1),g.index.getX(i+2))

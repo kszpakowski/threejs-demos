@@ -41,7 +41,7 @@ function planting(scene,geometry,kind,doubleSided=false){
     if(z< -8.7 && Math.abs(x-7)<3.95 && sphere.center.y-sphere.radius<10.5)return
     const lowBank=z>10 && sphere.center.y+sphere.radius<3.6
     if(!lowBank&&clearances.some(area=>area.intersectsSphere(sphere)))return
-    if(kind==='bark'&&blocksTrail(geometry,object.matrix))return
+    if((kind==='bark'||(x>7&&x<22))&&blocksTrail(geometry,object.matrix,kind!=='bark'))return
     add(tint,x,y,z,sx,sy,sz,rx,ry,rz)
     return true
   }
@@ -59,6 +59,28 @@ function setback(x){
 const shoreline=x=>baseLine(x)+setback(x)
 const shoreHeight=(x,z)=>baseHeight(x,z-setback(x)*(1-T.MathUtils.smoothstep(z,14.4,19)))
 
+// The tree on the outside of the station bend shares its light gap with
+// the low crossing. Turn its leaders up before generating their daughters.
+function trailLeader(limbs,sprays,bark,flush,base,a,tilt,length,r){
+  const {x,y,z}=base
+  // Carry the single crossing over the walking line. Its solid elbow
+  // must stop a standing eye while leaving room to pass underneath.
+  if(x>15&&x<15.2&&z>3.85&&z<4&&y>8&&y<8.4&&Math.cos(a)>.9){
+    a+=.16
+    tilt*=.94
+    length*=1.14
+    r*=1.22
+  }
+  if(x>15&&x<15.6&&z>3.5&&z<3.8&&y>8&&y<9.1&&Math.cos(a)>.8){
+    const high=y>8.6
+    a+=high?.55:-.76
+    tilt*=high?.41:.58
+    length*=high?.9:.85
+    r*=.82
+  }
+  fork(limbs,sprays,bark,flush,base,a,tilt,length,r)
+}
+
 export function forest(scene,redraw,cliff,trails) {
   const first=scene.children.length
   let seed=2983
@@ -71,8 +93,13 @@ export function forest(scene,redraw,cliff,trails) {
   const limbs=branchBatches(scene,planting,blocksTrail)
   // fork emits the parent, then each child and its shoots in sequence.
   // Keep the procedural random stream even when pruning a subtree.
-  let parent,child
-  const connected=[(...args)=>{child=parent&&limbs[0](...args)},(...args)=>{parent=limbs[1](...args)}]
+  let parent,child,pruned
+  const connected=[(tint,x,y,z,...shape)=>{
+    // Prune the blind spur over the upper flight with all its sockets.
+    const spur=x>16&&x<16.55&&y>8.55&&y<9.1&&z>3.35&&z<3.8
+    pruned=parent&&spur
+    child=parent&&!spur&&limbs[0](tint,x,y,z,...shape)
+  },(...args)=>{parent=limbs[1](...args)}]
   connected.sweep=({x,y,z},radius,length)=>{
     const d=Math.abs(x)
     // Carry the visible leaders over the far pool through one curved
@@ -80,11 +107,23 @@ export function forest(scene,redraw,cliff,trails) {
     if(z>12&&z<22&&d<10&&y>12.6&&radius>.15&&length>1.8)return true
     return d>5&&d<16&&Math.abs(z)<4.4&&y<13.2&&radius>.128&&length>.82
   }
-  connected.acceptSweep=g=>child=limbs.near.grown(g)
-  const attachedShoot=(...args)=>{if(child)shoots(...args)}
+  connected.acceptSweep=g=>{
+    pruned=false
+    return child=limbs.near.grown(g)
+  }
+  const attachedShoot=(...args)=>{
+    if(child)shoots(...args)
+    else if(pruned)shoots.skip()
+  }
   const distantLeaf=planting(scene,broadBlade(),'leaf',true)
   const closeLeaves=[0,1,2].map(shape=>planting(scene,westBlade(shape),'leaf',true))
   function leaf(tint,x,y,z,sx,sy,sz,pitch,yaw,roll){
+    // Shorten the tuft behind the north buttress at its shared socket.
+    if(Math.hypot(x-14.78,y-7.82,z-.28)<.08){
+      sx*=.52
+      sy*=.52
+      sz*=.52
+    }
     if(x< -14||x> -5||z<8||z>14.7||y>4)
       return distantLeaf(tint,x,y,z,sx,sy,sz,pitch,yaw,roll)
     const shape=Math.floor(Math.abs(13*x+7*z+3*yaw))%3
@@ -190,7 +229,7 @@ export function forest(scene,redraw,cliff,trails) {
           h*(.18+.063*Math.cos(a*1.7)),r*(1.15-.075*j))
       }
     }
-    if(h>6&&Math.abs(x)<16&&(Math.abs(z)<7 || (z>=15 && h>=16)))canopyLeaders(attach,h,r,connected,attachedShoot,bark)
+    if(h>6&&Math.abs(x)<16&&(Math.abs(z)<7 || (z>=15 && h>=16)))canopyLeaders(attach,h,r,connected,attachedShoot,bark,trailLeader)
     canopyLayers(shoots,color,rnd,x,y,z,h,lean)
   }
   for(const s of [-1,1]){

@@ -64,6 +64,13 @@ const soil = /* glsl */ `
   vec3 trailBed=vec3(.041,.032,.022)+min(soilTile.rgb,vec3(.25))*vec3(.81,1.,1.24)+duff.rgb*.44;
   diffuseColor.rgb=mix(diffuseColor.rgb,trailBed*contact*(.42+.51*grain+.55*dust),.83*lowerFlight);
   diffuseColor.rgb=mix(diffuseColor.rgb,mineral,lowerFlight*.39*chips.g*smoothstep(.49,.74,chips.r));
+  float station=smoothstep(8.7,11.,worldPoint.x)*(1.-smoothstep(21.,23.,worldPoint.x))
+    *(1.-smoothstep(1.05,1.68,distanceToPath));
+  vec3 grit=vec3(.055,.042,.032)+min(soilTile.rgb,vec3(.25))*vec3(.93,1.25,1.62)+duff.rgb*.59;
+  diffuseColor.rgb=mix(diffuseColor.rgb,grit*(.36+.6*dust+.57*grain)*contact*(.71+.47*fines.a),.82*station);
+  diffuseColor.rgb=mix(diffuseColor.rgb,mineral,station*.49*chips.g*smoothstep(.43,.75,chips.r));
+  float moisture=station*(1.-smoothstep(17.,21.,worldPoint.x));
+  diffuseColor.rgb*=mix(vec3(1.),vec3(.56,.61,.72)*(.81+.35*duff.a),moisture);
   float damp=lowerFlight*(1.-smoothstep(.055,.31,worldPoint.y+.1*(grain-.5)+.07*(loam-.5)));
   diffuseColor.rgb*=mix(vec3(1.),vec3(.39,.45,.48),damp);
   float cutFace=smoothstep(5.8,7.6,worldPoint.z)*(1.-smoothstep(8.7,10.,worldPoint.z))
@@ -101,6 +108,18 @@ export function banks(scene) {
   }
   lowerLog.computeVertexNormals()
   const lowerSteps=batch(scene,lowerLog,null)
+  // Ease the sawn rims without pulling the cap triangles into long splinters.
+  const stair=lowerLog.clone(),wood=stair.attributes.position
+  const sideCount=(heightSegments+1)*(radialSegments+1)
+  for(let i=0;i<wood.count;i++){
+    const y=wood.getY(i)
+    const t=i<sideCount?.5-Math.floor(i/(radialSegments+1))/heightSegments:.5*Math.sign(y)
+    const bevel=1-.075*T.MathUtils.smoothstep(Math.abs(t),.45,.5)
+    wood.setXYZ(i,wood.getX(i)*bevel,t+.075*(y-t),
+      wood.getZ(i)*bevel+.006*T.MathUtils.smoothstep(Math.abs(t),.36,.5))
+  }
+  stair.computeVertexNormals()
+  const stationSteps=batch(scene,stair,null)
   const chips=[0,1,2,3].map(type=>batch(scene,trailChip(type),null))
   function pebbles(color,x,y,z,r,h,d,tilt,turn,ground){
     const type=r<.009?3:turn%3
@@ -123,6 +142,15 @@ export function banks(scene) {
   for(const side of [-1,1]){
     const {terrain,p,rows,posts}=bankTrail(side,rnd)
     if(side>0){
+      for(let j=8;j<rows.length;j++){
+        const d=rows[j].d
+        const rise=T.MathUtils.smoothstep(d,3,5)*(1-T.MathUtils.smoothstep(d,12,14))
+        for(let i=36;i<=52;i++){
+          const k=j*89+i,s=Math.abs(i-44)*.21
+          const bank=T.MathUtils.smoothstep(s,.48,1.02)*(1-T.MathUtils.smoothstep(s,1.05,1.65))
+          p.setY(k,p.getY(k)+rise*bank*(.054+.024*Math.sin(j*1.6+i)))
+        }
+      }
       // Carry the east cliff behind the wooded shore, rolling its raw edge
       // below the water along an uneven line.
       for(let j=0;j<rows.length;j++)for(let i=78;i<=88;i++){
@@ -167,8 +195,15 @@ export function banks(scene) {
       const color=rnd()<0.5?0xb49675:0x937b65
       const length=1.18+0.60*rnd(),x=side*(5.99+d),z=pathZ(d,side)
       const burial=0.052*Math.max(0,Math.sin(d*3.58+side))**3
-      steps(color,x,pathY(d)+0.018+.016*landing-burial,z,r,length,r,Math.PI/2,skew,0.098*(rnd()-0.5))
-      stamp(x,z,0.142,0.67*length,skew,0.75)
+      const roll=.098*(rnd()-.5)
+      if(side>0&&d>3.6){
+        const span=1.59+.47*(length-1.18),radius=1.52+.8*(r-.94)
+        stationSteps(color,x,pathY(d)-.011-.46*burial+.006*Math.cos(d*7),z,radius,span,radius,Math.PI/2,skew,roll*.25)
+        stamp(x,z,.144,.65*span,skew,.88)
+      }else{
+        steps(color,x,pathY(d)+0.018+.016*landing-burial,z,r,length,r,Math.PI/2,skew,roll)
+        stamp(x,z,.142,.67*length,skew,.75)
+      }
     }
 
     // Sample the same triangles that are rendered, including uneven shoulders.
@@ -195,6 +230,7 @@ export function banks(scene) {
       return point
     }
     trails.set(side,{ground,stamp,edge:Array.from({length:89},(_,i)=>new T.Vector3().fromBufferAttribute(p,p.count-89+i)),earth})
+    if(side>0)stationVerge(posts,ground,stamp,fallen,fronds,chips)
     for(let i=0;i<1300;i++){
       const row=8+(i<420?rnd()*4.6:rnd()*77)
       const column=44+(rnd()<0.5?-1:1)*((i<420?i%5<2:i%6===0)?rnd()*3.5:2.45+rnd()*5.6)
@@ -343,6 +379,7 @@ export function banks(scene) {
   for(const add of climbers)add.finish()
   cutoutLeaf(fronds.finish(),'fern')
   finishTimbers(lowerSteps,true)
+  finishTimbers(stationSteps,true).name="Station risers"
   finishTimbers(steps)
   const stone=detailMaterial('gravel',{color:new T.Color(2.4,2.38,2.25)})
   applyTexture(stone,'trail-chip',`
@@ -362,7 +399,8 @@ export function banks(scene) {
 }
 
 export function finishTimbers(steps,lower=false){
-  const timber=Object.assign(steps.finish().material,lower?woodMaps('bark'):maps('timber'))
+  const mesh=steps.finish()
+  const timber=Object.assign(mesh.material,lower?woodMaps('bark'):maps('timber'))
   if(lower)timber.normalScale.set(.49,.53)
   applyTexture(timber,'step-wood',`
     float groove=texture(noiseVolume,localPoint*vec3(3.2,1.18,3.2)).r;
@@ -378,6 +416,8 @@ export function finishTimbers(steps,lower=false){
     diffuseColor.rgb*=1.+0.6*scuff;
     diffuseColor.rgb+=vec3(.044,.033,.016)*scuff;
     float west=smoothstep(8.,10.,worldPoint.z)*(1.-smoothstep(-7.,-4.,worldPoint.x));
+    float flight=smoothstep(9.,10.,worldPoint.x)*(1.-smoothstep(19.,21.,worldPoint.x));
+    west=max(west,flight);
     float wetBark=texture(noiseVolume,worldPoint*vec3(3.4,6.1,3.8)).r;
     float soilLine=smoothstep(-.037,.018,localPoint.z+.034*(wetBark-.5));
     vec3 crumb=vec3(.143,.086,.041)*(.51+wetBark+.31*wear);
@@ -395,9 +435,11 @@ export function finishTimbers(steps,lower=false){
     vec3 scaleBark=texture(map,meshUV).rgb*vec3(1.13,.97,.74);
     diffuseColor.rgb=mix(diffuseColor.rgb,scaleBark*(.49+.4*crest+.51*fleck),west*(.79-.19*eroded));
     diffuseColor.rgb*=1.-west*buried*(.21+.28*soil);
+    diffuseColor.rgb*=vec3(1.)+flight*(vec3(-.34,-.24,-.14)+.13*crest-.24*soilLine);
     roughnessFactor=0.73+0.19*groove-.24*west*eroded;
 
   `)
+  return mesh
 }
 
 // Creepers follow the exposed face, bridging small recesses between stones.
@@ -493,6 +535,50 @@ function dressWestShelves(scene,hit,blades,fronds,shore){
       const l=size*(.55+.58*rnd()),yaw=turn+j*2.39
       const place=i%4===0?fronds:blades[(j+i)%3]
       place(tones[(j+i)%5],p.x,p.y,p.z,l*(.72+.35*rnd()),l,l,.48-.23*j,yaw,rnd()-.5)
+    }
+  }
+}
+
+// Follow the actual slope at each fragment. Keep this seed independent
+// so changes in density don't move the trees or shift the other bank.
+function stationVerge(posts,ground,stamp,fallen,fronds,chips){
+  let seed=21337
+  const rnd=()=> (seed=seed*16807%2147483647)/2147483647
+  const up=new T.Vector3(0,1,0)
+  // Continue the forest litter over the smooth transition to the clearing.
+  const crest=Array.from({length:7},(_,i)=>({d:13.6+.47*i,skew:0}))
+  for(const {d,skew} of [...posts,...crest]){
+    if(d<3.6)continue
+    for(const side of [-1,1]){
+      for(let i=0;i<34;i++){
+        const offset=side*(i<8?.16+.57*rnd():.48+.85*rnd())
+        const run=d+skew*offset+(i<6?.1+.067*rnd():.49*rnd()-.2)
+        const x=5.99+run,z=pathZ(run,1)+offset,q=ground(x,z)
+        const yaw=6.28*rnd()
+        const normal=ground(x,z+.012).sub(q).cross(ground(x+.012,z).sub(q)).normalize().applyAxisAngle(up,-yaw)
+        const r=(.033+.06*rnd())*(i<8?.71:1)
+        const tone=new T.Color([0xbb8744,0x7d653c,0x857333,0x966441,0x654231][i%5]).multiplyScalar(.45+.41*Math.sin(i*4.3+d)**2)
+        fallen(tone,q.x,q.y+.003,q.z,r,r*.49,r*.51,Math.atan2(normal.z,normal.y),yaw,-Math.asin(normal.x))
+        stamp(q.x,q.z,r*1.18,r*.82,yaw,.63)
+        for(let k=0;k<3;k++){
+          const p=ground(x+.16*(rnd()-.5),z+.23*(rnd()-.5)),w=.009+.036*rnd()**2
+          chips[(i+k)%4](k?0x897562:0x544235,p.x,p.y-.002,p.z,w,w*.51,w*.81,0,yaw+k)
+        }
+      }
+      // Small, intermittent colonies in the damp pockets between risers.
+      if(Math.sin(5.3*d+side)>-.14){
+        const x=d+6.17,p=ground(x,pathZ(x-5.99,1)+side*(.98+.11*Math.cos(d*4)))
+        for(let i=0;i<7;i++){
+          const l=.17+.17*Math.sin(d*3+i)**2
+          fronds(i%3?0x486124:0x708333,p.x,p.y-.016,p.z,l*1.17,l,l,.66-.16*i,i*2.4+d,.3*Math.sin(i))
+        }
+      }
+      if(rnd()<.42)continue
+      const x=d+6.04+.23*rnd(),p=ground(x,pathZ(x-5.99,1)+side*(1.07+.49*rnd()))
+      for(let i=0;i<8;i++){
+        const l=.18+.36*rnd()
+        fronds(i%3?0x52722b:0x779535,p.x,p.y-.024,p.z,l*1.12,l,l,.48-.14*i,i*2.4+x,rnd()-.5)
+      }
     }
   }
 }
