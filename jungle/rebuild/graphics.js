@@ -1,7 +1,7 @@
 const storageKey='jungle.graphics.v1'
-const quality={scale:'high',water:'high',hz:'12',boost:false,ao:true,mist:true,bounce:true,scatter:true}
+const quality={scale:'high',water:'high',hz:'12',boost:false,ao:true,mist:true,bounce:true,scatter:true,film:true}
 const presets={
-  performance:{...quality,scale:'low',water:'off',hz:'6',ao:false,mist:false},
+  performance:{...quality,scale:'low',water:'off',hz:'6',ao:false,mist:false,film:false},
   balanced:{...quality,scale:'medium',water:'medium',hz:'6',boost:true},
   quality
 }

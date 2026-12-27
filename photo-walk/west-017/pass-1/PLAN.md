@@ -1,0 +1,3 @@
+# West Descent 017 · first pass
+
+Use the approved study geometry as the camera datum and the generated reference/master.png as the visual target. Use west, northwest and down for a continuous earthen bend, exposed round risers and soil variation. Check the three broken log ends from below and the high stone above the trail from above. Require no rock more than 85 mm above the central 1.1 m. North and northwest should show a planted shoulder. Southeast and south should retain contact beneath leaf fans. Northeast and east should separate olive ripples from the cascade without losing the bridge. Preserve the canopy opening in up and trunk connections in southwest. Check both approaches and bridge 004 after integration.

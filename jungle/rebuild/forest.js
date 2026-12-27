@@ -7,6 +7,8 @@ import {trailDetails} from './trailDetails.js'
 import {highlands} from './highlands.js'
 import {branchBatches} from './limbs.js'
 import { grove } from './timberline.js'
+import {descentMargin} from './riverRoute.js'
+import {westBlade,separateShoots} from './westLeaves.js'
 import { broadBlade } from './botany.js'
 import { textureSurface } from '../surfaces.js'
 import * as T from 'three'
@@ -80,14 +82,39 @@ export function forest(scene,redraw,cliff,trails) {
   }
   connected.acceptSweep=g=>child=limbs.near.grown(g)
   const attachedShoot=(...args)=>{if(child)shoots(...args)}
-  const leaf=planting(scene,broadBlade(),'leaf',true)
+  const distantLeaf=planting(scene,broadBlade(),'leaf',true)
+  const closeLeaves=[0,1,2].map(shape=>planting(scene,westBlade(shape),'leaf',true))
+  function leaf(tint,x,y,z,sx,sy,sz,pitch,yaw,roll){
+    if(x< -14||x> -5||z<8||z>14.7||y>4)
+      return distantLeaf(tint,x,y,z,sx,sy,sz,pitch,yaw,roll)
+    const shape=Math.floor(Math.abs(13*x+7*z+3*yaw))%3
+    return closeLeaves[shape](tint,x,y,z,sx,sy,sz,pitch+.04,yaw,roll)
+  }
   const shoots=crownSprays(scene,planting,redraw)
   const color=(shade=1)=>new T.Color().setHSL(0.178+0.13*rnd(),0.34+0.39*rnd(),(0.042+0.13*rnd())*shade)
   const shrubStems=planting(scene,new T.CylinderGeometry(.61,1,1,7),'bark')
+  // Narrow the upper stem to the width of the adjoining leaf petioles.
+  const sprig=new T.CylinderGeometry(.13,1,1,8,7)
+  const pos=sprig.attributes.position
+  for(let i=0;i<pos.count;i++){
+    const t=pos.getY(i)+.5
+    const scale=1+.22*Math.sin(Math.PI*t)
+    pos.setX(i,pos.getX(i)*scale+.46*Math.sin(Math.PI*t))
+    pos.setZ(i,pos.getZ(i)*scale)
+  }
+  sprig.computeVertexNormals()
+  const westStems=planting(scene,sprig,'bark')
+  let gradedShore
+  function plantHeight(x,z,original){
+    if(!gradedShore||x< -11||x> -4.1||z<9||z>15)return original
+    return gradedShore(x,9,z,0,-1,0)?.p.y??original
+  }
   function bush(x,y,z,l,n=10){
+    y=plantHeight(x,z,y)
     const d=Math.abs(x)-6
     if(d>2&&d<13&&Math.abs(z-pathZ(d,Math.sign(x)))<2.65)l*=0.43
-    bushBlades(leaf,fern,color,rnd,x,y,z,l,n,shrubStems)
+    const local=x> -15&&x< -3&&z>6&&z<17&&y<5
+    bushBlades(leaf,fern,color,rnd,x,y,z,l,n,local?westStems:shrubStems)
   }
   function tree(x,y,z,h,r) {
     if (z>5 && z<15 && Math.abs(x)<11) return
@@ -187,9 +214,13 @@ export function forest(scene,redraw,cliff,trails) {
   const slope=ridge.attributes.position
   for(let i=0;i<slope.count;i++)slope.setY(i,shoreHeight(slope.getX(i),slope.getZ(i)))
   gradeHill(ridge)
+  ridge.computeVertexNormals()
   const shore=new T.Mesh(ridge,new T.MeshStandardMaterial({color:0x39402a}))
   textureSurface(shore.material,'trail')
   scene.add(shore)
+  // Place whole plants, including the crowns, on the triangles left after
+  // cutting the descent. Preserve the seed by testing density before fitting.
+  gradedShore=surfaceProbe([shore])
   for(let i=0;i<75;i++){
     const x=(i%2?1:-1)*(11+6*Math.abs(Math.sin(i*3.86))),z=12.8+1.25*Math.sin(i*16.5)
     bush(x,shoreHeight(x,z),z,1.8)
@@ -215,7 +246,7 @@ export function forest(scene,redraw,cliff,trails) {
     if(y<0.24)continue
     for(let k=0;k<4;k++){
       const l=1.1+2.42*rnd()
-      shoots(color(),x,y-0.12,z,l,l,l,rnd(),2.4*k,rnd()-0.5)
+      shoots(color(),x,plantHeight(x,z,y)-0.12,z,l,l,l,rnd(),2.4*k,rnd()-0.5)
     }
     bush(x,y,z,1.18,6)
   }
@@ -225,7 +256,7 @@ export function forest(scene,redraw,cliff,trails) {
     const y=shoreHeight(x,z)
     for(let k=0;k<3;k++){
       const l=0.47+0.91*rnd()
-      shoots(color(),x,y-0.14,z,l,l,l,rnd(),2.4*k,rnd()-0.5)
+      shoots(color(),x,plantHeight(x,z,y)-0.14,z,l,l,l,rnd(),2.4*k,rnd()-0.5)
     }
   }
   for(let i=0;i<35;i++){
@@ -238,7 +269,7 @@ export function forest(scene,redraw,cliff,trails) {
   for(let i=0;i<215;i++){
     const x=rnd()*27-14,z=shoreline(x)+.4+rnd()*3.8
     const y=shoreHeight(x,z),r=(0.16+rnd()**2*0.68)*(0.42+0.58*T.MathUtils.smoothstep(Math.abs(x),2,5))
-    ledges(i%3?0x535748:0x464338,x,y-0.09,z,r*1.58,r*0.68,r,0.18,i,0.25*Math.sin(i))
+    ledges(i%3?0x535748:0x464338,x,plantHeight(x,z,y)-0.09,z,r*1.58,r*0.68,r,0.18,i,0.25*Math.sin(i))
     if(i%2)bush(x,y+0.04,z,0.64+rnd()*0.43,8)
   }
   // Follow the zero crossing of the actual bank instead of assuming
@@ -253,7 +284,7 @@ export function forest(scene,redraw,cliff,trails) {
     }
     const z=lo+.51*Math.sin(13*i)
     const r=.08+.46*Math.cos(i*7.7)**6
-    ledges(i%3?0x877557:0x455035,x,shoreHeight(x,z)-.13*r,z,1.31*r,.73*r,r,.27,i,.17)
+    ledges(i%3?0x877557:0x455035,x,plantHeight(x,z,shoreHeight(x,z))-.13*r,z,1.31*r,.73*r,r,.27,i,.17)
   }
   // Small patches of understory climb above the lower rock line.
   for(let i=0;i<68;i++){
@@ -261,12 +292,21 @@ export function forest(scene,redraw,cliff,trails) {
     const y=shoreHeight(x,z)
     for(let j=0;j<5;j++){
       const size=.47+.23*Math.sin(i*2.7+j)
-      shoots(new T.Color(j%2?0x52632b:0x405e25),x,y-.05,z,size,size,size,.87+j*.13,i+2.4*j,.25)
+      shoots(new T.Color(j%2?0x52632b:0x405e25),x,plantHeight(x,z,y)-.05,z,size,size,size,.87+j*.13,i+2.4*j,.25)
     }
   }
   // The cut bank faces the bridge. Sample the displaced triangles so
   // the shelves and plant crowns stay rooted through the graded bend.
-  const shoreHit=surfaceProbe([shore])
+  const shoreHit=gradedShore
+  // Fractured shelves embedded in the steep cut. Sample across the face
+  // so shallow pockets on the water side also receive understory.
+  for(let i=0;i<48;i++){
+    const x=-8.88+4.03*((i*.618034)%1),y=.15+1.84*((i*.414214)%1)
+    const site=shoreHit(x,y,10.15,0,0,1)
+    if(!site||site.p.z>14.1||site.p.z<11.45||site.n.z>-.22)continue
+    const {p}=site,r=.23+.38*Math.cos(3.76*i)**2
+    ledges(i%2?0x615e47:0x494e39,p.x,y,p.z+.22*r,r*1.25,r*.96,r,.33,i,.25*Math.sin(i))
+  }
   for(let i=0;i<118;i++){
     const x=-4.6+10.2*((i*.618034)%1)
     const z=shoreline(x)+.84+4.65*((i*.414214)%1)
@@ -483,12 +523,16 @@ export function forest(scene,redraw,cliff,trails) {
     if(support)tree(x,support.p.y,z,h,r)
   }
   trailDetails(scene,trails,hosts)
+  const stems=westStems.finish()
+  stems.name='West shrub stems'
   Object.assign(shrubStems.finish().userData,{branch:true,windWood:true})
+  Object.assign(stems.userData,{branch:true,windWood:true})
   climbers.finish()
   shoots.finish()
   limbs.finish()
   trunks.finish()
-  for(const [add,mask] of [[fern,fernMask()],[leaf,leafMask('broad')]]){
+  for(const add of closeLeaves)add.finish()
+  for(const [add,mask] of [[fern,fernMask()],[distantLeaf,leafMask('broad')]]){
     const material=add.finish().material
     material.alphaMap=mask
     material.alphaTest=0.42
@@ -497,4 +541,40 @@ export function forest(scene,redraw,cliff,trails) {
   for(const mesh of scene.children.slice(first)){
     if(mesh.isInstancedMesh)clearTrail(mesh)
   }
+  crownWestStems(scene,stems,scene.children.slice(first))
+  separateShoots(stems,scene.children.slice(first),blocksTrail)
+}
+
+// Trail clearance can take every blade from a surviving stem. Grow a
+// compact shoot away from the tread at these exposed nodes.
+function crownWestStems(scene,stems,plants){
+  const nodes=[],m=new T.Matrix4(),p=new T.Vector3()
+  for(const mesh of plants){
+    if(!mesh.isInstancedMesh||mesh.material.customProgramCacheKey()!=='leaf')continue
+    for(let i=0;i<mesh.count;i++){
+      mesh.getMatrixAt(i,m)
+      p.setFromMatrixPosition(m)
+      if(p.x>=-14&&p.x<=-4&&p.z>7&&p.z<16)nodes.push(p.clone())
+    }
+  }
+  const buds=batch(scene,westBlade(1),'leaf',true)
+  for(let i=0;i<stems.count;i++){
+    stems.getMatrixAt(i,m)
+    p.set(0,.5,0).applyMatrix4(m)
+    const {x,y,z}=p
+    if(x< -13||x> -5||z<8||z>15||y>4)continue
+    const bare=!nodes.some(n=>n.distanceToSquared(p)<1e-8)
+    if(!bare&&(z<11||z>14||x< -9||x> -6||y>2.2))continue
+    const edge=descentMargin(x,z),yaw=Math.atan2(x-edge.x,z-edge.z)
+    if(!bare){
+      const size=.13+.047*Math.sin(11*x+3*z)
+      buds(0x739239,x,y,z,size*.74,size,size,-.78+.26*Math.sin(i),yaw+.78*Math.cos(i),.3*Math.sin(z*7))
+      continue
+    }
+    for(let j=-1;j<=1;j++){
+      const length=.205+.052*Math.sin(13*x+7*z+4*j)
+      buds(j?0x53752c:0x779638,x,y,z,length,length,length,-.93+.47*Math.abs(j),yaw+.91*j,.28*j)
+    }
+  }
+  if(buds.count)buds.finish().name='West terminal shoots'
 }

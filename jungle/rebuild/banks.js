@@ -2,7 +2,8 @@ import {riverPath} from './riverPath.js'
 import {detailMaterial} from '@jungle/three-assets/detailMaps'
 import {maps} from '@jungle/three-assets/maps'
 import {bankShelf,trailChip,bankTrail,timberGeometry,litterBlade} from '@jungle/three-assets/riverTerrain'
-import { layers } from './surfaceMaps.js'
+import { layers,woodMaps } from './surfaceMaps.js'
+import {westBlade} from './westLeaves.js'
 import { cutoutLeaf } from './foliage.js'
 import { aggregateMap,trailContacts } from './trailMaps.js'
 import { frondGeometry } from '../ferns.js'
@@ -11,7 +12,7 @@ import { batch } from '../instances.js'
 import { applyTexture } from '../procedural.js'
 import { textureRock } from '../rockTexture.js'
 import { pathY,pathZ } from './layout.js'
-import { rootNetwork } from './attachments.js'
+import { rootNetwork,surfaceProbe } from './attachments.js'
 
 // The center is compacted earth. Damp leaf mold and moss collect along its margins.
 const soil = /* glsl */ `
@@ -23,6 +24,11 @@ const soil = /* glsl */ `
   vec2 strip = (ground-vec2(5.8,curve-4.0))/vec2(16.0,8.0);
   vec2 edge = abs(strip-0.5);
   float contact = mix(texture(trailAO,strip).r,1.0,smoothstep(0.48,0.5,max(edge.x,edge.y)));
+  float westBend=smoothstep(7.,10.,worldPoint.z)*smoothstep(-19.,-13.,worldPoint.x)*(1.-smoothstep(-7.,-4.,worldPoint.x));
+  // Map steep banks along their height instead of stretching pebbles down the wall.
+  vec3 bankNormal=abs(inverseTransformDirection(normal,viewMatrix));
+  if(westBend>0. && bankNormal.y<.56)
+    ground=bankNormal.z>bankNormal.x?worldPoint.xy:worldPoint.zy;
   vec2 tile = ground/1.2;
   vec4 chips = texture(aggregate,tile);
   vec4 fines = texture(aggregate,mat2(1.48,1.94,-1.94,1.48)*tile);
@@ -52,20 +58,49 @@ const soil = /* glsl */ `
   float bendLight=smoothstep(8.7,12.5,abs(worldPoint.x))*(1.-smoothstep(0.28,1.31,distanceToPath));
   diffuseColor.rgb*=1.+0.34*bendLight;
   totalEmissiveRadiance+=vec3(0.009,0.008,0.006)*bendLight*contact;
+  float lowerFlight=westBend*(1.-smoothstep(.72,1.42,distanceToPath));
+  // Cross two scales of leaf mould so grit breaks through the compacted tread.
+  vec4 duff=texture(trailScan,mat2(.8,.6,-.6,.8)*ground*1.77+.013*dust);
+  vec3 trailBed=vec3(.041,.032,.022)+min(soilTile.rgb,vec3(.25))*vec3(.81,1.,1.24)+duff.rgb*.44;
+  diffuseColor.rgb=mix(diffuseColor.rgb,trailBed*contact*(.42+.51*grain+.55*dust),.83*lowerFlight);
+  diffuseColor.rgb=mix(diffuseColor.rgb,mineral,lowerFlight*.39*chips.g*smoothstep(.49,.74,chips.r));
+  float damp=lowerFlight*(1.-smoothstep(.055,.31,worldPoint.y+.1*(grain-.5)+.07*(loam-.5)));
+  diffuseColor.rgb*=mix(vec3(1.),vec3(.39,.45,.48),damp);
+  float cutFace=smoothstep(5.8,7.6,worldPoint.z)*(1.-smoothstep(8.7,10.,worldPoint.z))
+    *smoothstep(-15.,-12.,worldPoint.x)*(1.-smoothstep(-9.,-7.,worldPoint.x));
+  float lichen=smoothstep(.35,.68,.56*loam+.31*dust+.13*grain);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.058,.081,.021)*(.38+grain+fines.r*.43),cutFace*lichen);
   float relief=0.012*(soilTile.a-0.5)+0.024*dust+0.006*grain+0.013*loam+0.009*chips.r*stone+0.0028*fines.r;
-  relief*=1.-0.62*wear;
+  relief*=(1.-(0.62-.39*lowerFlight)*wear)*(1.-.48*lowerFlight);
   vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition);
   vec3 u=cross(b,normal),v=cross(normal,a);
   float det=dot(a,u);
   normal=normalize(normal-sign(det)*(u*dFdx(relief)+v*dFdy(relief))/max(abs(det),0.000001));
   roughnessFactor=clamp(0.78+0.18*(0.5-soilTile.a)+0.17*dust+0.1*grain-0.28*wet-0.08*stone,0.43,1.0);
+  roughnessFactor=mix(roughnessFactor,.32+.21*grain,damp);
 `
 
 export function banks(scene) {
   const trails=new Map()
+  let northFace,poolFace
   const aggregate=aggregateMap()
   const log=timberGeometry()
   const steps=batch(scene,log,null)
+  // Less bowed trunks on the lower flight. Retain the bark, worn
+  // centre and splintered ends of the detailed library geometry.
+  const lowerLog=timberGeometry(),points=lowerLog.attributes.position
+  for(let i=0;i<points.count;i++){
+    const t=points.getY(i)
+    points.setX(i,points.getX(i)-.52*(.018*Math.cos(8*t)+.006*Math.sin(24*t)))
+    points.setZ(i,points.getZ(i)-.62*(.012*Math.sin(9*t)+.004*Math.cos(21*t)))
+  }
+  // About 2 m of bark along a 0.4 m circumference. Keep cap UV islands separate.
+  const {uv}=lowerLog.attributes,{radialSegments,heightSegments}=lowerLog.parameters
+  for(let i=0;i<(radialSegments+1)*(heightSegments+1);i++){
+    uv.setY(i,4.6*(points.getY(i)+.5))
+  }
+  lowerLog.computeVertexNormals()
+  const lowerSteps=batch(scene,lowerLog,null)
   const chips=[0,1,2,3].map(type=>batch(scene,trailChip(type),null))
   function pebbles(color,x,y,z,r,h,d,tilt,turn,ground){
     const type=r<.009?3:turn%3
@@ -121,7 +156,10 @@ export function banks(scene) {
       const surface=new T.BufferGeometry()
       for(const [key,attr] of Object.entries(terrain.attributes))surface.setAttribute(key,attr)
       surface.setIndex(new T.BufferAttribute(terrain.index.array.slice(start,end),1))
-      scene.add(new T.Mesh(surface,material))
+      const mesh=new T.Mesh(surface,material)
+      if(side<0&&material===earth)northFace=mesh
+      if(side<0&&material===rock)poolFace=mesh
+      scene.add(mesh)
     }
     for(const {d,skew} of posts){
       const landing=side>0?1-T.MathUtils.smoothstep(d,3,6):0
@@ -240,17 +278,16 @@ export function banks(scene) {
     }
     seed=savedSeed
   }
-  finish()
   for(const [x,y,z,r] of [[-8.46,0.44,8.27,1.04],[-9.3,0.24,9.23,1.13],[-10.5,0.08,9.94,1.05],[-8.3,0.14,9.26,0.51]]){
     ledges(0x535649,x,y,z,r*1.12,r*0.93,r,0.21,z,0.39)
   }
   // Overlap the sloped return with the receding ridge in the wide approach.
   ledges(0x403f35,-10.45,.31,9.05,.91,.85,.77,.15,.47,.12)
-  ledges(0x474b3f,-10.07,0.84,9.52,1.68,1.51,1.29,-0.23,1.31,0.31)
-  ledges(0x494e3d,-11.63,0.56,10.36,1.87,1.14,1.68,0.24,2.4,-0.24)
+  ledges(0x474b3f,-10.07,0.84,8.85,1.39,1.51,1.19,-0.23,1.31,0.31)
+  ledges(0x494e3d,-11.63,0.72,9.39,1.46,1.22,1.32,0.24,2.4,-0.24)
   for(let i=0;i<16;i++){
     const a=2.4*i,l=0.63+0.29*Math.cos(i)
-    fronds(i%2?0x405e25:0x536d35,-9.71,2.02,9.36,l,l,l,0.27+0.51*Math.sin(i),a,0)
+    fronds(i%2?0x405e25:0x536d35,-9.71,1.83,9.19,l,l,l,0.27+0.51*Math.sin(i),a,0)
   }
   // Stagger the bedding at the east return down to the shallows.
   for(const [x,y,z,w,h,d] of [
@@ -266,9 +303,46 @@ export function banks(scene) {
       fronds(0x406027,x-.17,y+h*.47,z,l,l,l,.6-.14*i,i*2.4,.14)
     }
   }
-  riverPath(scene,trails.get(-1),steps,ledges,fronds,chips,fallen)
-  ledges.finish()
+  riverPath(scene,trails.get(-1),steps,lowerSteps,ledges,fronds,chips,fallen)
+  finish()
+  // Use the exposed face of the upper approach as the back of the outcrop.
+  // Keep the rock centres behind the soil and plant only on exposed faces.
+  const bankHit=surfaceProbe([northFace])
+  const pockets=[]
+  for(let i=0;i<78;i++){
+    const x=-13.6+5.4*((i*.618034)%1),y=1.48+3.36*((i*.414214)%1)
+    const site=bankHit(x,y,10.26,0,0,-1)
+    if(!site||site.p.z<6.4||site.p.z>9.2)continue
+    const r=.31+.55*Math.cos(i*3.79)**2
+    ledges(i%2?0x616047:0x444c35,x,y,site.p.z-.14*r,r*1.14,r*.92,r,.29,i,.35*Math.sin(i))
+    pockets.push([x,y+.42*r])
+  }
+  const outcrop=ledges.finish()
+  const faceHit=surfaceProbe([outcrop,northFace])
+  const climbers=[0,1,2].map(shape=>batch(scene,westBlade(shape),'leaf',true))
+  for(const [i,[x,y]] of pockets.entries()){
+    if(i%4===0)continue
+    const hit=faceHit(x,y,10.24,0,0,-1)
+    if(!hit||hit.p.z<6.4||hit.n.y<-.42)continue
+    const p=hit.p.addScaledVector(hit.n,-.034)
+    const fan=Math.cos(i*3.13+x*2.6)>.32
+    for(let k=0;k<(fan?5:8);k++){
+      const l=(.24+.36*Math.sin(i*2.7)**2)*(.85+.25*Math.cos(k+i))
+      const yaw=1.67*Math.sin(i+k*2.4)+.48*Math.cos(x*7)
+      if(fan)fronds(k%3?0x466628:0x748e36,p.x,p.y,p.z,l*1.2,l,l,.79-.19*k,yaw,.26*Math.sin(i*k))
+      else{
+        const age=.5+.5*Math.sin(2.7*i+k)
+        const length=l*(.84+.37*age)
+        // Older outer blades droop over the rock, young ones turn up.
+        climbers[(i+k)%3]([0x395525,0x597330,0x475825,0x677a32][(k+i)%4],
+          p.x,p.y,p.z,length,length,length,.35-.87*age,yaw,.5*Math.sin(i+k))
+      }
+    }
+  }
+  dressWestShelves(scene,faceHit,climbers,fronds,surfaceProbe([poolFace,outcrop]))
+  for(const add of climbers)add.finish()
   cutoutLeaf(fronds.finish(),'fern')
+  finishTimbers(lowerSteps,true)
   finishTimbers(steps)
   const stone=detailMaterial('gravel',{color:new T.Color(2.4,2.38,2.25)})
   applyTexture(stone,'trail-chip',`
@@ -287,8 +361,10 @@ export function banks(scene) {
   return trails
 }
 
-export function finishTimbers(steps){
-  applyTexture(Object.assign(steps.finish().material,maps('timber')),'step-wood',`
+export function finishTimbers(steps,lower=false){
+  const timber=Object.assign(steps.finish().material,lower?woodMaps('bark'):maps('timber'))
+  if(lower)timber.normalScale.set(.49,.53)
+  applyTexture(timber,'step-wood',`
     float groove=texture(noiseVolume,localPoint*vec3(3.2,1.18,3.2)).r;
     float wear=texture(noiseVolume,worldPoint*1.36).r;
     float split=texture(noiseVolume,localPoint*vec3(11.0,0.58,11.0)).r;
@@ -298,8 +374,125 @@ export function finishTimbers(steps){
     diffuseColor.rgb*=mix(1.0,0.91,smoothstep(0.22,0.5,abs(localPoint.y)));
     float crest=smoothstep(0.0,0.85,inverseTransformDirection(normal,viewMatrix).y);
     float scuff=smoothstep(8.1,10.4,abs(worldPoint.x))*crest*(0.44+wear);
+    scuff+=smoothstep(7.,10.,worldPoint.z)*crest*(.26+.54*wear);
     diffuseColor.rgb*=1.+0.6*scuff;
     diffuseColor.rgb+=vec3(.044,.033,.016)*scuff;
-    roughnessFactor=0.73+0.19*groove;
+    float west=smoothstep(8.,10.,worldPoint.z)*(1.-smoothstep(-7.,-4.,worldPoint.x));
+    float wetBark=texture(noiseVolume,worldPoint*vec3(3.4,6.1,3.8)).r;
+    float soilLine=smoothstep(-.037,.018,localPoint.z+.034*(wetBark-.5));
+    vec3 crumb=vec3(.143,.086,.041)*(.51+wetBark+.31*wear);
+    diffuseColor.rgb=mix(diffuseColor.rgb,crumb,west*soilLine*(.37+.39*soil));
+    diffuseColor.rgb*=1.+west*(.62*wetBark-.29-.16*scuff*soil);
+    // Short, flaking wet patches interrupt the long axial grooves.
+    float fleck=texture(noiseVolume,worldPoint*vec3(9.,19.,8.)).r;
+    float eroded=smoothstep(.35,.68,.44*wetBark+.38*wear+.32*fleck-.09*split);
+    float buried=smoothstep(-.046,.012,localPoint.z+.033*(fleck-.5));
+    vec3 chips=vec3(.132,.082,.043)*(.26+.89*fleck+.58*wetBark);
+    diffuseColor.rgb=mix(diffuseColor.rgb,chips,west*(.18+.48*eroded));
+    float peeled=smoothstep(.43,.58,.49*wetBark+.38*wear+.22*fleck);
+    vec3 patina=mix(vec3(.065,.05,.024),vec3(.203,.133,.071),peeled);
+    diffuseColor.rgb=mix(diffuseColor.rgb,patina*(.4+fleck),west*(.18+.31*buried));
+    vec3 scaleBark=texture(map,meshUV).rgb*vec3(1.13,.97,.74);
+    diffuseColor.rgb=mix(diffuseColor.rgb,scaleBark*(.49+.4*crest+.51*fleck),west*(.79-.19*eroded));
+    diffuseColor.rgb*=1.-west*buried*(.21+.28*soil);
+    roughnessFactor=0.73+0.19*groove-.24*west*eroded;
+
   `)
+}
+
+// Creepers follow the exposed face, bridging small recesses between stones.
+// Each leaf pair shares the same spline as the supporting runner.
+function dressWestShelves(scene,hit,blades,fronds,shore){
+  const vines=rootNetwork(scene)
+  let seed=7361
+  const rnd=()=> (seed=seed*16807%2147483647)/2147483647
+  const tones=[0x47601f,0x597127,0x344c1c,0x729337,0x455b29]
+  for(let i=0;i<36;i++){
+    const x=-13.24+5.25*(i*.618034%1),top=1.28+3.76*rnd()
+    const phase=6.28*rnd(),slope=.58*(rnd()-.5),path=[]
+    const length=.68+1.79*rnd()
+    for(let k=0;k<=14;k++){
+      const t=k/14,y=top-length*t
+      if(y<.09)break
+      const u=x+t*slope+.12*Math.sin(6*t+phase)
+      const site=hit(u,y,10.43,0,0,-1)
+      if(!site||site.p.z<6.65||site.p.z>9.89){
+        if(path.length)break
+        continue
+      }
+      const p=site.p
+      if(path.length&&Math.abs(p.z-path.at(-1).z)>.58)break
+      p.z+=.027
+      path.push(p)
+    }
+    if(path.length<5)continue
+    for(let j=1;j<path.length-1;j++){
+      const p=path[j]
+      p.z=Math.max(p.z,.5*(path[j-1].z+path[j+1].z))
+    }
+    const base=path[0]
+    base.z-=.072
+    const curve=new T.CatmullRomCurve3(path)
+    const n=Math.ceil(curve.getLength()/.096)
+    vines.branch(path,.008+.005*rnd(),true,n*2)
+    for(let j=1;j<n;j++){
+      const t=(j+.2*rnd())/n,p=curve.getPointAt(t)
+      const l=(.11+.13*rnd())*(1-.38*t)
+      const yaw=(j%2?1:-1)*(.75+.6*rnd())
+      blades[(i+j)%3](tones[j%5],p.x,p.y,p.z,l*1.27,l,l,.42+.83*rnd(),yaw,.72*(rnd()-.5))
+    }
+  }
+  // The pool-facing rock strip is a separate mesh from the upper soil.
+  // Stop runners at deep clefts rather than spanning open water.
+  let state=4312
+  const next=()=> (state=state*16807%2147483647)/2147483647
+  for(let i=0;i<64;i++){
+    const z=3.48+3.99*next(),top=.81+3.53*next(),path=[]
+    for(let k=0;k<8+9*(i%3);k++){
+      const y=top-.081*k
+      if(y<.09)break
+      const site=shore(-5,y,z+.13*Math.sin(.31*k+i),-1,0,0)
+      if(!site||site.p.x< -10||site.p.x> -6.3)break
+      const p=site.p
+      if(k&&p.distanceTo(path.at(-1))>.32)break
+      p.x+=k?.036:-.048
+      path.push(p)
+    }
+    if(path.length<4)continue
+    const curve=new T.CatmullRomCurve3(path)
+    vines.branch(path,.009,true,path.length*2)
+    for(let j=1;j<path.length;j++){
+      const t=j/path.length,p=curve.getPointAt(t)
+      const l=(.16+.25*next())*(1-.59*t)
+      const leaf=i%5===0&&j<4?fronds:blades[(j+i)%3]
+      leaf(tones[(j+i)%5],p.x,p.y,p.z,l,l,l,.21+.84*next(),1.57+(j%2?1:-1)*next(),next()-.5)
+    }
+  }
+  // Wrap the growth around the east-facing side, hidden to front probes.
+  for(let i=0;i<32;i++){
+    const z=7.32+2.42*rnd(),y=.36+3.26*rnd()
+    const site=hit(-6.25,y,z,-1,0,0)
+    if(!site||site.p.x> -7.52||site.p.x< -11.2||site.n.x<.18)continue
+    const p=site.p.addScaledVector(site.n,-.031)
+    const length=.28+.38*rnd()
+    for(let j=0;j<7;j++){
+      const l=length*(.55+.6*rnd())
+      const place=i%3?blades[(j+i)%3]:fronds
+      place(tones[(j+i)%5],p.x,p.y,p.z,l*.77,l,l,.81-.24*j,.31+2.47*rnd(),rnd()-.5)
+    }
+  }
+  vines.finish()
+  // Low rosettes spill onto the shelf at the foot of the wall.
+  for(let i=0;i<66;i++){
+    const x=-12.9+5.18*rnd(),z=7.94+1.77*rnd()
+    const site=hit(x,6,z,0,-1,0)
+    if(!site||site.n.y<.35||site.p.y<.06||site.p.y>3.9)continue
+    const p=site.p.addScaledVector(site.n,-.026)
+    const size=.21+.41*rnd(),turn=6.28*rnd()
+    for(let j=0;j<6;j++){
+      const l=size*(.55+.58*rnd()),yaw=turn+j*2.39
+      const place=i%4===0?fronds:blades[(j+i)%3]
+      place(tones[(j+i)%5],p.x,p.y,p.z,l*(.72+.35*rnd()),l,l,.48-.23*j,yaw,rnd()-.5)
+    }
+  }
 }

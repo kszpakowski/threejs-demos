@@ -30,6 +30,7 @@ try{
         reverse(climb.slice(27)),reverse(climb.slice(0,27)),reverse(basin.slice(0,3)),
         reverse(west.slice(83)),reverse(west.slice(30,83)),reverse(west.slice(1,30))
       ]
+      window.walkEyeHeight=()=>camera.position.y
       window.advanceSection=index=>{
         const eye=camera.position
         const send=type=>window.dispatchEvent(new KeyboardEvent(type,{code:'KeyW',bubbles:true}))
@@ -70,9 +71,12 @@ try{
   await page.waitForSelector('main:not([inert])')
   await page.click('#walk')
   if(low){
+    const standingEye=await page.evaluate(()=>window.walkEyeHeight())
     await page.keyboard.press('c')
     await page.waitForFunction(()=>document.querySelector('#stance').textContent==='C stand')
-    await page.waitForTimeout(1000)
+    // The label changes immediately. Wait for the full 1.65 m to 0.50 m
+    // transition so the first simulated step does not include that drop.
+    await page.waitForFunction(y=>Math.abs(window.walkEyeHeight()-y)<.001,standingEye-1.15)
   }
   for(let i=0;i<26;i++){
     const eye=await page.evaluate(i=>window.advanceSection(i),i)

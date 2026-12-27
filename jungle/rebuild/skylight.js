@@ -87,6 +87,22 @@ export function forestLight(material,sun){
         vec3 gorgeSpill=vec3(1.,.79,.49)*receiver*shafts*(.16+.94*east);
         reflectedLight.indirectDiffuse+=sunshine*diffuseColor.rgb*
           (gorgeSpill+vec3(.075,.085,.066)*(.55+skyView));
+        // Sun through small canopy gaps along the lower west trail. Share
+        // the light across soil, roots and the tops of the timber risers.
+        float bend=smoothstep(-17.,-13.,forestSite.x)*(1.-smoothstep(-7.,-4.,forestSite.x))
+          *smoothstep(6.7,10.,forestSite.z)*(1.-smoothstep(13.,16.,forestSite.z))
+          *(1.-smoothstep(3.,6.,forestSite.y));
+        if(bend>0.){
+          vec2 lightUV=forestSite.xz+forestSun.xz*(6.-forestSite.y)/max(.21,forestSun.y);
+          vec2 twisted=mat2(.8,.6,-.6,.8)*lightUV+.14*vec2(cluster,leaves);
+          float fingers=texture(noiseVolume,vec3(twisted*.59,.27)).r;
+          float lace=texture(noiseVolume,vec3((lightUV+.08*fingers)*1.47,.52)).r;
+          float sunFleck=smoothstep(.541,.69,.38*leaves+.44*fingers+.18*lace);
+          float incidence=max(0.,dot(forestNormal,forestSun));
+          vec3 warm=vec3(2.36,1.76,1.06)*sunFleck*incidence;
+          reflectedLight.indirectDiffuse+=diffuseColor.rgb*bend*sunVisibility*
+            (warm+vec3(.113,.097,.072)*(.54+exposed));
+        }
         // Open sky beyond the pool lights the upper canopy and the
         // water-facing sides of trunks. Leave the undercut bank shaded.
         float south=smoothstep(4.,10.,forestSite.z)*(1.-smoothstep(16.,27.,forestSite.z));
@@ -106,6 +122,9 @@ export function forestLight(material,sun){
         float northWall=backBank*(1.-smoothstep(2.,5.,abs(forestSite.x)));
         float leafShade=northWall*(1.-smoothstep(.14,.83,.57*skyView+.43*shafts));
         reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.46,.72,.95),leafShade);
+        vec3 poolRay=reflect(normalize(forestSite-cameraPosition),forestNormal);
+        float sheen=pow(max(0.,dot(poolRay,normalize(vec3(.33,.86,-.38)))),14.);
+        reflectedLight.indirectSpecular+=bend*sunVisibility*vec3(.18,.21,.16)*sheen;
         float transmission=abs(dot(forestNormal,forestSun));
         float gloss=pow(max(0.,dot(forestNormal,normalize(forestSun+normalize(cameraPosition-forestSite)))),16.);
         if(scatterEnabled)reflectedLight.indirectDiffuse+=sunshine*diffuseColor.rgb*

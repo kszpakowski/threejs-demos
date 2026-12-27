@@ -9,14 +9,15 @@ const identityUV=new T.Matrix3()
 // modeled separately, so only their optical properties need a texture.
 export function leafMaterial(mesh){
   const m=mesh.material
+  const west=mesh.geometry.userData.westBlade
   const fern=mesh.geometry.parameters?.widthSegments===2
   const kind=mesh.geometry.userData.profile??(fern?'fern':'broad')
   const {mask,normal}=profile(kind)
   if(m.alphaMap)cutoutLeaf(mesh,kind)
   m.normalMap=normal
-  m.normalScale.setScalar(fern?0.66:0.51)
+  m.normalScale.setScalar(west ? .31 : fern ? .66 : .51)
   const compile=m.onBeforeCompile,key=m.customProgramCacheKey()
-  m.customProgramCacheKey=()=>key+':tissue'
+  m.customProgramCacheKey=()=>key+':tissue'+(west?':west':'')
   m.onBeforeCompile=function(shader,renderer){
     // Reserve the surface slot before invoking the existing wind and bounce
     // hooks. This avoids stacking the generic leaf relief on the normal map.
@@ -48,6 +49,18 @@ export function leafMaterial(mesh){
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.096,0.052,0.012),damage*0.62);
           diffuseColor.rgb+=vec3(0.045,0.055,0.011)*tissue.r+vec3(0.012,0.009,0.002)*edge;
           roughnessFactor=clamp(0.34+0.27*(0.5-bladeTile.a)+0.19*tissue.b+0.13*wax+0.18*damage,0.32,0.88);
+          ${west?`
+          float center=abs(meshUV.x-.5);
+          float midrib=1.-smoothstep(.004,.016+fwidth(center),center);
+          float petiole=1.-smoothstep(.08,.14,meshUV.y);
+          float veinPhase=meshUV.y*8.-center*(2.45+1.3*meshUV.y)-1.4*center*center;
+          float vein=abs(fract(veinPhase+.5)-.5);
+          float lateral=(1.-smoothstep(.008,.025+fwidth(veinPhase),vein))*(1.-smoothstep(.13,.5,center));
+          diffuseColor.rgb+=vec3(.039,.058,.009)*lateral*(1.-petiole);
+          diffuseColor.rgb*=vec3(.83,.82,.71);
+          diffuseColor.rgb+=vec3(.14,.125,.027)*max(midrib,petiole)*(.52+wax);
+          roughnessFactor=clamp(.27+.18*stain+.13*damage,.26,.56);
+          `:''}
           totalEmissiveRadiance=diffuseColor.rgb*(0.015+0.032*meshUV.y);
         }
       `)

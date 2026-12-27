@@ -26,6 +26,12 @@ for(const mesh of trees.children){
     stems.push(mesh)
   }
   if(!mesh.userData.branch)continue
+  // The seven-ring shrubs grow from soil, not primary tree forks.
+  // checkWestSteps measures their buried bases and leaf sockets.
+  if(mesh.name==='West shrub stems'){
+    assert(mesh.count>0&&mesh.geometry.parameters.radiusTop<=.15)
+    continue
+  }
   const sides=mesh.geometry.parameters.radialSegments
   if(mesh.geometry.parameters.heightSegments<5)continue
   for(let i=0;i<mesh.count;i++){

@@ -50,3 +50,55 @@ Fine branches up to 75 mm in nominal radius and foliage yield to the player. A t
 The live Chrome walk crossed the pool to (3, 5) in XZ, passed through the cave seam in both directions and swam west to (−14, −24). The low outcrop stopped forward motion near (−14.87, −28.35). The player backed away, returned to the falls, climbed to the ledge, entered the airframe, reached the cockpit and retraced the route to the bridge. The moving camera used a 0.14 m collision margin. See [wreck access](WRECK.md#walking-access) for the crossing.
 
 Independent reviews from the crest, uphill, downhill and across the bend confirmed continuous soil at both shoulders after a second adjustment beside the upper rock. The treads are more regular and show fewer roots than the reference. Side views of the bank and a real contact sequence for the twigs are missing. Three paired views of a fork showed it moving with its foliage. A separate Chrome check rendered a thin limb before contact, during contact and after one second of recovery. The displaced frame differed and the recovered frame matched the original.
+
+## West Descent 017 · poolside turn
+
+The second marked trail lies 49.63 m along the west descent. At 10:15 the camera faces an uphill stair run and the pool at the foot of the turn. The working tree after 1198fb4 supplies the baseline. The [local study](../../photo-walk/west-017/REVIEW.md) contains the [360° comparison](../../photo-walk/west-017/index.html), the generated reference and repeat instructions. Full-resolution captures stay in the local archive.
+
+The first pass pulled the rocks into the shoulder and separated two log flights with an open earth landing. More varied gravel, leaf litter, roots and ferns frame the tread. The west shallows reflect less saturated foliage. Three independent reviewers rechecked ten projections, 016–018 both ways and live displaced eyes. All confirmed the open landing. The next priorities are the dark bank under the southern leaves, varied log burial and trunk flare, stronger light patches, a more planted north shoulder and shorter reflected glints. The design panorama cannot establish hidden contacts.
+
+Run `node jungle/rebuild/checkWestSteps.mjs` to test 1,221 probes across the central 1.10 m. Five rocks previously exceeded 85 mm above the tread, including an 888 mm intrusion. None now exceed the threshold above water. Twelve submerged contacts stayed under water. The browser route passed all 26 sections standing and crouched, including the return from the pool. The noon bridge 004 control retains the opposite bank and the view across the water.
+
+### West Descent 017 · passes 2 and 3
+
+[Compare the two new passes with the baseline](../../photo-walk/west-017/index.html) or open the [local review record](../../photo-walk/west-017/REVIEW.md). The reference eye is unchanged. The two additional concept details are inferred from the existing southwest, west, southeast and northwest projections.
+
+Pass 2 placed shrubs, shoots and broken shelves on the graded river bank. The approach now has mossy outcrops and planting fitted against the actual cut. Round risers sit deeper, and daylight reaches the bend through smaller canopy gaps. Regional reviewers and the photographic reviewer confirmed improved ground contact. They also caught parallel reflection bands and conspicuous root tips.
+
+Pass 3 replaced the regular wave pattern with irregular moving wavelets, varied the leaves, tapered the roots and packed soil around the step ends. The same three reviewers repeated the ten viewing directions, both poles included, and checked 36 neighboring faces plus independent views. The stripes and blunt ends cleared. Fine roots still cross at sharp angles in places. The lower log boundaries are crisper and the reflections darker than in the concept.
+
+The baseline stem test found 78 raised bases out of 114. The final run found all 141 sampled bases supported. The shallowest bottom vertex sampled along 12 logs was 49.5 mm below the tread. The step test also checks 1,221 points along the path. There were no exposed rock intrusions above the 85 mm threshold. All 97 submerged hits were at least 192 mm below water. The browser traversed all 26 sections standing and crouched, including the swim and return. The [pool clip](../../photo-walk/west-017/pass-3/pool.mp4) records three seconds of animation at the same eye with a narrower lens.
+
+### West Descent 017 · passes 4–6
+
+The [panorama](../../photo-walk/west-017/index.html) compares the working baseline at pass 3 with pass 6 at the same 10:15 eye. See the [iteration record](../../photo-walk/west-017/REVIEW.md) for reproduction steps, the [scattering control](../../photo-walk/west-017/scattering.html) for six matched off/on pairs and the [pool clip](../../photo-walk/west-017/pass-6/pool.mp4) for moving reflections.
+
+Pass 4 added rolled leaf margins, raised midribs, tissue variation, packed earth along the timber edges and warmer daylight in the pool. Independent reviews found bare stems and pinched logs. Pass 5 restored missing leaves, reduced the timber bow, varied the soil relief and widened the ripple highlights. Two prominent stalks still looked cut off despite having two blades attached to each. Pass 6 tapered the west stems, added new growth and darkened damp soil. The 302 sampled tips meet leaves, though two shoots appear to intersect broad leaves from below. Repeated bark ridges, narrow roots, sparse gravel and fine glints under the trees remain visible.
+
+Two regional reviewers and one photographic reviewer checked all ten directions, 36 approach faces and independent perspectives before work and after each pass. The final controller tests completed all 26 sections at both heights. All 140 sampled shrub bases and 636 log bearings were supported. The tree test distinguishes the new seven-ring shrubs from secondary branches. All 3,677 secondary branch starts match primary sockets and 1,268 nearby forks meet trunks. The recorded pool rectangle reached a median display luma of 69.1, matching the reference there. Scattering returned to the original pixels after toggling twice at each of the six eyes.
+
+[Production QA](../../photo-walk/west-017/pass-6/qa.log) passed on the final build in Chrome with Metal, including the terrace stone reset. Pass 5 had failed that exact comparison on 76 pixels with a maximum channel difference of two. The assertion was unchanged. All four portable angle comparisons and the six scattering pairs passed offline at desktop and mobile widths. Safari remains unverified.
+
+### West Descent 017 · passes 7–9
+
+[Panorama and controls](../../photo-walk/west-017/index.html) · [Angles and close-ups](../../photo-walk/west-017/pass-6-to-pass-9-angles.html) · [Moving pool comparison](../../photo-walk/west-017/pass-9/pool-pair.mp4) · [Review and reproduction](../../photo-walk/west-017/REVIEW.md)
+
+The pass 6 baseline matched the local scene patch and blade source. Independent regional and photographic reviewers inspected the baseline and each revision across ten directions, 36 approach faces, their own live perspectives and motion samples. Two inferred close-up studies guide the visible shoot forks, ledges, roots and timbers.
+
+Pass 7 separated the blades from nearby stems at their sockets, extended vines down the bank, varied timber wear and filtered the reflected footprint. Reviewers rejected a raised lip across the tree bases. Pass 8 tucked the top rings into the measured trunk envelope, improved contact at the timber edges, wrapped growth around the outcrop and included fern cards in the stem check. The new water bands and regular pebble rows were rejected. Pass 9 uses two crossing ripple fields and scattered gravel seated inside the sediment triangles. The reviewers preferred the resulting reflections and confirmed that the improved roots and supported shoots held up from the reverse angles.
+
+Of 83 tested low stem axes, 36 intersected broad leaves before the work. None intersects a broad leaf or fern in the final static check. The 302 sampled tips meet leaves, the 140 sampled shrub bases are supported and all 636 timber bearings are buried by at least 55 mm. Neither controller height hit an obstruction along the 26-section route. The near wood grain still stretches, small root tips and bark transitions remain visible, and some eastern reflections retain a common direction. The darker flank facing the water is sparser than the target. The nearest leaves still have less varied curvature than the detail study.
+
+Production QA passed for [pass 7](../../photo-walk/west-017/pass-7/qa.log), [pass 8](../../photo-walk/west-017/pass-8/qa.log) and [pass 9](../../photo-walk/west-017/pass-9/qa.log) in Chrome with Metal. The portable 43-view baseline comparison passed at 1280 and 360 px, and the linked panorama at 1550 and 390 px. Safari was not tested. No public camera or route changes were made.
+
+### West Descent 017 · pass 10
+
+[Panorama](../../photo-walk/west-017/index.html) · [Pass 9 versus 10](../../photo-walk/west-017/pass-9-to-pass-10-angles.html) · [Film response](../../photo-walk/west-017/film.html) · [Evidence and repeat procedure](../../photo-walk/west-017/REVIEW.md)
+
+The lower flight now combines two scales of soil scan, fragments sampled on the path triangles and bark mapped to the proportions of the logs. The center patch in the downward projection measured 64.0 mean display luma, previously 89.6, against the reference's 66.3. Changed blade curves, lower trunk clearance, root taper and growth on the pool-facing strip. West film color applies after mist with a daylight and position fade, and can be switched off under Graphics. The original walking geometry and camera poses remain in place.
+
+Three independent reviewers covered the ten directions, both approaches and displaced cameras before and after. They confirmed better ground and bank coverage and a clear southern bole. Close views still show a root curl, regular vine spacing, some angular leaf folds, flat litter and a crossbar silhouette above the upper flight. The extra fictional detail study cannot establish buried contacts.
+
+All 1,221 geometry samples cleared. Both standing and crouched walks completed 26 sections. The initial crouched test advanced during the stance transition at the bridge. The browser test now waits for the full 1.15 m eye drop before measuring movement. The collision thresholds are unchanged.
+
+[Production QA](../../photo-walk/west-017/pass-10/qa.log) passed with installed Chrome and Metal. The portable 44-view comparison and 10 film pairs passed offline checks at desktop and mobile widths. The linked panorama passed at 1,550 and 390 px. Safari was not tested.

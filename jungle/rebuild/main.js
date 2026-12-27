@@ -1,3 +1,4 @@
+import {westFilm} from './westFilm.js'
 import {walking} from './walk.js'
 import {sceneSound} from './sound.js'
 import {headCollision,waterLevel} from './headCollision.js'
@@ -58,6 +59,7 @@ scene.fog=new T.FogExp2(0x8aa9ae,0.0102)
 const sun=new T.DirectionalLight(0xffe6c6,3.47)
 const sky=new T.HemisphereLight(0xc0e2ff,0x728683,1.53)
 scene.add(sky,sun)
+const printWest=westFilm(renderer)
 const camera=new T.PerspectiveCamera(48,1,0.055,135)
 const orbit=new OrbitControls(camera,canvas)
 const layout=blockout()
@@ -205,6 +207,7 @@ function drawScene(now,dt,refreshView,playing){
   if(refreshView||ignition?.falling)points.update(current,!!travel)
   if(!detail.visible){
     renderer.render(scene,camera)
+    if(settings.film)printWest(camera.position,lighting.sunVisibility.value)
     climate.finish(camera,elapsed)
     return
   }
@@ -249,6 +252,7 @@ function drawScene(now,dt,refreshView,playing){
   scene.fog.density+=canopy*(.028-.017*T.MathUtils.smoothstep(x,13,21))
   effects.draw(refresh.lighting)
   scene.fog.density=density
+  if(settings.film)printWest(camera.position,lighting.sunVisibility.value)
   climate.finish(camera,elapsed)
   if(playing)meter.frame(now)
 }

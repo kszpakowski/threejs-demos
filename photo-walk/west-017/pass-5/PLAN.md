@@ -1,0 +1,4 @@
+# West Descent 017 · pass 5
+- The pass 4 low bank and SE views expose clipped stem tips. Use the leaf-log detail for the visible junction and inspect from underneath. Test every low stem endpoint after trail clearance. Keep the existing movement envelope.
+- The same detail shows a weathered timber toe with shallow packed soil. Reduce the variation of the visible log crest, keep the full rounded crown and soil at both ends. Trim the tallest 61.5 mm mound below 60 mm, blend roughness, and seat damp gravel along the waterline. Verify from the low return and the shore.
+- Preserve the brighter water in NE, reduce the fine vertical sparkle with broader wind-driven changes. Preserve dark breaks, avoid repeated stripes and protect bright sky fragments. Repeat the matched measurement, 018 return, live motion and the noon control.

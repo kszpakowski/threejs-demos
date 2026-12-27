@@ -1,3 +1,5 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {rootNetwork} from './attachments.js'
 import {relief} from '@jungle/three-assets/riverTerrain'
 import * as T from 'three'
 import {ascent,descent,descentMargin,westMargin,riverWalk} from './riverRoute.js'
@@ -114,10 +116,169 @@ function bankSlope(scene,earth,ledges,fronds){
   scene.add(bank)
 }
 
-export function riverPath(scene,{earth,edge},steps,ledges,fronds,chips,fallen){
+// Follow the two triangles of each tread cell, including the eroded shoulder.
+// Keep this scatter independent of the trail and hillside population seeds.
+function dressBend(scene,position,cols,fallen,chips,fronds,logs,earth){
+  const roots=rootNetwork(scene)
+  let seed=43823
+  const rnd=()=> (seed=seed*16807%2147483647)/2147483647
+  const vertex=i=>new T.Vector3().fromBufferAttribute(position,i)
+  function sample(row,u){
+    const col=cols/2+u/.14,i=Math.floor(col),j=Math.floor(row)
+    const x=col-i,y=row-j,k=j*(cols+1)+i
+    const a=vertex(k+1),b=vertex(k+cols+1)
+    if(x+y<=1)return vertex(k).multiplyScalar(1-x-y).addScaledVector(a,x).addScaledVector(b,y)
+    return vertex(k+cols+2).multiplyScalar(x+y-1).addScaledVector(a,1-y).addScaledVector(b,1-x)
+  }
+  for(let i=0;i<32;i++){
+    const row=148+rnd()*50,side=i%2?1:-1
+    const p=sample(row,side*(1.04+.28*rnd()))
+    for(let k=0;k<5;k++){
+      const l=.16+.44*rnd()
+      fronds(k%2?0x698633:0x365325,p.x,p.y-.036,p.z,l*1.25,l,l,.7-.23*k,i+k*2.4,.15)
+    }
+    const path=[]
+    for(let n=0;n<=9;n++){
+      const q=sample(row+n*(i%3?.53:-.61),side*(1.27-.067*n+.042*Math.sin(i+.57*n)))
+      q.y+=n===0||n===9?-.09:.008*Math.sin(n+i)-.012-.06*smoothstep(n,5,9)
+      path.push(q)
+    }
+    roots.root(path,.016+.027*rnd(),i)
+  }
+  // The lower bole positions are measured at the forest-facing bark,
+  // accounting for lean. Fan roots over the actual triangulated verge.
+  for(const [x,y,z] of [[-12.61,2.65,12.37],[-12.36,2.57,12.37],[-11.87,2.4,12.42],[-10.69,2.04,12.95]]){
+    const row=169+(x+11.86)*5.94
+    for(let i=0;i<3;i++){
+      const phase=7*x+2.4*i
+      const origin=new T.Vector3(x+.034*(i-1),y+.035*Math.cos(phase),z+.026)
+      const path=[new T.Vector3(x,y+.27+.062*Math.sin(phase),z+.09),
+        new T.Vector3(x+.016*(i-1),y+.13,z+.058),origin]
+      const extent=.74+.16*Math.cos(phase)
+      for(let j=1;j<=14;j++){
+        const t=j/14
+        const reach=(i-1)*t*(3.6+1.6*Math.sin(x*11))+.22*Math.sin(phase+5*t)*t
+        const q=sample(row+reach,lerp(z-11.34,extent,t)+.019*Math.sin(phase+7*t))
+        q.y+=.009*Math.sin(phase+j*.72)-.014-.105*smoothstep(t,.63,1)
+        path.push(q.lerp(origin,(1-t)**(5.2+.91*i)))
+      }
+      roots.root(path,.091+.021*Math.sin(phase),phase)
+      const split=[path[8]]
+      for(let k=7;k<=14;k++){
+        const t=(k-6)/8
+        const q=sample(row+(i-1)*2.1+t*2.7*Math.sin(phase),extent+.14-.29*t)
+        q.y-=.076*t*t
+        // Keep the first tangent aligned with the parent before diverging.
+        split.push(q.lerp(path[k+2],(1-t)**2))
+      }
+      roots.root(split,.029,phase+1)
+    }
+  }
+  roots.finish(true)
+  const ochres=[0xffce81,0xd78d5a,0xe6bc72,0xaa7744,0x948151]
+  for(let i=0;i<380;i++){
+    const row=140+58*rnd(),u=(i%2?1:-1)*1.23*Math.sqrt(rnd())
+    for(let k=0;k<5;k++){
+      const j=row+1.6*rnd(),v=u+.22*(rnd()-.5),p=sample(j,v)
+      const r=(.016+.061*rnd()**2)*(.53+.56*Math.abs(v))
+      const yaw=i+2.4*k+rnd()
+      if(k<2){
+        const along=sample(j+.08,v).sub(p),across=sample(j,v+.014).sub(p)
+        const normal=across.cross(along).normalize().applyAxisAngle(new T.Vector3(0,1,0),-yaw)
+        const pitch=Math.atan2(normal.z,normal.y),roll=-Math.asin(normal.x)
+        fallen(ochres[(i+k)%5],p.x,p.y+.003,p.z,r*1.15,r*.66,r*.58,pitch,yaw,roll)
+      }else chips[(i+k)%4](i%3?0x88694b:0xc2a57a,p.x,p.y,p.z,r*.61,r*.31,r*.48,0,yaw)
+    }
+  }
+  // Fine fragments lodge against the verge and feather out across the landing.
+  let debris=183
+  const grit=()=> (debris=debris*16807%2147483647)/2147483647
+  for(let i=0;i<190;i++){
+    const row=155+42*grit(),side=(i%2?1:-1)*(1.17-.9*grit()**2)
+    for(let k=0;k<7;k++){
+      const q=sample(row+grit()*1.7,side+.17*(grit()-.5))
+      const r=.009+.037*grit()**2
+      chips[k%4]([0x533926,0x645040,0x987754][i%3],q.x,q.y-.002,q.z,r,r*.44,r*.67,grit(),i+k)
+    }
+  }
+  // Short irregular deposits accumulate on the downhill side of each
+  // riser. Follow the bent timber centreline and tie both edges below
+  // the existing soil. Use its texture coordinates across the join.
+  const sections=64,bands=5
+  const sill=new T.PlaneGeometry(1,1,sections,bands)
+  const triangles=sill.index.array
+  for(let i=0;i<triangles.length;i+=3){
+    const a=triangles[i]
+    triangles[i]=triangles[i+1]
+    triangles[i+1]=a
+  }
+  const aprons=[]
+  for(const {row,r,length,skew} of logs){
+    const g=sill.clone()
+    const {position:p,uv}=g.attributes
+    for(let i=0;i<=sections;i++){
+      const t=i/sections-.5,u=length*t
+      const axis=r*.48*(.018*Math.cos(8*t)+.006*Math.sin(24*t))-u*Math.sin(skew)
+      const patch=.5+.3*Math.sin(23*t+row)+.2*Math.sin(47*t+3*row)
+      const shoulder=smoothstep(Math.abs(t),.27,.5)
+      const lip=axis+.045*r+.01*Math.sin(i+row)
+      for(let k=0;k<=bands;k++){
+        const f=k/bands,at=k*(sections+1)+i
+        const j=row+(lip+(f-.4)*(.12+.086*patch))/.17
+        const q=sample(j,u)
+        const height=Math.min(.066,.029+.033*patch+.012*shoulder)*Math.sin(f*Math.PI)
+        q.y+=height-.012+.009*(rnd()-.5)
+        p.setXYZ(at,...q)
+        uv.setXY(at,.5+u/18.48,j/216)
+        if(k===3&&rnd()<.63){
+          const size=.008+.021*rnd()**2+.009*shoulder
+          chips[1](i%3?0xb29065:0x735337,q.x,q.y,q.z,size,size*.84,size,.28,i+row)
+        }
+      }
+    }
+    // Seat clusters in the new sediment without perturbing the trail seed.
+    let gravelSeed=8749+row*193
+    const randomGrain=()=> (gravelSeed=gravelSeed*16807%2147483647)/2147483647
+    for(let i=2;i<sections;i++){
+      const clump=Math.sin(.38*i+row)+.48*Math.sin(1.71*i)
+      if(clump<.15||randomGrain()<.37)continue
+      const count=1+Math.floor(4*randomGrain())
+      for(let j=0;j<count;j++){
+        // Barycentric placement on the same triangles that receive shadows.
+        const rowIndex=1+Math.floor(randomGrain()*3)
+        const face=6*(rowIndex*sections+i)+3*Math.floor(randomGrain()*2)
+        const a=new T.Vector3().fromBufferAttribute(p,triangles[face])
+        const b=new T.Vector3().fromBufferAttribute(p,triangles[face+1])
+        const c=new T.Vector3().fromBufferAttribute(p,triangles[face+2])
+        const u=Math.sqrt(randomGrain()),v=randomGrain()
+        a.multiplyScalar(1-u).addScaledVector(b,u*(1-v)).addScaledVector(c,u*v)
+        const size=.006+.015*clump*randomGrain()
+        chips[(i+j)%4](j?0x725335:0x9a7951,a.x,a.y-.22*size,a.z,
+          size,.71*size,.84*size,.4,j+row+i)
+      }
+    }
+    g.computeVertexNormals()
+    aprons.push(g)
+  }
+  // Sorted gravel at the wash line, bedded on the actual trail triangles.
+  for(let i=0;i<240;i++){
+    const u=2.04*rnd()-1.02,q=sample(199.8+3.9*rnd(),u)
+    if(q.y<-.07||q.y>.15)continue
+    const r=.014+.042*rnd()**2
+    chips[i%4](i%3?0x625441:0x96836a,q.x,q.y,q.z,r,.79*r,.78*r,.25,i)
+  }
+  if(aprons.length){
+    const deposits=new T.Mesh(mergeGeometries(aprons),earth)
+    deposits.name='West riser soil'
+    scene.add(deposits)
+  }
+}
+
+export function riverPath(scene,{earth,edge},steps,lowerSteps,ledges,fronds,chips,fallen){
   bankSlope(scene,earth,ledges,fronds)
   let seed=3814
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
+  const logs=[]
   const rows=72,cols=32
   const geo=new T.PlaneGeometry(1,1,cols,rows*3)
   const {position,uv}=geo.attributes
@@ -125,13 +286,18 @@ export function riverPath(scene,{earth,edge},steps,ledges,fronds,chips,fallen){
     const t=j/(rows*3),p=descent.getPointAt(t),dir=descent.getTangentAt(t)
     const side=new T.Vector3(-dir.z,0,dir.x).normalize()
     const tread=smoothstep(t,.04,.16)*(1-smoothstep(t,.86,.98))
-    const rise=[0,-.045,.045][j%3]*tread
+    const flight=smoothstep(Math.abs(j-183),3,6)
+    const lower=smoothstep(t,.62,.74)
+    const rise=[.009*lower,-.045+.023*lower,.045][j%3]*tread*flight
     for(let i=0;i<=cols;i++){
       const k=j*(cols+1)+i,u=(i-cols/2)*.14
       const shoulder=smoothstep(Math.abs(u),.69,1.42)
       const skirt=smoothstep(Math.abs(u),1.25,2.24)
       const q=p.clone().addScaledVector(side,u)
       q.y+=rise*(1-shoulder)+.014*(rnd()-.5)+shoulder*(.15+.12*Math.sin(5*u+38*t)+.06*rnd())
+      // Packed soil rolls over the log ends at staggered distances.
+      const toe=smoothstep(Math.abs(u),.42+.11*Math.sin(j+u),.91)
+      q.y+=lower*flight*tread*toe*(.034+.022*Math.cos(2.4*j+4*u))
       // Sink the outer rings into the hillside. Keep the first seam exact.
       if(skirt)q.y=lerp(q.y,hillside(q.x,q.z).height-.25,skirt)
       const col=44+u/.21,left=Math.floor(col)
@@ -140,15 +306,22 @@ export function riverPath(scene,{earth,edge},steps,ledges,fronds,chips,fallen){
       uv.setXY(k,.5+u/18.48,t)
       if(!shoulder||skirt||rnd()>.105||p.y<.08)continue
       const r=.15+.32*rnd()
-      if(rnd()<.42)ledges(0x575647,q.x,q.y-.14,q.z,r*1.3,r*.8,r,.15,j,.19)
+      if(rnd()<.42){
+        if(t>.71)q.addScaledVector(side,Math.sign(u)*Math.max(0,.82+1.55*r-Math.abs(u)))
+        ledges(0x575647,q.x,q.y-.14,q.z,r*1.3,r*.8,r,.15,j,.19)
+      }
       else for(let h=0;h<6;h++){
         const l=.34+.59*rnd()
         fronds(h%2?0x466327:0x385427,q.x,q.y-.035,q.z,l,l,l,.53-h*.14,j+h*2.4,.15)
       }
     }
     if(j%3===0&&tread>.35&&j%29>2){
-      const r=.84+.35*rnd()
-      steps(0xa38869,p.x,p.y+.012,p.z,r,1.45+.32*rnd(),r,Math.PI/2,Math.atan2(side.x,side.z)+.09*(rnd()-.5))
+      // Keep all three draws even on the open landing so the upper trail stays stable.
+      const bend=smoothstep(t,.62,.74),r=.84+.35*rnd()+(.65+.13*Math.cos(j*2.7))*bend
+      const length=1.45+.32*rnd()+.28*bend
+      const yaw=Math.atan2(side.x,side.z)+(.09+.07*bend)*(rnd()-.5)
+      if(flight&&t>.68)logs.push({row:j,r,length,skew:yaw-Math.atan2(side.x,side.z)})
+      if(flight)(t>.68?lowerSteps:steps)(0xa38869,p.x,p.y+.012-(.019+.008*Math.sin(1.71*j))*bend+(t>.68?.011:0),p.z,r,length,r,Math.PI/2,yaw)
     }
     if(j<12||p.y<0)continue
     for(let n=0;n<6;n++){
@@ -170,6 +343,7 @@ export function riverPath(scene,{earth,edge},steps,ledges,fronds,chips,fallen){
   const trail=new T.Mesh(geo,earth)
   trail.name='West descent'
   scene.add(trail)
+  dressBend(scene,position,cols,fallen,chips,fronds,logs,earth)
 
   // Back the exposed bank end with outcrops on the inside of the turn.
   for(let i=0;i<14;i++){

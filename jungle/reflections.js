@@ -15,6 +15,32 @@ const blend = /* glsl */ `
 
     vec2 offset = riverRipple * vec2(0.012, 0.036) + n.xz * vec2(0.064, 0.145);
     #ifdef FOREST_POOL
+      float westShallows=smoothstep(3.,8.,worldPoint.z)*(1.-smoothstep(-6.,-1.,worldPoint.x));
+      // Wind fronts cross the inlet diagonally. Use world coordinates so
+      // the same moving crests are visible from the bridge and the trail.
+      float fetch=smoothstep(1.7,6.,worldPoint.z)*(1.-smoothstep(-5.,.8,worldPoint.x))*(1.-rockShelter);
+      vec2 front=vec2(worldPoint.x+worldPoint.z,worldPoint.z-worldPoint.x)*.7071;
+      vec3 driftFront=vec3(front,0.)+vec3(.024,.135,.077)*waterTime;
+      float swell=texture(noiseVolume,driftFront*vec3(.29,.64,1.)).r;
+      float wavelet=texture(noiseVolume,driftFront*vec3(1.34,6.1,1.)+vec3(0.,.66*swell,.43)).r;
+      float chop=texture(noiseVolume,driftFront.yxz*vec3(3.18,1.21,.67)+.37).r;
+      float crest=clamp(1.84*(wavelet-.5)+1.23*(chop-.5),-.88,.88);
+      float openBend=smoothstep(.35,4.2,worldPoint.z)*(1.-smoothstep(-3.,2.,worldPoint.x))
+        *(1.-rockShelter)*(1.-shoreGlare)*(1.-surfaceFoam);
+      // Two drifting wave trains cross at the bend. Offset the phase by
+      // local swell so a single front cannot span the reflected canopy.
+      vec2 crossing=mat2(.92,.392,-.392,.92)*front;
+      float crossWave=texture(noiseVolume,vec3(crossing*vec2(.34,1.35),.52)
+        +waterTime*vec3(-.027,.16,.053)).r;
+      float rippleBand=texture(noiseVolume,driftFront*vec3(.242,1.16,.71)
+        +vec3(.05,.135*swell+.064*crossWave,.64)).r;
+      fetch*=1.-.88*smoothstep(.57,.91,facing);
+      offset=mix(offset,offset*.46+vec2(.017,.091)*(crest+.74*(rippleBand-.5)),fetch);
+      // Long wind faces share a reflected patch. Keep the small ripples
+      // near shore, where the bed and rock contacts are still visible.
+      float broad=openBend*(1.-smoothstep(.48,.89,facing));
+      float roll=.61*(rippleBand-.5)+.39*(crossWave-.5)+.12*(wavelet-.5)+.17*(swell-.5);
+      offset=mix(offset,offset*.143+vec2(.016,.11)*roll,broad);
       // Retain broad reflected silhouettes under short capillary ripples.
       offset*=mix(vec2(.50,.42),vec2(.47,.67),smoothstep(2.,7.,worldPoint.z))*(1.-0.64*shoreGlare)*(1.-.97*rockShelter);
     #endif
@@ -25,6 +51,12 @@ const blend = /* glsl */ `
     // can pick up the sky beyond the clipped back wall.
     float tunnel = smoothstep(-17.0, -11.0, worldPoint.z);
     #ifdef FOREST_POOL
+      // Integrate the narrow reflection footprint before nonlinear highlights.
+      if(broad>.01){
+        vec2 stepUV=vec2(.0022+.0018*swell,.00046*(wavelet-.5));
+        vec3 pair=texture2D(mirrorColor,uv+stepUV).rgb+texture2D(mirrorColor,uv-stepUV).rgb;
+        reflected=mix(reflected,.5*pair,.67*broad);
+      }
       // Artistic exposure compensation for the dark canopy. Protect foam
       // and the near shelf where the camera looks through the surface.
       // The exterior mirror sees sky beyond the banks from deep inside.
@@ -50,10 +82,26 @@ const blend = /* glsl */ `
       // illumination follows the reflected sky and fades in the lee.
       float gap=smoothstep(.006,.078,reflected.b)*smoothstep(.021,.15,reflected.g);
       float facet=smoothstep(.015,.21,riverRipple.y+.36*riverRipple.x);
+      facet=mix(facet,smoothstep(.02,.23,roll),broad);
       reflected+=vec3(.16,.21,.23)*windowLight;
       reflected+=vec3(.39,.55,.69)*gap*facet*farPool*(1.-rockShelter);
       reflected*=1.-.78*rockShelter;
+      vec3 olive=mix(reflected,vec3(dot(reflected,vec3(.26,.58,.16))),.42)*vec3(.89,.73,.60);
+      reflected=mix(reflected,olive,westShallows);
+      float glimmer=smoothstep(.27,.69,mix(crest,2.1*roll,broad))*smoothstep(.38,.67,swell);
+      reflected*=1.-fetch*(.15+.28*smoothstep(.05,.56,-crest));
+      reflected+=fetch*sunVisibility*glimmer*vec3(.33,.32,.21)*(.22+.78*gap);
+      fresnel*=1.-.21*westShallows;
       reflected*=mix(1.,.65+.71*smoothstep(.045,.31,reflected.g),farPool);
+      // The inlet receives warm canopy light and short, cooler sky
+      // reflections. Lift dark foliage without blowing out the sky flecks.
+      float bendDaylight=openBend*sunVisibility;
+      float skyBreak=smoothstep(.43,.69,.62*rippleBand+.31*crossWave+.07*wavelet);
+      float green=dot(reflected,vec3(.24,.64,.12));
+      vec3 canopy=reflected*vec3(1.48,1.14,.91)+vec3(.036,.038,.016)*(.54+1.36*skyBreak);
+      canopy+=vec3(.145,.166,.18)*skyBreak*(.18+.82*gap);
+      vec3 soft=canopy/(1.+1.16*max(green-.11,0.));
+      reflected=mix(reflected,soft,bendDaylight);
     #endif
     outgoingLight = mix(outgoingLight, reflected, min(0.84, fresnel) * tunnel);
   }

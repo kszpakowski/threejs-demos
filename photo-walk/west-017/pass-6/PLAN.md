@@ -1,0 +1,2 @@
+# West Descent 017 · pass 6
+The low SE camera projects stem 1214 to (602,516) and 1009 to (645,523). Two blades originate at each node, yet the oversize cut ends obscure their narrow petioles. Taper the stems into the leaf bases, add new growth and check the same two angles against the top of leaf-log.png. Check damp sediment against the lower panel. Keep pass 5 water and verify motion, contacts and both approaches.
