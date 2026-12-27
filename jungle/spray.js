@@ -3,9 +3,9 @@ import * as T from 'three'
 import { waterfall } from './waterfall.js'
 
 // One point cloud for ballistic droplets and larger drifting mist sprites.
-export function addSpray(scene, { center=waterfall.impact.value, scale=1, count=920, opacity=1, dropSize=1, mistAlpha=1 }={}) {
+export function addSpray(scene, { center=waterfall.impact.value, scale=1, count=920, opacity=1, dropSize=1, mistAlpha=1, burst=false }={}) {
   const seeds = new Float32Array(count*3)
-  let seed = 193
+  let seed = burst?193+Math.floor(Math.abs(1777*center.x+3079*center.y)):193
   for (let i = 0; i < seeds.length; i++) {
     seed = seed * 16807 % 2147483647
     seeds[i] = seed / 2147483647
@@ -15,6 +15,7 @@ export function addSpray(scene, { center=waterfall.impact.value, scale=1, count=
   const material = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
+    defines:burst?{IMPACT_BURSTS:1}:{},
     uniforms: {skyTint:lighting.skyTint, ...waterfall, impact:{value:center}, strength:{value:opacity}, dropSize:{value:dropSize}, mistAlpha:{value:mistAlpha}, viewportHeight: { value: 1 } },
     vertexShader: /* glsl */ `
       uniform float fallsTime;
@@ -36,6 +37,16 @@ export function addSpray(scene, { center=waterfall.impact.value, scale=1, count=
         vec2 drift = vec2(cos(angle), sin(angle));
         p.xz += drift * t * mix(1.65 + position.x, 0.56, mist);
         p.y += mix(speed*t - 4.905*t*t, t*0.72, mist);
+        #ifdef IMPACT_BURSTS
+          // Sample the arrival pulse at birth. Every particle keeps its
+          // launch speed through its own flight, including the mist tail.
+          float birth=fallsTime-t;
+          float front=birth*3.9-1.6*x+impact.y;
+          float surge=smoothstep(-.82,1.,sin(front)+.6*sin(birth*6.4+impact.x+2.7*x));
+          p.xz+=drift*t*(surge-.4)*1.13;
+          p.y+=mix(.42*speed*t*(1.-age),t*.52,mist)*(surge-.45);
+          p.x+=mist*t*(.41+.34*sin(birth*2.7+impact.y));
+        #endif
         vec4 mv = modelViewMatrix * vec4(p,1.0);
         gl_Position = projectionMatrix * mv;
         // Project the ballistic tangent into the image, including perspective.
@@ -48,6 +59,10 @@ export function addSpray(scene, { center=waterfall.impact.value, scale=1, count=
         gl_PointSize=clamp(pixels,1.,mix(4.5,160.,mist));
         float fade=smoothstep(0.,0.16,age)*(1.-smoothstep(0.61,1.,age));
         opacity=strength*fade*mix((0.42+0.36*hash)*min(pixels,1.),0.083*mistAlpha,mist);
+        #ifdef IMPACT_BURSTS
+          opacity*=mix(.22,1.65,surge);
+          gl_PointSize*=mix(.74,1.17,surge);
+        #endif
       }
     `,
     fragmentShader: /* glsl */ `

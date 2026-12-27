@@ -124,11 +124,12 @@ export function banks(scene) {
       scene.add(new T.Mesh(surface,material))
     }
     for(const {d,skew} of posts){
-      const r=0.78+0.37*rnd()
+      const landing=side>0?1-T.MathUtils.smoothstep(d,3,6):0
+      const r=(0.78+0.37*rnd())*(1+.34*landing)
       const color=rnd()<0.5?0xb49675:0x937b65
       const length=1.18+0.60*rnd(),x=side*(5.99+d),z=pathZ(d,side)
       const burial=0.052*Math.max(0,Math.sin(d*3.58+side))**3
-      steps(color,x,pathY(d)+0.018-burial,z,r,length,r,Math.PI/2,skew,0.098*(rnd()-0.5))
+      steps(color,x,pathY(d)+0.018+.016*landing-burial,z,r,length,r,Math.PI/2,skew,0.098*(rnd()-0.5))
       stamp(x,z,0.142,0.67*length,skew,0.75)
     }
 

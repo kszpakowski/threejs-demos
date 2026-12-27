@@ -1,6 +1,6 @@
-import {gradeHill,clearTrail} from './riverPath.js'
+import {gradeHill,clearTrail,blocksTrail} from './riverPath.js'
 import {bushBlades,trunkClimber,canopyLeaders,canopyLayers} from '@jungle/three-assets/forestGeometry'
-import {bankShelf,riverBend,shoreline,shoreHeight,forestSlope,approachHeight} from '@jungle/three-assets/riverTerrain'
+import {bankShelf,riverBend,shoreline as baseLine,shoreHeight as baseHeight,forestSlope,approachHeight} from '@jungle/three-assets/riverTerrain'
 import {catalogPalm} from './catalogPlants.js'
 import {trailZ} from './stationGround.js'
 import {trailDetails} from './trailDetails.js'
@@ -34,11 +34,12 @@ function planting(scene,geometry,kind,doubleSided=false){
     object.updateMatrix()
     sphere.copy(geometry.boundingSphere).applyMatrix4(object.matrix)
     // Keep near-bank crowns below the lowest ray from the two pool views.
-    if(z>10 && z<19 && Math.abs(x)<5.5 && sphere.center.y+sphere.radius>5.8-0.60*(18.7-z))return
+    if(z>10 && z<19 && Math.abs(x)<5.5 && sphere.center.y-sphere.radius<10 && sphere.center.y+sphere.radius>5.8-0.60*(18.7-z))return
     if(x>22 && Math.abs(z-trailZ(x))<13)return
     if(z< -8.7 && Math.abs(x-7)<3.95 && sphere.center.y-sphere.radius<10.5)return
     const lowBank=z>10 && sphere.center.y+sphere.radius<3.6
     if(!lowBank&&clearances.some(area=>area.intersectsSphere(sphere)))return
+    if(kind==='bark'&&blocksTrail(geometry,object.matrix))return
     add(tint,x,y,z,sx,sy,sz,rx,ry,rz)
     return true
   }
@@ -47,16 +48,38 @@ function planting(scene,geometry,kind,doubleSided=false){
 }
 
 
+// Pull the south spur back into the bend. The grade and all planting
+// sample the same profile. Ease back into the original hill behind it.
+function setback(x){
+  return T.MathUtils.smoothstep(x,-6,-2.8)*(1-T.MathUtils.smoothstep(x,1,7))*
+    (3.15+.32*Math.sin(1.38*x))
+}
+const shoreline=x=>baseLine(x)+setback(x)
+const shoreHeight=(x,z)=>baseHeight(x,z-setback(x)*(1-T.MathUtils.smoothstep(z,14.4,19)))
+
 export function forest(scene,redraw,cliff,trails) {
   const first=scene.children.length
   let seed=2983
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
-  const trunks=grove(scene)
+  const trunks=grove(scene,blocksTrail)
   const hosts=[]
   const ledge=surfaceProbe([cliff])
   const climbers=rootNetwork(scene)
   const fern=planting(scene,frondGeometry(),'leaf',true)
-  const limbs=branchBatches(scene,planting)
+  const limbs=branchBatches(scene,planting,blocksTrail)
+  // fork emits the parent, then each child and its shoots in sequence.
+  // Keep the procedural random stream even when pruning a subtree.
+  let parent,child
+  const connected=[(...args)=>{child=parent&&limbs[0](...args)},(...args)=>{parent=limbs[1](...args)}]
+  connected.sweep=({x,y,z},radius,length)=>{
+    const d=Math.abs(x)
+    // Carry the visible leaders over the far pool through one curved
+    // crotch instead of joining repeated straight segments in silhouette.
+    if(z>12&&z<22&&d<10&&y>12.6&&radius>.15&&length>1.8)return true
+    return d>5&&d<16&&Math.abs(z)<4.4&&y<13.2&&radius>.128&&length>.82
+  }
+  connected.acceptSweep=g=>child=limbs.near.grown(g)
+  const attachedShoot=(...args)=>{if(child)shoots(...args)}
   const leaf=planting(scene,broadBlade(),'leaf',true)
   const shoots=crownSprays(scene,planting,redraw)
   const color=(shade=1)=>new T.Color().setHSL(0.178+0.13*rnd(),0.34+0.39*rnd(),(0.042+0.13*rnd())*shade)
@@ -110,6 +133,11 @@ export function forest(scene,redraw,cliff,trails) {
     const state=seed
     const bark=new T.Color().setHSL(0.063+rnd()*0.076,0.24+rnd()*0.28,0.027+rnd()*0.088)
     const attach=trunks(bark,x-h*0.5*Math.sin(lean),y+h*0.5-0.35,z,r*0.68,h+0.7,r*0.68,0,0,lean)
+    if(!attach){
+      seed=state
+      canopyLayers(()=>{},color,rnd,x,y,z,h,lean)
+      return
+    }
     const offset=z-pathZ(d,Math.sign(x))
     if(y>=5&&d>3.7&&d<13.2&&Math.abs(offset)<3.7)
       hosts.push({x,z,r,h,attach,offset})
@@ -120,11 +148,22 @@ export function forest(scene,redraw,cliff,trails) {
     }
     for(const {t,a,tilt,length} of branchPlan(h,rnd)){
       const base=attach(t)
-      const near=Math.abs(x)>10&&Math.abs(x)<17&&Math.abs(z)<5&&r>.22&&base.y>10&&base.y<15
-      fork(near?limbs.near:limbs,shoots,bark,color,base,a,tilt,length,r)
+      fork(connected,attachedShoot,bark,color,base,a,tilt,length,r)
     }
     seed=state
-    if(h>6&&Math.abs(x)<16&&Math.abs(z)<7)canopyLeaders(attach,h,r,limbs,shoots,bark)
+    if(z>14&&z<19&&Math.abs(x)<6&&h>8&&h<16){
+      // Secondary growth in the gaps between mature crowns. Avoid an
+      // identical tier of radial forks on every young trunk.
+      const turn=x*3.1+z*.74
+      const flush=()=>new T.Color().setHSL(.222+.026*Math.cos(turn),.48,.13)
+      for(let j=0;j<5;j++){
+        const a=turn+j*2.39
+        const at=.34+.102*j+.052*Math.sin(3*a)
+        fork(connected,attachedShoot,bark,flush,attach(at),a,.87+.32*Math.sin(a),
+          h*(.18+.063*Math.cos(a*1.7)),r*(1.15-.075*j))
+      }
+    }
+    if(h>6&&Math.abs(x)<16&&(Math.abs(z)<7 || (z>=15 && h>=16)))canopyLeaders(attach,h,r,connected,attachedShoot,bark)
     canopyLayers(shoots,color,rnd,x,y,z,h,lean)
   }
   for(const s of [-1,1]){
@@ -145,6 +184,8 @@ export function forest(scene,redraw,cliff,trails) {
   }
   const savedSeed=seed
   const ridge=riverBend()
+  const slope=ridge.attributes.position
+  for(let i=0;i<slope.count;i++)slope.setY(i,shoreHeight(slope.getX(i),slope.getZ(i)))
   gradeHill(ridge)
   const shore=new T.Mesh(ridge,new T.MeshStandardMaterial({color:0x39402a}))
   textureSurface(shore.material,'trail')
@@ -223,6 +264,58 @@ export function forest(scene,redraw,cliff,trails) {
       shoots(new T.Color(j%2?0x52632b:0x405e25),x,y-.05,z,size,size,size,.87+j*.13,i+2.4*j,.25)
     }
   }
+  // The cut bank faces the bridge. Sample the displaced triangles so
+  // the shelves and plant crowns stay rooted through the graded bend.
+  const shoreHit=surfaceProbe([shore])
+  for(let i=0;i<118;i++){
+    const x=-4.6+10.2*((i*.618034)%1)
+    const z=shoreline(x)+.84+4.65*((i*.414214)%1)
+    const hit=shoreHit(x,10,z,0,-1,0)
+    if(!hit||hit.p.y<.2||hit.p.y>4.65||hit.n.y<.32)continue
+    const y=hit.p.y,r=.32+.46*Math.cos(4.37*i)**2
+    if(i%4===0){
+      ledges(i%8?0x70624a:0x585445,x,y-.15*r,z,1.14*r,.66*r,r,.27,i,.18)
+    }else{
+      for(let j=0;j<8;j++){
+        const l=(.64+.65*r)*(.77+.27*Math.sin(i+j*3.1))*T.MathUtils.lerp(.46,1,T.MathUtils.smoothstep(y,.27,.87))
+        const place=j%4?fern:leaf
+        place([0x57752a,0x344c16,0x70912d,0x426522][(i+j)%4],x,y-.052,z,l,l,l,
+          .46-j*.14,i+2.4*j,.16*Math.sin(i+j))
+      }
+    }
+  }
+  // The conservative crown exclusion above the pool also rejects short
+  // fronds. Use their actual low envelope here, below both overview rays.
+  const crest=batch(scene,frondGeometry(),'leaf',true)
+  for(let i=0;i<62;i++){
+    const x=-4.85+5.9*((i*.75487766)%1)
+    const z=shoreline(x)+1.2+3.46*((i*.56984029)%1)
+    const site=shoreHit(x,9,z,0,-1,0)
+    if(!site||site.p.y<1.38||site.p.y>3.95||site.n.y<.28)continue
+    const {p}=site
+    const scale=.36+.55*Math.cos(x*2+z)**2
+    for(let j=0;j<10;j++){
+      const l=scale*(.86+.25*Math.sin(i+3.4*j))
+      crest(j%3?0x527720:0x85992e,p.x,p.y-.04,p.z,l,l,l,
+        .57-.105*j,2.4*j+i,.17*Math.cos(j))
+    }
+  }
+  // Follow the toe of the cut, keeping the stair approach clear.
+  for(let i=0;i<32;i++){
+    const x=-4.38+10.2*((i*.75487766)%1),z=shoreline(x)+.68+.46*Math.cos(i*3.8)
+    const site=shoreHit(x,8,z,0,-1,0)
+    if(!site||site.p.y<.04||site.n.y<.34)continue
+    for(let j=0;j<7;j++){
+      const l=(.49+.32*Math.cos(i*1.3)**2)*(.91+.24*Math.cos(i+4*j))
+      crest(j%3?0x365427:0x54712f,x,site.p.y-.04,z,l,l,l,
+        .21-.13*j,2.4*j+i,.28*Math.cos(j))
+    }
+  }
+  const cover=crest.finish()
+  cover.name='Pool bank ferns'
+  cover.material.alphaMap=fernMask()
+  cover.material.alphaTest=.42
+  cover.material.alphaToCoverage=true
   ledges.finish()
   for(let i=0;i<180;i++){
     const x=rnd()*21-11,z=16.8+rnd()*5.6
@@ -304,7 +397,7 @@ export function forest(scene,redraw,cliff,trails) {
     0.081,height,0.085,0,0,-0.13)
   for(let i=0;i<8;i++){
     const t=i/8
-    fork(limbs,shoots,sapling,color,saplingPoint(0.38+0.56*t),
+    fork(connected,attachedShoot,sapling,color,saplingPoint(0.38+0.56*t),
       i*2.4,0.83+0.25*Math.sin(i),1.2+0.53*rnd(),0.096)
   }
   for(let i=0;i<36;i++){
@@ -377,6 +470,17 @@ export function forest(scene,redraw,cliff,trails) {
     const x=-29.3-1.15*Math.sin(i*2.4),z=-10+i*1.14
     tree(x,5.6,z,11+4*rnd(),.2+.22*rnd())
     bush(x,8.8,z,2.06,9)
+  }
+  // Stagger the skyline behind the pool, leaving both camera approaches open.
+  for(const [x,z,h] of [[-11,16,19],[-8,19,23],[-6,16,17],[-4,20,22],[4,20,18],[6,16,24],[8,19,20],[10,16,16],[12,18,23]]){
+    tree(x,shoreHeight(x,z),z,h,h*.014)
+  }
+  // Narrow, differently aged trunks behind the low shore. Leave the
+  // two pool camera corridors and the stair opening between the groups.
+  for(const [x,z,h,r] of [[-5.3,15.8,11,.16],[-4.8,16.3,13,.13],[-3.4,15.6,9,.19],
+    [3.32,15.57,14,.22],[4.07,15.26,10,.12],[5.3,16.84,12,.18],[7.24,15.9,13,.15]]){
+    const support=shoreHit(x,10,z,0,-1,0)
+    if(support)tree(x,support.p.y,z,h,r)
   }
   trailDetails(scene,trails,hosts)
   Object.assign(shrubStems.finish().userData,{branch:true,windWood:true})

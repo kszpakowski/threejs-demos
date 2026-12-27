@@ -62,7 +62,19 @@ export function suspension(){
 // Each plank and its fasteners sample one station and its local tangent.
 export function suspend(mesh,model,kind){
   const instanced=mesh.isInstancedMesh
-  if(instanced)applyTexture(mesh.material,'bridgeAccent','')
+  if(instanced){
+    if(mesh.userData.bridgeHardware){
+      applyTexture(mesh.material,'bridgeOxide',`
+        float patina=texture(noiseVolume,worldPoint*6.4).r;
+        float pock=texture(noiseVolume,worldPoint*31.).r;
+        float exposed=smoothstep(.55,.79,patina+.41*(pock-.5));
+        diffuseColor.rgb*=.57+.88*pock;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.155,.132)*(.52+.86*pock),exposed);
+        metalnessFactor=mix(.14,.68,exposed);
+        roughnessFactor=mix(.86,.43,exposed)+.14*(pock-.5);
+      `)
+    }else applyTexture(mesh.material,'bridgeAccent','')
+  }
   const bind=m=>{
     const compile=m.onBeforeCompile,key=m.customProgramCacheKey()
     m.customProgramCacheKey=()=>key+':bridge-'+kind

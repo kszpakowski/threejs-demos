@@ -17,9 +17,33 @@ export function gradeHill(geometry){
   geometry.computeVertexNormals()
 }
 
+// Only prune wood that actually enters the walking corridor. A single
+// transformed bounding box can span a lean, a buttress and the entire crown.
+const walkBoxes=riverWalk.west.map(p=>new T.Box3(
+  new T.Vector3(p.x-.82,p.y-.05,p.z-.82),new T.Vector3(p.x+.82,p.y+2.25,p.z+.82)))
+const worldBounds=new T.Box3(),face=new T.Triangle()
+export function blocksTrail(g,matrix){
+  if(!g.boundingBox)g.computeBoundingBox()
+  worldBounds.copy(g.boundingBox).applyMatrix4(matrix)
+  if(worldBounds.min.x> -4||worldBounds.max.x< -29)return false
+  const p=g.attributes.position
+  return walkBoxes.some(box=>{
+    if(!box.intersectsBox(worldBounds))return false
+    for(let i=0;i<(g.index??p).count;i+=3){
+      if(g.index)face.setFromAttributeAndIndices(p,g.index.getX(i),g.index.getX(i+1),g.index.getX(i+2))
+      else face.setFromAttributeAndIndices(p,i,i+1,i+2)
+      for(const v of [face.a,face.b,face.c])v.applyMatrix4(matrix)
+      if(box.intersectsTriangle(face))return true
+    }
+    return false
+  })
+}
+
 // Preserve the population seed while excluding overhanging sprays and
 // branches from the ground-to-head envelope along the west switchback.
 export function clearTrail(mesh){
+  // The host and its limbs were checked together at planting time.
+  if(mesh.userData.trailChecked)return
   const matrix=new T.Matrix4(),bounds=new T.Box3()
   const geometry=mesh.geometry
   geometry.computeBoundingBox()
@@ -170,18 +194,27 @@ export function riverPath(scene,{earth,edge},steps,ledges,fronds,chips,fallen){
     [-3.88,.12,10.48,.63],[-3.14,.36,10.67,1.06],[-2.64,.04,9.94,.56],
     [-2.09,.21,10.21,.82],[-1.28,.15,10.62,.71],[-.68,.04,10.94,.38]
   ]){
-    ledges(0x5d5a50,x,y,z,r*1.14,r*.83,r,.18,x,.11)
+    const recede=smoothstep(x,-5.7,-2.85)*(3.1+.25*Math.sin(x*1.38))
+    const edgeZ=z+recede
+    ledges(0x5d5a50,x,y,edgeZ,r*1.14,r*.83,r,.18,x,.11)
     for(let i=0;i<6;i++){
       const l=r*(.4+.22*Math.cos(i))
-      fronds(0x426026,x,y+.48*r,z+.28*r,l,l,l,.6-.18*i,i*2.4,.1)
+      fronds(0x426026,x,y+.48*r,edgeZ+.28*r,l,l,l,.6-.18*i,i*2.4,.1)
     }
   }
 
   // Interlocked limestone ledges rise along the dry side of the cascade.
   for(let j=2;j<=31;j++){
     const t=j/33,p=ascent.getPointAt(t),dir=ascent.getTangentAt(t)
-    const h=.38+.25*rnd()
-    ledges(j%3?0x777368:0x656452,p.x,p.y-.68*h,p.z,.74+.16*rnd(),h,.45+.09*rnd(),
-      .04,Math.atan2(dir.x,dir.z)+.18*(rnd()-.5),.05*(rnd()-.5))
+    // Keep an overlapping core along the walking line. Alternate buried
+    // wedges and wider outcrops instead of exposing every course equally.
+    const rib=Math.sin(j*2.39+.74*Math.cos(j*.88))
+    const h=.38+.25*rnd()+.18*Math.max(0,rib)
+    const w=.67+.16*rnd()+.15*rib
+    const depth=.52+.09*rnd()+.17*Math.cos(j*1.72)
+    const turn=Math.atan2(dir.x,dir.z)+.69*(rnd()-.5)
+    const roll=.39*(rnd()-.5)+.19*rib
+    ledges(j%3?0x676851:0x484739,p.x-.09+.084*rib,p.y-.81*h,p.z,
+      w,h,depth,.23*Math.sin(2.64*j),turn,roll)
   }
 }

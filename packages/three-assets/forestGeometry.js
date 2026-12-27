@@ -24,6 +24,24 @@ function grownFork(base,elbow,tips,r,bark,contact){
     const curve=new T.CatmullRomCurve3(points)
     const g=woodAxis(curve,width*r,end,seed,steps,sides)
     const {position,uv}=g.attributes
+    // Flare the lower shoulder where the limb emerges from the parent.
+    // Leave both end rings unchanged so the caps and sockets stay welded.
+    if(contact&&width>=.175){
+      const radial=new T.Vector3(),length=curve.getLength()
+      for(let j=1;j<steps;j++){
+        const d=j*length/steps/r
+        const flare=Math.exp(-(((d-(parts.length?.28:.89))/(parts.length?.24:.58))**2))
+        if(flare<.002)continue
+        const axis=curve.getPointAt(j/steps)
+        for(let k=j*(sides+1);k<(j+1)*(sides+1);k++){
+          radial.fromBufferAttribute(position,k).sub(axis)
+          const ridge=Math.exp(-((d-(parts.length?.34:1.04))**2)/.032)
+          const strength=.48-.29*radial.y/(width*r)+.24*ridge
+          position.setXYZ(k,...radial.multiplyScalar(1+strength*flare).add(axis))
+        }
+      }
+      g.computeVertexNormals()
+    }
     const colors=new T.BufferAttribute(new Float32Array(position.count*3),3)
     const tint=new T.Color(bark)
     for(let i=0;i<position.count;i++){
@@ -49,18 +67,19 @@ function grownFork(base,elbow,tips,r,bark,contact){
   const main=grow([base,offset(base,elbow,.28,-.19,.06),offset(base,elbow,.68,.09,-.13),
     elbow,offset(elbow,tip,.32,.14,.12),offset(elbow,tip,.73,-.08,-.13),tip],.35,.13,38,16,2)
   const scar=main.getPointAt(.32)
-  grow([scar,offset(scar,elbow,.2,.39,.2),offset(scar,elbow,.32,.52,.45)],.16,.52,8,11,5)
+  const bud=contact?Math.sin(base.x*17+base.z*4):0
+  if(!contact||bud>.18)grow([scar,offset(scar,elbow,.2,.39+.21*bud,.2),offset(scar,elbow,.32+.14*bud,.52+.29*bud,.45-.21*bud)],.16,contact?.28:.52,8,11,5)
   function twig(curve,t,sign){
     const start=curve.getPointAt(t),end=curve.getPointAt(.95)
     const middle=offset(start,end,.47,sign*.52,.14)
     grow([start,middle,offset(start,end,.84,sign*.68,.49),offset(start,end,.92,sign*.91,.72)],.086,.16,10,8,4)
   }
-  twig(main,.76,1)
+  if(!contact||bud<.69)twig(main,.76+.09*bud,bud<-.45?-1:1)
   if(tips.length>1){
     const other=tips[0]
     const lesser=grow([offset(base,elbow,.94,0,0),offset(elbow,other,.18,-.07,.06),
       offset(elbow,other,.49,-.18,.23),offset(elbow,other,.74,.03,.13),other],.175,.24,22,12,7)
-    twig(lesser,.41,-1)
+    if(!contact||bud>-.26)twig(lesser,.41+.14*bud,-1)
   }
   return mergeGeometries(parts)
 }
@@ -93,7 +112,7 @@ export function limbGeometry(primary){
 
 // The four nearby variants have actual leaf surfaces and tapered wood.
 // Coordinates are normalized to the same basal socket as the atlas.
-export function crownShoot(i){
+export function crownShoot(i,broad=false){
   const blades=[],twigs=[]
   function axis(curve,r,segments){
     const g=new T.TubeGeometry(curve,segments,r,5)
@@ -122,16 +141,22 @@ export function crownShoot(i){
       const phase=a+(k===4?0:(k%2?1:-1)*(.94+.26*Math.cos(k*5+j)))
       const dir=v(Math.sin(phase),0,Math.cos(phase)),across=v(dir.z,0,-dir.x)
       const q=arm.getPointAt(.16+.2*k+.035*Math.cos(4*j+2*k))
-      const length=.142+.178*Math.sin(phase*3+j)**2
+      const length=(.142+.178*Math.sin(phase*3+j)**2)*(broad?.95+.17*Math.sin(7*i+j):1)
+      const twist=broad?.69*Math.cos(4*j+k+i):0
       const pitch=.33+.52*Math.cos(j+k*3)+.071*j
       const g=new T.PlaneGeometry(1,1,6,10)
       const {position:p,uv}=g.attributes
       for(let n=0;n<p.count;n++){
         const u=uv.getX(n)*2-1,t=uv.getY(n)
-        const w=(.19+.076*Math.sin(j+k*3))*length*Math.sin(Math.PI*t)**.73*(1.15-.38*t)
+        const w=(broad?1.25+.24*Math.cos(i+k):1)*(.19+.076*Math.sin(j+k*3))*length*Math.sin(Math.PI*t)**(broad?.59:.73)*(1.15-.38*t)
         const point=q.clone().addScaledVector(dir,t*length)
           .addScaledVector(across,u*w+.012*t*t*Math.sin(a+k))
         point.y+=length*t*(pitch-.63*t)+w*(.33*u*u+.51*u*Math.cos(t*4+phase))
+        if(broad){
+          point.y+=w*(twist*u*t+.09*Math.sin(13*t+phase)*u*u-.09*(1-Math.abs(u)))
+            +length*t*t*(twist*.7-.11)
+          point.addScaledVector(across,length*.12*t*t*twist)
+        }
         p.setXYZ(n,...point.toArray())
       }
       for(let n=0;n<p.count;n++){
@@ -141,7 +166,11 @@ export function crownShoot(i){
       g.computeVertexNormals()
       const color=new T.Color().setHSL(.212+.05*Math.sin(phase),.54+.12*Math.cos(j+k),.29+.12*Math.sin(phase+j))
       const rgb=new T.BufferAttribute(new Float32Array(p.count*3),3)
-      for(let n=0;n<p.count;n++)rgb.setXYZ(n,color.r,color.g,color.b)
+      if(broad)color.setHSL(.278+.055*Math.sin(phase+i),.61,.274+.091*Math.sin(phase+j))
+      for(let n=0;n<p.count;n++){
+        const l=broad?(.71+.34*uv.getY(n)+(n%7===3?.03:0)):1
+        rgb.setXYZ(n,color.r*l,color.g*l,color.b*l)
+      }
       blades.push(g.setAttribute('color',rgb))
     }
   }
@@ -181,6 +210,15 @@ export function branchPlan(h,rnd){
 }
 
 export function fork(limbs,shoots,bark,color,base,a,tilt,length,r){
+  if(limbs.sweep?.(base,r,length)){
+    // Defer leaf placement until the complete curved fork clears the path.
+    const sockets=[]
+    let accepted=false
+    fork({contact:true,grown:g=>{accepted=limbs.acceptSweep(g)}},(...args)=>sockets.push(args),
+      bark,color,base,a,tilt,length,r)
+    if(accepted)for(const socket of sockets)shoots(...socket)
+    return
+  }
   const tips=[]
   const segment=(from,azimuth,angle,len,radius,primary=false)=>{
     const delta=new T.Vector3(Math.cos(azimuth)*Math.sin(angle),Math.cos(angle),-Math.sin(azimuth)*Math.sin(angle)).multiplyScalar(len)

@@ -89,7 +89,8 @@ export const shallowWater = /* glsl */ `
     float sky=opening*(1.0-inlet)*smoothstep(0.0,1.64,worldPoint.z);
     float facets=texture(noiseVolume,wind*vec3(0.47,1.,1.31),-0.45).r;
     // Short horizontal glints follow capillary crests within the reflected opening.
-    float crest=sin(39.*worldPoint.z+3.4*waterTime+7.6*facets+1.3*worldPoint.x+8.*features.x);
+    float crest=sin(32.*worldPoint.z+3.4*waterTime+9.1*facets+3.6*worldPoint.x+11.*features.x);
+    sky*=.28+.72*smoothstep(.35,.76,facets+.45*(capillary.x-.5));
     glitter=0.52*glitter+0.49*smoothstep(0.63,0.98,crest)*smoothstep(0.39,0.65,facets);
     totalEmissiveRadiance+=vec3(0.16,0.2,0.24)*sky*sunVisibility*glitter;
 `

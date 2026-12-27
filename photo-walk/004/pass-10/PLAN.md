@@ -1,0 +1,3 @@
+# Bridge 004 pass 10
+
+The specialist passed the smoother pinnae across all four eyes. Both regional reviewers verified clearance and the continuous fork. Hold that geometry. At the two new lateral views the remaining white rectangle appears where water intersects the shelf. Compare the saved pass 9 left reviewer positions with the low profiles and NE whitewater reference. Break the contact over a few centimetres of measured rock clearance and fragment bright streaks with moving bubbles. Preserve the upper feed and open-water foam. Verify newly added profiles and the final clip. Keep the S waterline dark while separating small vertical sky highlights between trunks.

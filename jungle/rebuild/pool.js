@@ -111,6 +111,17 @@ export function pool(group) {
                       poolHeight(worldPoint.xz+dx.yx)-poolHeight(worldPoint.xz-dx.yx))/0.052;
     normal=normalize(mat3(viewMatrix)*vec3(-slopeXZ.x,1.,-slopeXZ.y));
     riverRipple-=0.31*slopeXZ;
+    float sheltered=smoothstep(2.,6.4,worldPoint.z);
+    vec2 crosswind=vec2(texture(noiseVolume,wind.zxy*.55).r,texture(noiseVolume,wind.yzx*.77).r)-.5;
+    riverRipple=mix(riverRipple,riverRipple*.59+.10*crosswind,sheltered);
+    // Reduce reflected ray travel next to solid contacts. The wave
+    // normal still varies in open water and through the impact patch.
+    rockShelter=(1.-smoothstep(.025,.55,bankDistance))*smoothstep(1.,4.,worldPoint.z);
+    // Short, oblique wavelets break the reflected crown into streaks.
+    // Use the surface wind clock rather than screen-space noise.
+    vec2 facetSlope=vec2(texture(noiseVolume,wind*vec3(3.2,1.,2.8)).r,
+      texture(noiseVolume,wind.zyx*vec3(1.7,1.,3.8)+.39).r)-.5;
+    riverRipple+=sheltered*(.52*facetSlope+.27*crosswind);
     float wave=features.x;
     ${riverShader(0.38)}
     float depthFade=smoothstep(-6.0,0.6,worldPoint.z);
@@ -132,6 +143,7 @@ export function pool(group) {
       diffuseColor.rgb+=vec3(0.008,0.012,0.004)*inlet*(1.0-shadow)*smoothstep(-2.2,0.4,worldPoint.z);
     }
     ${shallowWater}
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.22,.35,.29),smoothstep(2.,7.,worldPoint.z));
     ${fishLayer}
     vec2 delta=(worldPoint.xz-impactPoint)*vec2(0.73,1.45);
     vec2 side=(worldPoint.xz-sideImpact)*vec2(1.38,1.95);
@@ -158,12 +170,17 @@ export function pool(group) {
     float patches=smoothstep(0.37,0.68,0.47*froth+0.29*spray+0.24*flecks);
     float film=lip*(0.07+0.79*patches)*smoothstep(-5.4,-0.6,worldPoint.z);
     film+=smoothstep(0.62,0.82,0.36*flecks+0.64*froth)*(1.-smoothstep(0.05,0.34,band));
+    film*=.11+.89*agitation;
+    film*=mix(1.,.28*patches,sheltered);
     film*=mix(0.43,1.,smoothstep(-3.9,-1.2,worldPoint.x));
     foam=max(foam,clamp(film*(0.53+0.64*agitation),0.0,1.0));
     diffuseColor.rgb*=mix(0.56,1.,smoothstep(0.,0.24,bankDistance));
     totalEmissiveRadiance+=vec3(0.09,0.14,0.14)*film;
+    totalEmissiveRadiance*=1.-.68*sheltered;
     surfaceFoam=foam;
-    shoreGlare=(1.-smoothstep(0.03,0.35,bankDistance))*smoothstep(0.05,0.64,inlet);
+    // The overhanging bank screens the sun across the whole inlet.
+    // Avoid a narrow attenuation band that would trace the rock outline.
+    shoreGlare=smoothstep(.04,.66,inlet)*mix(.82,1.,1.-smoothstep(.06,.68,bankDistance));
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.68,0.77,0.84),foam);
     totalEmissiveRadiance+=vec3(0.19)*foam;
     roughnessFactor+=0.12;
@@ -190,8 +207,13 @@ export function pool(group) {
   const compilePool=material.onBeforeCompile
   material.onBeforeCompile=function(shader,renderer){
     compilePool.call(this,shader,renderer)
-    shader.fragmentShader='float shoreGlare=0.;\n'+shader.fragmentShader.replace('#include <aomap_fragment>',`
-      reflectedLight.directSpecular*=vec3(0.36,0.44,0.52)*(1.-0.64*shoreGlare);
+    shader.fragmentShader='float shoreGlare=0.,rockShelter=0.;\n'+shader.fragmentShader.replace('#include <aomap_fragment>',`
+      reflectedLight.directSpecular*=vec3(0.36,0.44,0.52)*mix(vec3(1.),vec3(.025,.051,.056),shoreGlare);
+      // Diffuse the solar streak in the sheltered reach. Leave isolated
+      // glints where intersecting ripples align with the sky opening.
+      float lee=smoothstep(1.2,5.6,worldPoint.z);
+      reflectedLight.directSpecular*=(1.-lee*.72)*(1.-.94*rockShelter);
+      reflectedLight.indirectSpecular*=(1.-.79*shoreGlare)*(1.-.48*lee)*(1.-.8*rockShelter);
       #include <aomap_fragment>
     `)
   }

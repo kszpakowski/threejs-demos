@@ -6,7 +6,8 @@ import { batch } from '../instances.js'
 
 
 // Return an attachment function in the same frame used by the bent trunk.
-export function grove(scene){
+export function grove(scene,blocked){
+  const test=new T.Object3D()
   const maps=woodMaps('bark')
   const batches=new Map()
   function add(tint,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0){
@@ -14,8 +15,19 @@ export function grove(scene){
     const shade=new T.Color(tint).lerp(new T.Color(0.11,0.11,0.11),0.56)
     const near=Math.abs(x)<14&&Math.abs(z)<12&&Math.max(sx,sz)>0.105
     const key=shape+(near?shapes.length:0)
-    if(!batches.has(key))batches.set(key,batch(scene,trunkGeometry(shape,axis,near),'bark'))
-    batches.get(key)(shade,x,y,z,sx,sy,sz,rx,ry,rz)
+    if(!batches.has(key)){
+      const geometry=trunkGeometry(shape,axis,near)
+      batches.set(key,{geometry,place:batch(scene,geometry,'bark')})
+    }
+    const {geometry,place}=batches.get(key)
+    if(blocked&&x<0){
+      test.position.set(x,y,z)
+      test.scale.set(sx,sy,sz)
+      test.rotation.set(rx,ry,rz,'YXZ')
+      test.updateMatrix()
+      if(blocked(geometry,test.matrix))return null
+    }
+    place(shade,x,y,z,sx,sy,sz,rx,ry,rz)
     return t=>{
       const [dx,dz]=axis(shape,t)
       return new T.Vector3(sx*dx,sy*(t-0.5),sz*dz)
@@ -23,9 +35,10 @@ export function grove(scene){
     }
   }
   add.finish=()=>{
-    for(const entry of batches.values()){
+    for(const {place:entry} of batches.values()){
       const mesh=entry.finish(),m=mesh.material
       mesh.userData.windWood=true
+      mesh.userData.trailChecked=!!blocked
       Object.assign(m,maps)
       m.color.setRGB(6.6,8.2,9.3)
       const compile=m.onBeforeCompile

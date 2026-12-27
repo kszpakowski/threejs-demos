@@ -21,7 +21,9 @@ const scatterShader = /* glsl */ `
   uniform mat4 cameraWorld;
   uniform mat4 sunMatrix;
   uniform vec3 toSun;
+  uniform float sprayClock;
   uniform vec2 impactXZ;
+  uniform vec3 upperImpact;
   uniform float airDensity;
   uniform float forestDensity;
 
@@ -94,8 +96,40 @@ const scatterShader = /* glsl */ `
       if (gorge < 0.001) continue;
       vec3 spray = (p - vec3(impactXZ.x, 1.1, impactXZ.y)) / vec3(3.2, 2.8, 2.8);
       float density = 0.031 * gorge + 0.058 * exp(-dot(spray, spray));
+      // A sloping entrainment plume links the two upper rock steps.
+      // Accumulate only up to the nearest opaque face, including the rails.
+      float entrained = 0.;
+      if (upperImpact.y > 0. && abs(p.z-upperImpact.z) < 3.8) {
+        vec3 delta = p-upperImpact;
+        delta.xy += delta.z*vec2(.36,.72);
+        vec3 q = delta/vec3(1.36,1.15,1.87);
+        entrained = .29*exp(-dot(q,q));
+        vec3 lower = (p-upperImpact+vec3(1.,2.05,-1.55))/vec3(.85,.76,1.08);
+        entrained += .55*exp(-dot(lower,lower));
+        // A canopy opening catches spray above the lip. Modulate
+        // density in world space so the haze has depth on either bank.
+        vec3 crest=(p-upperImpact+vec3(.12,-.57,.82))/vec3(1.42,.84,1.29);
+        vec3 drift=vec3(.019,-.046,-.024)*sprayClock;
+        float cloud=textureLod(humidity,p*vec3(.14,.23,.17)+drift,0.).r;
+        entrained+=.46*exp(-dot(crest,crest))*smoothstep(.18,.79,cloud);
+        // A diffuse plume rises above the ledges and drifts into the
+        // clearing. Keep a thinner, broken veil in front of the rock.
+        vec3 veil=(p-upperImpact+vec3(.44,-1.67,.43))/vec3(2.16,1.13,1.43);
+        entrained*=.33+.98*cloud;
+        entrained+=.57*exp(-dot(veil,veil))*(.24+cloud);
+        density += entrained;
+      }
+      if (upperImpact.y>0. && abs(p.z)<5.5 && p.y<4.){
+        vec3 toe=(p-vec3(4.32,2.15,-3.88))/vec3(1.32,.85,1.26);
+        float cloud=textureLod(humidity,p*.19+vec3(.03,-.05,-.02)*sprayClock,0.).r;
+        float plume=smoothstep(.22,.75,cloud+.16*sin(3.9*sprayClock-2.7*p.x+p.z));
+        toe.x+=.31*sin(1.91*sprayClock+p.y*1.34);
+        float fog=(.35*exp(-dot(toe,toe))+.12*exp(-dot(spray,spray)))*(.21+plume);
+        density+=fog;
+        entrained+=fog;
+      }
       float extinction = exp(-density * stride * airDensity);
-      light += transmission * (1.0 - extinction) * sunlight(p);
+      light += transmission * (1.0 - extinction) * (sunlight(p) + 1.45*entrained);
       transmission *= extinction;
     }
     float phase = 0.92 + 1.4 * pow(max(dot(direction, toSun), 0.0), 4.0);
@@ -138,7 +172,7 @@ const compositeShader = /* glsl */ `
   }
 `
 
-export function volumetricLighting(camera, sun, depth, impact = new T.Vector2(6.1,-3.6), density = 1, forestDensity = 0) {
+export function volumetricLighting(camera, sun, depth, impact = new T.Vector2(6.1,-3.6), density = 1, forestDensity = 0, upperImpact = new T.Vector3(), sprayClock = {value:0}) {
   const target = new T.WebGLRenderTarget(1, 1, {
     type: T.HalfFloatType, depthBuffer: false,
     minFilter: T.NearestFilter, magFilter: T.NearestFilter,
@@ -146,8 +180,9 @@ export function volumetricLighting(camera, sun, depth, impact = new T.Vector2(6.
   const uniforms = {
     sceneDepth: { value: depth },
     sunDepth: { value: null },
-    humidity: noiseVolume,
+    humidity: noiseVolume, sprayClock,
     impactXZ: { value: impact },
+    upperImpact: { value: upperImpact },
     airDensity: { value: density },
     forestDensity: { value: forestDensity },
     inverseProjection: { value: camera.projectionMatrixInverse },

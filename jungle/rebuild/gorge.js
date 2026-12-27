@@ -62,14 +62,47 @@ export function gorge(group) {
   // Overlapping wet shoulders conceal the bed margins without crossing the current.
   boulder(0x45473f,5.04,3.8,-7.53,0.55,0.86,0.86,0.29,0.17,-0.32)
   boulder(0x59574c,6.99,4.18,-7.95,0.64,1.04,0.83,0.35,-0.3,0.12)
-  boulder(0x505045,6.53,3.16,-6.98,0.35,0.64,0.67,0.46,0.51,0.1)
+  boulder(0x505045,6.65,3.05,-6.99,0.32,0.56,0.63,0.54,0.51,0.34)
   boulder(0x42433f,5.13,4.94,-8.71,0.69,0.63,0.76,0.37,-0.2,0.31)
+  // Part the head flow around an embedded spur, leaving the saddle open.
+  boulder(0x45473c,5.75,4.14,-7.89,.32,.46,.53,.27,-.42,.29)
+  boulder(0x4a4841,5.57,3.12,-6.83,.24,.41,.38,.35,.29,-.21)
+  boulder(0x47483c,6.19,4.72,-8.59,.31,.38,.4,.14,.21,-.37)
+  boulder(0x484739,5.96,3.48,-7.22,.19,.3,.44,.28,.54,.32)
+  // Back the narrow seam between the bed return and the western bank.
+  boulder(0x45473c,2.95,1.07,-3.11,.42,.29,.43,.19,.53,-.23)
+  // Two opposing shelves intercept the outer lanes of the eastern fork.
+  boulder(0x4d4a3e,6.91,4.35,-7.12,.29,.22,.29,.19,-.4,.28)
+  boulder(0x45483e,6.33,3.83,-7.04,.26,.18,.37,-.31,.27,-.28)
+  // Scoured shelves along the two main drops. Bury each heel in the
+  // parent bank and stagger the toes either side of the current.
+  boulder(0x474942,5.39,5.15,-9.25,.63,.39,.61,.12,-.32,.21)
+  boulder(0x39413b,7.23,5.08,-9.05,.48,.54,.73,.11,.44,-.38)
+  boulder(0x4b5143,6.42,4.87,-8.6,.38,.28,.51,.23,-.76,-.13)
+  boulder(0x505040,5.33,4.41,-7.7,.74,.36,.66,.29,.12,-.23)
+  boulder(0x474942,6.47,3.55,-7.17,.54,.37,.69,.15,.55,-.21)
+  boulder(0x45473c,4.78,2.93,-6.61,.61,.45,.75,-.22,.92,.16)
+  boulder(0x494c45,5.76,2.17,-5.92,.49,.28,.46,.06,.12,-.36)
+  boulder(0x354037,4.11,1.58,-4.66,.47,.38,.62,.26,.61,.1)
+  boulder(0x51534a,4.31,1.26,-3.22,.39,.39,.54,.17,-.55,.29)
+  // Partially drowned ribs at the bend. The low downstream faces let
+  // whitewater spill over the toes while exposing a dark uphill crest.
+  boulder(0x383e32,5.55,3.48,-7.01,.31,.25,.38,.28,.21,-.37)
+  boulder(0x3f4339,5.76,2.88,-6.54,.18,.21,.33,-.24,.53,.26)
+  boulder(0x414538,4.59,1.48,-3.84,.24,.22,.34,.31,-.49,-.13)
+  boulder(0x434639,4.19,1.48,-3.58,.26,.23,.41,-.14,.42,-.34)
+  // Broken faces across the repeated strata on the left wall.
+  boulder(0x424636,4.14,3.84,-6.49,.78,.93,.58,.21,-.46,.53)
+  boulder(0x454738,4.46,4.37,-7.12,.71,.36,.78,-.13,.36,-.43)
+  // Abutment shoulders under the two cut post ends at y=4.71.
+  for(const side of [-1,1])
+    boulder(0x45463b,6.21,4.37,side*.71,.62,.48,.54,.04,side*.32,.09)
   const stones=boulder.finish()
   const material=stones.material
   material.vertexColors=true
   material.side=T.DoubleSide
   cave(group,[banks,stones])
-  cascade(group)
+  cascade(group,stones)
   colonize(group,stones)
   return banks
 }

@@ -29,7 +29,7 @@ function endBoard({width,half,x,offset},angle){
   return g
 }
 
-export function crossing(scene,{model,suspend,batch,cutoutLeaf,timber,cables,only,variant=0}) {
+export function crossing(scene,{model,suspend,batch,cutoutLeaf,timber,cables,cordProfile,only,variant=0}) {
   const parts=[]
   function wood(g,x,y,z,angle,seed,post=false) {
     const {position:p,uv}=g.attributes
@@ -78,11 +78,12 @@ export function crossing(scene,{model,suspend,batch,cutoutLeaf,timber,cables,onl
     return 0.005*Math.sin(4*z+seed*49)+0.008*z*Math.sin(seed*32)
   }
   // Vary the seams in pairs. A wider board consumes space from its neighbor.
-  const seam=i=>i*0.2-6+(i===0||i===60?0:0.026*Math.sin(i*2.85)+0.012*Math.sin(3.9*i))
+  const seam=i=>i*0.2-6+(i===0||i===60?0:(model&&i>2&&i<58?.54:1)*(0.026*Math.sin(i*2.85)+0.012*Math.sin(3.9*i)))
   const boards=[]
   for(let i=0;i<60;i++){
     const x=(seam(i)+seam(i+1))/2
-    const width=seam(i+1)-seam(i)-0.014-0.009*rnd()
+    const gap=model && i>1 && i<58 ? .009+.004*rnd() : .014+.009*rnd()
+    const width=seam(i+1)-seam(i)-gap
     const y=deck(x)+0.015*(rnd()-0.5)
     const grain=rnd()*19.3
     const offset=0.023*Math.sin(i*4.52)
@@ -158,10 +159,12 @@ export function crossing(scene,{model,suspend,batch,cutoutLeaf,timber,cables,onl
   function rope(points,r,segments,loose=0,board=null){
     const first=ropeParts.length
     const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)))
-    const g=new T.TubeGeometry(curve,segments,r,8)
+    const g=cordProfile?cordProfile.tube(curve,segments,r):new T.TubeGeometry(curve,segments,r,8)
+    segments=g.parameters.tubularSegments
     const uv=g.attributes.uv, length=curve.getLength()
     const phase=rnd()
     for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*length/(r*16.2)+phase)
+    if(cordProfile)cordProfile.shape(g)
     ropeParts.push(g)
     if(loose===32||loose===5){
       const tip=curve.getPointAt(1)

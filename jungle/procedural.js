@@ -60,21 +60,26 @@ export function applyTexture(material, kind, surface, helpers = '', uniforms = {
 }
 
 // A camera-centered sky keeps cloud directions fixed during orbit and zoom.
-export function addSky(scene) {
+export function addSky(scene, horizon = null) {
   const sky = new T.Mesh(new T.SphereGeometry(85, 24, 12), new T.ShaderMaterial({
     side: T.BackSide,
     depthWrite: false,
-    uniforms: { noiseVolume },
+    uniforms: { noiseVolume, horizon: {value:horizon} },
+    defines: horizon ? { WEATHER_SKY: 1 } : {},
     vertexShader: `
       varying vec3 direction;
       void main() {
         direction = position;
         gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0);
+        #ifdef WEATHER_SKY
+          gl_Position.z = gl_Position.w;
+        #endif
       }
     `,
     fragmentShader: `
       varying vec3 direction;
       uniform highp sampler3D noiseVolume;
+      uniform vec3 horizon;
       void main() {
         vec3 ray = normalize(direction);
         float altitude = smoothstep(0.08, 0.72, ray.y);
@@ -83,7 +88,17 @@ export function addSky(scene) {
         float clouds = texture(noiseVolume, p).r * 0.68
                      + texture(noiseVolume, p * 3.2).r * 0.22
                      + texture(noiseVolume, p * 9.0).r * 0.1;
-        gl_FragColor = vec4(mix(sky, vec3(1.0), smoothstep(0.47, 0.71, clouds)), 1.0);
+        #ifdef WEATHER_SKY
+          vec3 q = vec3(.38,.17,.81) + ray*.31/max(.32,ray.y+.17);
+          clouds = .54*texture(noiseVolume,q).r + .26*texture(noiseVolume,2.4*q).r
+                 + .14*texture(noiseVolume,5.7*q).r + .06*texture(noiseVolume,12.*q).r;
+          vec3 zenith = horizon*vec3(.43,.64,.86);
+          vec3 vapor = horizon*(.86+.26*clouds);
+          sky = mix(horizon, mix(zenith,vapor,smoothstep(.39,.62,clouds)),altitude);
+          gl_FragColor = vec4(sky,1.);
+        #else
+          gl_FragColor = vec4(mix(sky, vec3(1.0), smoothstep(0.47, 0.71, clouds)), 1.0);
+        #endif
         #include <colorspace_fragment>
       }
     `,

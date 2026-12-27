@@ -29,7 +29,9 @@ export function bakeSkylight(data,opacity,w,h,d){
 export function forestLight(material,sun){
   const compile=material.onBeforeCompile
   const key=material.customProgramCacheKey()
-  const crossing=/^crossing(Wood|Hemp)(:|$)/.test(key)
+  const crossing=key.startsWith('crossingWood')
+  const rope=key.startsWith('crossingHemp')
+  const leaf=/^(leaf|canopy|fern|catalog-palm|catalog-blade)(:|$)/.test(key)
   const direction=sun.userData.direction??new T.Vector3().subVectors(sun.position,sun.target.position).normalize()
   material.customProgramCacheKey=()=>key+':forestSky'
   material.onBeforeCompile=function(shader,renderer){
@@ -60,7 +62,84 @@ export function forestLight(material,sun){
       // The narrow deck and cables admit lateral skylight from the river
       // beyond the upward bake. Keep the strongest canopy gaps below clipping.
       reflectedLight.indirectDiffuse*=1.08+0.38*(1.-skyView);
-      direct*=1.-0.21*smoothstep(0.55,1.19,direct);
+      direct*=1.-0.43*smoothstep(0.55,1.19,direct);
+      `:''}
+      // Light reflected from the open gorge reaches the shaded bank from
+      // the side. Project moving gaps along the same sun vector as the crowns.
+      {
+        vec2 gorge=forestSite.xz-vec2(0.,2.);
+        float clearing=(1.-smoothstep(.72,1.22,length(gorge/vec2(15.,14.))))
+          *smoothstep(.1,3.8,forestSite.y)*(1.-smoothstep(14.,21.,forestSite.y));
+        float east=smoothstep(-1.6,4.2,forestSite.x);
+        float shafts=smoothstep(.45,.60,.49*cluster+.51*leaves);
+        float bankLight=smoothstep(5.,11.,forestSite.z);
+        float portal=smoothstep(-.4,2.,forestSite.x)*(1.-smoothstep(8.,14.,forestSite.x));
+        float exposed=smoothstep(-.28,.32,forestNormal.y);
+        float receiver=(.16+.84*max(0.,dot(forestNormal,forestSun)))*exposed;
+        // The fall lies below the canopy break and behind the stair lip.
+        float recess=(1.-smoothstep(3.,5.4,forestSite.y))*smoothstep(1.,4.,-forestSite.z);
+        receiver*=1.-.86*recess;
+        float sunshine=clearing*sunVisibility;
+        // Break up light over the exposed eastern steps and the far ridge.
+        float windowLight=(portal+bankLight)*smoothstep(.45,.64,.32*cluster+.68*leaves);
+        reflectedLight.indirectDiffuse+=sunshine*diffuseColor.rgb*
+          (vec3(1.,.88,.65)*receiver*windowLight*1.48);
+        vec3 gorgeSpill=vec3(1.,.79,.49)*receiver*shafts*(.16+.94*east);
+        reflectedLight.indirectDiffuse+=sunshine*diffuseColor.rgb*
+          (gorgeSpill+vec3(.075,.085,.066)*(.55+skyView));
+        // Open sky beyond the pool lights the upper canopy and the
+        // water-facing sides of trunks. Leave the undercut bank shaded.
+        float south=smoothstep(4.,10.,forestSite.z)*(1.-smoothstep(16.,27.,forestSite.z));
+        float treeline=south*smoothstep(.7,4.4,forestSite.y)*(1.-smoothstep(9.,17.,abs(forestSite.x)));
+        float towardWater=.22+.78*max(0.,-forestNormal.z);
+        float canopyBreak=texture(noiseVolume,forestSite*vec3(.15,.093,.13)).r;
+        float diffuseGap=smoothstep(.28,.78,.28*cluster+.72*canopyBreak);
+        reflectedLight.indirectDiffuse+=diffuseColor.rgb*sunVisibility*treeline*
+          vec3(.89,1.05,.94)*towardWater*(.31+1.54*diffuseGap);
+        ${leaf?`
+        // Backlit leaf margins and tilted blades receive light even where
+        // overlapping cutout cards obscure a direct shadow sample.
+        float backBank=clearing*(1.-smoothstep(-2.,1.,forestSite.z));
+        reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.67,.89,1.13),backBank*(1.-.6*shafts));
+        // Shade overlapping lower blades with the canopy gap and
+        // projected sky visibility, retaining the rim on exposed tips.
+        float northWall=backBank*(1.-smoothstep(2.,5.,abs(forestSite.x)));
+        float leafShade=northWall*(1.-smoothstep(.14,.83,.57*skyView+.43*shafts));
+        reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.46,.72,.95),leafShade);
+        float transmission=abs(dot(forestNormal,forestSun));
+        float gloss=pow(max(0.,dot(forestNormal,normalize(forestSun+normalize(cameraPosition-forestSite)))),16.);
+        if(scatterEnabled)reflectedLight.indirectDiffuse+=sunshine*diffuseColor.rgb*
+          vec3(.85,1.13,.78)*(.06+1.22*shafts)*(.28+transmission)*(1.-.48*leafShade);
+        float rimLight=smoothstep(8.,11.,forestSite.y)*(.33+.9*shafts);
+        reflectedLight.indirectDiffuse+=sunshine*diffuseColor.rgb*rimLight*vec3(.76,.94,.33);
+        reflectedLight.indirectSpecular+=sunshine*vec3(.27,.29,.26)*gloss*(.07+shafts);
+        `:''}
+      }
+      ${key.startsWith('crownShoot')?`
+      // Soft sky reflection along waxed blades facing the open ravine.
+      float bankLeaf=smoothstep(1.8,3.3,-forestSite.z)*(1.-smoothstep(4.,8.,abs(forestSite.x)));
+      vec3 eyeRay=normalize(forestSite-cameraPosition);
+      vec3 reflectedSky=reflect(eyeRay,forestNormal);
+      float window=pow(max(0.,dot(reflectedSky,normalize(vec3(.24,.83,.5)))),7.);
+      float glint=pow(max(0.,dot(reflectedSky,normalize(vec3(-.29,.72,.63)))),32.);
+      float grazing=pow(clamp(1.-abs(dot(eyeRay,forestNormal)),0.,1.),3.);
+      reflectedLight.indirectSpecular+=sunVisibility*bankLeaf*vec3(.076,.112,.129)*
+        (.21+.79*skyView)*(.27*grazing+1.24*window+2.42*glint);
+      reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.69,.93,1.28),bankLeaf);
+      `:''}
+      ${rope?`
+      // Wrapped hemp receives little sky underneath, especially at night.
+      float wrapSky=smoothstep(-.76,.92,forestNormal.y);
+      reflectedLight.indirectDiffuse*=mix(.58,1.27,wrapSky)*mix(.74,1.,sunVisibility);
+      reflectedLight.indirectSpecular*=.56;
+      direct*=.76;
+      `:''}
+      ${key.startsWith('step-wood')?`
+      float landing=1.-smoothstep(15.,22.,abs(forestSite.x));
+      float night=1.-smoothstep(.25,.68,skyTint.r);
+      float tread=landing*smoothstep(.02,.81,forestNormal.y);
+      reflectedLight.indirectDiffuse*=1.+tread*(.48+night*2.15);
+      reflectedLight.indirectDiffuse+=skyTint*tread*night*(.23*diffuseColor.rgb+vec3(.034));
       `:''}
       reflectedLight.directDiffuse*=direct;
       reflectedLight.directSpecular*=direct;

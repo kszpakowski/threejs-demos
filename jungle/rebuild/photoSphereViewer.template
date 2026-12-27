@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jungle · Spherical survey</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101815;color:#f5f3e8;font:15px system-ui}main{max-width:2100px;margin:auto;padding:20px 2.5vw}
+header,nav,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:16px}h1{font:36px Georgia;margin:0}small{font-size:11px;letter-spacing:2px;color:#b8ceba}
+button,select,a{font:inherit;color:inherit;background:#203129;border:1px solid #40554a;border-radius:6px;padding:8px 12px;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.35;cursor:default}button:hover:enabled,a:hover,select:hover{border-color:#cddfc9}button[aria-pressed=true]{background:#e2deb1;color:#101815}
+select{max-width:100%}#stop{flex:1;min-width:0}#info{margin-left:auto;color:#bed3c4;font-variant-numeric:tabular-nums}
+#frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin:12px 0}
+.scene{height:clamp(320px,61vh,1000px);position:relative;overflow:hidden;background:#080e0b;cursor:grab;touch-action:none;user-select:none;border-radius:8px}
+.scene:active{cursor:grabbing}.space{position:absolute;inset:0;pointer-events:none}
+.cube{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.cube img{position:absolute;width:1441px;height:1441px;left:-720.5px;top:-720.5px;backface-visibility:hidden}
+.tag{position:absolute;top:14px;left:14px;background:#0d1915de;padding:7px 12px;border-radius:5px;font-weight:600;pointer-events:none}
+footer{justify-content:space-between;color:#c1cebf;font-size:13px;margin:14px 0}#files a{color:#ece3ad;padding:0;border:0;background:none}
+#files{display:flex;gap:16px;flex-wrap:wrap}#angles{display:flex;gap:4px;flex-wrap:wrap}#angles button{min-width:40px;padding:7px}
+[hidden]{display:none!important}
+@media(max-width:750px){main{padding:10px}h1{font-size:28px}#frames{grid-template-columns:1fr}.scene{height:50vh}#frames.compare .scene{height:32vh;min-height:170px}#info{width:100%}#stop{width:100%;flex:auto}button,select,a{font-size:13px;padding:7px}footer{margin:12px 0}.tag{font-size:12px;top:8px;left:8px}}
+</style>
+<main>
+<header><div><small>JUNGLE &nbsp; / &nbsp; FIELD SURVEY</small><h1>Look around</h1></div>
+<div class="row"><a href="../index.html">Photo gallery</a><button id="study">Reference stop</button><button id="compare">Compare</button></div></header>
+<nav><button id="prev" aria-label="Previous capture">←</button><button id="next" aria-label="Next capture">→</button><select id="stop" aria-label="Capture position and time"></select><span id="info"></span></nav>
+<div id="frames">
+<div class="scene" tabindex="0" aria-label="Original 360 degree capture"><div class="space"><div class="cube"></div></div><div class="tag">Scene capture</div></div>
+<div class="scene" tabindex="0" aria-label="Generated reference"><div class="space"><div class="cube"></div></div><div class="tag">AI reference</div></div>
+</div>
+<div class="row"><div id="angles"></div><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="reset">Reset</button><span id="bearing"></span></div>
+<footer><span>Drag or use arrow keys to turn. Scroll to zoom. Compass follows the scene axes.</span><span id="status" role="status"></span></footer>
+<div id="files"></div>
+</main>
+<script>
+const {stops,studies}=/*DATA*/
+const $=id=>document.getElementById(id)
+const shells=[...document.querySelectorAll('.scene')]
+const dirs={east:'rotateY(-90deg)',south:'rotateY(180deg)',west:'rotateY(90deg)',north:'rotateY(0deg)',up:'rotateX(-90deg)',down:'rotateX(90deg)'}
+const angles=['N','NE','E','SE','S','SW','W','NW','Up','Down']
+let yaw=55,pitch=-16,fov=90,compare=true,version=0
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+function draw(){
+ yaw=(yaw%360+360)%360
+ pitch=clamp(pitch,-90,90)
+ fov=clamp(fov,40,110)
+ for(const shell of shells){
+   const space=shell.firstElementChild
+   space.style.perspective=(Math.min(space.clientWidth,space.clientHeight)/2/Math.tan(fov*Math.PI/360))+'px'
+   space.firstElementChild.style.transform='rotateX('+pitch+'deg) rotateY('+yaw+'deg)'
+ }
+ $('bearing').textContent=Math.round(yaw)+'°  /  '+Math.round(pitch)+'°'
+ Array.from($('angles').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===8?pitch===90:i===9?pitch===-90:yaw===i*45&&pitch===0))
+}
+angles.forEach((name,i)=>{
+ const b=document.createElement('button')
+ b.textContent=name
+ b.onclick=()=>{yaw=i<8?45*i:0;pitch=i<8?0:i===8?90:-90;fov=90;draw()}
+ $('angles').append(b)
+})
+const display=s=>s.id.split('/').slice(-2).join(' / ').replace(/-\d{4}$/,'').replaceAll('-',' ').replace(/\b[a-z]/g,c=>c.toUpperCase())+' · '+new Date(s.minute*60000).toISOString().slice(11,16)
+stops.forEach((s,i)=>$('stop').add(new Option((studies.includes(s.id)?'★ ':'')+display(s),i)))
+function load(){
+ const i=$('stop').selectedIndex,s=stops[i],has=studies.includes(s.id),show=has&&compare
+ const revision=++version
+ location.hash=s.id
+ $('prev').disabled=!i;$('next').disabled=i===stops.length-1
+ $('study').hidden=!studies.length;$('compare').disabled=!has
+ $('compare').setAttribute('aria-pressed',show)
+ $('frames').classList.toggle('compare',show)
+ $('info').textContent=(s.distance==null?'':s.distance.toFixed(2)+' m  ·  ')+(i+1)+' / '+stops.length
+ shells[1].hidden=!show
+ const decodes=[]
+ shells.forEach((shell,j)=>{
+   const cube=shell.querySelector('.cube')
+   cube.replaceChildren()
+   if(shell.hidden)return
+   for(const [name,transform] of Object.entries(dirs)){
+     const im=new Image()
+     im.alt=name
+     im.src=(j?'references/':'')+s.id+'/'+name+'.jpg'
+     im.style.transform=transform+' translateZ(-720px)'
+     cube.append(im)
+     decodes.push(im.decode())
+   }
+ })
+ $('status').textContent='Loading…'
+ Promise.all(decodes).then(()=>{if(revision===version)$('status').textContent=show?'Linked views · 2880 px source faces':'2880 × 2880 per face'}).catch(()=>{if(revision===version)$('status').textContent='Missing or unreadable face'})
+ $('files').replaceChildren('Original faces')
+ const link=(text,path)=>{const a=document.createElement('a');a.textContent=text;a.href=path;a.target='_blank';$('files').append(a)}
+ for(const k of Object.keys(dirs))link(k,s.id+'/'+k+'.jpg')
+ if(has){
+   const path='references/'+s.id+'/'
+   link('Source panorama',path+'source.jpg');link('Reference panorama',path+'master.png')
+   link('Reference files',path)
+ }
+ draw()
+}
+function select(id){$('stop').selectedIndex=Math.max(0,stops.findIndex(s=>s.id===id));load()}
+$('study').onclick=()=>{compare=true;reset();select(studies[0])}
+$('compare').onclick=()=>{compare=!compare;load()}
+$('prev').onclick=()=>{$('stop').selectedIndex--;load()}
+$('next').onclick=()=>{$('stop').selectedIndex++;load()}
+$('stop').onchange=load
+function reset(){yaw=55;pitch=-16;fov=90;draw()}
+$('reset').onclick=reset
+$('out').onclick=()=>{fov+=10;draw()}
+$('in').onclick=()=>{fov-=10;draw()}
+for(const el of shells){
+ let start
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,yaw,pitch]}
+ el.onpointermove=e=>{if(!start)return;const scale=fov/Math.min(el.clientWidth,el.clientHeight);yaw=start[2]-(e.clientX-start[0])*scale;pitch=start[3]+(e.clientY-start[1])*scale;draw()}
+ el.onlostpointercapture=()=>start=null
+ el.onwheel=e=>{e.preventDefault();fov+=Math.sign(e.deltaY)*5;draw()}
+}
+addEventListener('keydown',e=>{
+ if(e.target.tagName==='SELECT'||!e.key.startsWith('Arrow'))return
+ e.preventDefault()
+ yaw+=e.key==='ArrowRight'?10:e.key==='ArrowLeft'?-10:0
+ pitch+=e.key==='ArrowUp'?10:e.key==='ArrowDown'?-10:0
+ draw()
+})
+addEventListener('resize',draw)
+addEventListener('hashchange',()=>{if(location.hash.slice(1)!==stops[$('stop').selectedIndex].id)select(location.hash.slice(1))})
+select(location.hash.slice(1)||studies[0])
+</script></html>

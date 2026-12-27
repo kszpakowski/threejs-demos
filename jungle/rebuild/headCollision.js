@@ -10,7 +10,7 @@ export function headCollision(walking=false){
   let generation=0
   const active=[]
   function collect(mesh){
-    if(!mesh.isMesh||mesh.isReflector||mesh.material?.visible===false)return
+    if(!mesh.isMesh||mesh.userData.crownBatch||mesh.isReflector||mesh.material?.visible===false)return
     if(walking&&(mesh.userData.flexible||mesh.userData.mobile))return
     const g=mesh.geometry,p=g.attributes.position
     if(!p)return

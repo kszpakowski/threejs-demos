@@ -68,11 +68,21 @@ export const waves=`
     float d=toRock(p);
     float hit=length(p-impactPoint),side=length(p-sideImpact);
     float chop=sin(4.7*p.x+2.9*p.y-3.5*t)+0.6*sin(8.7*p.y-3.1*p.x-4.8*t);
-    float shoreWave=sin(d*19.-5.6*t+0.93*chop)*(1.-smoothstep(0.,0.66,d));
+    // The sheltered inlet receives short, weak reflected wavelets.
+    // Vary their phase along shore instead of tracing parallel contours.
+    float cove=(1.-smoothstep(-2.8,-.4,p.x))*smoothstep(-8.,-4.,p.y)*(1.-smoothstep(1.,4.,p.y));
+    float crossWind=sin(dot(p,vec2(12.4,-7.3))+2.1*t+.74*chop);
+    float shoreWave=sin(d*19.-5.6*t+.93*chop+cove*crossWind)*(1.-smoothstep(0.,.66,d));
+    shoreWave*=mix(1.,.048+.036*crossWind,cove);
     float crossSwell=sin(5.2*p.y+1.5*p.x-2.6*t+0.47*chop);
-    float waves=sin(hit*12.-8.*t+0.79*chop+0.45*crossSwell)*exp(-0.91*hit);
+    float broken=sin(p.x*7.7+2.6*p.y+.83*chop-1.6*t);
+    float waves=sin(hit*12.-8.*t+0.79*chop+0.45*crossSwell+.86*broken)*exp(-0.91*hit);
+    waves*=.74+.24*broken;
     waves+=.64*sin(14.*side-8.6*t+.65*crossSwell-.32*chop)*exp(-1.16*side);
-    return 0.006*chop+0.005*crossSwell+0.021*shoreWave+0.053*waves+0.025*exp(-d*25.);
+    float shelter=smoothstep(2.2,7.,p.y);
+    float eddies=sin(dot(p,vec2(8.7,5.2))+.94*crossSwell-2.8*t);
+    float breeze=mix(.006*chop+.005*crossSwell,.0022*chop+.0019*eddies,shelter);
+    return breeze+mix(.021,.007,shelter)*shoreWave+0.053*waves+mix(.025,.0014,cove)*(1.-.78*shelter)*exp(-d*25.);
   }
 `
 

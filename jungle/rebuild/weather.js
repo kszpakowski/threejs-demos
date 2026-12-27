@@ -1,3 +1,4 @@
+import {addSky} from '../procedural.js'
 import {solarState} from './solarState.js'
 import * as T from 'three'
 import {lighting} from '../bounceLight.js'
@@ -13,6 +14,7 @@ export function weather(scene,sun,sky,renderer,draw){
   const offset=new T.Vector3(-9.8,17,6.6)
   const distance=offset.length()
   sun.userData.direction=offset.clone().normalize()
+  addSky(scene,scene.background)
   const drops=rainfall()
   // Include baked lighting, spray, reflections and the cave's luminous opening
   // in the same exposure adjustment, without copying the color buffer.
@@ -46,8 +48,10 @@ export function weather(scene,sun,sky,renderer,draw){
     sun.intensity=3.47*mix(.19,1,day)*(1-.68*wet)
     sky.color.setHex(0x859fe6).lerp(new T.Color(0xc0e2ff),day)
       .lerp(new T.Color(0xffc6ae),warm*.62)
-    sky.intensity=1.53*mix(.94,1,day)*(1+.12*wet)
-    scene.background.setHex(0x415b93).lerp(new T.Color(0xe4ebe5),day)
+    // Keep diffuse cloud fill below the combined clear-sky response
+    // over the open gorge. Wet fog already scatters additional light.
+    sky.intensity=1.53*mix(.94,1,day)*(1+.04*wet)
+    scene.background.setHex(0x415b93).lerp(new T.Color(0xe2f1ff),day)
       .lerp(new T.Color(0xffb180),warm).lerp(new T.Color(0x94afbd),wet*.6)
     scene.fog.color.setHex(0x455b87).lerp(new T.Color(0x8aa9ae),day)
       .lerp(new T.Color(0xdf956b),warm*.8)

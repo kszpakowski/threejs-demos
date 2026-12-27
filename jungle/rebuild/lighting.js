@@ -13,7 +13,7 @@ import { setupSoftShadows } from '../softShadows.js'
 import { volumetricLighting } from '../volumetricLighting.js'
 import { applyTexture } from '../procedural.js'
 import { textureRock } from '../rockTexture.js'
-import { outlets,mainChannel } from './cascade.js'
+import { outlets,mainChannel,waterTime } from './cascade.js'
 
 // Register all models after construction, before the first compile and bounce bake.
 export function lightModels(scene,models,camera,sun,renderer,climate,karst,addInterior){
@@ -62,7 +62,8 @@ export function lightModels(scene,models,camera,sun,renderer,climate,karst,addIn
     for(const [color,base] of tints)color.copy(base).multiply(ambient)
   })
   const ao=ambientOcclusion(scene,camera)
-  const mist=volumetricLighting(camera,sun,ao.depth,outlets[0],0.36,0.009)
+  const plume=new T.Vector3(...mainChannel[2].slice(0,3)).add(new T.Vector3(.26,1.08,-.24))
+  const mist=volumetricLighting(camera,sun,ao.depth,outlets[0],0.36,0.009,plume,waterTime)
   // Scatter uses the AO depth and current sun map. Finish offscreen work
   // together so color and mist can stay in the same multisampled target.
   // With the mirror off, main color may still need to update the sun first.

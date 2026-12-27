@@ -16,7 +16,7 @@ const blend = /* glsl */ `
     vec2 offset = riverRipple * vec2(0.012, 0.036) + n.xz * vec2(0.064, 0.145);
     #ifdef FOREST_POOL
       // Retain broad reflected silhouettes under short capillary ripples.
-      offset*=vec2(0.50,0.42)*(1.-0.64*shoreGlare);
+      offset*=mix(vec2(.50,.42),vec2(.47,.67),smoothstep(2.,7.,worldPoint.z))*(1.-0.64*shoreGlare)*(1.-.97*rockShelter);
     #endif
     float border = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
     uv += offset * smoothstep(0.0, 0.035, border);
@@ -32,9 +32,28 @@ const blend = /* glsl */ `
       tunnel*=1.-smoothstep(4.,11.,-cameraPosition.z)*(1.-smoothstep(2.,5.,cameraPosition.y))
         *(1.-smoothstep(-2.,0.,cameraPosition.x));
       float angleFade=1.0-smoothstep(0.22,0.83,facing);
-      float mirrorWeight=mix(0.084,0.39,angleFade);
+      float farPool=smoothstep(1.9,6.1,worldPoint.z);
+      float mirrorWeight=mix(0.084,0.39,angleFade)+farPool*(.59-.05*angleFade);
       fresnel=mix(mirrorWeight,1.,fresnel)*(1.-0.87*surfaceFoam)*(1.-0.52*shoreGlare);
       reflected*=vec3(1.16,1.22,1.23);
+      // Preserve dark water under the vertical sky opening. Above the
+      // shallows the near-normal view transmits more than it reflects.
+      float overhead=smoothstep(.55,.93,facing)*smoothstep(.21,.69,reflected.b);
+      fresnel*=1.-.86*overhead;
+      // Preserve dark breaks between the reflected crowns and the
+      // vertical highlights from open sky. Avoid lifting the shadow floor.
+      // Resolve bright breaks between trunks without outlining the
+      // rocks. Preserve the dark contact where a mirror ray grazes land.
+      float windowLight=smoothstep(.12,.48,reflected.b)*farPool;
+      reflected*=mix(vec3(1.),vec3(.44,.57,.56),farPool);
+      // Near-vertical facets see small openings between crowns. Their
+      // illumination follows the reflected sky and fades in the lee.
+      float gap=smoothstep(.006,.078,reflected.b)*smoothstep(.021,.15,reflected.g);
+      float facet=smoothstep(.015,.21,riverRipple.y+.36*riverRipple.x);
+      reflected+=vec3(.16,.21,.23)*windowLight;
+      reflected+=vec3(.39,.55,.69)*gap*facet*farPool*(1.-rockShelter);
+      reflected*=1.-.78*rockShelter;
+      reflected*=mix(1.,.65+.71*smoothstep(.045,.31,reflected.g),farPool);
     #endif
     outgoingLight = mix(outgoingLight, reflected, min(0.84, fresnel) * tunnel);
   }
