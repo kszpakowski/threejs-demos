@@ -1,0 +1,4 @@
+interface:
+  display_name: "Improve the Next Jungle Spot"
+  short_description: "Pick a distinct stop and run three 360° review rounds"
+  default_prompt: "Use $next-jungle-spot to choose a distinct route stop, capture the current scene, build matched references and improve it through three independent review rounds."

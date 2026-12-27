@@ -165,7 +165,7 @@ try{
  await sheet.context().setOffline(true)
  await sheet.goto(pathToFileURL(file).href)
  const headings=[baseline,labels.at(-1),'AI reference'].map(s=>'<header>'+s.replace('pass-','Pass ')+'</header>')
- const cells=(bend?['nw','north','sw','down','south']:station?['east','ne','down','west']:west?['west','nw','down','ne']:east?['ne','east','south','up']:baseline==='pass-12'?['north','west','ne']:['ne','south','down']).flatMap(dir=>[baseline+'/',labels.at(-1)+'/',original].map(prefix=>
+ const cells=(bend?['east','ne','south','sw','down']:station?['east','ne','down','west']:west?['west','nw','down','ne']:east?['ne','east','south','up']:baseline==='pass-12'?['north','west','ne']:['ne','south','down']).flatMap(dir=>[baseline+'/',labels.at(-1)+'/',original].map(prefix=>
    '<img alt="'+dir+'" src="'+prefix+dir+'.jpg">'))
  await sheet.setContent('<style>body{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0;background:#0d1915;color:#edf3e1;font:600 24px system-ui}header{padding:14px 18px}img{display:block;width:100%}</style>'+headings.join('')+cells.join(''))
  await sheet.evaluate(()=>Promise.all(Array.from(document.images,img=>img.decode())))

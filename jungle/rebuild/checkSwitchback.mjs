@@ -1,4 +1,4 @@
-import {riverWalk} from './riverRoute.js'
+import {riverWalk,westMargin} from './riverRoute.js'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {headCollision} from './headCollision.js'
@@ -20,6 +20,21 @@ trees.updateMatrixWorld()
 const scene=new T.Group()
 scene.add(land,trees)
 const sweep=headCollision(true),points=riverWalk.west
+const pair=land.getObjectByName('Switchback shoulder stones')
+assert.equal(pair.count,2,'Expected both entrance boulders')
+const margins=[]
+for(let i=0;i<pair.count;i++){
+  const matrix=new T.Matrix4(),p=pair.geometry.attributes.position
+  pair.getMatrixAt(i,matrix)
+  let distance=Infinity
+  for(let k=0;k<p.count;k++){
+    const v=new T.Vector3().fromBufferAttribute(p,k).applyMatrix4(matrix)
+    distance=Math.min(distance,westMargin(v.x,v.z).distance)
+  }
+  margins.push(distance)
+  assert(distance>.32,'Shoulder stone intrudes on the walking line')
+}
+console.log({margins})
 let probes=0
 for(let i=28;i<52;i++){
   const delta=points[i+1].clone().sub(points[i])

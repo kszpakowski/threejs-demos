@@ -70,6 +70,12 @@ const soil = /* glsl */ `
     (vec3(.028,.021,.015)+min(soilTile.rgb,vec3(.23))*vec3(.7,.95,1.2)+duff.rgb*.5);
   mould=mix(mould,mineral,.43*chips.g*smoothstep(.49,.74,chips.r));
   diffuseColor.rgb=mix(diffuseColor.rgb,mould,turn*(1.-smoothstep(.65,1.52,distanceToPath))*.95);
+  // Damp leaf mould gathers in the shade around the shoulder stones.
+  float leftFoot=length((worldPoint.xz-vec2(-22.99,-7.48))/vec2(.62,.59));
+  float rightFoot=length((worldPoint.xz-vec2(-22.99,-5.43))/vec2(.43,.39));
+  float stoneFoot=1.-smoothstep(.78,1.48,min(leftFoot,rightFoot)+.17*(dust-.5));
+  diffuseColor.rgb*=1.-.64*stoneFoot*smoothstep(8.,9.5,worldPoint.y);
+  diffuseColor.rgb*=1.-turn*(.12+.23*verge+.09*wet);
   // Three terrain rows per riser. Keep the landings clear.
   if(turn>0. && meshUV.y<.34){
     float row=meshUV.y*216.;
@@ -353,7 +359,8 @@ export function banks(scene) {
       fronds(0x406027,x-.17,y+h*.47,z,l,l,l,.6-.14*i,i*2.4,.14)
     }
   }
-  trails.get(-1).descent=riverPath(scene,trails.get(-1),steps,lowerSteps,ledges,fronds,chips,fallen)
+  trails.get(-1).descent=riverPath(scene,trails.get(-1),steps,lowerSteps,ledges,fronds,chips,fallen,curled)
+  trails.get(-1).approach=northFace
   finish()
   // Use the exposed face of the upper approach as the back of the outcrop.
   // Keep the rock centres behind the soil and plant only on exposed faces.
@@ -387,6 +394,20 @@ export function banks(scene) {
         climbers[(i+k)%3]([0x395525,0x597330,0x475825,0x677a32][(k+i)%4],
           p.x,p.y,p.z,length,length,length,.35-.87*age,yaw,.5*Math.sin(i+k))
       }
+    }
+  }
+  // Probe the exposed face of the stone divider from the stair side.
+  // Only sockets above head height or clear of the walking line survive.
+  const westFace=surfaceProbe([outcrop])
+  for(let i=0;i<152;i++){
+    const z=-3.9+6.6*((i*.618034)%1),y=7.6+3.46*((i*.414214)%1)
+    const hit=westFace(-24.4,y,z,1,0,0)
+    if(!hit||hit.p.x> -20.1||hit.n.y<-.46)continue
+    const site=hit.p.addScaledVector(hit.n,-.014)
+    for(let j=0;j<7;j++){
+      const a=i+j*2.4,s=(.18+.45*Math.sin(i*1.7)**2)*(.74+.26*Math.cos(a))
+      climbers[(i+j)%3](j%3?0x456127:0x779239,...site,s*.72,s,s,
+        1.18-.24*j,-1.57+.97*Math.sin(a),.31*Math.sin(a*3))
     }
   }
   dressWestShelves(scene,faceHit,climbers,fronds,surfaceProbe([poolFace,outcrop]))
@@ -457,7 +478,9 @@ export function finishTimbers(steps,lower=false){
     if(bendWood>0.){
       float along=localPoint.y;
       float drift=texture(noiseVolume,vec3(localPoint.xz*1.6,along*.21)).r;
-      float ring=meshUV.x+.039*(drift-.5)+.004*(wear-.5);
+      // Rotate the visible grain from one riser to the next.
+      float phase=.17*sin(worldPoint.y*5.2)+.09*sin(worldPoint.z*2.35);
+      float ring=meshUV.x+phase+.039*(drift-.5)+.004*(wear-.5);
       // Mirrored volume repeats every two units. Drift and noise meet at
       // the back seam. Break the splits where the raised grain wears off.
       float fibre=texture(noiseVolume,vec3(6.*ring,along*.39,worldPoint.y*.06)).r;
@@ -470,7 +493,7 @@ export function finishTimbers(steps,lower=false){
       float cut=(1.-smoothstep(.24,.43,strand+.22*(pores-.5)))*smoothstep(.28,.61,fissure);
       float checks=1.-smoothstep(.22,.39,fissure+.17*(fleck-.5));
       float exposedWood=smoothstep(.2,.94,crest+.4*(wear-.5));
-      vec3 heart=mix(vec3(.116,.081,.047),vec3(.29,.215,.142),exposedWood);
+      vec3 heart=mix(vec3(.116,.081,.047),vec3(.225,.17,.114),exposedWood);
       heart*=max(.18,.22+1.34*fibre+.59*(fleck-.5))*(1.-.73*checks);
       diffuseColor.rgb=mix(diffuseColor.rgb,heart,bendWood*(.59-.25*eroded));
       diffuseColor.rgb*=1.-bendWood*(.31*buried+.12*soil);

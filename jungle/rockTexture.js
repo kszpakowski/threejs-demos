@@ -120,6 +120,11 @@ const surface = /* glsl */ `
         fuzz=mix(fuzz,tuftHeight,0.72);
       }
     #endif
+    #ifdef TRAIL_BOULDERS
+      // Damp cushions extend around the sides, leaving mineral flecks
+      // under overhangs and a shaded, irregular fringe at the soil.
+      mask=max(mask,smoothstep(.22,.51,cover+.21*(fuzz-.5)+.12*(tufts-.5)));
+    #endif
     float tips = smoothstep(0.48,0.8,tufts*0.6+fuzz*0.4+0.12*n.y);
     vec3 weights = vec3(1.0-mask,mask*(1.0-tips),mask*tips);
     vec3 velvet = vec3(0.017,0.046,0.005)*(0.22+1.18*tufts);

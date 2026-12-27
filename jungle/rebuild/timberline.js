@@ -10,7 +10,7 @@ export function grove(scene,blocked){
   const test=new T.Object3D()
   const maps=woodMaps('bark')
   const batches=new Map()
-  function add(tint,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0){
+  function add(tint,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,axisOnly=false){
     const shape=Math.floor(Math.abs(91*x+113*z))%shapes.length
     const shade=new T.Color(tint).lerp(new T.Color(0.11,0.11,0.11),0.56)
     const near=Math.abs(x)<14&&Math.abs(z)<12&&Math.max(sx,sz)>0.105
@@ -27,7 +27,7 @@ export function grove(scene,blocked){
       test.updateMatrix()
       if(blocked(geometry,test.matrix))return null
     }
-    place(shade,x,y,z,sx,sy,sz,rx,ry,rz)
+    if(!axisOnly)place(shade,x,y,z,sx,sy,sz,rx,ry,rz)
     return t=>{
       const [dx,dz]=axis(shape,t)
       return new T.Vector3(sx*dx,sy*(t-0.5),sz*dz)

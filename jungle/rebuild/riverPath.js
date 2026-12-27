@@ -1,4 +1,5 @@
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {batch} from '../instances.js'
 import {rootNetwork} from './attachments.js'
 import {relief,pathY,pathZ} from '@jungle/three-assets/riverTerrain'
 import * as T from 'three'
@@ -126,7 +127,7 @@ function bankSlope(scene,earth,ledges,fronds){
 
 // Follow the two triangles of each tread cell, including the eroded shoulder.
 // Keep this scatter independent of the trail and hillside population seeds.
-function dressBend(scene,position,cols,fallen,chips,fronds,logs,earth){
+function dressBend(scene,position,cols,fallen,chips,fronds,logs,earth,curled){
   const roots=rootNetwork(scene)
   let seed=43823
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
@@ -139,6 +140,21 @@ function dressBend(scene,position,cols,fallen,chips,fronds,logs,earth){
     return vertex(k+cols+2).multiplyScalar(x+y-1).addScaledVector(a,1-y).addScaledVector(b,1-x)
   }
   switchbackVerge(sample,fallen,chips,fronds,roots)
+  // Windrows at the shoulder and in the hollows below individual logs.
+  // Keep the scatter local to this bend, independent of downstream seeds.
+  for(let i=0;i<460;i++){
+    const row=2+59*((i*.618034)%1),edge=i%2?1:-1
+    const u=edge*(.55+.81*((i*.414214)%1))
+    for(let k=0;k<4;k++){
+      const a=i*3.48+k*2.39,t=row+.43*Math.cos(a),v=u+.096*Math.sin(7*a)
+      const p=sample(t,v),s=.026+.06*Math.sin(1.7*a)**2
+      const n=sample(t,v+.01).sub(p).cross(sample(t+.02,v).sub(p)).normalize()
+      if(n.y<0)n.negate()
+      n.applyAxisAngle(new T.Vector3(0,1,0),-a)
+      curled([0x503824,0x765030,0x46382a,0x524729][k],p.x,p.y-.003,p.z,
+        s,s*.69,s*.4,Math.atan2(n.z,n.y),a,-Math.asin(n.x)+.18*Math.cos(2*a))
+    }
+  }
   for(let i=0;i<32;i++){
     const row=148+rnd()*50,side=i%2?1:-1
     const p=sample(row,side*(1.04+.28*rnd()))
@@ -351,10 +367,21 @@ function switchbackVerge(sample,fallen,chips,fronds,roots){
   }
 }
 
-export function riverPath(scene,{earth,edge},steps,lowerSteps,ledges,fronds,chips,fallen){
+export function riverPath(scene,{earth,edge},steps,lowerSteps,ledges,fronds,chips,fallen,curled){
   const hill=bankSlope(scene,earth,ledges,fronds)
   let seed=3814
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
+  // Rounded stones sunk into the shared edge of the two trail meshes.
+  // Leave the central walking strip between their inner faces.
+  const stone=new T.SphereGeometry(1,48,28)
+  const vertices=stone.attributes.position
+  for(let i=0;i<vertices.count;i++){
+    const x=vertices.getX(i),y=vertices.getY(i),z=vertices.getZ(i)
+    const crust=.058*Math.sin(6*x+z)*Math.cos(5*z+2*y)+.018*Math.cos(21*x-7*y)*Math.sin(14*z)
+    vertices.setXYZ(i,x*(1+crust),y*(1+crust)+.089*x-.035*z,z*(1+crust))
+  }
+  stone.computeVertexNormals()
+  const boulders=batch(scene,stone,'rock')
   const logs=[]
   const rows=72,cols=32
   const geo=new T.PlaneGeometry(1,1,cols,rows*3)
@@ -385,7 +412,11 @@ export function riverPath(scene,{earth,edge},steps,lowerSteps,ledges,fronds,chip
       const r=.15+.32*rnd()
       if(rnd()<.42){
         if(t>.71)q.addScaledVector(side,Math.sign(u)*Math.max(0,.82+1.55*r-Math.abs(u)))
-        ledges(0x575647,q.x,q.y-.14,q.z,r*1.3,r*.8,r,.15,j,.19)
+        // The seam bends twice in the first three rows. Keep only the
+        // outer bed on the north side and bury the smaller south stone.
+        if(j===0)boulders(0x51513c,q.x,q.y-.056,q.z+.175,.38,.32,.34,.06,1.75,.09)
+        else if(j===1&&q.z< -7)boulders(0x565940,q.x,q.y-.054,q.z-.28,.59,.59,.53,.04,.46,.12)
+        else if(!(j===2&&q.z< -7))ledges(0x575647,q.x,q.y-.14,q.z,r*1.3,r*.8,r,.15,j,.19)
       }
       else for(let h=0;h<6;h++){
         const l=.34+.59*rnd()
@@ -421,7 +452,7 @@ export function riverPath(scene,{earth,edge},steps,lowerSteps,ledges,fronds,chip
   const trail=new T.Mesh(geo,earth)
   trail.name='West descent'
   scene.add(trail)
-  dressBend(scene,position,cols,fallen,chips,fronds,logs,earth)
+  dressBend(scene,position,cols,fallen,chips,fronds,logs,earth,curled)
 
   // Back the exposed bank end with outcrops on the inside of the turn.
   for(let i=0;i<14;i++){
@@ -469,5 +500,8 @@ export function riverPath(scene,{earth,edge},steps,lowerSteps,ledges,fronds,chip
     ledges(j%3?0x676851:0x484739,p.x-.09+.084*rib,p.y-.81*h,p.z,
       w,h,depth,.23*Math.sin(2.64*j),turn,roll)
   }
+  const pair=boulders.finish()
+  pair.material.defines.TRAIL_BOULDERS=1
+  pair.name="Switchback shoulder stones"
   return [hill,trail]
 }

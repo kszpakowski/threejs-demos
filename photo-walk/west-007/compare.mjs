@@ -40,6 +40,30 @@ if(Number(after.slice(5))>=7){
   }
   views.push({label:'Root and sapling',image:'reference/leaders.png',note:'AI study from the profile and southwest projection. Approximate scale and viewpoint.'})
 }
+if(Number(after.slice(5))>=9){
+  for(const id of ['side-east','toe-east','top-east'])pair(id,'diagnostics/'+id+'.jpg','Approach · 12:00')
+  if(Number(before.slice(5))>=8)pair('Rock pair','shoulder/bank-east.jpg','Low east · 12:00')
+  views.push({label:'East shoulder',image:'reference/shoulder.png',note:'AI study looking east at the two stones. Lower eye, inferred composition.'})
+}
+if(Number(after.slice(5))>=12&&Number(before.slice(5))>=11){
+  const first=before==='pass-11'?'review':'elbow'
+  const pose=(pass,group)=>JSON.parse(readFileSync(root+pass+'/'+group+'/poses.json'))
+  const a=pose(before,first),b=pose(after,'elbow')
+  assert.deepEqual(a.eyes.ankle,b.eyes.ankle)
+  assert.deepEqual(a.views.sw,b.views.sw)
+  views.unshift({label:'Sapling',before:before+'/'+first+'/ankle-sw.jpg',after:after+'/elbow/ankle-sw.jpg',note:'Low southwest · 12:00'})
+  if(first==='elbow'){
+    assert.deepEqual(a.eyes.reverse,b.eyes.reverse)
+    pair('Reverse elbow','elbow/reverse-east.jpg','Displaced eye · 12:00')
+  }
+}
+if(before==='pass-12'&&after==='pass-13'){
+  const pose=group=>JSON.parse(readFileSync(root+group+'/poses.json'))
+  const a=pose('pass-12/review'),b=pose('pass-13/elbow')
+  assert.deepEqual(a.eyes.reverse,b.eyes.joint)
+  assert.deepEqual(a.views.north,b.views.north)
+  views.unshift({label:'Trunk clearance',before:'pass-12/review/reverse-north.jpg',after:'pass-13/elbow/joint-north.jpg',note:'Reverse inspection · 12:00'})
+}
 const file=root+before+'-to-'+after+'-angles'
 writeFileSync(file+'.json',JSON.stringify({title:'West Descent 007 · Pool bend',views},null,2))
 const tmp=file+'-'+process.pid+'.html'

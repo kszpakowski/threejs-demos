@@ -22,12 +22,23 @@ window.probe=({eye,d,u,film=true})=>{
 }`})})
 await p.goto('http://127.0.0.1:5187/jungle/rebuild/?still&full#view-2')
 await waitForAssets(p)
-const out=new URL('./'+process.argv[2]+'/diagnostics/',import.meta.url)
-fs.mkdirSync(out,{recursive:true})
-const eyes={toe:[-26.1,10.27,-5.7],side:[-25.49,11.02,-5.69],top:[-24.76,11.57,-6.8],low:[-26.58,10.13,-4.24],control:[-9.46,2.76,11.3]}
-for(const [id,eye] of Object.entries(eyes)){
- for(const [k,[d,u]] of Object.entries(views))fs.writeFileSync(new URL(id+'-'+k+'.jpg',out),Buffer.from(await p.evaluate(v=>window.probe(v),{eye,d,u}),'base64'))
+// Reuse a single loaded scene for all matched eyes in a review round.
+const groups=process.argv.includes('--all')?['diagnostics','close','detail','shoulder','elbow']:['diagnostics']
+for(const group of groups){
+  const out=new URL('./'+process.argv[2]+'/'+group+'/',import.meta.url)
+  fs.mkdirSync(out,{recursive:true})
+  const eyes=group==='diagnostics'?{toe:[-26.1,10.27,-5.7],side:[-25.49,11.02,-5.69],top:[-24.76,11.57,-6.8],low:[-26.58,10.13,-4.24],control:[-9.46,2.76,11.3]}
+    :group==='close'?{behind:[-28.68,10.64,-8.32],edge:[-26.97,10.07,-4.41]}
+    :group==='elbow'?{ankle:[-26.32,10.48,-5.24],reverse:[-30.65,11.52,-5.82],joint:[-28.68,11.31,-4.06]}
+    :group==='shoulder'?{bank:[-25.24,10.71,-6.27]}
+    :{drop:[-26.68,10.68,-6.84]}
+  for(const [id,eye] of Object.entries(eyes)){
+    for(const [k,[d,u]] of Object.entries(views)){
+      const data=await p.evaluate(v=>window.probe(v),{eye,d,u})
+      fs.writeFileSync(new URL(id+'-'+k+'.jpg',out),Buffer.from(data,'base64'))
+    }
+  }
+  fs.writeFileSync(new URL('poses.json',out),JSON.stringify({eyes,views},null,2))
 }
-fs.writeFileSync(new URL('poses.json',out),JSON.stringify({eyes,views},null,2))
 if(errors.length)throw Error(errors.join('\n'))
 }finally{await b.close()}

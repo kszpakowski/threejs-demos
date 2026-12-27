@@ -52,6 +52,11 @@ route('pool',raised([west.at(-1),...basin.slice(0,3),climb[0]]))
 route('cenote',raised([...cave,cave.at(-2),new Vector3(-14,-.8,-24),new Vector3(-15,-.8,-27)]))
 route('terraces',raised([...climb,...pools.slice(1)]))
 route('wreck',[...raised(pools.slice(-1)),...wreck.map(p=>footstep(new Vector3(),p.clone().addScaledVector(up,1.65),0,0,1.28))])
+// Let location planning use today's route without rendering the entire survey.
+if(root==='--list-frames'){
+  await new Promise(resolve=>process.stdout.write(JSON.stringify({frames}),resolve))
+  process.exit(0)
+}
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'})
 const hash=data=>createHash('sha256').update(data).digest('hex')
 const meta={commit:git('rev-parse','HEAD').trim(),diff:hash(git('diff','HEAD')),script:hash(readFileSync(new URL(import.meta.url))),width:3840,height:2160,weather:'clear',animation:0,frames}

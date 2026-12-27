@@ -138,3 +138,11 @@ Pass 1 added mottled daylight and granular loam, seated leaf clusters and plante
 Run `node jungle/rebuild/checkSwitchback.mjs` to repeat 144 eye sweeps and the 901 bearing samples across 17 timbers. Minimum burial was 12.96 mm. Each pass preserved the 23-frame controller route in both directions. The three-panel panorama and the 32-view original and 36-view last-change comparisons passed desktop and mobile checks. Chrome used Metal. Safari remains untested.
 
 Production QA passed for passes 2 through 8. See the [final log](../../photo-walk/west-007/pass-8/qa.log).
+
+### West Descent 007 · Difference reviews and sapling
+
+[Three rounds](../../photo-walk/west-007/pass-8-to-pass-11-angles.html) changed the east entrance from low shelves into separate mossy domes, staggered the northern foliage and seated the downhill root before the timber. Pass 9 reached only one stone. Pass 10 resolved the second and exposed a gray face. Pass 11 covered the face but left a seam at the sapling elbow. [Passes 12 and 13](../../photo-walk/west-007/pass-11-to-pass-13-angles.html) replace the two pieces with a continuous bark sweep. See the [complete comparison](../../photo-walk/west-007/index.html) and [round record](../../photo-walk/west-007/REVIEW.md).
+
+Three reviewers checked all angles and independent live views after each pass. All three saw continuous bark and a taper extending past the neighboring trunk in pass 13. The terminal leaves still blend into the canopy, and the distant risers need more contrast. The references do not show the reverse twig spacing. No visible route regression was reported.
+
+All five passes cleared the 144 eye sweeps and 901 timber samples. The nearest sampled stone vertices stayed at least 35 cm from the centerline in the final model. Full Chrome QA passed on [pass 11](../../photo-walk/west-007/pass-11/qa.log) and [pass 12](../../photo-walk/west-007/pass-12/qa.log). The final tip refit passed the [production build](../../photo-walk/west-007/pass-13/build.log), local geometry tests, matched captures and both walking directions. Full QA was not repeated for that final fit. Chrome used Metal. Safari remains untested.

@@ -71,9 +71,9 @@ export function trailDetails(scene,trails,hosts,roots=[]){
       skin=mix(skin,vec3(.26,.29,.21)*(.47+grain),.65*smoothstep(.68,.77,field));
       if(bend>0.){
         float speck=texture(noiseVolume,worldPoint*12.).r;
-        float moss=smoothstep(.48,.62,field+.54*(grain-.5)+.46*(speck-.5)+.15*w.y);
+        float moss=smoothstep(.48,.62,field+.54*(grain-.5)+.46*(speck-.5)+.24*w.y+.08);
         vec3 fibres=flake*vec3(.77,.86,.81)*(.69+.64*speck);
-        vec3 velvet=vec3(.041,.062,.012)*(.23+.94*grain+.62*speck);
+        vec3 velvet=vec3(.062,.085,.014)*(.23+.94*grain+.62*speck);
         skin=mix(skin,mix(fibres,velvet,moss*.83),bend*.9);
       }
       diffuseColor.rgb=mix(diffuseColor.rgb,skin,station*.98);

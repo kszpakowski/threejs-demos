@@ -1,0 +1,2 @@
+# Sapling fit
+Reviewers could not see the tip behind the taller trunk. Direct mesh tests found 44 ray segment hits on neighboring trunk triangles in the upper sweep. Use leaders.png, southwest and the reviewer reverse-north pose. Keep the elbow intact and turn the final section forward into the gap with zero segment hits. Check the tip from both sides, paired ankle views, walk clearance and the original full sphere.
