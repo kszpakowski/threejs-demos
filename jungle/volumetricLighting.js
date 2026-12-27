@@ -42,6 +42,10 @@ const scatterShader = /* glsl */ `
       float layer = smoothstep(-2.0, 1.0, p.y-floorY)
         * (1.0-smoothstep(3.0, 12.0, p.y-floorY));
       float vapor = textureLod(humidity, p*vec3(0.019,0.042,0.019), 0.0).r;
+      // Ventilated gap along the exposed west flight. Fade in world
+      // space so reverse walks and views from the bank share the air.
+      float opening=1.0-smoothstep(.58,1.0,length((p.xz-vec2(-24.6,2.1))/vec2(6.6,10.8)));
+      layer*=1.0-.84*opening*smoothstep(3.,6.,p.y)*(1.-smoothstep(11.,16.,p.y));
       depth += woods * layer * mix(0.48,1.42,smoothstep(0.2,0.8,vapor));
     }
     return depth * stride * forestDensity;

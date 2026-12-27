@@ -64,6 +64,20 @@ const soil = /* glsl */ `
   vec3 trailBed=vec3(.041,.032,.022)+min(soilTile.rgb,vec3(.25))*vec3(.81,1.,1.24)+duff.rgb*.44;
   diffuseColor.rgb=mix(diffuseColor.rgb,trailBed*contact*(.42+.51*grain+.55*dust),.83*lowerFlight);
   diffuseColor.rgb=mix(diffuseColor.rgb,mineral,lowerFlight*.39*chips.g*smoothstep(.49,.74,chips.r));
+  float turn=(1.-smoothstep(-24.,-20.,worldPoint.x))*(1.-smoothstep(0.,5.,worldPoint.z))
+    *smoothstep(5.,8.,worldPoint.y);
+  vec3 mould=(.34+.67*grain+.39*dust)*(.65+.45*fines.a)*
+    (vec3(.028,.021,.015)+min(soilTile.rgb,vec3(.23))*vec3(.7,.95,1.2)+duff.rgb*.5);
+  mould=mix(mould,mineral,.43*chips.g*smoothstep(.49,.74,chips.r));
+  diffuseColor.rgb=mix(diffuseColor.rgb,mould,turn*(1.-smoothstep(.65,1.52,distanceToPath))*.95);
+  // Three terrain rows per riser. Keep the landings clear.
+  if(turn>0. && meshUV.y<.34){
+    float row=meshUV.y*216.;
+    float sill=3.*floor(row/3.+.5);
+    float seam=abs(row-sill+.12*(grain-.5));
+    float timber=step(21.,sill)*step(3.,mod(sill,29.))*(1.-smoothstep(.59,.93,distanceToPath));
+    diffuseColor.rgb*=1.-turn*timber*(.77-.27*dust)*(1.-smoothstep(.33,1.08,seam));
+  }
   float station=smoothstep(8.7,11.,worldPoint.x)*(1.-smoothstep(21.,23.,worldPoint.x))
     *(1.-smoothstep(1.05,1.68,distanceToPath));
   vec3 grit=vec3(.055,.042,.032)+min(soilTile.rgb,vec3(.25))*vec3(.93,1.25,1.62)+duff.rgb*.59;
@@ -339,7 +353,7 @@ export function banks(scene) {
       fronds(0x406027,x-.17,y+h*.47,z,l,l,l,.6-.14*i,i*2.4,.14)
     }
   }
-  riverPath(scene,trails.get(-1),steps,lowerSteps,ledges,fronds,chips,fallen)
+  trails.get(-1).descent=riverPath(scene,trails.get(-1),steps,lowerSteps,ledges,fronds,chips,fallen)
   finish()
   // Use the exposed face of the upper approach as the back of the outcrop.
   // Keep the rock centres behind the soil and plant only on exposed faces.
@@ -417,7 +431,7 @@ export function finishTimbers(steps,lower=false){
     diffuseColor.rgb+=vec3(.044,.033,.016)*scuff;
     float west=smoothstep(8.,10.,worldPoint.z)*(1.-smoothstep(-7.,-4.,worldPoint.x));
     float flight=smoothstep(9.,10.,worldPoint.x)*(1.-smoothstep(19.,21.,worldPoint.x));
-    west=max(west,flight);
+    west=max(max(west,flight),1.-smoothstep(-25.,-23.,worldPoint.x));
     float wetBark=texture(noiseVolume,worldPoint*vec3(3.4,6.1,3.8)).r;
     float soilLine=smoothstep(-.037,.018,localPoint.z+.034*(wetBark-.5));
     vec3 crumb=vec3(.143,.086,.041)*(.51+wetBark+.31*wear);
@@ -436,6 +450,32 @@ export function finishTimbers(steps,lower=false){
     diffuseColor.rgb=mix(diffuseColor.rgb,scaleBark*(.49+.4*crest+.51*fleck),west*(.79-.19*eroded));
     diffuseColor.rgb*=1.-west*buried*(.21+.28*soil);
     diffuseColor.rgb*=vec3(1.)+flight*(vec3(-.34,-.24,-.14)+.13*crest-.24*soilLine);
+    diffuseColor.rgb*=1.+(1.-smoothstep(-25.,-23.,worldPoint.x))*(vec3(.17,.28,.31)*crest-.18*soilLine);
+    // Follow the circumference across the grain and the log axis along it.
+    // The even wraps keep checks continuous at the UV seam.
+    float bendWood=(1.-smoothstep(-25.,-23.,worldPoint.x))*smoothstep(5.,8.,worldPoint.y);
+    if(bendWood>0.){
+      float along=localPoint.y;
+      float drift=texture(noiseVolume,vec3(localPoint.xz*1.6,along*.21)).r;
+      float ring=meshUV.x+.039*(drift-.5)+.004*(wear-.5);
+      // Mirrored volume repeats every two units. Drift and noise meet at
+      // the back seam. Break the splits where the raised grain wears off.
+      float fibre=texture(noiseVolume,vec3(6.*ring,along*.39,worldPoint.y*.06)).r;
+      float fissure=texture(noiseVolume,vec3(2.*ring,along*.145,.43)).r;
+      // Follow the grain around denser patches. Only a few fibres split
+      // along their length and their edges soften with viewing distance.
+      float grainAxis=ring+.024*(fissure-.5)+.011*(fibre-.5);
+      float strand=texture(noiseVolume,vec3(12.*grainAxis,.43*along,1.3)).r;
+      float pores=texture(noiseVolume,vec3(20.*grainAxis,1.7*along,.56)).r;
+      float cut=(1.-smoothstep(.24,.43,strand+.22*(pores-.5)))*smoothstep(.28,.61,fissure);
+      float checks=1.-smoothstep(.22,.39,fissure+.17*(fleck-.5));
+      float exposedWood=smoothstep(.2,.94,crest+.4*(wear-.5));
+      vec3 heart=mix(vec3(.116,.081,.047),vec3(.29,.215,.142),exposedWood);
+      heart*=max(.18,.22+1.34*fibre+.59*(fleck-.5))*(1.-.73*checks);
+      diffuseColor.rgb=mix(diffuseColor.rgb,heart,bendWood*(.59-.25*eroded));
+      diffuseColor.rgb*=1.-bendWood*(.31*buried+.12*soil);
+      diffuseColor.rgb*=1.+bendWood*(.67*(strand-.5)+.47*(pores-.5)-.65*cut);
+    }
     roughnessFactor=0.73+0.19*groove-.24*west*eroded;
 
   `)

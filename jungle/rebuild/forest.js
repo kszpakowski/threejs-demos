@@ -1,3 +1,4 @@
+import {woodAxis,woodTint} from '@jungle/three-assets/woodAxis'
 import {gradeHill,clearTrail,blocksTrail} from './riverPath.js'
 import {bushBlades,trunkClimber,canopyLeaders,canopyLayers} from '@jungle/three-assets/forestGeometry'
 import {bankShelf,riverBend,shoreline as baseLine,shoreHeight as baseHeight,forestSlope,approachHeight} from '@jungle/three-assets/riverTerrain'
@@ -86,7 +87,7 @@ export function forest(scene,redraw,cliff,trails) {
   let seed=2983
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
   const trunks=grove(scene,blocksTrail)
-  const hosts=[]
+  const hosts=[],outerBank=[],leaders=[]
   const ledge=surfaceProbe([cliff])
   const climbers=rootNetwork(scene)
   const fern=planting(scene,frondGeometry(),'leaf',true)
@@ -105,6 +106,7 @@ export function forest(scene,redraw,cliff,trails) {
     // Carry the visible leaders over the far pool through one curved
     // crotch instead of joining repeated straight segments in silhouette.
     if(z>12&&z<22&&d<10&&y>12.6&&radius>.15&&length>1.8)return true
+    if(x< -26&&x> -34&&z> -13&&z<1&&y>10&&y<18&&length>.78)return true
     return d>5&&d<16&&Math.abs(z)<4.4&&y<13.2&&radius>.128&&length>.82
   }
   connected.acceptSweep=g=>{
@@ -123,6 +125,10 @@ export function forest(scene,redraw,cliff,trails) {
       sx*=.52
       sy*=.52
       sz*=.52
+    }
+    if(x< -27&&x> -31&&z> -9&&z< -2&&y>7&&y<12){
+      const size=.61+.13*Math.cos(yaw*4+x)
+      return closeLeaves[Math.floor(Math.abs(13*x+3*yaw))%3](tint,x,y,z,sx*size,sy*size,sz*size,pitch,yaw,roll)
     }
     if(x< -14||x> -5||z<8||z>14.7||y>4)
       return distantLeaf(tint,x,y,z,sx,sy,sz,pitch,yaw,roll)
@@ -204,6 +210,10 @@ export function forest(scene,redraw,cliff,trails) {
       canopyLayers(()=>{},color,rnd,x,y,z,h,lean)
       return
     }
+    if(x< -26&&x> -32&&z> -11&&z<1)outerBank.push({attach,r})
+    const tip=attach(1)
+    if(tip.x< -26&&tip.x> -34&&tip.z> -13&&tip.z<0&&tip.y>10&&tip.y<20)
+      leaders.push({attach,r,bark,tip})
     const offset=z-pathZ(d,Math.sign(x))
     if(y>=5&&d>3.7&&d<13.2&&Math.abs(offset)<3.7)
       hosts.push({x,z,r,h,attach,offset})
@@ -214,7 +224,10 @@ export function forest(scene,redraw,cliff,trails) {
     }
     for(const {t,a,tilt,length} of branchPlan(h,rnd)){
       const base=attach(t)
-      fork(connected,attachedShoot,bark,color,base,a,tilt,length,r)
+      const western=base.x< -26&&base.x> -34&&base.z> -13&&base.z<1&&base.y>10
+      const wood=western?bark.clone().lerp(new T.Color(.044,.038,.023),.66):bark
+      const sapling=western&&tip.y<14
+      fork(connected,attachedShoot,wood,color,base,a,tilt,length,r*(sapling?.32:western?.76:1))
     }
     seed=state
     if(z>14&&z<19&&Math.abs(x)<6&&h>8&&h<16){
@@ -561,7 +574,46 @@ export function forest(scene,redraw,cliff,trails) {
     const support=shoreHit(x,10,z,0,-1,0)
     if(support)tree(x,support.p.y,z,h,r)
   }
-  trailDetails(scene,trails,hosts)
+  // Extend exposed boles into unequal terminal forks. Emit the sockets
+  // after the old canopy so its seeded leaf variants stay in place.
+  for(const {attach,r,bark,tip} of leaders){
+    if(tip.y<14){
+      youngLeader(attach,tip,r,limbs.near,closeLeaves)
+      continue
+    }
+    const phase=tip.x*5+tip.z*3
+    for(let i=0;i<5;i++){
+      const a=phase+i*2.4
+      const base=attach(1-.047*i)
+      const length=2.08*(.91+.25*Math.sin(a))
+      const flush=()=>new T.Color().setHSL(.223+.032*Math.sin(a),.51,.115+.04*Math.cos(a))
+      fork({sweep:()=>true,acceptSweep:limbs.near.grown},shoots,bark,flush,base,
+        a,i===0?.21:.87+.32*Math.cos(a),length,r*.62)
+    }
+  }
+  // Lower side growth between the tall west trunks, below the sky channel.
+  for(const {attach,r,bark,tip} of leaders){
+    if(tip.y<15||tip.z> -3||tip.z< -10)continue
+    for(let i=0;i<3;i++){
+      const a=tip.x+2.4*i
+      const base=attach(.58+.07*i+.03*Math.sin(a))
+      if(base.y<12.5)continue
+      const flush=()=>new T.Color().setHSL(.223+.032*Math.sin(a),.51,.092)
+      fork({sweep:()=>true,acceptSweep:limbs.near.grown},shoots,bark,flush,base,
+        a,1.08+.31*Math.cos(a),1.63+.59*Math.sin(a),r*.42)
+    }
+  }
+  // Fill the low window behind the west trunks with staggered sprays.
+  for(const {attach,r,bark,tip} of leaders){
+    if(tip.x> -29||tip.z> -4||tip.z< -10||tip.y<15)continue
+    for(const [height,yaw] of [[12.2,.31],[13.45,2.52]]){
+      const base=attach((height-attach(0).y)/(tip.y-attach(0).y))
+      fork({sweep:()=>true,acceptSweep:limbs.near.grown},shoots,bark,
+        ()=>new T.Color(.082,.134,.034),base,yaw+.6*Math.sin(tip.z),1.2,2.45,r*.36)
+    }
+  }
+  const flares=plantSwitchback(scene,trails.get(-1).descent,outerBank,closeLeaves,fern)
+  trailDetails(scene,trails,hosts,flares)
   const stems=westStems.finish()
   stems.name='West shrub stems'
   Object.assign(shrubStems.finish().userData,{branch:true,windWood:true})
@@ -616,4 +668,199 @@ function crownWestStems(scene,stems,plants){
     }
   }
   if(buds.count)buds.finish().name='West terminal shoots'
+}
+
+// The terrain is static and already in world space. Bucket its triangles
+// once so a vertical planting ray only tests the metre under its socket.
+function switchbackProbe(surfaces,wall=false){
+  const axis=wall?'y':'z'
+  const cells=new Map()
+  for(const {geometry:g} of surfaces){
+    const p=g.attributes.position,index=g.index
+    const vertex=i=>new T.Vector3().fromBufferAttribute(p,index?index.getX(i):i)
+    for(let i=0;i<(index??p).count;i+=3){
+      const a=vertex(i),b=vertex(i+1),c=vertex(i+2)
+      const x0=Math.floor(Math.min(a.x,b.x,c.x)),x1=Math.max(a.x,b.x,c.x)
+      const z0=Math.floor(Math.min(a[axis],b[axis],c[axis])),z1=Math.max(a[axis],b[axis],c[axis])
+      if(x0> -19||x1< -35||z0>(wall?16:3)||z1<(wall?8:-18))continue
+      for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
+        const key=x+','+z
+        if(!cells.has(key))cells.set(key,[])
+        cells.get(key).push([a,b,c])
+      }
+    }
+  }
+  const ray=new T.Ray(),point=new T.Vector3()
+  ray.direction.set(0,wall?0:-1,wall?-1:0)
+  return (x,z)=>{
+    if(wall)ray.origin.set(x,z,-6.8)
+    else ray.origin.set(x,22,z)
+    let top=-Infinity
+    for(const [a,b,c] of cells.get(Math.floor(x)+','+Math.floor(z))??[]){
+      if(ray.intersectTriangle(a,b,c,true,point))top=Math.max(top,wall?point.z:point.y)
+    }
+    if(Number.isFinite(top))return wall?new T.Vector3(x,z,top):new T.Vector3(x,top,z)
+  }
+}
+
+// A young stem has one dominant growing tip and sparse, unequal laterals.
+// Sample each twig socket on the same spline used for its supporting wood.
+function youngLeader(attach,tip,r,wood,leaves){
+  const turn=tip.z*2.7
+  const side=new T.Vector3(-.72,0,-.69)
+  const grow=(curve,radius,segments)=>{
+    const g=woodTint(woodAxis(curve,radius,.105,turn,segments,10),0x4a3926)
+    const radii=new Float32Array(g.attributes.position.count)
+    for(let i=0;i<radii.length;i++){
+      const row=Math.floor(i/11)
+      const t=row<=segments?row/segments:row-segments-1
+      radii[i]=radius*(1-.895*t)
+    }
+    g.setAttribute('branchRadius',new T.BufferAttribute(radii,1))
+    return wood.grown(g)
+  }
+  const point=(p,x,y,z)=>p.clone().addScaledVector(side,x).add(new T.Vector3(-.69*z,y,.72*z))
+  const crown=(p,a)=>{
+    for(let i=0;i<5;i++){
+      const s=.14+.18*Math.cos(a+i*4)**2
+      leaves[i%3](i%2?0x698837:0x435f26,...p,s*.82,s,s,.56-.22*i,a+2.4*i,.32*Math.sin(i+a))
+    }
+  }
+  const start=attach(.987)
+  const axis=[start,tip,point(tip,.14,.21,.03),point(tip,.57,.45,.08),
+    point(tip,1.04,.58,-.06),point(tip,1.52,.72,.01),point(tip,1.77,.91,.08)]
+  const leader=new T.CatmullRomCurve3(axis)
+  if(!grow(leader,r*.39,36))return
+  crown(axis.at(-1),turn)
+  for(const [t,length,sign] of [[.23,.32,-1],[.41,.56,1],[.77,.26,-1]]){
+    const p=leader.getPointAt(t),end=point(p,length*.39,length,sign*length*.68)
+    const twig=new T.CatmullRomCurve3([p,point(p,.07,length*.32,sign*.08),
+      point(p,.08,length*.81,sign*length*.4),end])
+    if(grow(twig,.012*(1.3-t),14))crown(end,turn+t*12)
+  }
+}
+
+// Locate each root collar where the leaning axis breaks the ground.
+// Include the irregular highland face, which rises above the trail mesh.
+function plantSwitchback(scene,surfaces,trees,leaves,fern){
+  const ridge=scene.children.find(m=>m.userData.caveRoof)
+  const ground=switchbackProbe(ridge?[...surfaces,ridge]:surfaces)
+  const roots=rootNetwork(scene)
+  const flares=[]
+  for(const {attach,r} of trees){
+    let base=attach(.35)
+    for(let i=0;i<3;i++){
+      const p=ground(base.x,base.z)
+      if(!p)break
+      base=attach((p.y-attach(0).y)/(attach(1).y-attach(0).y))
+    }
+    if(base.y<8||base.y>12||base.x< -29.8||base.z< -9.5)continue
+    const main=Math.hypot(base.x+27.91,base.z+6.92)<.42
+    const young=Math.hypot(base.x+27.9,base.z+4.07)<.48
+    for(let k=0;k<5;k++){
+      const paired=main&&(k===1||k===4)
+      const a=paired?(k===1?-.04:.68):k*2.4+base.x
+      const l=paired?(k===1?1.52:1.75):1.12+.66*Math.sin(a*3)**2
+      const axisAt=y=>attach((y-attach(0).y)/(attach(1).y-attach(0).y))
+      // Each narrow vertical rib has a buried foot and a rounded edge.
+      // Anchor its crest to the leaning bole, avoiding a ring around it.
+      const g=new T.PlaneGeometry(1,1,16,20),{position:p,uv}=g.attributes
+      let continuous=true,last=base.y
+      for(let j=0;j<=20;j++){
+        const t=j/20,angle=a+.13*Math.sin(6*t+a)
+        const x=base.x+l*t*Math.sin(angle),z=base.z+l*t*Math.cos(angle)
+        const q=ground(x,z)
+        if(!q||Math.abs(q.y-last)>.18){continuous=false;break}
+        last=q.y
+        // A rising bank can flatten a crest traced at constant height
+        // above the ground. Let the toe sink in as the soil rises.
+        const near=base.z< -5.8&&base.z> -8.5
+        let rise=near
+          ?(1.42+.22*Math.sin(a*7))*Math.exp(-8.1*t)+.18*(1-t)
+            -.54*Math.max(0,q.y-base.y)*(1-t)
+          :(.97+.29*Math.sin(a*7))*(1-t)**3.1+.13*(1-t)
+        if(paired){
+          // Blend the exposed rib into the surveyed ground only at its toe.
+          // Otherwise a hump in the bank can obscure the entire shoulder.
+          const crest=base.y+.63+1.48*Math.exp(-6.5*t)+.18*(1-t)-.32*t*t
+          rise=T.MathUtils.lerp(Math.max(.12,crest-q.y),.1*(1-t),T.MathUtils.smoothstep(t,.38,.84))
+        }else if(young)rise*=.24+.68*Math.exp(-6*t)
+        for(let i=0;i<=16;i++){
+          const theta=-i*Math.PI/8,v=.5+.5*Math.sin(theta)
+          const width=Math.cos(theta)*r*(near||young?.32-.19*v:.49-.29*v)*(1-.88*t)
+          const y=q.y-.115+v*Math.max(.025,.14+rise)-.1*t**6,axis=axisAt(y)
+          const follow=1-T.MathUtils.smoothstep(t,0,.46)
+          const index=j*17+i
+          p.setXYZ(index,x+width*Math.cos(angle)+(axis.x-base.x)*follow,
+            y,z-width*Math.sin(angle)+(axis.z-base.z)*follow)
+          uv.setXY(index,i/16,l*t-rise*v)
+        }
+      }
+      if(continuous){
+        g.computeVertexNormals()
+        flares.push(g)
+      }
+    }
+  }
+  // Trail vines down the actual exposed face, planting the first point
+  // inside the rock. End each run at the first deep recess.
+  const wall=ridge&&switchbackProbe([ridge],true)
+  if(wall){
+    for(let i=0;i<64;i++){
+      const x=-33+i*.19+.15*Math.sin(i*12)
+      const path=[]
+      for(let j=0;j<33;j++){
+        const y=16.5-.94*Math.sin(i*3.1)**2-j*.17
+        const q=wall(x+.17*Math.sin(j*.39+i),y)
+        if(!q||q.z< -21){
+          if(path.length)break
+          continue
+        }
+        q.z+=path.length?.045:-.06
+        if(path.length&&q.distanceTo(path.at(-1))>.62)break
+        path.push(q)
+        if(path.length>6+12*Math.sin(3.47*i)**2)break
+      }
+      if(path.length<4)continue
+      roots.branch(path,.015,true,24)
+      for(const [j,p] of path.entries()){
+        const a=i*2.4+j*2.8,s=.15+.22*Math.sin(3*a)**2
+        leaves[(i+j)%3](j%2?0x75963e:0x455f27,...p,s*.76,s,s,.41+.27*Math.sin(a),1.24*Math.cos(a),.32*Math.sin(i))
+        if(j%6===1)for(let k=0;k<5;k++){
+          const l=.26+.38*Math.cos(k+a)**2
+          fern(0x53752e,...p,l,l,l,.88-.24*k,1.3*Math.sin(k*2.4+a),.17)
+        }
+      }
+    }
+  }
+  roots.finish(true)
+  let seed=762
+  const rnd=()=> (seed=seed*16807%2147483647)/2147483647
+  // Back the hanging foliage with staggered clusters on the upper ledges.
+  if(wall){
+    for(let i=0;i<285;i++){
+      const q=wall(-33.5+13*rnd(),10+6.85*rnd())
+      if(!q||q.z< -22)continue
+      const size=(.44+.88*rnd())*(q.y>13?1.34:1)
+      for(let k=0;k<8;k++){
+        const s=size*(.55+.62*rnd())
+        const blade=i%3?leaves[(i+k)%3]:fern
+        blade(k%2?0x597523:0x426125,q.x,q.y,q.z-.03,s*.9,s,s,.84-.21*k,1.3*Math.sin(k*2.4+i),.23*Math.sin(k))
+      }
+    }
+  }
+  seed=762
+  for(let i=0;i<215;i++){
+    const x=-31+10*rnd(),z=-12+12*rnd()
+    const p=ground(x,z)
+    if(!p||p.y<7||p.y>15)continue
+    const nearBole=x< -27&&z< -6&&z> -9
+    const l=(.35+.95*rnd())*(nearBole?.36:1)
+    for(let k=0;k<9;k++){
+      const s=l*(.52+.58*rnd()),a=2.4*k+i
+      const blade=i%4?leaves[(i+k)%3]:fern
+      blade(k%3?0x456629:0x76943a,p.x,p.y-.045,p.z,s,s,s,.63-.151*k,a,.39*Math.cos(a))
+    }
+  }
+  return flares
 }

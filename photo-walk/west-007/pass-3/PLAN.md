@@ -1,0 +1,1 @@
+Reject the rounded collars from pass 2. Use behind-east and edge-ne against the profile study and side-nw/contacts for continuous ridges following bark into soil. Verify the skyline and opposite faces, retain the established tread and lighting, break up the remaining upper bank.

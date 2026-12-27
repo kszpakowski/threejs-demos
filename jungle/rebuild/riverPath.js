@@ -121,6 +121,7 @@ function bankSlope(scene,earth,ledges,fronds){
   const bank=new T.Mesh(geo,earth)
   bank.name='West hillside'
   scene.add(bank)
+  return bank
 }
 
 // Follow the two triangles of each tread cell, including the eroded shoulder.
@@ -137,6 +138,7 @@ function dressBend(scene,position,cols,fallen,chips,fronds,logs,earth){
     if(x+y<=1)return vertex(k).multiplyScalar(1-x-y).addScaledVector(a,x).addScaledVector(b,y)
     return vertex(k+cols+2).multiplyScalar(x+y-1).addScaledVector(a,1-y).addScaledVector(b,1-x)
   }
+  switchbackVerge(sample,fallen,chips,fronds,roots)
   for(let i=0;i<32;i++){
     const row=148+rnd()*50,side=i%2?1:-1
     const p=sample(row,side*(1.04+.28*rnd()))
@@ -281,8 +283,76 @@ function dressBend(scene,position,cols,fallen,chips,fronds,logs,earth){
   }
 }
 
+// Accumulated duff follows the actual triangles, especially at the inside
+// of the hairpin where the strip narrows. Keep a separate scatter seed.
+function switchbackVerge(sample,fallen,chips,fronds,roots){
+  let seed=737
+  const rnd=()=> (seed=seed*16807%2147483647)/2147483647
+  const up=new T.Vector3(0,1,0)
+  const tones=[0x865331,0xc3894b,0x806339,0x644432,0xa48e54]
+  // Debris trapped beside the timber, with a few half-buried twigs.
+  for(let row=21;row<=60;row+=3){
+    if(row%29<=2)continue
+    for(const side of [-1,1]){
+      const near=side*(.42+.3*rnd())
+      for(let j=0;j<12;j++){
+        const s=.044+.055*rnd(),u=near+.35*(rnd()-.5)
+        const p=sample(row-.78-.5*rnd(),u)
+        fallen(tones[j%5],p.x,p.y+.004,p.z,s,s*.71,s*.5,.11*rnd(),j*2.4+row,.15*rnd())
+      }
+      const path=[]
+      for(let j=0;j<6;j++){
+        const p=sample(row+.9+.13*j,near+side*(.07*j+.039*Math.sin(j+row)))
+        p.y+=j===0||j===5?-.016:.008
+        path.push(p)
+      }
+      roots.root(path,.016,row+side)
+    }
+  }
+  // Debris in the hollows just below each lip. Sample the same tread
+  // triangles for the center and the blade pitch, even across a slope.
+  for(let row=21;row<=60;row+=3){
+    if(row%29<=2)continue
+    for(let i=0;i<3;i++){
+      const center=.63*Math.sin(row*1.72+i*2.39)
+      for(let j=0;j<7;j++){
+        const u=center+.19*Math.sin(4*j+i+row)
+        const t=row+.61+.36*Math.sin(7*j+row)**2
+        const p=sample(t,u),yaw=row+j*2.4+i
+        const n=sample(t,u+.01).sub(p).cross(sample(t+.02,u).sub(p)).normalize()
+        if(n.y<0)n.negate()
+        n.applyAxisAngle(up,-yaw)
+        const size=.039+.043*Math.cos(3.1*row+4*j)**2
+        const pigment=[0x674228,0x806344,0x55482c,0x473527,0x72583e][(j+row+i)%5]
+        fallen(pigment,p.x,p.y+.002,p.z,size,size*.46,size*.39,
+          Math.atan2(n.z,n.y),yaw,-Math.asin(n.x))
+      }
+    }
+  }
+  for(let i=0;i<370;i++){
+    const side=i%2?1:-1,row=2+57*rnd(),u=side*(.14+1.18*Math.sqrt(rnd()))
+    for(let k=0;k<6;k++){
+      const j=row+1.56*rnd(),v=u+.29*rnd()-.145,p=sample(j,v)
+      const yaw=6.28*rnd(),r=.019+.066*rnd()**2
+      if(k<3){
+        const normal=sample(j,v+.012).sub(p).cross(sample(j+.07,v).sub(p)).normalize()
+        if(normal.y<0)normal.negate()
+        normal.applyAxisAngle(up,-yaw)
+        fallen(tones[(i+k)%5],p.x,p.y+.002,p.z,r,r*.52,r*.5,
+          Math.atan2(normal.z,normal.y),yaw,-Math.asin(normal.x))
+      }else chips[(k+i)%4](i%2?0x655241:0x9b7856,p.x,p.y-.003,p.z,r*.6,r*.36,r*.47,0,yaw)
+    }
+    if(i%5)continue
+    const p=sample(row,side*(.99+.46*rnd()))
+    for(let k=0;k<7;k++){
+      const l=.16+.34*rnd()
+      fronds(k%2?0x628139:0x3e5b24,p.x,p.y-.021,p.z,l*1.23,l,l,.65-.16*k,i+2.4*k,rnd()-.5)
+    }
+  }
+}
+
 export function riverPath(scene,{earth,edge},steps,lowerSteps,ledges,fronds,chips,fallen){
-  bankSlope(scene,earth,ledges,fronds)
+  const hill=bankSlope(scene,earth,ledges,fronds)
   let seed=3814
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
   const logs=[]
@@ -324,11 +394,12 @@ export function riverPath(scene,{earth,edge},steps,lowerSteps,ledges,fronds,chip
     }
     if(j%3===0&&tread>.35&&j%29>2){
       // Keep all three draws even on the open landing so the upper trail stays stable.
-      const bend=smoothstep(t,.62,.74),r=.84+.35*rnd()+(.65+.13*Math.cos(j*2.7))*bend
-      const length=1.45+.32*rnd()+.28*bend
+      const turn=1-smoothstep(t,.19,.32)
+      const bend=smoothstep(t,.62,.74),r=.69*turn+.84+.35*rnd()+(.65+.13*Math.cos(j*2.7))*bend
+      const length=1.45+.32*rnd()+.28*bend+.21*turn
       const yaw=Math.atan2(side.x,side.z)+(.09+.07*bend)*(rnd()-.5)
       if(flight&&t>.68)logs.push({row:j,r,length,skew:yaw-Math.atan2(side.x,side.z)})
-      if(flight)(t>.68?lowerSteps:steps)(0xa38869,p.x,p.y+.012-(.019+.008*Math.sin(1.71*j))*bend+(t>.68?.011:0),p.z,r,length,r,Math.PI/2,yaw)
+      if(flight)(t>.68||turn>0?lowerSteps:steps)(0xa38869,p.x,p.y+.012-(.019+.008*Math.sin(1.71*j))*bend+(t>.68?.011:0),p.z,r,length,r,Math.PI/2,yaw)
     }
     if(j<12||p.y<0)continue
     for(let n=0;n<6;n++){
@@ -398,4 +469,5 @@ export function riverPath(scene,{earth,edge},steps,lowerSteps,ledges,fronds,chip
     ledges(j%3?0x676851:0x484739,p.x-.09+.084*rib,p.y-.81*h,p.z,
       w,h,depth,.23*Math.sin(2.64*j),turn,roll)
   }
+  return [hill,trail]
 }

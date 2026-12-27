@@ -87,6 +87,31 @@ export function forestLight(material,sun){
         vec3 gorgeSpill=vec3(1.,.79,.49)*receiver*shafts*(.16+.94*east);
         reflectedLight.indirectDiffuse+=sunshine*diffuseColor.rgb*
           (gorgeSpill+vec3(.075,.085,.066)*(.55+skyView));
+        // Project openings in the crown across the upper switchback.
+        float turn=(1.-smoothstep(.59,1.,length((forestSite.xz-vec2(-26.,-5.))/vec2(8.,10.))))
+          *smoothstep(4.,7.,forestSite.y)*(1.-smoothstep(14.,21.,forestSite.y));
+        if(turn>0.){
+          vec2 sunward=forestSite.xz+forestSun.xz*(17.-forestSite.y)/max(.24,forestSun.y);
+          float broad=texture(noiseVolume,vec3(sunward*.41,.37)).r;
+          float fine=texture(noiseVolume,vec3(sunward*1.52+.22*leaves,.73)).r;
+          float dapples=smoothstep(.525,.66,.47*broad+.31*fine+.22*leaves);
+          // The outer wall is under the western crowns. Leave the sun
+          // window on the inside of the bend and the descending treads.
+          float shade=max(smoothstep(26.55,28.75,-forestSite.x),smoothstep(6.4,8.75,-forestSite.z));
+          float descent=smoothstep(-5.4,-2.8,forestSite.z)*(1.-smoothstep(-2.,1.,forestSite.z));
+          dapples+=.72*descent*smoothstep(.48,.63,.36*broad+.47*fine+.17*leaves);
+          reflectedLight.indirectDiffuse+=sunVisibility*turn*(1.-.86*shade)*diffuseColor.rgb*
+            (vec3(.18,.19,.15)*(.72+.42*exposed)+vec3(2.45,1.94,1.27)*receiver*dapples);
+        }
+        // The middle flight has a narrow break in the overstory.
+        float flightGap=1.-smoothstep(.42,1.,length((forestSite.xz-vec2(-24.9,1.9))/vec2(4.5,6.4)));
+        if(flightGap>0.){
+          vec2 ray=forestSite.xz+forestSun.xz*(14.-forestSite.y)/max(.24,forestSun.y);
+          float shaft=texture(noiseVolume,vec3(.58*ray,.68)).r;
+          float sun=smoothstep(.46,.69,.52*shaft+.48*leaves);
+          reflectedLight.indirectDiffuse+=sunVisibility*flightGap*diffuseColor.rgb*
+            (vec3(.23,.24,.18)*(.5+exposed)+vec3(2.4,1.93,1.38)*receiver*sun);
+        }
         // Filtered light and sky reflected back from the station trail opening.
         float trail=smoothstep(8.,12.,forestSite.x)*(1.-smoothstep(17.,20.,forestSite.x))
           *(1.-smoothstep(2.,5.,abs(forestSite.z-.095*pow(max(forestSite.x-8.,0.),1.55))))

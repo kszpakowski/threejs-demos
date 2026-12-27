@@ -13,8 +13,7 @@ import {pathZ} from './layout.js'
 
 // Seat raised, fluted buttresses on the terrain, tracing smaller forks
 // from the parent root into the litter. All roots share one bark draw.
-export function trailDetails(scene,trails,hosts){
-  const roots=[]
+export function trailDetails(scene,trails,hosts,roots=[]){
   const root=(...args)=>appendRoot(roots,...args)
   const selected=[]
   for(const host of hosts.sort((a,b)=>b.r-a.r)){
@@ -53,6 +52,8 @@ export function trailDetails(scene,trails,hosts){
   // broad buttresses and narrow root tips retain the same grain scale.
   applyTexture(bark,'trail-root',`
     float station=smoothstep(9.,11.,worldPoint.x)*(1.-smoothstep(17.,20.,worldPoint.x));
+    float bend=1.-smoothstep(-26.,-23.,worldPoint.x);
+    station=max(station,bend);
     if(station>0.){
       // The old tangent map follows the narrow UV fan. Use geometric
       // normals on flares and let the world-space bark follow the slope.
@@ -68,6 +69,13 @@ export function trailDetails(scene,trails,hosts){
       float field=cell+.52*(wet-.5)+.4*(grain-.5);
       vec3 skin=mix(flake*vec3(.91,.8,.67),vec3(.052,.073,.018)*(.4+grain),.74*smoothstep(.57,.74,field));
       skin=mix(skin,vec3(.26,.29,.21)*(.47+grain),.65*smoothstep(.68,.77,field));
+      if(bend>0.){
+        float speck=texture(noiseVolume,worldPoint*12.).r;
+        float moss=smoothstep(.48,.62,field+.54*(grain-.5)+.46*(speck-.5)+.15*w.y);
+        vec3 fibres=flake*vec3(.77,.86,.81)*(.69+.64*speck);
+        vec3 velvet=vec3(.041,.062,.012)*(.23+.94*grain+.62*speck);
+        skin=mix(skin,mix(fibres,velvet,moss*.83),bend*.9);
+      }
       diffuseColor.rgb=mix(diffuseColor.rgb,skin,station*.98);
     }
   `,'uniform sampler2D stationBark;',{stationBark:{value:layers.bark}})

@@ -124,3 +124,17 @@ Pass 3 replaced the stack of crossing branches with a single fork, eased timber 
 The final walk passed both ways with the low-clearance prompt at x 16.98. All 1,060 rings on 20 risers were seated by at least 52 mm. The new swept eye test checks a stand request at x 17. Three reviewers rechecked every pass including the reverse walk where available. Prioritize less regular timber undersides, curled verge litter and a more varied basal skirt on the rosettes. The viewer uses pass 2 as its before image. Safari remains untested.
 
 Production QA passed on passes 3 and 4. The pass 5 [run](../../photo-walk/station-002/pass-5/qa.log) stopped at the stone reset assertion. The [same-build rerun](../../photo-walk/station-002/pass-5/recheck.log) passed actions including stone reset, bridge, wind, orbit, graphics and final validation. The transient mismatch remains unexplained. Offline comparison and linked panorama checks passed on desktop and mobile after restoring intermediate face files.
+
+### West Descent 007 · Pool bend
+
+[Interactive comparison](../../photo-walk/west-007/index.html) · [Reference, reviews and repeat steps](../../photo-walk/west-007/REVIEW.md)
+
+This existing fictional switchback is 20.44 m into the west route. Capture the noon eye at (−25.907, 11.342, −5.941) with adjacent survey stops 006 and 008. Keep the 17:15 reverse and the distant 017 control. No camera, controller or route changes were made for this work.
+
+Pass 1 added mottled daylight and granular loam, seated leaf clusters and planted the shoulders. Pass 2 improved riser readability, caught debris and added hanging growth but produced conspicuous swollen root collars. Pass 3 replaced those collars with terrain-following ridges and added upper ledge clusters. The left, right and photographic reviewers checked the baseline and every pass from all directions and independent live positions. All three confirmed the collar regression was resolved. The [pass 3 to 6 comparison](../../photo-walk/west-007/pass-3-to-pass-6-angles.html) covers three more rounds. Pass 4 grew new leaders and planted the exposed upper face. Pass 5 slimmed the forks and added dappled sun along the flight. Pass 6 replaced regular grooves with broken grain and reduced the size and saturation of trapped leaves. Three reviewers rechecked each pass from all directions and additional live positions. NW mean display luma fell from 82 to the reference value of 69.
+
+[Passes 7 and 8](../../photo-walk/west-007/pass-6-to-pass-8-angles.html) reduced scattering over the middle stairs and reshaped the western roots and sapling. Three independent reviewers checked all directions and additional live views after each pass. Pass 7 buried too much of the root. Pass 8 exposed two tapering ridges above the bank while retaining ground contact. Close views still show a change of bark texture and overlapping twig tips. Use the matched noon photographs for light comparisons. The walk frames verify continuity only.
+
+Run `node jungle/rebuild/checkSwitchback.mjs` to repeat 144 eye sweeps and the 901 bearing samples across 17 timbers. Minimum burial was 12.96 mm. Each pass preserved the 23-frame controller route in both directions. The three-panel panorama and the 32-view original and 36-view last-change comparisons passed desktop and mobile checks. Chrome used Metal. Safari remains untested.
+
+Production QA passed for passes 2 through 8. See the [final log](../../photo-walk/west-007/pass-8/qa.log).
